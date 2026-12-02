@@ -78,10 +78,51 @@ def test_spent_will_and_offset():
 def test_minus_count_and_state_words_left_for_later():
     m = P.parse("(소모한 [진동] - 1)만큼 이 코인 재사용")
     assert m["per"][2] == "minus" and CD.value(m, U({}), U({}), {"Vibration": 4}) == (1.0, 3)
-    for line in ["자신의 속도가 10 이상이면, 코인 위력 +1", "대상의 부정적인 효과 1개당, 피해량 +10% (최대 30%)",
-                 "자신의 체력이 50% 미만이면, 피해량 +20%"]:
+    for line in ["자신의 보호막이 15 이상이면, 코인 위력 +2", "[적중시] 대상의 정신력이 0 미만이면, 피해량 +20%"]:
         assert P.parse(line) is False, line
     assert P.parse("코인 위력 +1") is None
+
+
+class S(U):
+    def __init__(self, d, state, sp=0):
+        super().__init__(d)
+        self.state, self.sp = state, sp
+
+    def get(self, k, count=False):
+        if k == "@정신력":
+            return self.sp
+        if k[:1] == "@":
+            return self.state.get(k[1:], 0)
+        return super().get(k, count)
+
+
+def test_state_conditions():
+    me = S({}, {"속도": 8, "체력%": 40, "잃은 체력%": 60, "공명": 3, "빈 가중치": 2, "지난 턴 피격": 0}, sp=-20)
+    tg = S({}, {"속도": 4, "체력%": 70, "잃은 체력%": 30, "부정 효과": 4})
+    v = lambda line: CD.value(P.parse(line), me, tg)
+    assert v("자신의 속도가 대상보다 3 이상 높으면, 코인 위력 +1") == (1.0, None)
+    assert v("속도가 10 이상이면, 코인 위력 +2") == (0.0, None)
+    assert v("대상의 속도가 자신보다 느리면, 대상과의 속도 차이 2 당 합 위력 +1 (최대 3)") == (1.0, 2)
+    assert v("자신의 체력이 50%미만일 때, 코인 위력 +2") == (1.0, None)
+    assert v("대상의 체력이 50% 이상이면, 피해량 +20%") == (1.0, None)
+    assert v("[사용시] 자신의 잃은 체력 20%당 합 위력 +1 (최대 3)") == (1.0, 3)
+    assert v("대상과 자신의 잃은 체력 합 2% 당 피해량 +1% (최대 50%)") == (1.0, 45)
+    assert v("대상이 보유한 부정적인 효과 1개당 피해량 +25% (최대 125%)") == (1.0, 4)
+    assert v("질투 공명이 4 이상이면 코인 위력 +1") == (0.0, None)
+    assert v("이 스킬을 포함한 공명당 피해량 +5% (최대 30%)") == (1.0, 3)
+    assert v("[사용시] 이 스킬 공격 가중치보다 낮은 공격 대상 1당 피해량 +30% (집중 전투의 경우, 부위로 판정)") == (1.0, 2)
+    assert v("[사용시] 자신의 정신력이 -15 미만일 때 최종 위력 +3") == (1.0, None)
+    assert v("[사용시] 정신력이 최대일 경우, 합 위력 +2, 코인 위력 +1") == (0.0, None)
+    assert v("이전 턴에 피해를 받지 않은 경우 코인 위력 +3") == (1.0, None)
+
+
+def test_speed_more_and_body_subject():
+    me = S({}, {"속도": 8})
+    tg = S({}, {"속도": 4, "체력%": 20})
+    spec = P.parse("자신의 속도가 대상보다 높을수록 코인 위력 +1 (속도 차이 2당 코인 위력 +1. 최대 2)")
+    assert CD.value(spec, me, tg) == (1.0, 2)
+    g = P.parse("대상(본체)의 체력이 25% 이하거나 대상에게 [화상]이 있으면, 피해량 +60%")["gates"][0]
+    assert g[0] == [("tg", "@체력%", False)]
 
 
 def test_expression_amounts():
@@ -106,3 +147,24 @@ def test_sim_unit_keeps_charge_like_count_apart():
     c.add("Charge", 0, 8)
     assert c.spend("Charge", 5, True) == 5 and c.get("Charge", True) == 3   # 위력 0 이어도 횟수가 남으면 유지
     assert c.spend("Charge", None, True) == 3 and c.get("Charge", True) == 0
+
+
+def test_tiers_caps_decay_and_cumul():
+    import sim
+    assert sim.expand_tiers("[사용시] 자신의 [충전]이 3/5 이상이면, 코인 위력 +1/+2") == [
+        "[사용시] 자신의 [충전]이 3 이상이면, 코인 위력 +1", "[사용시] 자신의 [충전]이 5 이상이면, 코인 위력 +1"]
+    assert sim.expand_tiers("- [생체 재료]가 3/5 이상이면, [강렬한 색채] 2/3 부여") == ["- [생체 재료]가 3/5 이상이면, [강렬한 색채] 2/3 부여"]
+    u = sim.Unit({"Charge#횟수": 20})
+    u.add("Charge", 0, 30)
+    assert u.get("Charge", True) == 20
+    m = sim.CUMUL_RE.search("전투 중 누적으로 자신의 [충전] 횟수 10을 소모할 때마다 [충전] 위력 1 얻음")
+    assert m and m.group(4) == "충전" and m.group(5) == "1"
+    assert sim.DECAY_RE.search("소모 시 특정 스킬의 능력이 상승함. 횟수를 최대 20까지 얻을 수 있음. 턴 종료 시 횟수 1 감소.")
+
+
+def test_never_rule_only_for_upward_conditions():
+    import sim
+    assert sim.upward(P.parse("대상의 [화상]이 6 이상이면, 코인 위력 +1"))
+    assert sim.upward(P.parse("[출혈] 6당 코인 위력 +1 (최대 2)"))
+    assert not sim.upward(P.parse("[사용시] 자신의 [충전] 횟수가 10 미만이면, 자신의 [충전] 횟수 2 증가"))
+    assert not sim.upward(("me", "Charge", True, 10, "미만")) and sim.upward(("tg", "Combustion", False, 6, "이상"))
