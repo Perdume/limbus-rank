@@ -428,7 +428,7 @@ function miniStats(r) {
   const p = x => x == null ? "" : (x*100).toFixed(0) + "%";
   return r.title
     ? `<span>피해<b>${r.rot_dmg_full.toFixed(1)}</b></span><span>최고<b>${r.burst_dmg_cond.toFixed(0)}</b></span><span>합<b>${p(r.rot_clash_win_cond)}</b></span><span>체력<b>${r.hp}</b></span><span>속도<b>${r.speed_min}~${r.speed_max}</b></span>`
-    : `<span>총 피해<b>${(r.awk_dmg_total_cond ?? 0).toFixed(0)}</b></span><span>합<b>${p(r.awk_clash_win_cond)}</b></span><span>정신력<b>${r.awk_sp_cost ?? ""}</b></span><span>${fmt(r, "cost", "cost")}</span>`;
+    : `<span>총 피해<b>${(r.awk_dmg_total_cond ?? 0).toFixed(0)}</b></span><span>합<b>${p(r.awk_clash_win_cond)}</b></span><span>정신력<b>${r.awk_sp_cost ?? ""}</b></span><span>${fmt(r, "cost", "cost")}</span>${r.reuse ? `<span title="처음 쓰면 각성 스킬, 다시 쓰면 재사용 스킬. 점수는 첫 사용 1번 + 재사용 ${(S.data.assumptions.ego_reuse_uses ?? 2) - 1}번의 한 번 평균, 비용도 한 번 평균 ${r.cost_use_total}">재사용<b>${esc(r.reuse)}</b></span>` : ""}`;
 }
 const kwSpan = k => ST[k] ? `<span class="k k-${ST[k]}">${esc(k)}</span>` : esc(k);
 const giftText = t => esc(t).replace(/\[([^\]]+)\]/g, (m, k) => ST[k] ? `<span class="k k-${ST[k]}">${k}</span>` : `<b>${k}</b>`);
