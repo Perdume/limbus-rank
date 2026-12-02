@@ -170,6 +170,11 @@ details.flow h4 { margin: 10px 0 4px; font-size: 0.95em; }
 .glist span { border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; background: var(--bg); }
 .glist span.on { border-color: var(--accent); }
 .glist span.off { color: var(--muted); }
+/* 게임 원문 서식 태그(<color>, <size>)를 그린 조각. .glist span 같은 칩 모양을 물려받지 않게 함 */
+.glist span.rt { border: 0; border-radius: 0; padding: 0; background: none; }
+.rt-c { color: var(--rc); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rt-c { color: color-mix(in srgb, var(--rc) 60%, #fff); } }
+:root[data-theme="dark"] .rt-c { color: color-mix(in srgb, var(--rc) 60%, #fff); }
 .lbl { font-size: 12px; color: var(--muted); }
 .detailbox { background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 16px 18px; scroll-margin-top: 12px; }
 .detailbox h2 { margin: 0 0 4px; font-size: 17px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -288,7 +293,40 @@ const TIERS = ["S","A","B","C","D"];
 const tierOf = (pos, n) => { const q = pos / Math.max(1, n); return q < .10 ? "S" : q < .30 ? "A" : q < .60 ? "B" : q < .85 ? "C" : "D"; };
 const nameOf = r => r.title || r.name;
 const gradeOf = r => r.rarity || r.grade;
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc0 = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// 게임 원문의 서식 태그(Unity 리치 텍스트): <color=#d40000>, <s>, <b>, <i>, <u>, <size=120%>, <sup>, <sub>, <br>, <sprite ..>, <link>, <style> 등.
+// 색·취소선·굵게·기울임·밑줄·글자 크기는 그대로 그리고, 나머지 태그는 지우고 안의 글자만 남김.
+// 깨진 닫는 태그(<, s>, < /s>)도 닫는 태그로 받고, 안 닫힌 태그는 문자열 끝에서 닫아 주변 레이아웃이 새지 않게 함.
+// <혈귀>, <연속 전투 전용> 같은 한글 꺾쇠 이름은 태그가 아니므로 글자 그대로 둠.
+const RT_RE = /<\s*([\/,\\]?)\s*(strikethrough|strike|s|u|b|i|sup|sub|colou?r|size|br|sprite|link|style|font-weight|font|align|alpha|cspace|mspace|voffset|nobr|noparse|lowercase|uppercase|allcaps|smallcaps|indent|line-height|line-indent|margin|mark|pos|width|rotate|gradient|material|quad|page|space)(?=[\s=>\/])([^<>]*)>/gi;
+const RT_EL = { s: "s", u: "u", b: "b", i: "i", sup: "sup", sub: "sub", color: "span", size: "span" };
+function rtOpen(name, arg) {
+  const v = (arg.match(/^\s*=\s*["']?([^"'\s>]*)/) || [])[1] || "";
+  if (name === "color") return /^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(v) ? `<span class="rt rt-c" style="--rc:${v}">` : `<span class="rt">`;
+  if (name === "size") {
+    const m = v.match(/^(\d+(?:\.\d+)?)(%|em)$/i), em = m ? Math.min(2, Math.max(0.6, m[2] === "%" ? m[1] / 100 : +m[1])) : 0;
+    return em ? `<span class="rt" style="font-size:${+em.toFixed(2)}em">` : `<span class="rt">`;
+  }
+  return `<${RT_EL[name]}>`;
+}
+// 서식 태그를 그린 HTML. fx 는 이스케이프한 글자에 덧씌울 변환(숫자 굵게, [키워드] 강조 등)이고, 태그 자리는 그동안 사용자 영역 문자로 막아 둠
+function rt(s, fx) {
+  const out = [], open = [];
+  let t = String(s ?? "").replace(/[\uE000-\uF8FF]/g, "").replace(RT_RE, (m, close, name, arg) => {
+    name = name.toLowerCase().replace(/^(strike|strikethrough)$/, "s").replace("colour", "color");
+    let h = "";
+    if (name === "br") h = "<br>";
+    else if (!RT_EL[name]) return "";
+    else if (!close) { open.push(name); h = rtOpen(name, arg); }
+    else { const k = open.lastIndexOf(name); if (k < 0) return ""; while (open.length > k) h += `</${RT_EL[open.pop()]}>`; }
+    out.push(h); return String.fromCharCode(0xE000 + out.length - 1);
+  });
+  t = esc0(t); if (fx) t = fx(t);
+  return t.replace(/[\uE000-\uF8FF]/g, c => out[c.charCodeAt(0) - 0xE000] ?? "") + open.reverse().map(n => `</${RT_EL[n]}>`).join("");
+}
+const esc = s => rt(s);
+const plain = s => String(s ?? "").replace(RT_RE, (m, c, name) => /^br$/i.test(name) ? " " : "");   // 검색·정렬용 글자만
+const attr = s => esc0(plain(s));   // HTML 속성(title, class)과 <option> 안에 넣을 글자
 const rows = () => S.tab === "ego" ? S.data.egos : S.data.identities;
 const presets = () => S.tab === "ego" ? S.data.ego_presets : S.data.presets;
 
@@ -310,13 +348,13 @@ function setPreset(name) {
   S.weights = Object.fromEntries([...keys].map(k => [k, Math.round((presets()[name].weights[k]||0)*100)]));
   $("weights").innerHTML = [...keys].map(k => `<label class="w"><span>${esc(LABEL[k]||k)}</span><input type="range" id="w-${k}" min="0" max="100" step="5" value="${S.weights[k]}" data-k="${k}"><output>${S.weights[k]}</output></label>`).join("");
 }
-function fillSelect(el, opts, all) { el.innerHTML = `<option value="">${all}</option>` + opts.map(o => `<option>${esc(o)}</option>`).join(""); }
+function fillSelect(el, opts, all) { el.innerHTML = `<option value="">${all}</option>` + opts.map(o => `<option>${attr(o)}</option>`).join(""); }
 function setupTab() {
   const R = rows(), isId = S.tab !== "ego";
   for (const t of ["id","ego","deck","gift","craft"]) $("tab-" + t).setAttribute("aria-pressed", S.tab === t);
-  $("f-sort").innerHTML = COLS[isId ? "id" : "ego"].filter(c => ["n","pct","bar"].includes(c[2])).map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join("");
+  $("f-sort").innerHTML = COLS[isId ? "id" : "ego"].filter(c => ["n","pct","bar"].includes(c[2])).map(c => `<option value="${c[0]}">${attr(c[1])}</option>`).join("");
   $("f-sort").value = "score";
-  $("preset").innerHTML = Object.entries(presets()).map(([k,p]) => `<option value="${k}">${esc(p.label)}</option>`).join("");
+  $("preset").innerHTML = Object.entries(presets()).map(([k,p]) => `<option value="${k}">${attr(p.label)}</option>`).join("");
   const seen = []; R.forEach(r => r.sinner.split("·").forEach(x => { if (!seen.includes(x)) seen.push(x); }));
   fillSelect($("f-sinner"), seen, "전체");
   fillSelect($("f-grade"), isId ? ["000","00","0"] : ["ZAYIN","TETH","HE","WAW","ALEPH"].filter(g => R.some(r => r.grade === g)), "전체");
@@ -330,8 +368,8 @@ function fmt(r, key, kind) {
   const v = r[key];
   if (key === "res") return [r.res_slash, r.res_pierce, r.res_blunt].map(x => x >= 2 ? "취약" : x <= 0.5 ? "내성" : "보통").join(" / ");
   if (kind === "sins") return SINS.filter(s => r["sin_"+s] > 0).map(s => `<span class="sin s-${s}">${s} ${r["sin_"+s]}</span>`).join("");
-  if (kind === "sin") return `<span class="sin s-${esc(v)}">${esc(v)}</span>`;
-  if (kind === "cost") return String(v).split(" ").map(c => `<span class="sin s-${esc(c.replace(/\d+/,""))}">${esc(c)}</span>`).join("");
+  if (kind === "sin") return `<span class="sin s-${attr(v)}">${esc(v)}</span>`;
+  if (kind === "cost") return String(v).split(" ").map(c => `<span class="sin s-${attr(c.replace(/\d+/,""))}">${esc(c)}</span>`).join("");
   if (kind === "pct") return v == null ? "" : (v*100).toFixed(1) + "%";
   if (key === "rank") return `${v} <span class="tb t-${r.tier}">${r.tier}</span>`;
   if (kind === "bar") return `<span class="score">${v.toFixed(2)}</span>`;
@@ -342,8 +380,8 @@ function fmt(r, key, kind) {
 const ST = {"화상":"wrath","출혈":"lust","진동":"sloth","파열":"glut","침잠":"gloom","호흡":"pride","충전":"envy"};
 function rich(t) {
   // 숫자 수치는 굵게, [키워드]는 강조, 주요 상태이상은 색으로 구분
-  return esc(t).replace(/([+\-]\s?\d+(?:\.\d+)?%?|\d+(?:\.\d+)?%)/g, "<b>$1</b>")
-    .replace(/\[([^\[\]]+)\]/g, (m, k) => `<span class="k${ST[k] ? " k-" + ST[k] : ""}">${k}</span>`);
+  return rt(t, h => h.replace(/([+\-]\s?\d+(?:\.\d+)?%?|\d+(?:\.\d+)?%)/g, "<b>$1</b>")
+    .replace(/\[([^\[\]]+)\]/g, (m, k) => `<span class="k${ST[k] ? " k-" + ST[k] : ""}">${k}</span>`));
 }
 function lines(text) {
   return String(text || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => {
@@ -364,7 +402,7 @@ const rtimes = x => (+x.toFixed(1)) + "회";   // 코인 재사용 기대 횟수
 function condChips(c) {
   if (!c) return "";
   const parts = c.split(" "), kind = parts.pop();
-  return parts.map(x => { const [sin, n] = x.split("x"); return `<span class="sin s-${esc(sin)}">${esc(sin)} ×${esc(n)}</span>`; }).join("") + `<span class="kind">${esc(kind)}</span>`;
+  return parts.map(x => { const [sin, n] = x.split("x"); return `<span class="sin s-${attr(sin)}">${esc(sin)} ×${esc(n)}</span>`; }).join("") + `<span class="kind">${esc(kind)}</span>`;
 }
 function detailHtml(r) {
   const d = S.details[r.id]; if (!d) return "";
@@ -375,7 +413,7 @@ function detailHtml(r) {
     const coinsHtml = s.cd.map((c, i) => c.length ? `<div class="coin"><span class="cn">${i+1}</span><ul>${lines(c.join("\n"))}</ul></div>` : "").join("");
     return `<article class="card">
       <header><span class="slot">${esc(s.slot)}</span><h4>${esc(s.name || "이름 없음")}</h4>
-        ${s.sin && s.sin !== "없음" ? `<span class="sin s-${esc(s.sin)}">${esc(s.sin)}</span>` : ""}<span class="kind">${esc(s.type !== "없음" ? s.type : s.def)}</span></header>
+        ${s.sin && s.sin !== "없음" ? `<span class="sin s-${attr(s.sin)}">${esc(s.sin)}</span>` : ""}<span class="kind">${esc(s.type !== "없음" ? s.type : s.def)}</span></header>
       <div class="pw"><span class="base">${s.base}</span><span class="cp">${esc(cp)}</span><span class="pips">${pips}</span></div>
       <dl class="stats">${stat("최대 위력", s.max, s.maxc)}${stat("합 승률", pct(s.cw), pct(s.cwc))}${atk ? stat("기대 피해", s.dmg, s.dmgc) : ""}${s.ru ? stat("코인 재사용", rtimes(s.ru[0]), rtimes(s.ru[1])) : ""}${stat("가중치", s.w > 1 ? s.w : null)}${stat("정신력", s.sp || null)}${stat("공격 레벨", s.off ? (s.off > 0 ? "+" : "") + s.off : null)}</dl>
       ${s.desc ? `<ul class="fx">${lines(s.desc)}</ul>` : ""}${coinsHtml ? `<div class="coins">${coinsHtml}</div>` : ""}</article>`;
@@ -385,11 +423,11 @@ function detailHtml(r) {
       <ul class="fx">${lines(p.desc)}</ul></article>`).join("");
   const info = r.title ? `<p class="note">소속 ${esc(r.associations.replaceAll("/", ", "))} · 시즌 ${r.walpurgis ? "발푸르기스의 밤" : r.season} · 흐트러짐 구간 ${esc(r.stagger || "없음")}% · 방어 레벨 ${r.def_level}</p>` : "";
   const crit = r.title && r.p_damage != null ? `<h3 class="sec">기준별 평가 <small>전체 인격 중 백분위 (100이 최고) · 종합 판단 ${r.rank_holistic}위</small></h3><div class="crit">${CRIT.map(([k, n, why]) =>
-    `<div class="cr" title="${esc(why)}"><span class="cl">${n}</span><span class="cb"><i style="width:${r["p_" + k]}%" class="${r["p_" + k] >= 70 ? "hi" : r["p_" + k] < 30 ? "lo" : ""}"></i></span><span class="cv">${r["p_" + k]}</span><span class="cw">${esc(why)}</span></div>`).join("")}</div>` : "";
+    `<div class="cr" title="${attr(why)}"><span class="cl">${n}</span><span class="cb"><i style="width:${r["p_" + k]}%" class="${r["p_" + k] >= 70 ? "hi" : r["p_" + k] < 30 ? "lo" : ""}"></i></span><span class="cv">${r["p_" + k]}</span><span class="cw">${esc(why)}</span></div>`).join("")}</div>` : "";
   const simPct = Math.round((r.sim_w || 0) * 100);
   const gapChip = ([n, c, d, lv]) => d == null ? `<span class="off">${esc(n)} ${c} · ${lv === "일부" ? "계산식 일부 + 보정" : "보정만"}</span>`
     : `<span class="on">${esc(n)} ${c} · 시뮬${Math.abs(d) >= 0.005 ? ` ${d > 0 ? "+" : ""}${Math.round(d * 100)}%` : ""}</span>`;
-  const gap = r.gap?.length ? `<h3 class="sec">계산식이 직접 계산하지 않는 효과 <small>설명문 ${r.gap_n}줄 (전체의 ${Math.round(r.gap_share * 100)}%) · 숫자는 줄 수 · "시뮬" 칸은 시뮬레이션이 실행해 피해·키워드·합 점수에 ${simPct}% 비중으로 들어감 (% 는 턴당 피해 중 그 효과의 몫) · "계산식 일부" 칸은 계산식이 가정값으로 일부만 셈 · "보정" 은 위의 직접 읽은 보정</small></h3><div class="glist">${r.gap.map(gapChip).join("")}</div>${r.gap_own?.length ? `<p class="note">고유 자원: ${r.gap_own.map(esc).join(", ")}</p>` : ""}` : "";
+  const gap = r.gap?.length ? `<h3 class="sec">계산식이 직접 계산하지 않는 효과 <small>설명문 ${r.gap_n}줄 (전체의 ${Math.round(r.gap_share * 100)}%) · 숫자는 줄 수 · "시뮬" 칸은 시뮬레이션이 실행해 피해·키워드·합 점수에 ${simPct}% 비중으로 들어감 (% 는 턴당 피해 중 그 효과의 몫) · "계산식 일부" 칸은 계산식이 가정값으로 일부만 셈 · "보정" 은 위의 직접 읽은 보정</small></h3><div class="glist">${r.gap.map(gapChip).join("")}</div>${r.gap_own?.length ? `<p class="note">고유 자원: ${r.gap_own.map(t => esc(t + "]".repeat(Math.max(0, (t.match(/\[/g) || []).length - (t.match(/\]/g) || []).length)))).join(", ")}</p>` : ""}` : "";
   const sgn = x => (x > 0 ? "+" : "") + x.toFixed(1);
   const adjParts = [["adj_dmg","피해"],["adj_clash","합"],["adj_kw","키워드"],["adj_sup","지원"],["adj_surv","생존"]].filter(([k]) => r[k]).map(([k, n]) => `<span>${n} ${sgn(r[k])}</span>`).join("");
   const adj = r.adj_reviewed ? `<h3 class="sec">직접 읽은 보정 <small>스킬·패시브 원문을 읽고 자동 계산이 못 잡은 효과를 기준별로 더함 · 0.1 소폭, 0.3 뚜렷함, 0.5 큼 · 생존은 종합 판단에 0.2배로 들어감</small></h3>${adjParts ? `<div class="glist">${adjParts}</div>` : ""}<p class="note">${esc(r.adj_note || "")}${r.adj_dmg_reuse_cut ? ` (코인 재사용은 이제 피해 계산에 들어가므로, 같은 몫을 두 번 세지 않게 피해 보정에서 ${r.adj_dmg_reuse_cut.toFixed(2)}를 뺐습니다)` : ""}</p>` : "";
@@ -404,7 +442,7 @@ function detailHtml(r) {
   const sbHtml = depHtml + (st ? `<p class="note">대기로 쓸 때: ${st.decks ? `추천 편성 ${st.decks}개 덱에서 대기(1번 ${st.first}개), 대기 점수 평균 ${st.key?.toFixed(2)}, 서포트 패시브 ${st.sup != null ? sgn3(st.sup) : "-"}${st.rate != null ? ` (발동률 ${pct(st.rate)})` : ""}` : "추천 편성에서 대기로 뽑힌 덱 없음"}${st.ev_lines?.length ? ` · 등장·퇴각 효과 ${st.ev_lines.map(([k, v, l]) => `${EVK[k] || k} 1회 피해 몫 ${(v*100).toFixed(1)}%`).join(", ")}` : ""} <small>(서포트·등장 효과는 덱 점수 단위, 받는 사람 수와 발동률은 덱마다 다름)</small></p>` : "");
   const ptHtml = r.partners?.length ? `<h3 class="sec">잘 맞는 인격 <small>게임 시너지 표, 설명문 지목, 전용 효과 공유, 키워드 주고받기를 더한 순 · 누르면 그 인격으로 이동</small></h3><ul class="fx partners">${r.partners.filter(([j]) => IDS[j]).map(([j, v, why]) => `<li>${chip(IDS[j])} <span class="pw2">${v.toFixed(1)}</span> ${esc(why)}</li>`).join("")}</ul>${prHtml}` : prHtml;
   const simHtml = sm ? `<h3 class="sec">전투 시뮬레이션 <small>표준 보스와 8턴 x 200회 · 피해·키워드·합 점수에 ${Math.round((r.sim_w || 0) * 100)}% 비중으로 반영 (해석 못 한 조건이 많거나 팀 공용 자원 인격은 비중을 낮춤)</small></h3><dl class="stats simst">${stat("턴당 피해", sm.total)}${stat("직접 피해", sm.dmg)}${stat("키워드 피해", sm.kw)}${stat("합 승률", pct(sm.clash))}${stat("강한 적 합", pct(sm.clash_strong))}${stat("시뮬 순위", `${sm.rank}/${sm.n}`)}${stat("조건 해석", pct(1 - sm.unparsed))}${sm.panic > 0.005 ? stat("패닉 턴", pct(sm.panic)) : ""}</dl>${sm.pair ? `<p class="note">짝 인격 ${esc(sm.pair)}와 한 행으로 합쳐 두 인격의 평균을 냈습니다.</p>` : ""}` : "";
-  const mdLine = l => l.startsWith("### ") ? `</ul><h4>${esc(l.slice(4))}</h4><ul class="fx">` : l.startsWith("- ") || l.startsWith("  - ") ? `<li>${esc(l.replace(/^\s*- /, "")).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</li>` : "";
+  const mdLine = l => l.startsWith("### ") ? `</ul><h4>${esc(l.slice(4))}</h4><ul class="fx">` : l.startsWith("- ") || l.startsWith("  - ") ? `<li>${rt(l.replace(/^\s*- /, ""), h => h.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"))}</li>` : "";
   const flowHtml = fl ? `<details class="flow"><summary>전투 흐름대로 보기 (턴 시작부터 턴 종료까지, 고유 자원 장부)</summary><ul class="fx">${fl.split("\n").map(mdLine).join("")}</ul></details>` : "";
   return info + guideHtml + ptHtml + sbHtml + crit + adj + simHtml + gap + flowHtml + `<h3 class="sec">스킬 <small>강조 숫자는 조건을 모두 채웠을 때</small></h3><div class="dgrid">${sk}</div>` + (ps ? `<h3 class="sec">패시브</h3><div class="dgrid">${ps}</div>` : "");
 }
@@ -418,7 +456,7 @@ function detailBox(r) {
   const el = $("detailbox");
   if (!r) { el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = `<h2><span class="tb t-${r.tier}">${r.tier}</span>${esc(nameOf(r))}<small>${esc(r.sinner)} · ${esc(gradeOf(r))}${r.keywords ? " · " + esc(r.keywords.replaceAll("/", " · ")) : ""}</small></h2>` + detailHtml(r);
+  el.innerHTML = `<h2><span class="tb t-${r.tier}">${r.tier}</span><span>${esc(nameOf(r))}</span><small>${esc(r.sinner)} · ${esc(gradeOf(r))}${r.keywords ? " · " + esc(r.keywords.replaceAll("/", " · ")) : ""}</small></h2>` + detailHtml(r);
 }
 function miniStats(r) {
   const p = x => x == null ? "" : (x*100).toFixed(0) + "%";
@@ -427,12 +465,12 @@ function miniStats(r) {
     : `<span>총 피해<b>${(r.awk_dmg_total_cond ?? 0).toFixed(0)}</b></span><span>합<b>${p(r.awk_clash_win_cond)}</b></span><span>정신력<b>${r.awk_sp_cost ?? ""}</b></span><span>${fmt(r, "cost", "cost")}</span>${r.reuse ? `<span title="처음 쓰면 각성 스킬, 다시 쓰면 재사용 스킬. 점수는 첫 사용 1번 + 재사용 ${(S.data.assumptions.ego_reuse_uses ?? 2) - 1}번의 한 번 평균, 비용도 한 번 평균 ${r.cost_use_total}">재사용<b>${esc(r.reuse)}</b></span>` : ""}`;
 }
 const kwSpan = k => ST[k] ? `<span class="k k-${ST[k]}">${esc(k)}</span>` : esc(k);
-const giftText = t => esc(t).replace(/\[([^\]]+)\]/g, (m, k) => ST[k] ? `<span class="k k-${ST[k]}">${k}</span>` : `<b>${k}</b>`);
+const giftText = t => rt(t, h => h.replace(/\[([^\]]+)\]/g, (m, k) => ST[k] ? `<span class="k k-${ST[k]}">${k}</span>` : `<b>${k}</b>`));
 function renderGifts() {
   const G = S.gifts?.gifts || [], kw = $("g-kw").value, tier = $("g-tier").value, kind = $("g-kind").value, q = $("g-q").value.trim().toLowerCase();
   const R = G.filter(g => (kind === "all" || g.current) && (!kw || g.keyword === kw) && (!tier || g.tier === tier)
     && (kind !== "recipe" || g.recipes.length || g.recipe_note) && (kind !== "mat" || g.used_in.length) && (kind !== "ded" || g.assoc.length || g.identities.length) && (kind !== "theme" || g.themes.length)
-    && (!q || (g.name + " " + g.levels.join(" ") + " " + g.assoc.join(" ")).toLowerCase().includes(q)))
+    && (!q || plain(g.name + " " + g.levels.join(" ") + " " + g.assoc.join(" ")).toLowerCase().includes(q)))
     .sort((a, b) => (b.tier === "EX" ? 6 : +b.tier) - (a.tier === "EX" ? 6 : +a.tier) || a.keyword.localeCompare(b.keyword, "ko") || a.id - b.id);
   $("count").textContent = `${R.length}개 표시 / 전체 ${G.length}개`;
   $("gifts").innerHTML = (S.gifts ? "" : `<p class="note">기프트 데이터를 불러오지 못했습니다.</p>`) + R.map(g => {
@@ -518,7 +556,7 @@ function render() {
     const TK = { keyword: "키워드", hybrid: "복합 키워드", assoc: "소속", mixed: "혼합 (소속 조합)" };
     const mir = S.deckSort === "mirror", GN = Object.fromEntries((S.gifts?.gifts || []).map(g => [g.id, g.name]));
     const EGN = Object.fromEntries(S.data.egos.map(e => [e.id, e])), EC = S.data.deck_cfg?.ego || {};
-    const egoCell = ([g, id, v, a, kw, lk]) => `<td title="${esc(EGN[id]?.name || id)}: 값 ${v.toFixed(2)}, 자원 여유 ${pct(a)}, 덱 키워드 ${pct(kw)}${lk ? ", 출전 인격과 이어짐" : ""}">${esc(EGN[id]?.name || id)}${lk ? ` <span class="core">●</span>` : ""}${kw >= 0.4 ? ` <span class="egk">◆</span>` : ""}${a < 0.35 ? ` <span class="ega">△</span>` : ""}</td>`;
+    const egoCell = ([g, id, v, a, kw, lk]) => `<td title="${attr(EGN[id]?.name || id)}: 값 ${v.toFixed(2)}, 자원 여유 ${pct(a)}, 덱 키워드 ${pct(kw)}${lk ? ", 출전 인격과 이어짐" : ""}">${esc(EGN[id]?.name || id)}${lk ? ` <span class="core">●</span>` : ""}${kw >= 0.4 ? ` <span class="egk">◆</span>` : ""}${a < 0.35 ? ` <span class="ega">△</span>` : ""}</td>`;
     const egoBox = d => !d.ego?.loadout?.length ? "" : `<div><div class="lbl">E.G.O 편성 ${sgn2(mir ? (d.ego_score_m ?? d.ego_score) : d.ego_score)} · 덱 키워드 ${Object.keys(d.ego.keys).length ? Object.entries(d.ego.keys).map(([k, w]) => `${kwSpan(k)} ${pct(w)}`).join(", ") : "없음"} · 한 턴 죄악 자원 ${Object.entries(d.ego.supply).map(([k, v]) => `${esc(k)} ${v.toFixed(1)}`).join(", ")}${d.ego.wild ? ` (+ 자원 얻는 효과 ${d.ego.wild.toFixed(1)})` : ""}</div>
       <div class="btabw"><table class="btab egot"><thead><tr><th>수감자</th>${["ZAYIN", "TETH", "HE", "WAW"].map(g => `<th>${g}</th>`).join("")}</tr></thead><tbody>${d.ego.loadout.map(([sn, i, ps]) => `<tr><td>${esc(sn)}</td>${["ZAYIN", "TETH", "HE", "WAW"].map(g => { const x = ps.find(p => p[0] === g); return x ? egoCell(x) : "<td>-</td>"; }).join("")}</tr>`).join("")}</tbody></table></div>
       <p class="note"><span class="core">●</span> 출전 인격과 이어짐(인격 설명문이 그 E.G.O를 말하거나 E.G.O 패시브가 그 인격·키워드 인격을 말함) · <span class="egk">◆</span> 덱 키워드를 씀 · <span class="ega">△</span> 이 편성의 죄악 자원으로는 한 전투에 한 번 쓰기 어려움(여유 35% 미만).</p></div>`;
@@ -558,10 +596,10 @@ function render() {
     let R = rows().filter(r => (!fs || r.sinner.split("·").includes(fs)) && (!fg || gradeOf(r) === fg)
       && (!fk || !isId || r.keywords.split("/").includes(fk))
       && (!fsin || (isId ? r["sin_"+fsin] > 0 : r.sin === fsin || r.cost.includes(fsin)))
-      && (!q || [r.title, r.name, r.sinner, r.keywords, r.associations, r.title_en, r.name_en].join(" ").toLowerCase().includes(q)));
+      && (!q || plain([r.title, r.name, r.sinner, r.keywords, r.associations, r.title_en, r.name_en].join(" ")).toLowerCase().includes(q)));
     [...R].sort((a,b) => b.score - a.score).forEach((r,i) => r.rank = i+1);
     const key = S.sort === "res" ? "resist_score" : S.sort === "sins" ? "id" : S.sort;
-    R.sort((a,b) => { const x = a[key], y = b[key]; return (typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""), "ko")) * S.dir; });
+    R.sort((a,b) => { const x = a[key], y = b[key]; return (typeof x === "number" && typeof y === "number" ? x - y : plain(x).localeCompare(plain(y), "ko")) * S.dir; });
     $("count").textContent = `${R.length}개 표시 / 전체 ${rows().length}개`;
     $("l-sort").hidden = S.view !== "list" || !narrow.matches;
     if (S.view === "tier") {
