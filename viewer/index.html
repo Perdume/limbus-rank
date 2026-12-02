@@ -4,7 +4,7 @@
 <style>
 /* VOICE 작업 도구: 조밀하고 정돈된 분석 화면, 폰 우선
    IDEA 색은 게임의 말(일곱 죄악 속성, 상태이상 키워드)에만 쓴다. 화면 자체는 먹(ink)과 종이(paper). 선택 상태와 티어도 먹의 진하기로 구분
-   PICTURE 죄악 띠: 지금 보이는 인격들의 스킬 죄악 비율, 누르면 그 죄악으로 거름. 인격마다 같은 띠(--sig)를 목록 왼쪽과 표 첫 칸에 단다 (칩 아래 띠는 사용자 요청으로 뺌)
+   PICTURE 순위 목록 자체(폰은 한 장의 종이에 줄로 나눈 목록, 넓은 화면은 표). 죄악 띠는 사용자 요청으로 모두 뺐고 죄악 색은 배지에만
    COLOUR 종이 #eceef2, 먹 #1d1e29, 연먹 #5b5e6f, 일곱 죄악 색. 밤에는 #161821 바탕에 같은 구성
    TYPE 이름과 제목 Noto Serif KR(명조, 수감자들이 고전 문학 인물이라는 데서) + 본문과 수치 IBM Plex Sans KR
    LAYOUT 제목, 대상 탭, 죄악 띠, 조건 패널, 목록(넓은 화면은 표) 한 줄기. 폰은 같은 순서로 쌓고 목록은 한 장의 종이에 줄로 나눔 */
@@ -41,21 +41,6 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
   font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--graphite); }
 .nav button:hover { color: var(--ink); }
 .nav button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--ink); }
-
-/* 죄악 띠: 보이는 인격들의 스킬 죄악 비율. 칸이나 아래 이름을 누르면 그 죄악으로 거름 */
-.spectrum { margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px; }
-.band { display: flex; gap: 2px; height: 22px; border-radius: 4px; overflow: hidden; background: var(--rule); }
-.band i { flex: 0 1 0; min-width: 0; background: var(--c); cursor: pointer; transition: flex-grow .6s cubic-bezier(.2,.75,.2,1), opacity .2s; }
-.band[data-on] i:not(.on) { opacity: .22; }
-.sinkey { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-.sinbtn { appearance: none; font: inherit; color: var(--ink); background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 0; padding: 5px 2px 6px; min-width: 0; }
-.sinbtn .sn { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 13px; white-space: nowrap; }
-.sinbtn .sn::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--c); flex: none; }
-.sinbtn .pc { font-size: 12px; color: var(--graphite); }
-.sinbtn:hover { background: var(--sheet); }
-.sinbtn[aria-pressed=true] { background: var(--sheet); border-color: var(--ink); }
-.spectrum figcaption { font-size: 12.5px; color: var(--graphite); max-width: 75ch; }
 
 /* 조건 패널 */
 .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -105,7 +90,7 @@ details.adv[open] > summary { margin-bottom: 4px; }
 .tb { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 4px; box-sizing: border-box;
   font-family: var(--display); font-size: 13px; font-weight: 700; background: var(--tb); color: var(--tf); box-shadow: inset 0 0 0 1px var(--tbd, transparent); }
 
-/* 넓은 화면: 표. 첫 칸 왼쪽 띠가 그 인격의 스킬 죄악 구성 */
+/* 넓은 화면: 표 */
 .tablebox { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
 table { border-collapse: collapse; width: 100%; }
 th, td { padding: 7px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
@@ -114,7 +99,6 @@ th[aria-sort] { color: var(--ink); }
 td.n, th.n { text-align: right; font-size: 13px; }
 tbody tr.main { cursor: pointer; }
 tbody tr.main:hover { background: var(--wash); }
-tr.main > td:first-child { background-image: var(--sig); background-size: 5px 100%; background-repeat: no-repeat; padding-left: 16px; }
 td.name { white-space: normal; min-width: 180px; font-family: var(--display); font-weight: 600; font-size: 15px; }
 .score { display: inline-block; min-width: 46px; font-weight: 600; }
 .barcell { position: relative; }
@@ -122,12 +106,11 @@ td.name { white-space: normal; min-width: 180px; font-family: var(--display); fo
 tr.detail td { white-space: normal; background: var(--wash); padding: 0; }
 .dwrap { position: sticky; left: 0; width: var(--boxw, 100%); max-width: 100%; box-sizing: border-box; padding: 14px 16px 20px; }
 
-/* 폰: 한 장의 종이에 줄로 나눈 목록. 왼쪽 띠가 스킬 죄악 구성 */
+/* 폰: 한 장의 종이에 줄로 나눈 목록 */
 .list { display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
 .item { min-width: 0; border-bottom: 1px solid var(--rule); }
 .item:last-child { border-bottom: 0; }
-.item > button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr auto; gap: 3px 12px; align-items: center; width: 100%; padding: 12px 14px 12px 20px; cursor: pointer;
-  background-image: var(--sig, none); background-size: 6px 100%; background-repeat: no-repeat; }
+.item > button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr auto; gap: 3px 12px; align-items: center; width: 100%; padding: 12px 14px; cursor: pointer; }
 .item > button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .item > button[aria-expanded=true] { background-color: var(--wash); }
 .item .rk { font-size: 13px; color: var(--graphite); display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 28px; }
@@ -136,7 +119,7 @@ tr.detail td { white-space: normal; background: var(--wash); padding: 0; }
 .item .sc { font-family: var(--display); font-weight: 600; font-size: 20px; text-align: right; }
 .item .ms { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--graphite); padding-top: 6px; }
 .item .ms b { font-weight: 600; color: var(--ink); margin-left: 4px; }
-.item .dwrap { position: static; width: auto; padding: 4px 14px 18px 20px; background: var(--wash); }
+.item .dwrap { position: static; width: auto; padding: 4px 14px 18px; background: var(--wash); }
 
 /* 티어표 */
 .tiers { display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
@@ -221,14 +204,14 @@ table.egot td:first-child { white-space: nowrap; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rt-c { color: color-mix(in srgb, var(--rc) 60%, #fff); } }
 :root[data-theme="dark"] .rt-c { color: color-mix(in srgb, var(--rc) 60%, #fff); }
 
-/* 상세: 스킬 카드 왼쪽 굵은 선이 그 스킬의 죄악, 패시브는 발동 조건의 죄악 */
+/* 상세 */
 .detailbox { background: var(--sheet); border: 1px solid var(--ink); border-radius: 10px; padding: 16px 18px 20px; scroll-margin-top: 12px; }
 .detailbox h2 { margin: 0 0 6px; font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.3; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
 .detailbox h2 small { flex-basis: 100%; font-family: var(--sans); font-weight: 400; font-size: 13px; color: var(--graphite); }
 .sec { margin: 20px 0 10px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 600; }
 .sec small { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; color: var(--graphite); }
 .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start; }
-.card { background: var(--sheet); border: 1px solid var(--rule); border-left: 4px solid var(--c, var(--graphite)); border-radius: 4px 8px 8px 4px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .item .card, tr.detail .card { background: var(--sheet); }
 .card header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .card h4 { margin: 0 4px 0 0; font-family: var(--display); font-size: 16px; font-weight: 600; line-height: 1.3; }
@@ -273,14 +256,11 @@ details.flow h4 { margin: 12px 0 4px; font-size: 0.95em; }
   body { padding-block: 18px 36px; }
   .nav { gap: 0 18px; }
   .nav button { font-size: 17px; }
-  .band { height: 18px; }
-  .sinbtn .sn { gap: 3px; font-size: 12.5px; }
-  .sinbtn .sn::before { width: 6px; height: 6px; }
   .count { margin-left: 0; flex-basis: 100%; }
   .card { padding: 10px 12px; }
   .cr { grid-template-columns: 78px 1fr 30px; } .cr .cw { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .band i, .dfold > summary::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dfold > summary::before { transition: none; } }
 </style>
 <div class="wrap">
   <header class="masthead">
@@ -294,11 +274,6 @@ details.flow h4 { margin: 12px 0 4px; font-size: 0.95em; }
     <button id="tab-gift" aria-pressed="false">기프트</button>
     <button id="tab-craft" aria-pressed="false">도상구축</button>
   </nav>
-  <figure class="spectrum" id="spectrum" hidden>
-    <div class="band" id="band" aria-hidden="true"></div>
-    <div class="sinkey" id="sinkey" role="group" aria-label="죄악 속성으로 거르기"></div>
-    <figcaption id="bandcap"></figcaption>
-  </figure>
   <div class="panel">
     <div class="row">
       <div class="seg" role="group" aria-label="보기" id="viewsw">
@@ -359,15 +334,6 @@ details.flow h4 { margin: 12px 0 4px; font-size: 0.95em; }
 </div>
 <script>
 const SINS = ["분노","색욕","나태","탐식","우울","오만","질투"];
-const SINV = {"분노":"wrath","색욕":"lust","나태":"sloth","탐식":"glut","우울":"gloom","오만":"pride","질투":"envy"};
-// 인격의 스킬 죄악 구성(스킬 장수 비율)을 색 띠로. E.G.O는 각성 속성 한 색
-function sigOf(r, dir) {
-  const parts = r.title ? SINS.map(s => [s, r["sin_" + s] || 0]).filter(x => x[1] > 0) : SINV[r.sin] ? [[r.sin, 1]] : [];
-  const tot = parts.reduce((a, x) => a + x[1], 0);
-  if (!tot) return "none";
-  let acc = 0;
-  return `linear-gradient(${dir},` + parts.map(([s, n]) => { const a = acc / tot * 100; acc += n; return `var(--${SINV[s]}) ${a.toFixed(1)}% ${(acc / tot * 100).toFixed(1)}%`; }).join(",") + ")";
-}
 const LABEL = {
   c_damage:"① 피해", c_clash:"② 합", c_keyword:"③ 키워드 기여", c_cohesion:"④ 덱 결속", c_support:"⑤ 패시브·지원", c_versatile:"⑥ 범용성", c_ease:"⑦ 쉬운 운용",
   rot_dmg_sp45:"회전 평균 피해 (정신력 45)", rot_dmg_sp0:"회전 평균 피해 (정신력 0)", rot_dmg_total_sp45:"회전 평균 광역 피해",
@@ -518,14 +484,14 @@ function detailHtml(r) {
     const cp = s.coins.length ? (s.coins.every(c => c === s.coins[0]) ? `${s.coins[0] >= 0 ? "+" : ""}${s.coins[0]} ×${s.coins.length}` : s.coins.map(c => (c >= 0 ? "+" : "") + c).join(" ")) : "";
     const atk = s.def === "공격" || s.def === "반격";
     const coinsHtml = s.cd.map((c, i) => c.length ? `<div class="coin"><span class="cn">${i+1}</span><ul>${lines(c.join("\n"))}</ul></div>` : "").join("");
-    return `<article class="card" style="--c:var(--${SINV[s.sin] || "graphite"})">
+    return `<article class="card">
       <header><span class="slot">${esc(s.slot)}</span><h4>${esc(s.name || "이름 없음")}</h4>
         ${s.sin && s.sin !== "없음" ? `<span class="sin s-${attr(s.sin)}">${esc(s.sin)}</span>` : ""}<span class="kind">${esc(s.type !== "없음" ? s.type : s.def)}</span></header>
       <div class="pw"><span class="base">${s.base}</span><span class="cp">${esc(cp)}</span><span class="pips">${pips}</span></div>
       <dl class="stats">${stat("최대 위력", s.max, s.maxc)}${stat("합 승률", pct(s.cw), pct(s.cwc))}${atk ? stat("기대 피해", s.dmg, s.dmgc) : ""}${s.ru ? stat("코인 재사용", rtimes(s.ru[0]), rtimes(s.ru[1])) : ""}${stat("가중치", s.w > 1 ? s.w : null)}${stat("정신력", s.sp || null)}${stat("공격 레벨", s.off ? (s.off > 0 ? "+" : "") + s.off : null)}</dl>
       ${s.desc ? `<ul class="fx">${lines(s.desc)}</ul>` : ""}${coinsHtml ? `<div class="coins">${coinsHtml}</div>` : ""}</article>`;
   }).join("");
-  const ps = d.passives.map(p => `<article class="card" style="--c:var(--${SINV[(p.cond || "").split("x")[0]] || "graphite"})">
+  const ps = d.passives.map(p => `<article class="card">
       <header><span class="slot">${esc(p.kind)}</span><h4>${esc(p.name)}</h4>${condChips(p.cond)}</header>
       <ul class="fx">${lines(p.desc)}</ul></article>`).join("");
   const info = r.title ? `<p class="note">소속 ${esc(r.associations.replaceAll("/", ", "))} · 시즌 ${r.walpurgis ? "발푸르기스의 밤" : r.season} · 흐트러짐 구간 ${esc(r.stagger || "없음")}% · 방어 레벨 ${r.def_level}</p>` : "";
@@ -640,7 +606,6 @@ function render() {
   const isDeck = S.tab === "deck", isId = S.tab !== "ego", isCraft = S.tab === "craft", isGift = S.tab === "gift" || isCraft;
   for (const id of ["l-preset","flt","adv","viewsw","count"]) { const el = $(id); (el.closest("label") || el).hidden = isDeck || (isGift && id !== "count"); }
   $("craftsw").hidden = !isCraft; $("craft").hidden = !isCraft;
-  $("spectrum").hidden = isDeck || isGift;
   if (isCraft) {
     $("decksw").hidden = $("decksort").hidden = $("giftflt").hidden = true;
     for (const k of ["tablebox","list","tiers","decks","gifts"]) $(k).hidden = true;
@@ -717,7 +682,6 @@ function render() {
     const key = S.sort === "res" ? "resist_score" : S.sort === "sins" ? "id" : S.sort;
     R.sort((a,b) => { const x = a[key], y = b[key]; return (typeof x === "number" && typeof y === "number" ? x - y : plain(x).localeCompare(plain(y), "ko")) * S.dir; });
     $("count").textContent = `${R.length}개 표시 / 전체 ${rows().length}개`;
-    spectrum(R, isId);
     $("l-sort").hidden = S.view !== "list" || !narrow.matches;
     if (S.view === "tier") {
       show.tiers = true;
@@ -726,7 +690,7 @@ function render() {
       detailBox(R.find(r => r.id === S.open));
     } else if (narrow.matches) {
       show.list = true; detailBox(null);
-      $("list").innerHTML = R.map(r => `<div class="item" style="--sig:${sigOf(r, "to bottom")}"><button data-id="${r.id}" aria-expanded="${S.open === r.id}">
+      $("list").innerHTML = R.map(r => `<div class="item"><button data-id="${r.id}" aria-expanded="${S.open === r.id}">
         <span class="rk">${r.rank}<span class="tb t-${r.tier}">${r.tier}</span></span>
         <span><span class="nm">${esc(nameOf(r))}</span><br><span class="sb">${esc(r.sinner)} · ${esc(gradeOf(r))}${isId && r.keywords ? " · " + esc(r.keywords.replaceAll("/", " · ")) : ""}</span></span>
         <span class="sc">${r.score.toFixed(2)}</span><span class="ms">${miniStats(r)}</span></button>
@@ -735,7 +699,7 @@ function render() {
       show.tablebox = true; detailBox(null);
       const cols = COLS[isId ? "id" : "ego"], max = Math.max(...R.map(r => r.score), 0.01), min = Math.min(...R.map(r => r.score), 0);
       $("thead").innerHTML = "<tr>" + cols.map(([k,l,kind]) => `<th tabindex="0" data-k="${k}" class="${["n","pct","bar"].includes(kind) ? "n" : ""}" ${S.sort === k ? `aria-sort="${S.dir < 0 ? "descending" : "ascending"}"` : ""}>${esc(l)}${S.sort === k ? (S.dir < 0 ? " ▼" : " ▲") : ""}</th>`).join("") + "</tr>";
-      $("tbody").innerHTML = R.map(r => `<tr class="main" tabindex="0" data-id="${r.id}" style="--sig:${sigOf(r, "to bottom")}">` + cols.map(([k,l,kind]) =>
+      $("tbody").innerHTML = R.map(r => `<tr class="main" tabindex="0" data-id="${r.id}">` + cols.map(([k,l,kind]) =>
         kind === "bar" ? `<td class="n barcell">${fmt(r,k,kind)}<i style="width:${Math.max(2, (r.score-min)/(max-min||1)*100)}%"></i></td>`
         : `<td class="${kind === "name" ? "name" : ["n","pct"].includes(kind) ? "n" : ""}">${fmt(r,k,kind)}</td>`).join("") + "</tr>"
         + (S.open === r.id ? `<tr class="detail"><td colspan="${cols.length}"><div class="dwrap">${detailHtml(r)}</div></td></tr>` : "")).join("");
@@ -744,30 +708,6 @@ function render() {
   for (const k in show) $(k).hidden = !show[k];
   fit();
 }
-function spectrum(R, isId) {
-  const band = $("band"), key = $("sinkey"), on = $("f-sin").value, first = !band.children.length;
-  if (first) {
-    band.innerHTML = SINS.map(s => `<i data-sin="${s}" style="--c:var(--${SINV[s]})"></i>`).join("");
-    key.innerHTML = SINS.map(s => `<button class="sinbtn" data-sin="${s}" style="--c:var(--${SINV[s]})" aria-pressed="false"><span class="sn">${s}</span><span class="pc"></span></button>`).join("");
-  }
-  const cnt = SINS.map(s => R.reduce((a, r) => a + (isId ? (r["sin_" + s] || 0) : r.sin === s ? 1 : 0), 0)), tot = cnt.reduce((a, b) => a + b, 0);
-  const grow = () => SINS.forEach((s, i) => { band.children[i].style.flexGrow = cnt[i]; band.children[i].classList.toggle("on", s === on); });
-  if (first) requestAnimationFrame(() => requestAnimationFrame(grow)); else grow();
-  band.toggleAttribute("data-on", !!on);
-  [...key.children].forEach((b, i) => {
-    b.setAttribute("aria-pressed", SINS[i] === on);
-    b.querySelector(".pc").textContent = tot ? Math.round(cnt[i] / tot * 100) + "%" : "-";
-    b.title = `${SINS[i]} ${isId ? "스킬 " + cnt[i] + "장" : "E.G.O " + cnt[i] + "개"}`;
-  });
-  const what = isId ? "인격" : "E.G.O", unit = isId ? "스킬 죄악 속성" : "각성 스킬 속성";
-  $("bandcap").textContent = on
-    ? `${on} ${isId ? "스킬이 있는 인격" : "속성이거나 " + on + " 자원을 쓰는 E.G.O"} ${R.length}개의 ${unit} 비율입니다. ${on}을 다시 누르면 전체로 돌아갑니다.`
-    : `지금 보이는 ${what} ${R.length}개의 ${unit} 비율입니다${isId ? " (스킬 장수 기준)" : ""}. 누르면 그 속성으로 거릅니다.`;
-}
-for (const id of ["band", "sinkey"]) $(id).addEventListener("click", e => {
-  const b = e.target.closest("[data-sin]"); if (!b) return;
-  $("f-sin").value = $("f-sin").value === b.dataset.sin ? "" : b.dataset.sin; S.open = null; render();
-});
 document.addEventListener("input", e => {
   if (e.target.dataset.k) { S.weights[e.target.dataset.k] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; render(); }
   else if (e.target.id === "preset") { setPreset(e.target.value); render(); }
