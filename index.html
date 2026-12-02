@@ -143,9 +143,6 @@ table.egot td:first-child { white-space: nowrap; }
 .core { color: var(--accent); font-size: 10px; vertical-align: 1px; }
 .dnote { grid-column: 1 / -1; margin: 0; }
 .guide li { margin: 2px 0; }
-details.flow { margin: 10px 0; }
-details.flow summary { cursor: pointer; font-weight: 600; }
-details.flow h4 { margin: 10px 0 4px; font-size: 0.95em; }
 .legend { display: flex; flex-direction: column; gap: 3px; }
 .fill { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 2px; }
 .cv2 { font-family: var(--mono); font-size: 11px; color: var(--muted); }
@@ -282,10 +279,9 @@ const EXTRA = { id: ["rot_min_power","rot_exp_power_sp45","rot_dmg_total_sp45","
 const COLS = {
   id: [["rank","순위","n"],["sinner","수감자"],["title","인격","name"],["rarity","등급"],["keywords","키워드","kw"],["score","점수","bar"],
        ["rot_dmg_full","회전 피해","n"],["rot_dmg_sp45","기본 피해","n"],["rot_status_dmg","상태이상 피해","n"],["counter_dmg","반격 피해","n"],["burst_dmg_cond","최고 피해","n"],
-       ["rot_clash_win_cond","합 승률","pct"],["rot_clash_win_sp45","기본 합 승률","pct"],["rot_clash_win_sp0","합 승률(정신력 0)","pct"],
        ["rot_max_power_cond","최대 위력","n"],["hp","체력","n"],["speed_avg","속도","n"],["res","내성 참/관/타"],["status_total","상태 부여","n"],["gap_n","미반영 효과","n"],["sins","스킬 속성","sins"]],
   ego: [["rank","순위","n"],["sinner","수감자"],["name","E.G.O","name"],["grade","등급"],["sin","속성","sin"],["cost","코스트","cost"],["score","점수","bar"],
-       ["awk_dmg_total_cond","총 피해","n"],["awk_dmg_total_sp45","기본 총 피해","n"],["awk_atk_weight","가중치","n"],["awk_clash_win_cond","합 승률","pct"],["awk_max_power_cond","최대 위력","n"],
+       ["awk_dmg_total_cond","총 피해","n"],["awk_dmg_total_sp45","기본 총 피해","n"],["awk_atk_weight","가중치","n"],["awk_max_power_cond","최대 위력","n"],
        ["awk_sp_cost","정신력 소모","n"],["cost_efficiency","자원당 피해","n"],["status_total","상태 부여","n"]]
 };
 const CRIT = [["damage","피해","회전 피해(60%)와 최고 피해(25%, 극단값은 로그로 누름), 조건 없는 기본 피해. 전투 패시브의 자기 강화, 자동 추가 공격, 광역, 치명타 기대값 포함"],["clash","합","합 승률(조건 충족, 정신력 45와 0, 파괴 불가 코인은 져도 남는 것으로 보정), 최대 위력, 전투 패시브의 위력 증가"],
@@ -420,7 +416,7 @@ function detailHtml(r) {
       <header><span class="slot">${esc(s.slot)}</span><h4>${esc(s.name || "이름 없음")}</h4>
         ${s.sin && s.sin !== "없음" ? `<span class="sin s-${attr(s.sin)}">${esc(s.sin)}</span>` : ""}<span class="kind">${esc(s.type !== "없음" ? s.type : s.def)}</span></header>
       <div class="pw"><span class="base">${s.base}</span><span class="cp">${esc(cp)}</span><span class="pips">${pips}</span></div>
-      <dl class="stats">${stat("최대 위력", s.max, s.maxc)}${stat("합 승률", pct(s.cw), pct(s.cwc))}${atk ? stat("기대 피해", s.dmg, s.dmgc) : ""}${s.ru ? stat("코인 재사용", rtimes(s.ru[0]), rtimes(s.ru[1])) : ""}${stat("가중치", s.w > 1 ? s.w : null)}${stat("정신력", s.sp || null)}${stat("공격 레벨", s.off ? (s.off > 0 ? "+" : "") + s.off : null)}</dl>
+      <dl class="stats">${stat("최대 위력", s.max, s.maxc)}${atk ? stat("기대 피해", s.dmg, s.dmgc) : ""}${s.ru ? stat("코인 재사용", rtimes(s.ru[0]), rtimes(s.ru[1])) : ""}${stat("가중치", s.w > 1 ? s.w : null)}${stat("정신력", s.sp || null)}${stat("공격 레벨", s.off ? (s.off > 0 ? "+" : "") + s.off : null)}</dl>
       ${s.desc ? `<ul class="fx">${lines(s.desc)}</ul>` : ""}${coinsHtml ? `<div class="coins">${coinsHtml}</div>` : ""}</article>`;
   }).join("");
   const ps = d.passives.map(p => `<article class="card">
@@ -436,8 +432,8 @@ function detailHtml(r) {
   const sgn = x => (x > 0 ? "+" : "") + x.toFixed(1);
   const adjParts = [["adj_dmg","피해"],["adj_clash","합"],["adj_kw","키워드"],["adj_sup","지원"],["adj_surv","생존"]].filter(([k]) => r[k]).map(([k, n]) => `<span>${n} ${sgn(r[k])}</span>`).join("");
   const adj = r.adj_reviewed ? `<h3 class="sec">직접 읽은 보정 <small>스킬·패시브 원문을 읽고 자동 계산이 못 잡은 효과를 기준별로 더함 · 0.1 소폭, 0.3 뚜렷함, 0.5 큼 · 생존은 종합 판단에 0.2배로 들어감</small></h3>${adjParts ? `<div class="glist">${adjParts}</div>` : ""}<p class="note">${esc(r.adj_note || "")}${r.adj_dmg_reuse_cut ? ` (코인 재사용은 이제 피해 계산에 들어가므로, 같은 몫을 두 번 세지 않게 피해 보정에서 ${r.adj_dmg_reuse_cut.toFixed(2)}를 뺐습니다)` : ""}</p>` : "";
-  const G = S.guides, gl = G?.guides?.[r.id], sm = G?.sim?.[r.id], fl = G?.flow?.[r.id];
-  const guideHtml = gl?.length ? `<h3 class="sec">운용법 <small>전투 흐름 시트와 직접 읽은 기록에서 자동으로 정리 · 틀린 줄이 있으면 알려 주세요</small></h3><ul class="fx guide">${gl.map(l => `<li>${giftText(l)}</li>`).join("")}</ul>` : "";
+  const gl = S.guides?.guides?.[r.id];
+  const guideHtml = gl?.length ? `<h3 class="sec">운용법 <small>스킬·패시브 원문과 직접 읽은 기록에서 자동으로 정리 · 틀린 줄이 있으면 알려 주세요</small></h3><ul class="fx guide">${gl.map(l => `<li>${giftText(l)}</li>`).join("")}</ul>` : "";
   const IDS = S.idById ||= Object.fromEntries(S.data.identities.map(x => [x.id, x]));
   const pr = r.passive_rate;
   const prHtml = pr ? `<p class="note">전투 패시브 조건 ${condChips(pr.cond)} 혼자 켜지는 비율 ${pct(pr.solo)} · ${pr.deck != null ? `이 인격이 들어간 덱 평균 ${pct(pr.deck)}` : "추천 편성에 든 덱 없음"} <small>(인격 점수는 늘 켜진다고 보고, 덱 점수에서 못 켜는 만큼 뺌)</small></p>` : "";
@@ -446,10 +442,7 @@ function detailHtml(r) {
   const depHtml = r.dep_score ? `<p class="note">소속 의존 ${sgn3(-r.dep_score)}${r.dep_sup ? ` (그중 ${esc(r.dep_fam)} 아군 지원 ${sgn3(-r.dep_sup)})` : ""}: 설명문 ${r.dep_lines}줄이 ${esc(r.dep_fam)} 팀원을 요구함. 인격 점수는 다 켜진다고 보고, 덱에서 ${esc(r.dep_fam)} 팀원이 3자리보다 적으면 모자란 만큼 출전 점수에서 뺌(팀원 0명이면 전부)</p>` : "";
   const sbHtml = depHtml + (st ? `<p class="note">대기로 쓸 때: ${st.decks ? `추천 편성 ${st.decks}개 덱에서 대기(1번 ${st.first}개), 대기 점수 평균 ${st.key?.toFixed(2)}, 서포트 패시브 ${st.sup != null ? sgn3(st.sup) : "-"}${st.rate != null ? ` (발동률 ${pct(st.rate)})` : ""}` : "추천 편성에서 대기로 뽑힌 덱 없음"}${st.ev_lines?.length ? ` · 등장·퇴각 효과 ${st.ev_lines.map(([k, v, l]) => `${EVK[k] || k} 1회 피해 몫 ${(v*100).toFixed(1)}%`).join(", ")}` : ""} <small>(서포트·등장 효과는 덱 점수 단위, 받는 사람 수와 발동률은 덱마다 다름)</small></p>` : "");
   const ptHtml = r.partners?.length ? `<h3 class="sec">잘 맞는 인격 <small>게임 시너지 표, 설명문 지목, 전용 효과 공유, 키워드 주고받기를 더한 순 · 누르면 그 인격으로 이동</small></h3><ul class="fx partners">${r.partners.filter(([j]) => IDS[j]).map(([j, v, why]) => `<li>${chip(IDS[j])} <span class="pw2">${v.toFixed(1)}</span> ${esc(why)}</li>`).join("")}</ul>${prHtml}` : prHtml;
-  const simHtml = sm ? `<h3 class="sec">전투 시뮬레이션 <small>표준 보스와 8턴 x 200회 · 피해·키워드·합 점수에 ${Math.round((r.sim_w || 0) * 100)}% 비중으로 반영 (해석 못 한 조건이 많거나 팀 공용 자원 인격은 비중을 낮춤)</small></h3><dl class="stats simst">${stat("턴당 피해", sm.total)}${stat("직접 피해", sm.dmg)}${stat("키워드 피해", sm.kw)}${stat("합 승률", pct(sm.clash))}${stat("강한 적 합", pct(sm.clash_strong))}${stat("시뮬 순위", `${sm.rank}/${sm.n}`)}${stat("조건 해석", pct(1 - sm.unparsed))}${sm.panic > 0.005 ? stat("패닉 턴", pct(sm.panic)) : ""}</dl>${sm.pair ? `<p class="note">짝 인격 ${esc(sm.pair)}와 한 행으로 합쳐 두 인격의 평균을 냈습니다.</p>` : ""}` : "";
-  const mdLine = l => l.startsWith("### ") ? `</ul><h4>${esc(l.slice(4))}</h4><ul class="fx">` : l.startsWith("- ") || l.startsWith("  - ") ? `<li>${rt(l.replace(/^\s*- /, ""), h => h.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"))}</li>` : "";
-  const flowHtml = fl ? `<details class="flow"><summary>전투 흐름대로 보기 (턴 시작부터 턴 종료까지, 고유 자원 장부)</summary><ul class="fx">${fl.split("\n").map(mdLine).join("")}</ul></details>` : "";
-  return info + guideHtml + ptHtml + sbHtml + crit + adj + simHtml + gap + flowHtml + `<h3 class="sec">스킬 <small>강조 숫자는 조건을 모두 채웠을 때</small></h3><div class="dgrid">${sk}</div>` + (ps ? `<h3 class="sec">패시브</h3><div class="dgrid">${ps}</div>` : "");
+  return info + guideHtml + ptHtml + sbHtml + crit + adj + gap + `<h3 class="sec">스킬 <small>강조 숫자는 조건을 모두 채웠을 때</small></h3><div class="dgrid">${sk}</div>` + (ps ? `<h3 class="sec">패시브</h3><div class="dgrid">${ps}</div>` : "");
 }
 function chip(r, extra) {
   return `<button class="tchip" data-id="${r.id}" aria-pressed="${S.open === r.id}"><small>${esc(r.sinner)}</small>${esc(nameOf(r))}${extra || ""}</button>`;
@@ -464,10 +457,9 @@ function detailBox(r) {
   el.innerHTML = `<h2><span class="tb t-${r.tier}">${r.tier}</span><span>${esc(nameOf(r))}</span><small>${esc(r.sinner)} · ${esc(gradeOf(r))}${r.keywords ? " · " + esc(r.keywords.replaceAll("/", " · ")) : ""}</small></h2>` + detailHtml(r);
 }
 function miniStats(r) {
-  const p = x => x == null ? "" : (x*100).toFixed(0) + "%";
   return r.title
-    ? `<span>피해<b>${r.rot_dmg_full.toFixed(1)}</b></span><span>최고<b>${r.burst_dmg_cond.toFixed(0)}</b></span><span>합<b>${p(r.rot_clash_win_cond)}</b></span><span>체력<b>${r.hp}</b></span><span>속도<b>${r.speed_min}~${r.speed_max}</b></span>`
-    : `<span>총 피해<b>${(r.awk_dmg_total_cond ?? 0).toFixed(0)}</b></span><span>합<b>${p(r.awk_clash_win_cond)}</b></span><span>정신력<b>${r.awk_sp_cost ?? ""}</b></span><span>${fmt(r, "cost", "cost")}</span>${r.reuse ? `<span title="처음 쓰면 각성 스킬, 다시 쓰면 재사용 스킬. 점수는 첫 사용 1번 + 재사용 ${(S.data.assumptions.ego_reuse_uses ?? 2) - 1}번의 한 번 평균, 비용도 한 번 평균 ${r.cost_use_total}">재사용<b>${esc(r.reuse)}</b></span>` : ""}`;
+    ? `<span>피해<b>${r.rot_dmg_full.toFixed(1)}</b></span><span>최고<b>${r.burst_dmg_cond.toFixed(0)}</b></span><span>체력<b>${r.hp}</b></span><span>속도<b>${r.speed_min}~${r.speed_max}</b></span>`
+    : `<span>총 피해<b>${(r.awk_dmg_total_cond ?? 0).toFixed(0)}</b></span><span>정신력<b>${r.awk_sp_cost ?? ""}</b></span><span>${fmt(r, "cost", "cost")}</span>${r.reuse ? `<span title="처음 쓰면 각성 스킬, 다시 쓰면 재사용 스킬. 점수는 첫 사용 1번 + 재사용 ${(S.data.assumptions.ego_reuse_uses ?? 2) - 1}번의 한 번 평균, 비용도 한 번 평균 ${r.cost_use_total}">재사용<b>${esc(r.reuse)}</b></span>` : ""}`;
 }
 const kwSpan = k => ST[k] ? `<span class="k k-${ST[k]}">${esc(k)}</span>` : esc(k);
 const giftText = t => rt(t, h => h.replace(/\[([^\]]+)\]/g, (m, k) => ST[k] ? `<span class="k k-${ST[k]}">${k}</span>` : `<b>${k}</b>`));
