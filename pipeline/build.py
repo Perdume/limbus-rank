@@ -126,8 +126,11 @@ def build_skill(raw, loc_kr, loc_en, upto, kw):
     d = resolve_levels(raw["skillData"], upto)
     if not d:
         return None
-    kr = loc_level(loc_kr.get(raw["id"]), upto)
-    en = loc_level(loc_en.get(raw["id"]), upto)
+    # 반격용 사본처럼 화면에 따로 안 나오는 스킬은 textID 로 다른 스킬의 이름·설명을 함께 쓴다
+    # (거미집 중지 아비 오티스 1111510 = 원한 스탬핑, 2026-12-02 사용자 지적 "스킬 2개 누락")
+    tid = raw.get("textID") if raw.get("textID") in loc_kr or raw.get("textID") in loc_en else None
+    kr = loc_level(loc_kr.get(tid or raw["id"]), upto)
+    en = loc_level(loc_en.get(tid or raw["id"]), upto)
     coins, buffs, all_kw = [], [], set()
     buffs += extract_buffs(d.get("abilityScriptList"), "skill")
     kr_coins = kr.get("coinlist") or []
@@ -151,6 +154,7 @@ def build_skill(raw, loc_kr, loc_en, upto, kw):
             all_kw.add(k)
     return {
         "id": raw["id"], "name_kr": kr.get("name", ""), "name_en": en.get("name", ""),
+        "text_id": tid, "hidden_ui": bool(raw.get("isHiddenForUI")),
         "skill_type": raw.get("skillType", ""), "tier": raw.get("skillTier"),
         "min_uptie": min_uptie(raw.get("requireIDList")),
         "sin": d.get("attributeType", "NONE"), "sin_kr": SIN_KR.get(d.get("attributeType", "NONE"), d.get("attributeType")),
@@ -317,6 +321,9 @@ def main():
             "resist": {r["type"]: r["value"] for r in e.get("attributeResistList", [])},
             "awakening": sk(e.get("awakeningSkillId"), "각성"),
             "corrosion": sk(e.get("corrosionSkillId"), "침식") if e.get("corrosionSkillId") else None,
+            # 재사용 E.G.O: 처음 쓴 뒤 다시 쓰면 다른 각성 스킬로 바뀐다 (additionalList; 홍루 오혈읍루 시→종, 그레고르 눈부시지 않은 영광 유수→광휘, 파우스트 구멍)
+            "awakening_next": [x for x in (sk(a.get("awakeningSkillId"), "각성 재사용") for lv in e.get("additionalList") or [] for a in lv.get("additionalList") or [])
+                               if x and x["id"] != e.get("awakeningSkillId")],
             "passives": [build_passive(x, static_passive, L["pa_kr"], L["pa_en"], kw) for x in e.get("awakeningPassiveList", [])],
         })
 

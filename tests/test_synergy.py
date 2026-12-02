@@ -297,3 +297,9 @@ def test_ego_link_same_sinner_name_mention_and_title_in_ego_passive():
     assert p.link_of.get(11, {}) == {}
     assert p.link_of[12] == {4: 1.0}          # E.G.O 패시브가 인격 이름을 지목
     assert p.link_of[13] == {5: 0.5}          # E.G.O 패시브의 [호흡 인격] = 그 키워드 인격
+
+
+def test_ego_link_ignores_bracket_suffix_of_ego_skill_name():
+    egos = [_ego(1, "A", "WAW", 0.0, {"탐식": 1}, names=["오혈읍루 [汚血泣淚]", "오혈읍루 - 시[始]", "오혈읍루 - 종[終]"])]
+    parts = {10: _part("A", {"탐식": 1}, title="홍원 군주", text="E.G.O 스킬 ‘오혈읍루 - 종’ 발동 시, 사망 효과가 발동하지 않음")}
+    assert _plan(egos, parts, {10: set()}).link_of[10] == {1: 1.0}

@@ -41,7 +41,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.009,
-"rank_holistic": 157,
+"rank_holistic": 156,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -93,7 +93,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.072,
-"rank_holistic": 111,
+"rank_holistic": 112,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -429,7 +429,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.018,
-"rank_holistic": 60,
+"rank_holistic": 61,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": false,
@@ -463,7 +463,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.039,
-"rank_holistic": 57,
+"rank_holistic": 58,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -527,7 +527,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.101,
-"rank_holistic": 29,
+"rank_holistic": 30,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -665,7 +665,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.124,
-"rank_holistic": 53,
+"rank_holistic": 55,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -709,7 +709,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.134,
-"rank_holistic": 36,
+"rank_holistic": 35,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -806,7 +806,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.025,
-"rank_holistic": 152,
+"rank_holistic": 153,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -910,7 +910,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.069,
-"rank_holistic": 98,
+"rank_holistic": 99,
 "sim_cover": {
 "사망·부활·불사 효과": {
 "used": false,
@@ -1100,7 +1100,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.21,
-"rank_holistic": 52,
+"rank_holistic": 53,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -1208,7 +1208,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.099,
-"rank_holistic": 32,
+"rank_holistic": 31,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -1287,7 +1287,7 @@
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_clash_strong": 0.988,
-"rank_holistic": 16,
+"rank_holistic": 15,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": true,
@@ -1531,7 +1531,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.017,
-"rank_holistic": 112,
+"rank_holistic": 111,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -1609,7 +1609,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.006,
-"rank_holistic": 133,
+"rank_holistic": 134,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -1707,7 +1707,7 @@
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_clash_strong": 0.028,
-"rank_holistic": 26,
+"rank_holistic": 27,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -1766,7 +1766,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.072,
-"rank_holistic": 61,
+"rank_holistic": 62,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -1815,7 +1815,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.136,
-"rank_holistic": 59,
+"rank_holistic": 60,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -1864,7 +1864,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.666,
-"rank_holistic": 19,
+"rank_holistic": 22,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -2137,7 +2137,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.02,
-"rank_holistic": 153,
+"rank_holistic": 154,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -2249,7 +2249,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.004,
-"rank_holistic": 137,
+"rank_holistic": 138,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -2440,7 +2440,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.051,
-"rank_holistic": 77,
+"rank_holistic": 70,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -2484,7 +2484,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.171,
-"rank_holistic": 45,
+"rank_holistic": 47,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -2568,7 +2568,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.207,
-"rank_holistic": 46,
+"rank_holistic": 48,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -2622,7 +2622,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.143,
-"rank_holistic": 55,
+"rank_holistic": 56,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -2775,7 +2775,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.797,
-"rank_holistic": 28,
+"rank_holistic": 24,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -2853,7 +2853,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.009,
-"rank_holistic": 138,
+"rank_holistic": 137,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -3018,7 +3018,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.006,
-"rank_holistic": 154,
+"rank_holistic": 152,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": false,
@@ -3184,7 +3184,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.087,
-"rank_holistic": 58,
+"rank_holistic": 59,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -3238,7 +3238,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.876,
-"rank_holistic": 20,
+"rank_holistic": 19,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -3302,7 +3302,7 @@
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_clash_strong": 0.011,
-"rank_holistic": 24,
+"rank_holistic": 25,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -3376,7 +3376,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.103,
-"rank_holistic": 44,
+"rank_holistic": 45,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -3440,7 +3440,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.328,
-"rank_holistic": 42,
+"rank_holistic": 40,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -3874,7 +3874,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.079,
-"rank_holistic": 68,
+"rank_holistic": 69,
 "sim_cover": {
 "적 약화의 실제 수치": {
 "used": true,
@@ -4140,7 +4140,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.251,
-"rank_holistic": 40,
+"rank_holistic": 41,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -4209,7 +4209,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.241,
-"rank_holistic": 47,
+"rank_holistic": 49,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -4268,7 +4268,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.028,
-"rank_holistic": 48,
+"rank_holistic": 46,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -4492,7 +4492,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.014,
-"rank_holistic": 134,
+"rank_holistic": 133,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -4642,7 +4642,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.066,
-"rank_holistic": 33,
+"rank_holistic": 32,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -4701,7 +4701,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.634,
-"rank_holistic": 49,
+"rank_holistic": 50,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -4750,7 +4750,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.037,
-"rank_holistic": 67,
+"rank_holistic": 68,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -4858,7 +4858,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.141,
-"rank_holistic": 15,
+"rank_holistic": 16,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -4932,7 +4932,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.188,
-"rank_holistic": 8,
+"rank_holistic": 4,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -5587,7 +5587,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.064,
-"rank_holistic": 69,
+"rank_holistic": 71,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -5651,7 +5651,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.266,
-"rank_holistic": 63,
+"rank_holistic": 64,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -5715,7 +5715,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.112,
-"rank_holistic": 27,
+"rank_holistic": 28,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -5769,7 +5769,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.044,
-"rank_holistic": 30,
+"rank_holistic": 29,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -5858,7 +5858,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.083,
-"rank_holistic": 38,
+"rank_holistic": 37,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -6305,7 +6305,7 @@
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_clash_strong": 0.007,
-"rank_holistic": 35,
+"rank_holistic": 38,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -6413,7 +6413,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.101,
-"rank_holistic": 50,
+"rank_holistic": 51,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -6457,7 +6457,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.233,
-"rank_holistic": 37,
+"rank_holistic": 36,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -6511,7 +6511,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.946,
-"rank_holistic": 6,
+"rank_holistic": 7,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -6585,7 +6585,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.772,
-"rank_holistic": 9,
+"rank_holistic": 10,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -7044,7 +7044,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.041,
-"rank_holistic": 56,
+"rank_holistic": 57,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -7093,7 +7093,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.033,
-"rank_holistic": 76,
+"rank_holistic": 54,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -7137,7 +7137,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.172,
-"rank_holistic": 62,
+"rank_holistic": 63,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -7186,7 +7186,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.133,
-"rank_holistic": 31,
+"rank_holistic": 33,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -7260,7 +7260,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.077,
-"rank_holistic": 73,
+"rank_holistic": 75,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -7339,7 +7339,7 @@
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_clash_strong": 0.041,
-"rank_holistic": 4,
+"rank_holistic": 5,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -7676,7 +7676,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.084,
-"rank_holistic": 72,
+"rank_holistic": 74,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -7823,7 +7823,7 @@
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_clash_strong": 0.051,
-"rank_holistic": 51,
+"rank_holistic": 52,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -7921,7 +7921,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.096,
-"rank_holistic": 70,
+"rank_holistic": 72,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -7975,7 +7975,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.342,
-"rank_holistic": 5,
+"rank_holistic": 6,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -8064,7 +8064,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.149,
-"rank_holistic": 7,
+"rank_holistic": 8,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -8206,7 +8206,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.007,
-"rank_holistic": 156,
+"rank_holistic": 157,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -8400,7 +8400,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.043,
-"rank_holistic": 99,
+"rank_holistic": 98,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -8459,7 +8459,7 @@
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_clash_strong": 0.033,
-"rank_holistic": 43,
+"rank_holistic": 44,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -8547,7 +8547,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.152,
-"rank_holistic": 75,
+"rank_holistic": 77,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -8621,7 +8621,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.179,
-"rank_holistic": 25,
+"rank_holistic": 26,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -8759,7 +8759,7 @@
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_clash_strong": 0.284,
-"rank_holistic": 10,
+"rank_holistic": 9,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -8892,7 +8892,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.071,
-"rank_holistic": 64,
+"rank_holistic": 67,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": true,
@@ -8941,7 +8941,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.089,
-"rank_holistic": 71,
+"rank_holistic": 73,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -8990,7 +8990,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.058,
-"rank_holistic": 54,
+"rank_holistic": 43,
 "sim_cover": {
 "코인·스킬 재사용": {
 "used": false,
@@ -9039,7 +9039,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.244,
-"rank_holistic": 41,
+"rank_holistic": 42,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -9093,7 +9093,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.138,
-"rank_holistic": 74,
+"rank_holistic": 76,
 "sim_cover": {
 "받는 피해 감소·보호": {
 "used": false,
@@ -9137,7 +9137,7 @@
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_clash_strong": 0.291,
-"rank_holistic": 22,
+"rank_holistic": 20,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,

@@ -42,7 +42,9 @@
     "crit_rate_poise": 0.4,
     "crit_rate_other": 0.15,
     "unbreakable_value": 0.7,
-    "form_uptime": 0.5
+    "form_uptime": 0.5,
+    "ego_reuse_uses": 2,
+    "_ego_reuse_uses_note": "재사용 E.G.O(처음 쓴 뒤 다시 쓰면 다른 각성 스킬: 홍루 오혈읍루, 그레고르 눈부시지 않은 영광, 파우스트 구멍)를 한 전투에 쓰는 횟수 가정. 첫 번은 원래 각성, 나머지는 재사용 스킬로 보고 한 번 평균 피해·비용으로 매긴다 (2026-12-02 사용자 지시 \"재사용 에고 추가할것\")."
   },
   "deck_weights": [
     3,

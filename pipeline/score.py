@@ -20,6 +20,39 @@ SINS = ["CRIMSON", "SCARLET", "AMBER", "SHAMROCK", "AZURE", "INDIGO", "VIOLET"]
 SIN_KR = {"CRIMSON": "분노", "SCARLET": "색욕", "AMBER": "나태", "SHAMROCK": "탐식", "AZURE": "우울", "INDIGO": "오만", "VIOLET": "질투"}
 
 
+NOHIT = {"DealNoTarget", "ChangeAttackDamageToZero"}
+
+
+def blend_metrics(ms, w):
+    """재사용 E.G.O 한 번 쓸 때 평균: 피해·상태이상은 사용 비중 w 로 가중 평균, 위력·합 승률은 단계 중 가장 큰 값."""
+    out, tw = {}, sum(w)
+    for k in ms[0]:
+        if k == "status":
+            st = {}
+            for m, wi in zip(ms, w):
+                for x, v in m["status"].items():
+                    st[x] = st.get(x, 0) + v * wi / tw
+            out[k] = st
+        elif k in ("max_power", "min_power", "max_power_cond", "offense_level") or k.startswith(("clash_win", "exp_power")):
+            vs = [m[k] for m in ms if m[k] is not None]
+            out[k] = max(vs) if vs else None
+        else:
+            out[k] = sum((m[k] or 0) * wi for m, wi in zip(ms, w)) / tw
+    return out
+
+
+def first_use_cost(skill, cost):
+    """'전투에서 처음 사용시 필요한 E.G.O 자원이 분노 1, 나태 2 감소' 를 뺀 첫 사용 비용."""
+    m = re.search(r"처음 사용시 필요한 E\.G\.O 자원이 (.+?) 감소", skill.get("desc_kr") or "")
+    if not m:
+        return dict(cost)
+    out = dict(cost)
+    for sin, n in re.findall(r"(분노|색욕|나태|탐식|우울|오만|질투) (\d+)", m.group(1)):
+        if sin in out:
+            out[sin] = max(0, out[sin] - int(n))
+    return out
+
+
 def head_chance(sp):
     return min(0.95, max(0.05, 0.5 + sp / 100))
 
@@ -99,9 +132,16 @@ def skill_metrics(s, A, panel):
         m["clash_win_cond"] = sum(clash_win(key[0], key[1], p, b, c2, A["enemy_head_chance"]) for b, c2 in panel) / len(panel)
     else:
         m["clash_win_cond"] = None
+    # 적에게 적중하지 않는 스킬(DealNoTarget, ChangeAttackDamageToZero: 오혈읍루 - 시, 눈부시지 않은 영광 - 유수 등)은 피해·적 상태이상 0
+    nohit = bool(NOHIT & set(s.get("skill_scripts") or []))
+    if nohit:
+        for k in ("dmg_sp45", "dmg_total_sp45", "dmg_sp0", "dmg_total_sp0", "dmg_cond", "dmg_total_cond"):
+            m[k] = 0.0
     st, sdmg = {}, 0.0
     coef = A.get("status_damage_coef", {})
     for b in s["buffs"]:
+        if nohit and b["side"] == "enemy":
+            continue
         if b["keyword"] in MAIN_STATUS:
             st[b["keyword"]] = st.get(b["keyword"], 0) + b["potency"] + b["count"]
             if b["side"] == "enemy":
@@ -293,12 +333,31 @@ def main():
         r = {"id": e["id"], "sinner": e["sinner_kr"], "sinner_en": e["sinner_en"], "name": e["name_kr"], "name_en": e["name_en"],
              "grade": e["grade"], "season": e["season"], "walpurgis": e["is_walpurgis"], "updated": e["updated_date"],
              "cost": " ".join(f"{k}{v}" for k, v in e["cost_kr"].items()), "cost_total": e["cost_total"]}
+        # 재사용 E.G.O (사용자 지시 2026-12-02 "재사용 에고 추가할것"): 처음 쓰면 각성 스킬, 다시 쓰면 awakening_next 스킬.
+        # 한 전투 ego_reuse_uses 번 쓴다고 보고 (첫 번 + 재사용 n−1 번) 한 번 평균으로 매긴다. 비용도 한 번 평균
+        # (첫 사용 비용 감소, '이 스킬은 E.G.O 자원을 소모하지 않음' 반영).
+        nxt = [x for x in (e.get("awakening_next") or []) if x]
+        for x in nxt:
+            x["metrics"] = skill_metrics(x, A, panel)
+            skill_rows.append(skill_row(owner, x, x["metrics"]))
+        RN = max(1, A.get("ego_reuse_uses", 2))
+        if e["awakening"] and nxt:
+            ws = [1.0, RN - 1.0]
+            cus = [first_use_cost(e["awakening"], e["cost_kr"]), {} if "E.G.O 자원을 소모하지 않" in nxt[0]["desc_kr"] else dict(e["cost_kr"])]
+            e["cost_use"] = {k: sum(c.get(k, 0) * wi for c, wi in zip(cus, ws)) / sum(ws) for k in e["cost_kr"]}
+            r["reuse"] = nxt[0]["name_kr"]
+        else:
+            e["cost_use"] = dict(e["cost_kr"])
+        r["cost_use_total"] = round(sum(e["cost_use"].values()), 2)
         for tag, s in (("awk", e["awakening"]), ("cor", e["corrosion"])):
             if not s:
                 continue
             m = skill_metrics(s, A, panel)
             s["metrics"] = m
             skill_rows.append(skill_row(owner, s, m))
+            if tag == "awk" and nxt:
+                m = blend_metrics([m, nxt[0]["metrics"]], [1.0, RN - 1.0])
+                e["awk_blend"] = m
             r.update({f"{tag}_name": s["name_kr"], f"{tag}_sin": s["sin_kr"], f"{tag}_type": s["atk_type_kr"],
                       f"{tag}_sp_cost": s["sp_cost"], f"{tag}_atk_weight": s["atk_weight"], f"{tag}_coins": s["coin_count"],
                       f"{tag}_max_power": m["max_power"], f"{tag}_exp_power_sp45": m["exp_power_sp45"],
@@ -308,9 +367,9 @@ def main():
                       f"{tag}_clash_win_sp45": m["clash_win_sp45"], f"{tag}_clash_win_sp0": m["clash_win_sp0"]})
         a = e["awakening"]
         r["sin"] = a["sin_kr"] if a else ""
-        r["keywords"] = "/".join(a["keywords_kr"][:8]) if a else ""
-        r["status_total"] = sum(a["metrics"]["status"].values()) if a else 0
-        r["cost_efficiency"] = r.get("awk_dmg_total_cond", 0) / max(1, e["cost_total"])
+        r["keywords"] = "/".join(sorted(set(a["keywords_kr"]) | {k for x in nxt for k in x["keywords_kr"]}, key=lambda k: (k not in a["keywords_kr"], k))[:8]) if a else ""
+        r["status_total"] = sum(e.get("awk_blend", a["metrics"])["status"].values()) if a else 0
+        r["cost_efficiency"] = r.get("awk_dmg_total_cond", 0) / max(1, r["cost_use_total"])
         r["sp_cost_inv"] = -(r.get("awk_sp_cost") or 0)
         for sin in SINS:
             r[f"res_{SIN_KR[sin]}"] = e["resist"].get(sin, 1)
@@ -1005,8 +1064,8 @@ def main():
     ego_score_of = {r["id"]: r for r in ego_rows}
     EG = SY.EgoPlan(
         [{"id": e["id"], "sinner": e["sinner_kr"], "grade": e["grade"], "score": ego_score_of[e["id"]]["score_overall"], "score_m": ego_score_of[e["id"]]["score_mirror"],
-          "cost": dict(e["cost_kr"]), "kws": set((e["awakening"] or {}).get("keywords_kr", [])),
-          "names": [x for x in (e["name_kr"], (e["awakening"] or {}).get("name_kr"), (e["corrosion"] or {}).get("name_kr")) if x],
+          "cost": dict(e.get("cost_use") or e["cost_kr"]), "kws": set((e["awakening"] or {}).get("keywords_kr", [])) | {k for x in e.get("awakening_next") or [] for k in x["keywords_kr"]},
+          "names": [x for x in (e["name_kr"], (e["awakening"] or {}).get("name_kr"), (e["corrosion"] or {}).get("name_kr"), *[y["name_kr"] for y in e.get("awakening_next") or []]) if x],
           "psv": "\n".join(p_["desc_kr"] for p_ in e["passives"])} for e in egos if e["grade"] in SY.EGO_GRADES],
         {i: [{"sinner": raw_by_id[q]["sinner_kr"], "share": sin_share(q), "wild": SY.ego_res_gain(raw_text(q, True)),
               "title": raw_by_id[q]["title_kr"], "text": raw_text(q)} for q in parts(i)] for i in byid},
@@ -1264,7 +1323,7 @@ def main():
         details[i["id"]] = {"skills": [slim(s) for s in i["skills"] + i["extra_skills"] + i["defense_skills"]],
                             "passives": [slim_p(p, "전투") for p in i["passives"]] + [slim_p(p, "서포트") for p in i["support_passives"]]}
     for e in egos:
-        details[e["id"]] = {"skills": [slim(s) for s in (e["awakening"], e["corrosion"]) if s],
+        details[e["id"]] = {"skills": [slim(s) for s in (e["awakening"], *(e.get("awakening_next") or []), e["corrosion"]) if s],
                             "passives": [slim_p(p, "E.G.O") for p in e["passives"]]}
     V = os.path.join(ROOT, "viewer")
     os.makedirs(V, exist_ok=True)
