@@ -4,7 +4,7 @@
 <style>
 /* VOICE 작업 도구: 조밀하고 정돈된 분석 화면, 폰 우선
    IDEA 색은 게임의 말(일곱 죄악 속성, 상태이상 키워드)에만 쓴다. 화면 자체는 먹(ink)과 종이(paper). 선택 상태와 티어도 먹의 진하기로 구분
-   PICTURE 죄악 띠: 지금 보이는 인격들의 스킬 죄악 비율, 누르면 그 죄악으로 거름. 인격마다 같은 띠(--sig)를 목록 왼쪽, 칩 아래에 단다
+   PICTURE 죄악 띠: 지금 보이는 인격들의 스킬 죄악 비율, 누르면 그 죄악으로 거름. 인격마다 같은 띠(--sig)를 목록 왼쪽과 표 첫 칸에 단다 (칩 아래 띠는 사용자 요청으로 뺌)
    COLOUR 종이 #eceef2, 먹 #1d1e29, 연먹 #5b5e6f, 일곱 죄악 색. 밤에는 #161821 바탕에 같은 구성
    TYPE 이름과 제목 Noto Serif KR(명조, 수감자들이 고전 문학 인물이라는 데서) + 본문과 수치 IBM Plex Sans KR
    LAYOUT 제목, 대상 탭, 죄악 띠, 조건 패널, 목록(넓은 화면은 표) 한 줄기. 폰은 같은 순서로 쌓고 목록은 한 장의 종이에 줄로 나눔 */
@@ -145,8 +145,8 @@ tr.detail td { white-space: normal; background: var(--wash); padding: 0; }
 .trow > .tl { display: grid; place-items: start center; padding-top: 9px; font-family: var(--display); font-size: 24px; font-weight: 700; background: var(--tb); color: var(--tf); box-shadow: inset -1px 0 0 var(--rule); }
 .trow > .tc { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; min-width: 0; }
 .tiers > .note { padding: 12px 14px; margin: 0; }
-.tchip { font: inherit; font-size: 13px; text-align: left; color: var(--ink); background-color: var(--paper); background-image: var(--sig); background-size: 100% 3px; background-position: left bottom; background-repeat: no-repeat;
-  border: 1px solid var(--rule); border-radius: 4px; padding: 4px 8px 6px; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+.tchip { font: inherit; font-size: 13px; text-align: left; color: var(--ink); background-color: var(--paper);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 4px 8px; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
 .tchip:hover { border-color: var(--graphite); }
 .tchip small { color: var(--graphite); margin-right: 5px; }
 .tchip[aria-pressed=true] { border-color: var(--ink); background-color: var(--sheet); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -554,7 +554,7 @@ function detailHtml(r) {
   return info + guideHtml + ptHtml + sbHtml + crit + adj + simHtml + gap + flowHtml + `<h3 class="sec">스킬 <small>강조 숫자는 조건을 모두 채웠을 때</small></h3><div class="dgrid">${sk}</div>` + (ps ? `<h3 class="sec">패시브</h3><div class="dgrid">${ps}</div>` : "");
 }
 function chip(r, extra) {
-  return `<button class="tchip" data-id="${r.id}" aria-pressed="${S.open === r.id}" style="--sig:${sigOf(r, "to right")}"><small>${esc(r.sinner)}</small>${esc(nameOf(r))}${extra || ""}</button>`;
+  return `<button class="tchip" data-id="${r.id}" aria-pressed="${S.open === r.id}"><small>${esc(r.sinner)}</small>${esc(nameOf(r))}${extra || ""}</button>`;
 }
 function board(groups) {
   return TIERS.filter(t => groups[t] && groups[t].length).map(t => `<div class="trow"><div class="tl t-${t}">${t}</div><div class="tc">${groups[t].join("")}</div></div>`).join("");
