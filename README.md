@@ -6,6 +6,8 @@
 
 `viewer/` 의 순위 탐색기(인격, E.G.O, 덱, 기프트, 도상구축). 웹: https://perdume.github.io/limbus-rank/ (GitHub Pages, `gh-pages` 브랜치 최상위). 다시 올릴 때는 `python pipeline/site.py` 로 `_site/` 를 만들고 그 내용을 `gh-pages` 브랜치에 커밋한다(viewer/index.html 앞에 문서 머리를 붙임). 내려받아 볼 때는 `viewer/` 폴더에서 `python -m http.server` 후 http://localhost:8000.
 
+게임 원문에 남은 서식 태그(예: 소속 `<color=#d40000><s>가씨 가문</s></color>`, 키워드 `[중지 - 원한 문신 [<s>큰 누님</s>]]`, 영문 이름의 `<size=120%>`, `<i>`)는 데이터에 그대로 두고 탐색기가 그린다(`viewer/index.html` 의 `rt()`). 색, 취소선, 굵게, 기울임, 밑줄, 글자 크기, 위첨자·아래첨자, 줄바꿈은 그대로 보이고, `<sprite>`·`<link>`·`<style>` 같은 나머지 태그는 지우고 안의 글자만 남긴다. 깨진 닫는 태그(`<, s>`, `< /s>`)도 닫는 태그로 받고, 안 닫힌 태그는 문자열 끝에서 닫는다. 검색과 이름 정렬은 태그를 뺀 글자로 한다. `<혈귀>` 같은 한글 꺾쇠 이름은 태그가 아니라 글자 그대로 보인다.
+
 ## 실행
 
     python run.py             # 원본 갱신 + 전체 재계산 (패치 후 다시 실행)
