@@ -6,6 +6,9 @@
   NOTE      한 줄 설명 (README·검토용)
   SOURCES   {"me": {자원, ...}, "tg": {...}}: 스크립트가 장부에 넣는 자원. 이 자원을 보는 조건을 '해석 못 함'으로 돌리지 않게 한다
   OWNS      {자원, ...}: 스크립트가 값을 직접 정하는 자원. 설명문의 획득·부여 이벤트에서 뺀다
+  USED      {자원, ...}: "소모한 [X]" 값을 스크립트가 정하는 자원. skill_use 에서 cx.spent[X] = 값 으로 넣는다
+  REAL      {조건 키, ...}: 모형이 자원을 다 넣어도 8턴 안에 못 채우는 조건. '한 번도 안 채워짐'이어도 절반으로 돌리지 않는다
+  TEXT(ident)                       설명문 고쳐 쓰기 (사본을 받아 제자리에서 바꾸거나 고친 사본을 돌려준다). 원문 꼴이 그 인격 하나뿐이라 공통 규칙으로 읽지 않을 때
   setup(cx)                         시행(8턴 전투) 시작
   turn_start(cx)                    턴 시작 (팀 공급·정의 효과 뒤, 이벤트 앞)
   skill_use(cx, skill)              스킬 사용 시 (합 전)
@@ -14,7 +17,8 @@
   turn_end(cx)                      턴 종료 (키워드 발동·감소 앞)
 
 훅은 피해 수를 돌려주면 그 턴 직접 피해에 더한다 (None 이면 0). cx 는 Ctx: me, tg (sim.Unit), rnd, turn, mem (시행마다 비는 dict),
-won (이번 턴 합 승리 여부), kw (키워드 피해로 더할 몫, 훅이 cx.kw += x 로 쓴다).
+won (이번 턴 합 승리 여부), kw (키워드 피해로 더할 몫, 훅이 cx.kw += x 로 쓴다),
+spent (이번 스킬 소모 장부 {자원: 양}, skill_use 때 비어 있고 규칙 판정이 "소모한 [X]" 로 읽는다).
 """
 import importlib
 import os
@@ -30,6 +34,7 @@ class Ctx:
         self.mem = {}
         self.won = False
         self.kw = 0.0
+        self.spent = {}
 
 
 def load():

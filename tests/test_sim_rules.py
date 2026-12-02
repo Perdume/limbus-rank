@@ -146,3 +146,35 @@ def test_hit_this_turn_and_next_panel_skill():
     assert P.parse("대상이 이번 턴에 피해를 받은 상태면 피해량 +30%")["gates"][0][1:4] == ("sum", "ge", 1.0)
     assert P.parse("대상이 이번 턴에 공격으로 피해를 받지 않았으면 코인 위력 +3")["gates"][0][2] == "lt"
     assert P.parse("조작 패널에서 다음 스킬이 타격 스킬이면 이 스킬의 코인 위력 +2")["gates"][0][0][0][1] == "@다음 스킬 타격"
+
+
+def test_stage4_states_and_wordings():
+    P = CD.Parser(["눈물 벼리기", "피로 물든 손"], [])
+    assert P.parse("[적중시] 대상이 흐트러짐 상태면 피해량 +25%")["gates"][0][0][0][1] == "@흐트러짐"
+    g = P.parse("- 대상이 <혈귀>, <피주머니>면, 추가로 코인 위력 +1")["gates"][0]
+    assert g[0][0][1] == "@적 종류" and not sim.upward({"gates": [g], "per": None})
+    assert P.parse("[눈물 벼리기]를 보유하였거나 이 코인에서 소모하였다면, 피해량 +20%")["gates"][0][1] == "any"
+    assert sim.shield_norm("자신의 보호막이 15 이상이면, 코인 위력 +2") == "자신의 [보호막]이 15 이상이면, 코인 위력 +2"
+    assert sim.shield_norm("전투 시작 시 호흡 횟수 1 마다 보호막을 2 얻음 (최대 20)").startswith("전투 시작 시 [호흡] 횟수 1 당 [보호막] 2 얻음")
+    m = sim.EXCESS_USE_RE.search("[사용시] [피로 물든 손]을 10을 초과하는 만큼 소모하여 아래 효과를 얻음")
+    assert m and (m.group(1), m.group(3)) == ("피로 물든 손", "10")
+    assert sim.death_branch("대상이 사망했거나 대상의 [현혹]이 3이면, [X] 1 얻음") == "대상의 [현혹]이 3이면, [X] 1 얻음"
+    me = sim.Unit({})
+    me.state["스킬 위력"] = 12
+    assert P.expr_value("이 스킬의 위력 x 5", me, sim.Unit({}), {}) == 60
+    # 4차 (2): 속도 머리 줄 아래 "- 대상보다 2 이상 높으면", 시점 꼬리표가 아닌 "[화살 - 시]", 주어 "해당 슬롯의", 섬궁 슬롯 줄
+    g = P.parse("- 대상보다 2 이상 높으면, (자신의 [적진 주파] x 20)%만큼 피해량이 증가", "자신의 속도가 대상보다 높으면,")["gates"]
+    assert ([t[1] for t in g[-1][0]], g[-1][2], g[-1][3]) == (["@속도", "@속도"], "ge", 2.0)
+    assert not sim.TAG_LEAD_RE.match("[화살 - 시] 1 소모") and sim.TAG_LEAD_RE.match("[적중시] 피해량 +10%")
+    assert P.terms("해당 슬롯의 [눈물 벼리기] 1 당")[0][0] == "tg"
+    assert sim.SWAP_SLOT_HDR.search("사용하는 기본 공격 스킬에 따라 아래 효과 적용 (죄악 속성은 사용한 스킬 속성을 따름)")
+    assert sim.self_ally("[사용시] 자신과 자신을 제외한 [충전] 횟수가 가장 적은 르누아르 소속 아군 인격 1명의 [충전] 횟수 4 증가") == "[사용시] 자신의 [충전] 횟수 4 증가"
+    assert P.parse("- 메인 타겟에 [눈물 벼리기] 1 부여. 해당 대상과 합을 했으면, 대신 2 부여") is None   # '해당'의 '당'은 per 가 아님
+    assert sim.upward({"gates": [], "per": ([("me", "@빈 가중치", False)], "sum", "per", 1.0, 0.0)}) is False
+
+
+def test_ally_grants_reads_team_buffs():
+    i = {"skills": [{"deck_count": 1, "coins": [{"desc_kr": []}], "desc_kr": "[사용시] 모든 아군에게 수비 위력 증가 2, 방어 레벨 증가 3 부여."}],
+         "passives": [{"desc_kr": "[적중시] 속도가 가장 느린 아군 2명에게 다음 턴에 신속 2 부여"}]}
+    g = sim.ally_grants(i)
+    assert g["방어 레벨 증가"] == 3.0 and abs(g["신속"] - 0.8) < 1e-9

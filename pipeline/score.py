@@ -742,7 +742,12 @@ def main():
     def psv_parse(pl):
         """전투 패시브의 자기 강화 (조건 충족 최대치): (피해량 % 합, 위력 합)."""
         pd = pw = last = 0.0
+        hdr = ""
         for l in pl:
+            if not l.lstrip().startswith("-"):
+                hdr = l
+            elif re.search(r"사용하는 기본 공격 스킬에 따라\s*아래 효과", hdr):
+                continue   # 바뀐 스킬('섬궁')을 쓸 때만 붙는 슬롯별 강화 (sim.SWAP_SLOT_HDR 와 같다)
             if any(w in l for w in ("아군", "받는", "흐트러짐", "감소")):
                 continue
             if "피해량" in l and "+" in l and "크리티컬" not in l:   # 크리티컬 피해량은 crit_bonus 가 따로 센다

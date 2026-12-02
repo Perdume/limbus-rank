@@ -60,6 +60,7 @@
       "hp_clash": 0.06,
       "hp_min": 0.1,
       "boss_hp_end": 0.1,
+      "boss_stagger": [70, 40],
       "neg_team": 1,
       "pool_income": [10, 50, 100],
       "sp_team": 5,
