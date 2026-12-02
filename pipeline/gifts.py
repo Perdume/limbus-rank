@@ -73,7 +73,7 @@ def main():
                 used_in[i].append(r["resultEgoGiftId"])
 
     identities = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
-    assoc_names = sorted({a for i in identities for a in i["associations_kr"] if "<" not in a and len(a) >= 2}, key=len, reverse=True)
+    assoc_names = sorted({a for i in identities for a in i["associations_kr"] if "<" not in a and len(a) >= 2}, key=lambda a: (-len(a), a))
     titles = {i["title_kr"]: i["id"] for i in identities}
 
     gifts = []

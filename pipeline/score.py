@@ -986,6 +986,31 @@ def main():
         if len(sinners_map[i]) == 1:
             singles.setdefault(next(iter(sinners_map[i])), []).append(i)
     base_of = lambda team: sum((byid[i]["score_deck"] - dep_pen(i, team)) * slots_of[i] for i in team) / 7
+    # ── 덱 E.G.O 편성 (사용자 지시 2026-12-02 "이제 조합에 에고도 반영해봐"): pipeline/synergy.py EgoPlan ──
+    # 출전 수감자마다 등급별로 E.G.O 하나를 고른다 (종합 점수 + 덱 키워드 맞음 + 출전 인격과 이어짐 − 죄악 자원 부족).
+    # 덱 E.G.O 점수 = weight x (고른 편성 값의 평균 − 기준값). 편성 고르기 목표값과 덱 점수에 더한다.
+    def raw_text(q, battle=False):
+        r_ = raw_by_id[q]
+        ps = r_["passives"] + ([] if battle else r_["support_passives"])
+        sk = r_["skills"] + r_["extra_skills"] + r_["defense_skills"]
+        return "\n".join([p_["desc_kr"] for p_ in ps] + [s_["desc_kr"] for s_ in sk] + [d_ for s_ in sk for c_ in s_["coins"] for d_ in c_["desc_kr"]])
+
+    def sin_share(q):
+        by_ = Counter()
+        for s_ in raw_by_id[q]["skills"]:
+            if s_.get("deck_count", 0) > 0 and s_.get("sin_kr"):
+                by_[s_["sin_kr"]] += s_["deck_count"]
+        t_ = sum(by_.values()) or 1
+        return {k: v / t_ for k, v in by_.items()}
+    ego_score_of = {r["id"]: r for r in ego_rows}
+    EG = SY.EgoPlan(
+        [{"id": e["id"], "sinner": e["sinner_kr"], "grade": e["grade"], "score": ego_score_of[e["id"]]["score_overall"], "score_m": ego_score_of[e["id"]]["score_mirror"],
+          "cost": dict(e["cost_kr"]), "kws": set((e["awakening"] or {}).get("keywords_kr", [])),
+          "names": [x for x in (e["name_kr"], (e["awakening"] or {}).get("name_kr"), (e["corrosion"] or {}).get("name_kr")) if x],
+          "psv": "\n".join(p_["desc_kr"] for p_ in e["passives"])} for e in egos if e["grade"] in SY.EGO_GRADES],
+        {i: [{"sinner": raw_by_id[q]["sinner_kr"], "share": sin_share(q), "wild": SY.ego_res_gain(raw_text(q, True)),
+              "title": raw_by_id[q]["title_kr"], "text": raw_text(q)} for q in parts(i)] for i in byid},
+        {i: {k for k in str(byid[i].get("keywords") or "").split("/") if k} for i in byid}, slots_of, DC.get("ego", {}))
     used_of = lambda team: set().union(*[sinners_map[i] for i in team]) if team else set()
 
     def bench_ok(c, core):
@@ -1026,12 +1051,14 @@ def main():
             _syn[k_] = ctx.team(team, bench=bench)
         return _syn[k_]
 
+    EGO_ON = [True]
+
     def lineup(team, bench):
         key = (frozenset(team), frozenset(bench))
         if key not in _memo:
             base = base_of(team)
             _memo[key] = base + syn_of(team, bench) + SB.value(team, bench, base)
-        return _memo[key]
+        return _memo[key] + (EG.value(team) if EGO_ON[0] else 0.0)
 
     def objective(team):
         return lineup(team, fill_bench(team))
@@ -1083,6 +1110,14 @@ def main():
             team, bench = t2, b2
         return team, bench
 
+    def pick_best(team, pools, core=None):
+        """두 시작점에서 바꿔 보고 목표값이 높은 쪽: (1) E.G.O 편성을 빼고 고른 편성, (2) 점수 순 탐욕 편성.
+        한 자리씩 바꾸는 탐색은 시작점에 따라 다른 편성에 머물 수 있어서, E.G.O 를 넣은 뒤에도 넣기 전 편성보다 나빠지지 않게 한다."""
+        EGO_ON[0] = False
+        t0, _ = pick_lineup(team, pools, core)
+        EGO_ON[0] = True
+        return max((pick_lineup(s_, pools, core) for s_ in (t0, team)), key=lambda tb: lineup(*tb))
+
     def finish(d):
         """편성이 정해진 덱의 기본 점수, 시너지 내역, 대기 가치, 이어진 인격, 거울 던전 점수."""
         if not d.get("bench") or used_of(d["team"]) & used_of(d["bench"]):
@@ -1097,11 +1132,13 @@ def main():
         sb = SB.value(d["team"], d["bench"], base, mbase=d["mirror_base"], detail=True)
         d["dep_items"] = [[i, byid[i]["dep_fam"], sum(slots_of[j] for j in d["team"] if j != i and byid[i]["dep_fam"] in fam_of[j]), DEP_NEED, round(-dep_pen(i, d["team"]), 3)]
                           for i in d["team"] if dep_pen(i, d["team"]) >= 5e-4]
+        eg = EG.value(d["team"], detail=True)
+        d["ego_score"], d["ego_score_m"], d["ego"] = eg["score"], eg["score_m"], {k: eg[k] for k in ("raw", "keys", "supply", "wild", "loadout")}
         d.update({"base_score": round(base, 3), "synergy_bonus": bonus, "synergy_points": pts, "synergy_items": items,
                   "bench": sb["bench"], "bench_items": sb["rows"], "standby_score": sb["total"], "standby_raw": sb["raw"], "standby_clipped": sb["clipped"],
                   "standby_items": sb["items"], "standby_ev_team": sb["ev_team"],
-                  "team_score": round(base + bonus + sb["total"], 3), "passive_rates": {str(i): round(v, 3) for i, v in rates.items()}})
-        d["mirror_score"] = round(d["mirror_base"] + bonus + sb["total_m"] + W_GIFT * d["gift_score"], 3)
+                  "team_score": round(base + bonus + sb["total"] + eg["score"], 3), "passive_rates": {str(i): round(v, 3) for i, v in rates.items()}})
+        d["mirror_score"] = round(d["mirror_base"] + bonus + sb["total_m"] + eg["score_m"] + W_GIFT * d["gift_score"], 3)
         return d
 
     if FEEDBACK and os.path.exists(picks_path):
@@ -1113,7 +1150,7 @@ def main():
             d = {k: v for k, v in d.items() if k != "aliases"}
             nc = d["team_core"]
             pools = [d["_core"]] * nc + ([with_partners(d["_core"], d["_fill"])] * (len(d["team"]) - nc) if len(d["team"]) > nc else [])
-            d["team"], d["bench"] = pick_lineup(d["team"], pools, frozenset(d["_core"]))
+            d["team"], d["bench"] = pick_best(d["team"], pools, frozenset(d["_core"]))
             new.append(finish(d))
         # 혼합 덱: 소속 조합마다 탐욕 편성을 새 목표값으로 매긴 뒤 상위 mixed_improve 개(+ 직접 요청한 조합)만 같은 소속 안에서 바꿔 보기
         gids = {g: [r["id"] for r in sorted(assoc[g], key=lambda r: -r["score_overall"])] for g in grp}
@@ -1121,7 +1158,7 @@ def main():
         top = ranked[:SYN.get("mixed_improve", 24)] + [m for m in ranked[SYN.get("mixed_improve", 24):] if set(m[3]) in forced]
         mx_, bench_of = [], {}
         for sc, base, coh, combo, ids, link, cnt, gpos in top:
-            t2, b2 = pick_lineup(ids, [gids[g] for g in gpos], frozenset(x for g in combo for x in gids[g]))
+            t2, b2 = pick_best(ids, [gids[g] for g in gpos], frozenset(x for g in combo for x in gids[g]))
             bench_of[frozenset(t2)] = b2
             mx_.append((lineup(t2, b2), base, coh, combo, t2, link, cnt, gpos))
         mx_.sort(key=lambda m: -m[0])
@@ -1165,12 +1202,16 @@ def main():
     sbv = [d["standby_score"] for d in decks]
     print(f"[score] 덱 시너지: K={K_SLOPE:.2f}, 덱 {len(decks)}개, 시너지 평균 {sum(d['synergy_bonus'] for d in decks) / max(1, len(decks)):.2f}"
           f" (범위 {min(d['synergy_bonus'] for d in decks):.2f} ~ {max(d['synergy_bonus'] for d in decks):.2f})" + (" [편성 고정 재계산]" if FEEDBACK else ""))
+    egv = [d["ego_score"] for d in decks]
+    print(f"[score] 덱 E.G.O: 평균 {sum(egv) / max(1, len(egv)):.3f} (범위 {min(egv):.3f} ~ {max(egv):.3f}), 인격과 이어진 E.G.O {sum(len(v) for v in EG.link_of.values())}쌍")
     print(f"[score] 대기 5명: 대기 가치 평균 {sum(sbv) / max(1, len(sbv)):.3f} (범위 {min(sbv):.3f} ~ {max(sbv):.3f}), ±{SB.CAP} 에 잘린 덱 {sum(1 for d in decks if d['standby_clipped'])}개")
+    ego_name = {e["id"]: e["name_kr"] for e in egos}
     TYPE_KR = {"keyword": "키워드", "hybrid": "복합 키워드", "assoc": "소속", "mixed": "혼합"}
     write_csv(os.path.join(D, "rankings", "deck_tiers.csv"),
               [{"rank": d["rank"], "tier": d["tier"], "type": TYPE_KR[d["type"]], "deck": d["key"] + ("".join(f" (= {x})" for x in d.get("aliases", []))), "team_score": d["team_score"], "base_score": d["base_score"], "cohesion": d["cohesion"], "mirror_rank": d["mirror_rank"], "mirror_tier": d["mirror_tier"], "mirror_score": d["mirror_score"], "gift_score": d["gift_score"],
                 "team_size": d["team_size"], "sinners": d["sinners"], "identities": d["size"], "synergy_mentions": d.get("synergy", ""),
-                "standby_score": d.get("standby_score"),
+                "standby_score": d.get("standby_score"), "ego_score": d.get("ego_score"),
+                "ego": " / ".join(f"{s_} " + ",".join(f"{g_[0]} {ego_name[g_[1]]}" for g_ in ps_) for s_, _, ps_ in d.get("ego", {}).get("loadout", [])),
                 "team": " / ".join(f"{byid[i]['sinner']} {byid[i]['title']}" for i in d["team"]),
                 "bench": " / ".join(f"{n}. {byid[i]['sinner']} {byid[i]['title']}" for n, i in enumerate(d.get("bench", []), 1))} for d in decks])
 

@@ -241,3 +241,59 @@ def test_title_mention_ignores_spaces_and_keyword_class_mention():
     assert pp[(1, 2)][1] == "text_id"
     assert (3, 1) in pp and (3, 2) in pp and (3, 4) not in pp
     assert "충전 인격" in c.mentions[3]
+
+
+# ── 덱 E.G.O 편성 (사용자 지시 2026-12-02 "이제 조합에 에고도 반영해봐") ──
+def _ego(i, sinner, grade, score, cost, kws=(), names=(), psv=""):
+    return {"id": i, "sinner": sinner, "grade": grade, "score": score, "score_m": score, "cost": cost,
+            "kws": set(kws), "names": list(names) or [f"E{i}"], "psv": psv}
+
+
+def _part(sinner, sins, title="", text="", wild=False):
+    tot = sum(sins.values())
+    return [{"sinner": sinner, "share": {k: v / tot for k, v in sins.items()}, "wild": wild, "title": title or f"{sinner} 인격", "text": text}]
+
+
+def _plan(egos, parts, kws, cfg=None):
+    return S.EgoPlan(egos, parts, kws, {i: 1 for i in parts}, cfg)
+
+
+def test_ego_plan_prefers_keyword_ego_in_keyword_deck():
+    egos = [_ego(1, "A", "ZAYIN", 0.5, {"분노": 2}), _ego(2, "A", "ZAYIN", 0.2, {"분노": 2}, kws=["출혈"])]
+    parts = {10 + n: _part(s, {"분노": 1}) for n, s in enumerate("ABCDEFG")}
+    bleed = _plan(egos, parts, {i: {"출혈"} for i in parts})
+    plain = _plan(egos, parts, {i: set() for i in parts})
+    team = sorted(parts)
+    pick = lambda p: p.value(team, detail=True)["loadout"][0][2][0][1]
+    assert pick(bleed) == 2
+    assert pick(plain) == 1
+    assert bleed.value(team) > plain.value(team)
+    assert bleed.value(team, detail=True)["keys"] == {"출혈": 1.0}
+
+
+def test_ego_afford_follows_team_sin_supply():
+    egos = [_ego(1, "A", "ZAYIN", 0.0, {"우울": 3})]
+    gloom = {10 + n: _part(s, {"우울": 1}) for n, s in enumerate("ABCDEFG")}
+    wrath = {10 + n: _part(s, {"분노": 1}) for n, s in enumerate("ABCDEFG")}
+    af = lambda parts: _plan(egos, parts, {i: set() for i in parts}).value(sorted(parts), detail=True)["loadout"][0][2][0][3]
+    assert af(gloom) == 1.0
+    assert af(wrath) == 0.0
+    # E.G.O 자원을 얻는 인격(wild)은 모자란 속성을 조금 채운다
+    wrath[10] = _part("A", {"분노": 1}, wild=True)
+    assert 0 < af(wrath) < 1
+
+
+def test_ego_link_same_sinner_name_mention_and_title_in_ego_passive():
+    egos = [_ego(1, "A", "HE", 0.0, {"분노": 1}, names=["흉탄"]), _ego(2, "B", "HE", 0.0, {"분노": 1}, names=["흉탄"]),
+            _ego(3, "A", "HE", 0.0, {"분노": 1}, names=["구멍"]),
+            _ego(4, "C", "HE", 0.0, {"분노": 1}, psv="[로보토미 E.G.O::마탄 C 전용 상시 효과]"),
+            _ego(5, "D", "HE", 0.0, {"분노": 1}, psv="자신이 [호흡 인격]이면, 피해량 +10%")]
+    parts = {10: _part("A", {"분노": 1}, title="N사 E.G.O:: 흉탄", text="자신의 E.G.O 흉탄을 사용하여 [흉탄]을 얻음. 몸에 10개 이상의 [구멍]"),
+             11: _part("B", {"분노": 1}, text="[흉탄]을 얻음"),
+             12: _part("C", {"분노": 1}, title="로보토미 E.G.O:: 마탄"),
+             13: _part("D", {"분노": 1})}
+    p = _plan(egos, parts, {10: set(), 11: set(), 12: set(), 13: {"호흡"}})
+    assert p.link_of[10] == {1: 1.0}          # 같은 수감자 E.G.O 이름만, 괄호 속 상태 이름은 아님
+    assert p.link_of.get(11, {}) == {}
+    assert p.link_of[12] == {4: 1.0}          # E.G.O 패시브가 인격 이름을 지목
+    assert p.link_of[13] == {5: 0.5}          # E.G.O 패시브의 [호흡 인격] = 그 키워드 인격

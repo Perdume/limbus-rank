@@ -217,7 +217,11 @@
       "cap": null,
       "floor": null,
       "_cap_note": "상한·하한 없음 (사용자 지시 2026-12-02 \"시너지에 점수 제한 두지말고\")",
-      "pair_move": {"min_link": 2.0, "top": 15, "passes": 3},
+      "pair_move": {
+        "min_link": 2.0,
+        "top": 15,
+        "passes": 3
+      },
       "kw_ref": 3.0,
       "need_min": 0.05,
       "text_identity": 1.0,
@@ -245,6 +249,19 @@
       "resource": 0.05,
       "free_skill": 0.12,
       "cap": 0.3
+    },
+    "ego": {
+      "_note": "덱 E.G.O 편성 (사용자 지시 2026-12-02 \"이제 조합에 에고도 반영해봐\"). 출전 수감자마다 등급(ZAYIN·TETH·HE·WAW)별로 E.G.O 하나를 고른다. 값 = 종합 점수 + kw_weight x 덱 키워드 맞음(각성 스킬 1, 패시브 [키워드] psv_kw) + link_weight x 출전 인격과 이어짐(같은 수감자 인격 설명문의 E.G.O 이름, E.G.O 패시브의 인격 이름은 1, [K 인격] 은 cls_link) − aff_weight x (1 − 자원 여유). 자원 여유 = 출전 인격 스킬 덱 죄악 비율 합 x turns 턴 / 출전 수감자 수로 쓸 수 있는 횟수 / uses_ref (1까지). E.G.O 자원을 얻는 효과를 가진 인격은 한 턴 res_gain 개. 덱 키워드 = 출전 key_min 자리 이상이 쓰는 키워드. 덱 E.G.O 점수 = weight x (출전 수감자 값 평균 − 기준값). weight 0.3 은 가정값.",
+      "weight": 0.3,
+      "kw_weight": 1.0,
+      "psv_kw": 0.5,
+      "link_weight": 1.0,
+      "cls_link": 0.5,
+      "aff_weight": 1.0,
+      "turns": 10,
+      "uses_ref": 1.0,
+      "key_min": 3,
+      "res_gain": 0.5
     }
   },
   "craft": {

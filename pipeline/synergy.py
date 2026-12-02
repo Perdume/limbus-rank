@@ -723,3 +723,139 @@ class Standby:
                                                   else "이 편성에는 대기 해제·복귀·퇴각 때 켜지는 효과가 거의 없음")]]
         return {"total": round(total, 3), "total_m": round(total_m, 3), "raw": round(raw, 3), "clipped": abs(raw) > self.CAP,
                 "bench": bench, "rows": rows, "items": items, "ev_team": {str(i): round(x, 4) for i, x in ev_team.items()}}
+
+
+# ── 덱 E.G.O 편성 (사용자 지시 2026-12-02 "이제 조합에 에고도 반영해봐") ──
+EGO_DEFAULT = {"weight": 0.3, "kw_weight": 1.0, "psv_kw": 0.5, "link_weight": 1.0, "cls_link": 0.5, "aff_weight": 1.0,
+               "turns": 10, "uses_ref": 1.0, "key_min": 3, "res_gain": 0.5}
+EGO_GRADES = ("ZAYIN", "TETH", "HE", "WAW")
+_EGO_RES_RE = re.compile(r"E\.G\.O\s*자원[^\n]*?(얻|획득)")
+_BRACKET_RE = re.compile(r"\[[^\]]*\]")
+
+
+def ego_res_gain(text):
+    """설명문에 E.G.O 자원을 얻는 줄이 있는가 ("획득할 수 없음" 같은 줄은 빼고)."""
+    return any(_EGO_RES_RE.search(l) and "없" not in l for l in text.split("\n"))
+
+
+class EgoPlan:
+    """덱마다 출전 수감자별로 등급(ZAYIN·TETH·HE·WAW)마다 E.G.O 하나를 고르고, 그 편성의 값을 덱 점수에 더한다.
+
+    egos: [{id, sinner, grade, score, score_m, cost {죄악: 개수}, kws {각성 스킬 키워드}, names [E.G.O·각성 스킬 이름], psv (패시브 설명)}].
+    parts_of: {인격 id: [{sinner, share {죄악: 스킬 덱 비율}, wild (E.G.O 자원을 얻는 효과), title, text}]} (짝 인격은 둘).
+    kw_of: {인격 id: {키워드}}. slots: {인격 id: 자리 수}.
+
+    E.G.O 한 개의 값 = 종합 점수 + kw_weight x 덱 키워드 맞음 + link_weight x 인격과 이어짐 − aff_weight x (1 − 자원 여유).
+    - 덱 키워드: 출전 key_min 자리 이상이 쓰는 키워드, 세기 = 자리 수 / 7. 각성 스킬이 그 키워드를 쓰면 1, 패시브가 [키워드]를 말하면 psv_kw (합은 1까지).
+    - 인격과 이어짐: 같은 수감자의 출전 인격 설명문이 E.G.O 이름을 말하거나(괄호 속 상태 이름 제외) E.G.O 패시브가 인격 이름을 말하면 1,
+      E.G.O 패시브의 "[K 인격]" 을 출전 인격이 K 키워드로 채우면 cls_link.
+    - 자원 여유: 출전 인격들의 스킬 덱 죄악 비율 합(한 턴 자원) x turns 턴을 출전 수감자 수로 나눈 몫으로 쓸 수 있는 횟수 / uses_ref (1까지).
+      E.G.O 자원을 얻는 효과가 있는 인격은 한 턴 res_gain 개를 모자란 속성에 더한다.
+    수감자 값 = 등급별 가장 좋은 E.G.O 값의 평균. 덱 E.G.O 점수 = weight x (출전 수감자 값 합 / 7 − 기준값).
+    기준값 = 일곱 죄악 자원이 고르게 나오고 덱 키워드·이어짐이 없을 때 열두 수감자 값의 평균.
+    """
+
+    def __init__(self, egos, parts_of, kw_of, slots, cfg=None):
+        self.c = c = {**EGO_DEFAULT, **(cfg or {})}
+        self.parts_of, self.kw_of, self.slots = parts_of, kw_of, slots
+        self.by = {}
+        for e in egos:
+            self.by.setdefault(e["sinner"], {}).setdefault(e["grade"], []).append(e)
+        self.egos = {e["id"]: e for e in egos}
+        ns = lambda t: re.sub(r"\s+", "", t or "")
+        titles = sorted({ns(p["title"]) for ps in parts_of.values() for p in ps if len(ns(p["title"])) >= 2}, key=len, reverse=True)
+        self.link_of = {}
+        for i, ps in parts_of.items():
+            lk = {}
+            for p in ps:
+                txt = ns(_BRACKET_RE.sub("", p["text"] or ""))
+                for t in titles:
+                    txt = txt.replace(t, "#")
+                tn = ns(p["title"])
+                for g in self.by.get(p["sinner"], {}).values():
+                    for e in g:
+                        psv = ns(e["psv"])
+                        v = 0.0
+                        if any(len(ns(n)) >= 2 and ns(n) in txt for n in e["names"]) or (len(tn) >= 5 and tn in psv):
+                            v = 1.0
+                        elif any(f"[{k}인격]" in psv for k in kw_of.get(i, ())):
+                            v = c["cls_link"]
+                        if v:
+                            lk[e["id"]] = max(lk.get(e["id"], 0.0), v)
+            self.link_of[i] = lk
+        even = {s: 1.0 for s in ("분노", "색욕", "나태", "탐식", "우울", "오만", "질투")}
+        self.REF = {m: sum(self._sinner(s, None, even, 0.0, 7, {}, m)[0] for s in self.by) / max(1, len(self.by)) for m in (False, True)}
+        self._cache = {}
+
+    def afford(self, e, sup, wild, n):
+        cost = e["cost"]
+        if not cost:
+            return 1.0
+        share = self.c["turns"] / max(1, n)
+        uses = min(share * (sup.get(k, 0.0) + wild / len(cost)) / v for k, v in cost.items() if v > 0)
+        return max(0.0, min(1.0, uses / self.c["uses_ref"]))
+
+    def kw_fit(self, e, keys):
+        v = sum(w * ((1.0 if k in e["kws"] else 0.0) + (self.c["psv_kw"] if f"[{k}]" in e["psv"] else 0.0)) for k, w in keys.items())
+        return min(1.0, v)
+
+    def fit(self, e, i, sup, wild, n, keys, mirror=False):
+        """(값, 자원 여유, 키워드 맞음, 이어짐)."""
+        a = self.afford(e, sup, wild, n)
+        kw = self.kw_fit(e, keys)
+        lk = self.link_of.get(i, {}).get(e["id"], 0.0) if i is not None else 0.0
+        c = self.c
+        v = (e["score_m"] if mirror else e["score"]) + c["kw_weight"] * kw + c["link_weight"] * lk - c["aff_weight"] * (1 - a)
+        return v, a, kw, lk
+
+    def _sinner(self, s, i, sup, wild, n, keys, mirror=False):
+        """수감자 s (출전 인격 i) 의 값과 등급별 고른 E.G.O [[등급, id, 값, 자원 여유, 키워드, 이어짐]]."""
+        picks = []
+        for g in EGO_GRADES:
+            es = self.by.get(s, {}).get(g, [])
+            if not es:
+                continue
+            best = max(((self.fit(e, i, sup, wild, n, keys, mirror), -e["id"], e) for e in es), key=lambda x: (x[0][0], x[1]))
+            (v, a, kw, lk), _, e = best
+            picks.append([g, e["id"], round(v, 3), round(a, 2), round(kw, 2), lk])
+        return (sum(p[2] for p in picks) / len(picks) if picks else 0.0), picks
+
+    def state(self, team):
+        sup, wild = Counter(), 0.0
+        nk = Counter()
+        who = {}
+        for i in team:
+            for p in self.parts_of.get(i, []):
+                for k, v in p["share"].items():
+                    sup[k] += v
+                wild += self.c["res_gain"] if p["wild"] else 0.0
+                who[p["sinner"]] = i
+            for k in self.kw_of.get(i, ()):
+                nk[k] += self.slots.get(i, 1)
+        keys = {k: min(1.0, v / 7) for k, v in nk.items() if v >= self.c["key_min"]}
+        return sup, wild, keys, who
+
+    def value(self, team, detail=False, mirror=False):
+        """덱 E.G.O 점수. detail=True 면 dict(score, score_m, raw, keys, supply, loadout [[수감자, 인격 id, 고른 E.G.O 목록]])."""
+        key = (frozenset(team), mirror, detail)
+        if key in self._cache:
+            return self._cache[key]
+        sup, wild, keys, who = self.state(team)
+        n = len(who)
+        tot, tot_m, load = 0.0, 0.0, []
+        for s in sorted(who):
+            v, picks = self._sinner(s, who[s], sup, wild, n, keys, mirror)
+            tot += v
+            if detail:
+                tot_m += self._sinner(s, who[s], sup, wild, n, keys, True)[0]
+                load.append([s, who[s], picks])
+        W = self.c["weight"]
+        sc = W * (tot / 7 - self.REF[mirror])
+        if not detail:
+            out = round(sc, 4)
+        else:
+            out = {"score": round(sc, 3), "score_m": round(W * (tot_m / 7 - self.REF[True]), 3), "raw": round(tot / 7, 3),
+                   "keys": {k: round(v, 2) for k, v in keys.items()}, "supply": {k: round(v, 2) for k, v in sorted(sup.items(), key=lambda x: -x[1])},
+                   "wild": round(wild, 2), "loadout": load}
+        self._cache[key] = out
+        return out
