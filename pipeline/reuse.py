@@ -98,7 +98,7 @@ def _rules_in(lines, coin, last, A, inherit=True):
             out.append({"coin": last if (coin is None or last_) else coin, "kind": kind, "head": head, "n": max(1, n),
                         "var": var, "cond": cond, "sp_min": sp_min,
                         "p0": int(p0.group(1)) / 100 if p0 else None, "bonus": int(b.group(1)) / 100 if b else 0.0,
-                        "text": line.strip()})
+                        "text": line.strip(), "cond_line": line[:m.start()], "cond_header": header if dash else None})
         if not dash:
             header = line
     return out
@@ -160,7 +160,7 @@ def expected(rules, n_coins, p, crit, sp, cond, A):
                 continue
             if r["sp_min"] is not None and sp < r["sp_min"]:
                 continue
-            f = 1.0 if cond or not (r["cond"] or r["var"]) else rc
+            f = 1.0 if cond or not (r["cond"] or r["var"]) else (r["rate"] if r.get("rate") is not None else rc)
             k = r["kind"]
             if k in ("hit", "use"):
                 q = 1.0

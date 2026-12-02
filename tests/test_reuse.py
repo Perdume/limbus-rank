@@ -102,3 +102,10 @@ def test_reuse_only_bonus_and_buffs():
     assert R.bonus_of(rb, 1, 0.5, True) == [pytest.approx(0.3 + 0.25 + 0.4)]
     assert R.reuse_only_buff({"script": "GiveBuffOnSAIfRerolled"})
     assert not R.reuse_only_buff({"script": "GiveBuffOnSucceedAttack"})
+
+
+def test_measured_rate_replaces_assumed_rate():
+    r = _one(_skill([[], [], ["[적중시] 자신의 속도가 10 이상이면, 코인 1회 재사용 (스킬당 1회)"]]))
+    r["rate"] = 0.2
+    assert R.expected([r], 3, 0.95, 0.15, 45, False, A) == [0.0, 0.0, 0.2]
+    assert R.expected([r], 3, 0.95, 0.15, 45, True, A) == [0.0, 0.0, 1.0]

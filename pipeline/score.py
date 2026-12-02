@@ -109,6 +109,8 @@ def skill_metrics(s, A, panel, crit=None):
     base = s["base_power"]
     n_c = len(s["coins"])
     ru = RU.parse_reuse(s, A)
+    for j, r_ in enumerate(ru):   # 시뮬레이터가 잰 조건 충족 빈도 (sim.json sim_reuse_rate, 조건을 읽은 규칙만). 없으면 reuse_cond 가정값
+        r_["rate"] = SIM_REUSE_RATE.get(f"{s.get('id')}:{j}")
     rb = RU.reuse_bonus(s) if ru else {}
     crit = A.get("crit_rate_other", 0.15) if crit is None else crit
     m = {"max_power": base + sum(x for x in v if x > 0), "min_power": max(0, base + sum(x for x in v if x < 0)),
@@ -229,10 +231,16 @@ def write_csv(path, rows, cols=None):
             w.writerow({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()})
 
 
+SIM_REUSE_RATE = {}
+
+
 def main():
     cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
     A = cfg["assumptions"]
     D = os.path.join(ROOT, "data")
+    if os.path.exists(os.path.join(D, "sim.json")):   # 첫 score 는 앞 실행의 sim.json, sim 뒤 두 번째 score 는 새 값을 쓴다
+        for o in json.load(open(os.path.join(D, "sim.json"), encoding="utf-8")):
+            SIM_REUSE_RATE.update(o.get("sim_reuse_rate") or {})
     identities = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
     raw_by_id = {i["id"]: i for i in identities}     # 짝 인격을 합치기 전 원본 (덱 시너지의 죄악 확률은 수감자 자리마다 따로 본다)
     FEEDBACK = "--feedback" in sys.argv               # 두 번째 덱 계산: 앞 실행이 시너지로 고른 편성(deck_picks.json)으로 결속·소속 가중을 다시 계산
