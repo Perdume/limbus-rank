@@ -164,6 +164,23 @@ tr.detail td { white-space: normal; background: var(--wash); padding: 0; }
 .dnote { grid-column: 1 / -1; margin: 0; }
 .how > summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
 .how > .note { margin: 8px 0 0; }
+.how > .legend { margin: 8px 0 0; }
+.dscore { margin: -4px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.dscore b { font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1; }
+.dscore span { font-size: 12.5px; color: var(--graphite); }
+.dfolds { border-top: 1px solid var(--rule); }
+.dfold { border-bottom: 1px solid var(--rule); }
+.dfold > summary, .dfold.dnone { list-style: none; display: flex; align-items: baseline; gap: 8px; padding: 9px 2px; font-size: 13.5px; font-weight: 600; }
+.dfold > summary { cursor: pointer; }
+.dfold > summary::-webkit-details-marker { display: none; }
+.dfold > summary::before { content: "▸"; width: 10px; flex: none; color: var(--graphite); transition: transform .15s; }
+.dfold[open] > summary::before { transform: rotate(90deg); }
+.dfold.dnone { padding-left: 20px; color: var(--graphite); font-weight: 500; }
+.dfold .v { margin-left: auto; white-space: nowrap; }
+.dfold > summary:hover .v, .dfold > summary:hover > span:first-of-type { text-decoration: underline; text-underline-offset: 3px; }
+.dbody { padding: 0 0 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+.dbody .note { margin: 0; }
+.dbody .tiers { margin-top: 0; }
 .legend { display: flex; flex-direction: column; gap: 3px; }
 .fill { font-size: 10.5px; color: var(--graphite); border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; margin-left: 2px; }
 .lbl { font-size: 12px; font-weight: 500; color: var(--graphite); margin-bottom: 4px; }
@@ -263,7 +280,7 @@ details.flow h4 { margin: 12px 0 4px; font-size: 0.95em; }
   .card { padding: 10px 12px; }
   .cr { grid-template-columns: 78px 1fr 30px; } .cr .cw { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .band i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .band i, .dfold > summary::before { transition: none; } }
 </style>
 <div class="wrap">
   <header class="masthead">
@@ -648,7 +665,7 @@ function render() {
     const mir = S.deckSort === "mirror", GN = Object.fromEntries((S.gifts?.gifts || []).map(g => [g.id, g.name]));
     const EGN = Object.fromEntries(S.data.egos.map(e => [e.id, e])), EC = S.data.deck_cfg?.ego || {};
     const egoCell = ([g, id, v, a, kw, lk]) => `<td title="${attr(EGN[id]?.name || id)}: 값 ${v.toFixed(2)}, 자원 여유 ${pct(a)}, 덱 키워드 ${pct(kw)}${lk ? ", 출전 인격과 이어짐" : ""}">${esc(EGN[id]?.name || id)}${lk ? ` <span class="core">●</span>` : ""}${kw >= 0.4 ? ` <span class="egk">◆</span>` : ""}${a < 0.35 ? ` <span class="ega">△</span>` : ""}</td>`;
-    const egoBox = d => !d.ego?.loadout?.length ? "" : `<div><div class="lbl">E.G.O 편성 ${sgn2(mir ? (d.ego_score_m ?? d.ego_score) : d.ego_score)} · 덱 키워드 ${Object.keys(d.ego.keys).length ? Object.entries(d.ego.keys).map(([k, w]) => `${kwSpan(k)} ${pct(w)}`).join(", ") : "없음"} · 한 턴 죄악 자원 ${Object.entries(d.ego.supply).map(([k, v]) => `${esc(k)} ${v.toFixed(1)}`).join(", ")}${d.ego.wild ? ` (+ 자원 얻는 효과 ${d.ego.wild.toFixed(1)})` : ""}</div>
+    const egoBox = d => !d.ego?.loadout?.length ? "" : `<div><div class="lbl">덱 키워드 ${Object.keys(d.ego.keys).length ? Object.entries(d.ego.keys).map(([k, w]) => `${kwSpan(k)} ${pct(w)}`).join(", ") : "없음"} · 한 턴 죄악 자원 ${Object.entries(d.ego.supply).map(([k, v]) => `${esc(k)} ${v.toFixed(1)}`).join(", ")}${d.ego.wild ? ` (+ 자원 얻는 효과 ${d.ego.wild.toFixed(1)})` : ""}</div>
       <div class="btabw"><table class="btab egot"><thead><tr><th>수감자</th>${["ZAYIN", "TETH", "HE", "WAW"].map(g => `<th>${g}</th>`).join("")}</tr></thead><tbody>${d.ego.loadout.map(([sn, i, ps]) => `<tr><td>${esc(sn)}</td>${["ZAYIN", "TETH", "HE", "WAW"].map(g => { const x = ps.find(p => p[0] === g); return x ? egoCell(x) : "<td>-</td>"; }).join("")}</tr>`).join("")}</tbody></table></div>
       <p class="note"><span class="core">●</span> 출전 인격과 이어짐(인격 설명문이 그 E.G.O를 말하거나 E.G.O 패시브가 그 인격·키워드 인격을 말함) · <span class="egk">◆</span> 덱 키워드를 씀 · <span class="ega">△</span> 이 편성의 죄악 자원으로는 한 전투에 한 번 쓰기 어려움(여유 35% 미만).</p></div>`;
     const list = S.data.decks.filter(d => S.deckType === "all" || d.type === S.deckType).sort((a, b) => mir ? a.mirror_rank - b.mirror_rank : a.rank - b.rank);
@@ -657,29 +674,37 @@ function render() {
       ? `거울 던전 기준 덱 순위입니다. 편성 점수 = 출전 7명의 거울 던전 점수 평균 + 시너지 가산점 + 대기 가치 + E.G.O 편성 + 기프트 지원 × ${gw}. E.G.O 편성은 E.G.O 거울 던전 점수로 다시 계산합니다. 대기 교체 몫은 거울 던전 점수로 다시 계산합니다. 기프트 지원은 주력 키워드 기프트 풀의 두께(60%)와 편성의 소속·인격을 직접 지목하는 전용 기프트 수(40%, 4개면 만점)로 계산합니다.`
       : `덱 순위입니다. 편성은 수감자 12명이고 7명이 출전, 5명이 대기합니다. 편성 점수 = 출전 7명의 출전 점수 평균 + 덱 시너지 + 대기 가치 + E.G.O 편성. 출전 점수는 종합 판단에서 덱 결속과 서포트 패시브를 뺀 값(피해, 합, 키워드, 지원)입니다. 서포트 패시브는 대기일 때만 켜지므로 대기 가치에서 셉니다. 특정 소속 팀원이 있어야 켜지는 효과(예: 홍원 군주의 [흑수환염]·존명과 흑수 아군에게 주는 [호위]·정신력 회복은 흑수 팀원이 필요)는 인격 점수에서 다 켜진다고 봤으므로, 그 소속 팀원이 3자리보다 적은 덱에서는 모자란 만큼 출전 점수에서 뺍니다(소속 의존 할인). 덱 시너지는 다섯 항목의 합입니다. ① 게임 도상구축 시너지 표의 연결(약 1, 중 2, 강 3점, 소속 전체와의 연결은 받는 팀원 1명당 1/3. 표 데이터에 빠진 새 인격도 그 소속이면 소속 연결에 넣음(르루주 B2F 타래둥지, 르누아르 B3F 건조장). 묶음 인원이 편성 12명(출전 + 대기) 안에 모일수록 커져서 (모인 인원 − 1) / (묶음 구성 인원 − 1)만큼 인정. 거미집은 10명 묶음이라 4명 33%, 7명 67%, 10명이면 전부. 2명짜리 묶음은 둘이 모이면 전부), ② 설명문 지목(팀원의 이름 1점, 띄어쓰기는 무시. 팀원의 소속이나 [충전 인격]처럼 키워드 인격 묶음은 받는 팀원 1명당 0.5점, 3명까지. 같은 관계가 ①에도 있으면 큰 쪽만), ③ 팀원 3명 이상이 같은 전용 효과를 쓰면 1명당 1점. ①~③은 1점당 ${S.data.deck_cfg?.synergy?.point_weight ?? 0.03}. ④ 키워드 공급: 키워드에 기대는 인격(시뮬레이션으로 잰 의존도)에게 다른 팀원이 그 키워드를 충분히 쌓아 주는지. ⑤ 패시브 발동률: 전투 패시브의 죄악 공명·보유 조건이 이 편성의 스킬로 얼마나 자주 켜지는지(인격 점수는 늘 켜진다고 봤으므로 못 켜는 만큼 감점). ④⑤는 피해 비율을 인격 점수 단위로 바꿔 더합니다. 합계에 상한·하한은 두지 않습니다. 대기 가치는 세 항목의 합입니다. ⑥ 대기 교체: 출전 인원이 쓰러지거나 퇴각하면 대기 1번부터 나오므로, 대기 k번째가 나올 확률(가정 50, 25, 12, 6, 2%)만큼 출전 평균과의 차이를 더하거나 뺌. 쓰러진 출전 인원의 시너지 연결을 얼마나 이어받는지(덱과 이어진 정도 − 출전 1명의 평균 연결)도 여기에 들어감. ⑦ 대기 서포트: 대기 5명 모두의 서포트 패시브. 줄마다 효과 크기(피해량 +N%, 공격 레벨, 위력, 키워드 등)를 피해 비율로 바꾸고 받는 사람 수와 죄악 조건 발동률을 곱함. ⑧ 등장·퇴각 효과: 대기 해제·복귀로 등장할 때, 다른 아군이 등장할 때, 퇴각하거나 쓰러질 때 켜지는 효과를 한 전투에 일어날 기대 횟수만큼. 대기 가치 합은 ±${S.data.deck_cfg?.standby?.cap ?? 0.3}로 자르고, 대기 순서는 대기 점수(출전 점수 + 서포트, 등장 효과, 덱과 이어진 정도)가 높은 인격부터입니다. 대기도 덱 조건(소속·키워드)에 맞는 그 수감자의 인격이 있으면 그중에서 고릅니다. 편성은 점수 순으로 채운 뒤 같은 후보 목록 안에서 한 자리씩 바꿔 보고(다른 수감자로 바꾸면 출전과 대기가 맞바뀜), 혼자는 점수가 낮아도 서로 이어진 두 인격(짝 점수 2점 이상)을 두 자리 함께 넣어 보고, 대기 자리도 바꿔 보며 편성 점수가 가장 높은 12명을 고릅니다. E.G.O 편성: 출전 수감자마다 등급(ZAYIN, TETH, HE, WAW)별로 E.G.O 하나를 고릅니다. E.G.O 하나의 값 = E.G.O 종합 점수 + 덱 키워드 맞음(출전 3자리 이상이 쓰는 키워드를 각성 스킬이 쓰면 1, 패시브가 말하면 0.5, 키워드 세기 = 쓰는 자리 / 7) + 출전 인격과 이어짐(같은 수감자 인격 설명문이 그 E.G.O 이름을 말하거나 E.G.O 패시브가 그 인격 이름을 말하면 1, [호흡 인격]처럼 키워드 인격을 말하고 출전 인격이 그 키워드면 0.5) − (1 − 자원 여유). 자원 여유는 출전 인격들의 스킬 덱 죄악 비율로 한 턴에 들어오는 죄악 자원을 ${EC.turns ?? 10}턴 모아 출전 수감자 수로 나눈 몫으로 그 E.G.O를 몇 번 쓸 수 있는지입니다(1번이면 100%). 수감자 값은 고른 네 개의 평균, E.G.O 편성 점수 = ${EC.weight ?? 0.3} × (출전 수감자 값 평균 − 기준값). 기준값은 일곱 죄악 자원이 고르게 들어오고 덱 키워드·이어짐이 없을 때의 열두 수감자 평균입니다. 편성 고르기에도 이 점수를 넣었습니다. 혼합 덱은 소속 2~3개 조합 중 상위 8개와 직접 요청하신 조합만 보여 줍니다.`;
     const legend = `<p class="note dnote legend"><span><span class="core">●</span> 효과로 이어짐: 게임 시너지 표로 팀원과 연결되거나, 설명문이 팀원·팀원의 소속을 지목하거나 지목당하거나, 팀원 3명 이상과 같은 전용 효과를 씀</span><span><span class="fill">보조</span> 덱 조건에는 안 맞지만 빈 자리를 채운 인격</span><span>표시 없음: 덱 조건(소속·키워드)은 맞지만 효과로 이어진 팀원이 없음</span></p>`;
-    $("decks").innerHTML = `<details class="dnote how"><summary>${mir ? "거울 던전 기준 덱 점수를 매기는 방법" : "덱 점수를 매기는 방법"}</summary><p class="note">${note}</p></details>` + legend + list.map(d => {
+    $("decks").innerHTML = `<details class="dnote how"><summary>${mir ? "거울 던전 기준 덱 점수를 매기는 방법과 표시 기호" : "덱 점수를 매기는 방법과 표시 기호"}</summary><p class="note">${note}</p>${legend}</details>` + list.map(d => {
       const link = new Set(d.linked || []), fillers = new Set(d.team.slice(d.team_core));
       const mark = i => (link.has(i) ? ` <span class="core" title="효과로 이어짐">●</span>` : "") + (fillers.has(i) ? ` <span class="fill">보조</span>` : "");
       const g = {}; d.members.forEach(m => (g[m.tier] ||= []).push(chip(byId[m.id])));
       const kn = k => k.split(" + ").map(kwSpan).join(" + ");
       const name = kn(d.key) + (d.aliases ? ` <span class="aka">= ${d.aliases.map(kn).join(", ")}</span>` : "");
-      const sb = (d.standby_score != null ? ` ${sgn2(d.standby_score)} 대기` : "") + (d.ego_score != null ? ` ${sgn2(d.ego_score)} E.G.O` : "");
-      const sc = mir ? `편성 점수 ${d.mirror_score.toFixed(2)} (거울 던전 점수 평균 ${d.mirror_base.toFixed(2)} + 시너지 ${(d.synergy_bonus ?? 0).toFixed(2)}${d.standby_score != null ? " + 대기" : ""}${d.ego_score != null ? " + E.G.O" : ""} + 기프트 ${(d.gift_score*100).toFixed(0)}%)`
-                     : `편성 점수 ${d.team_score.toFixed(2)} (출전 점수 평균 ${d.base_score.toFixed(2)} + 시너지 ${(d.synergy_bonus ?? 0).toFixed(2)}${sb})`;
-      const meta = [TK[d.type], sc, `핵심 후보 ${d.size}명`, mir ? `종합 기준 ${d.rank}위` : `거울 던전 기준 ${d.mirror_rank}위`,
+      const meta = [TK[d.type], `핵심 후보 ${d.size}명`, mir ? `종합 기준 ${d.rank}위` : `거울 던전 기준 ${d.mirror_rank}위`,
         d.team_size < 7 ? `편성 ${d.team_size}명뿐` : ""].filter(Boolean).join(" · ");
       const gl = (lbl, ids) => ids?.length && S.gifts ? `<div><div class="lbl">${lbl}</div><div class="glist">${ids.map(i => `<span>${esc(GN[i] || i)}</span>`).join("")}</div></div>` : "";
       const tier = mir ? d.mirror_tier : d.tier;
+      // 덱 카드는 점수, 출전 7명, 대기 5명만 펼쳐 두고 나머지 내역은 한 줄짜리 장부로 접어 둠 (줄 오른쪽이 그 항목의 점수)
+      const fold = (label, val, body) => `<details class="dfold"><summary><span>${label}</span>${val != null ? `<span class="v">${val}</span>` : ""}</summary><div class="dbody">${body}</div></details>`;
+      const synSum = (d.synergy_items || []).reduce((a, t) => a + t[1], 0);
+      const synHtml = d.synergy_items?.length ? fold("덱 시너지", sgn2(d.synergy_bonus),
+        `${synSum > d.synergy_bonus + 0.005 ? `<p class="note">항목 합 ${sgn2(synSum)}, 상한 ${S.data.deck_cfg?.synergy?.cap ?? 0.8}</p>` : ""}<ul class="fx syn">${d.synergy_items.map(([n, v, why]) => `<li><b>${esc(n)} ${sgn2(v)}</b> ${esc(why || "")}</li>`).join("")}</ul>`)
+        : `<div class="dfold dnone"><span>덱 시너지</span><span class="v">성립 없음</span></div>`;
+      const sbHtml = d.standby_items?.length ? fold(mir ? "대기 가치 (종합 기준)" : "대기 가치", sgn2(d.standby_score),
+        `${d.standby_clipped ? `<p class="note">항목 합 ${sgn2(d.standby_raw)}, 상한 ±${S.data.deck_cfg?.standby?.cap ?? 0.3}</p>` : ""}<ul class="fx syn">${d.standby_items.map(([n, v, why]) => `<li><b>${esc(n)} ${sgn2(v)}</b> ${esc(why || "")}</li>`).join("")}</ul>
+          <details><summary>대기별 내역</summary><div class="btabw"><table class="btab"><thead><tr><th>대기</th><th>점수</th><th>교체</th><th>└시너지</th><th>서포트</th><th>발동</th><th>등장</th></tr></thead><tbody>${d.bench_items.filter(b => byId[b.id]).map(b => `<tr><td>${b.pos}. ${esc(nameOf(byId[b.id]))}</td><td>${b.key.toFixed(2)}</td><td>${sgn3(b.repl)}</td><td>${b.fit != null ? sgn3(b.fit) : "-"}</td><td>${sgn3(b.sup)}</td><td>${b.rate != null ? pct(b.rate) : "-"}</td><td>${sgn3(b.ev)}</td></tr>`).join("")}</tbody></table></div><p class="note">점수 = 대기 점수 = 출전 점수 − 소속 의존 할인 + 7 × (서포트 + 자신 등장 효과 1회 + 덱과 이어진 정도), 높은 인격부터 1번. 교체·서포트·등장 효과는 덱 점수 단위, └시너지는 교체에 들어 있는 시너지 이어받기 몫.${Object.keys(d.standby_ev_team || {}).length ? " 출전 인원의 등장·퇴각 효과: " + Object.entries(d.standby_ev_team).filter(([i]) => byId[i]).map(([i, v]) => `${esc(nameOf(byId[i]))} ${sgn3(v)}`).join(", ") : ""}</p></details>`) : "";
+      const egoHtml = d.ego?.loadout?.length ? fold("E.G.O 편성", sgn2(mir ? (d.ego_score_m ?? d.ego_score) : d.ego_score), egoBox(d)) : "";
+      const giftHtml = mir ? fold("기프트 지원", `${(d.gift_score * 100).toFixed(0)}% × ${gw}`, `<p class="note">주력 키워드 기프트 풀의 두께(60%)와 편성의 소속·인격을 직접 지목하는 전용 기프트 수(40%, 4개면 만점)</p>${gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated)}${gl("주력 키워드 4등급 이상 기프트", d.gift_top)}`)
+        : (d.gift_dedicated?.length || d.gift_top?.length) && S.gifts ? fold("기프트", `전용 ${d.gift_dedicated?.length || 0} · 주력 ${d.gift_top?.length || 0}`, gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated) + gl("주력 키워드 4등급 이상 기프트", d.gift_top)) : "";
+      const dep = (d.dep_items || []).filter(x => x[4] < 0 && byId[x[0]]);
+      const depHtml = dep.length ? fold("소속 의존 할인 (출전 평균에 포함)", sgn3(dep.reduce((a, x) => a + x[4], 0)),
+        `<ul class="fx syn">${dep.map(([i, f, m, n, v]) => `<li><b>${esc(nameOf(byId[i]))} ${sgn3(v)}</b> ${esc(f)} 팀원 ${m}/${n}자리</li>`).join("")}</ul>`) : "";
+      const base = mir ? ["거울 던전 점수 평균", d.mirror_base] : ["출전 점수 평균", d.base_score];
       return `<article class="deck"><h3><span class="tb t-${tier}">${tier}</span>${mir ? d.mirror_rank : d.rank}위 · ${name} 덱<small>${meta}</small></h3>
+        <p class="dscore"><b>${(mir ? d.mirror_score : d.team_score).toFixed(2)}</b><span>편성 점수 = ${base[0]} ${base[1].toFixed(2)} + 아래 항목</span></p>
         <div><div class="lbl">출전 7명</div><div class="team">${d.team.map(i => chip(byId[i], mark(i))).join("")}</div></div>
-        ${d.dep_items?.filter(x => x[4] < 0 && byId[x[0]]).length ? `<p class="note">소속 의존 할인: ${d.dep_items.filter(x => x[4] < 0 && byId[x[0]]).map(([i, f, m, n, v]) => `${esc(nameOf(byId[i]))} (${esc(f)} 팀원 ${m}/${n}자리) ${sgn3(v)}`).join(", ")}</p>` : ""}
         ${d.bench_items?.length ? `<div><div class="lbl">대기 5명 (쓰러지거나 퇴각하면 1번부터 나옴)</div><div class="team bench">${d.bench_items.filter(b => byId[b.id]).map(b => `<span class="bitem"><span class="bpos">${b.pos}</span>${chip(byId[b.id], b.rate != null ? ` <span class="bn">서포트 ${pct(b.rate)}</span>` : "")}</span>`).join("")}</div></div>` : ""}
-        ${d.synergy_items?.length ? `<div><div class="lbl">덱 시너지 ${sgn2(d.synergy_bonus)} 내역${d.synergy_items.reduce((a, t) => a + t[1], 0) > d.synergy_bonus + 0.005 ? ` (항목 합 ${sgn2(d.synergy_items.reduce((a, t) => a + t[1], 0))}, 상한 ${S.data.deck_cfg?.synergy?.cap ?? 0.8})` : ""}</div><ul class="fx syn">${d.synergy_items.map(([n, v, why]) => `<li><b>${esc(n)} ${sgn2(v)}</b> ${esc(why || "")}</li>`).join("")}</ul></div>` : `<div class="lbl">성립한 시너지 없음</div>`}
-        ${d.standby_items?.length ? `<div><div class="lbl">대기 가치 ${sgn2(d.standby_score)} 내역${d.standby_clipped ? ` (항목 합 ${sgn2(d.standby_raw)}, 상한 ±${S.data.deck_cfg?.standby?.cap ?? 0.3})` : ""}</div><ul class="fx syn">${d.standby_items.map(([n, v, why]) => `<li><b>${esc(n)} ${sgn2(v)}</b> ${esc(why || "")}</li>`).join("")}</ul>
-          <details><summary>대기별 내역</summary><div class="btabw"><table class="btab"><thead><tr><th>대기</th><th>점수</th><th>교체</th><th>└시너지</th><th>서포트</th><th>발동</th><th>등장</th></tr></thead><tbody>${d.bench_items.filter(b => byId[b.id]).map(b => `<tr><td>${b.pos}. ${esc(nameOf(byId[b.id]))}</td><td>${b.key.toFixed(2)}</td><td>${sgn3(b.repl)}</td><td>${b.fit != null ? sgn3(b.fit) : "-"}</td><td>${sgn3(b.sup)}</td><td>${b.rate != null ? pct(b.rate) : "-"}</td><td>${sgn3(b.ev)}</td></tr>`).join("")}</tbody></table></div><p class="note">점수 = 대기 점수 = 출전 점수 − 소속 의존 할인 + 7 × (서포트 + 자신 등장 효과 1회 + 덱과 이어진 정도), 높은 인격부터 1번. 교체·서포트·등장 효과는 덱 점수 단위, └시너지는 교체에 들어 있는 시너지 이어받기 몫.${Object.keys(d.standby_ev_team || {}).length ? " 출전 인원의 등장·퇴각 효과: " + Object.entries(d.standby_ev_team).filter(([i]) => byId[i]).map(([i, v]) => `${esc(nameOf(byId[i]))} ${sgn3(v)}`).join(", ") : ""}</p></details></div>` : ""}
-        ${egoBox(d)}
-        ${gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated)}${gl("주력 키워드 4등급 이상 기프트", d.gift_top)}
-        <details><summary>핵심 후보 전체 티어</summary><div class="tiers">${board(g)}</div></details></article>`;
+        <div class="dfolds">${synHtml}${sbHtml}${egoHtml}${giftHtml}${depHtml}${fold("핵심 후보 전체 티어", `${d.size}명`, `<div class="tiers">${board(g)}</div>`)}</div></article>`;
     }).join("");
     detailBox(byId[S.open]);
   } else {
