@@ -365,6 +365,7 @@ function stat(label, v, c) {
   return `<div class="st"><dt>${label}</dt><dd>${v}${c != null && c !== v ? `<em title="조건 충족 시">${c}</em>` : ""}</dd></div>`;
 }
 const pct = x => x == null ? null : (x*100).toFixed(0) + "%";
+const rtimes = x => (+x.toFixed(1)) + "회";   // 코인 재사용 기대 횟수 (정신력 높음 / 조건 충족)
 function condChips(c) {
   if (!c) return "";
   const parts = c.split(" "), kind = parts.pop();
@@ -381,7 +382,7 @@ function detailHtml(r) {
       <header><span class="slot">${esc(s.slot)}</span><h4>${esc(s.name || "이름 없음")}</h4>
         ${s.sin && s.sin !== "없음" ? `<span class="sin s-${esc(s.sin)}">${esc(s.sin)}</span>` : ""}<span class="kind">${esc(s.type !== "없음" ? s.type : s.def)}</span></header>
       <div class="pw"><span class="base">${s.base}</span><span class="cp">${esc(cp)}</span><span class="pips">${pips}</span></div>
-      <dl class="stats">${stat("최대 위력", s.max, s.maxc)}${stat("합 승률", pct(s.cw), pct(s.cwc))}${atk ? stat("기대 피해", s.dmg, s.dmgc) : ""}${stat("가중치", s.w > 1 ? s.w : null)}${stat("정신력", s.sp || null)}${stat("공격 레벨", s.off ? (s.off > 0 ? "+" : "") + s.off : null)}</dl>
+      <dl class="stats">${stat("최대 위력", s.max, s.maxc)}${stat("합 승률", pct(s.cw), pct(s.cwc))}${atk ? stat("기대 피해", s.dmg, s.dmgc) : ""}${s.ru ? stat("코인 재사용", rtimes(s.ru[0]), rtimes(s.ru[1])) : ""}${stat("가중치", s.w > 1 ? s.w : null)}${stat("정신력", s.sp || null)}${stat("공격 레벨", s.off ? (s.off > 0 ? "+" : "") + s.off : null)}</dl>
       ${s.desc ? `<ul class="fx">${lines(s.desc)}</ul>` : ""}${coinsHtml ? `<div class="coins">${coinsHtml}</div>` : ""}</article>`;
   }).join("");
   const ps = d.passives.map(p => `<article class="card">
@@ -396,7 +397,7 @@ function detailHtml(r) {
   const gap = r.gap?.length ? `<h3 class="sec">계산식이 직접 계산하지 않는 효과 <small>설명문 ${r.gap_n}줄 (전체의 ${Math.round(r.gap_share * 100)}%) · 숫자는 줄 수 · "시뮬" 칸은 시뮬레이션이 실행해 피해·키워드·합 점수에 ${simPct}% 비중으로 들어감 (% 는 턴당 피해 중 그 효과의 몫) · "계산식 일부" 칸은 계산식이 가정값으로 일부만 셈 · "보정" 은 위의 직접 읽은 보정</small></h3><div class="glist">${r.gap.map(gapChip).join("")}</div>${r.gap_own?.length ? `<p class="note">고유 자원: ${r.gap_own.map(esc).join(", ")}</p>` : ""}` : "";
   const sgn = x => (x > 0 ? "+" : "") + x.toFixed(1);
   const adjParts = [["adj_dmg","피해"],["adj_clash","합"],["adj_kw","키워드"],["adj_sup","지원"],["adj_surv","생존"]].filter(([k]) => r[k]).map(([k, n]) => `<span>${n} ${sgn(r[k])}</span>`).join("");
-  const adj = r.adj_reviewed ? `<h3 class="sec">직접 읽은 보정 <small>스킬·패시브 원문을 읽고 자동 계산이 못 잡은 효과를 기준별로 더함 · 0.1 소폭, 0.3 뚜렷함, 0.5 큼 · 생존은 종합 판단에 0.2배로 들어감</small></h3>${adjParts ? `<div class="glist">${adjParts}</div>` : ""}<p class="note">${esc(r.adj_note || "")}</p>` : "";
+  const adj = r.adj_reviewed ? `<h3 class="sec">직접 읽은 보정 <small>스킬·패시브 원문을 읽고 자동 계산이 못 잡은 효과를 기준별로 더함 · 0.1 소폭, 0.3 뚜렷함, 0.5 큼 · 생존은 종합 판단에 0.2배로 들어감</small></h3>${adjParts ? `<div class="glist">${adjParts}</div>` : ""}<p class="note">${esc(r.adj_note || "")}${r.adj_dmg_reuse_cut ? ` (코인 재사용은 이제 피해 계산에 들어가므로, 같은 몫을 두 번 세지 않게 피해 보정에서 ${r.adj_dmg_reuse_cut.toFixed(2)}를 뺐습니다)` : ""}</p>` : "";
   const G = S.guides, gl = G?.guides?.[r.id], sm = G?.sim?.[r.id], fl = G?.flow?.[r.id];
   const guideHtml = gl?.length ? `<h3 class="sec">운용법 <small>전투 흐름 시트와 직접 읽은 기록에서 자동으로 정리 · 틀린 줄이 있으면 알려 주세요</small></h3><ul class="fx guide">${gl.map(l => `<li>${giftText(l)}</li>`).join("")}</ul>` : "";
   const IDS = S.idById ||= Object.fromEntries(S.data.identities.map(x => [x.id, x]));
