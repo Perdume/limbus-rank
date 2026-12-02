@@ -730,7 +730,7 @@ EGO_DEFAULT = {"weight": 0.3, "kw_weight": 1.0, "psv_kw": 0.5, "link_weight": 1.
                "turns": 10, "uses_ref": 1.0, "key_min": 3, "res_gain": 0.5}
 EGO_GRADES = ("ZAYIN", "TETH", "HE", "WAW")
 _EGO_RES_RE = re.compile(r"E\.G\.O\s*자원[^\n]*?(얻|획득)")
-_BRACKET_RE = re.compile(r"\[[^\]]*\]")
+_BRACKET_ANY_RE = re.compile(r"\[[^\]]*\]")   # 466행 _BRACKET_RE(이름 포획)를 가리지 않도록 다른 이름
 _PAREN_RE = re.compile(r"\([^)]*\)")
 
 
@@ -769,7 +769,7 @@ class EgoPlan:
         for i, ps in parts_of.items():
             lk = {}
             for p in ps:
-                txt = ns(_BRACKET_RE.sub("", p["text"] or ""))
+                txt = ns(_BRACKET_ANY_RE.sub("", p["text"] or ""))
                 for t in titles:
                     txt = txt.replace(t, "#")
                 tn = ns(p["title"])
@@ -778,7 +778,7 @@ class EgoPlan:
                         psv = ns(e["psv"])
                         v = 0.0
                         # 이름의 [한자]·(원어) 꼬리는 떼고 비교 ("오혈읍루 - 종[終]" ↔ 설명문 "‘오혈읍루 - 종’")
-                        nms = {ns(_PAREN_RE.sub("", _BRACKET_RE.sub("", n))) for n in e["names"]}
+                        nms = {ns(_PAREN_RE.sub("", _BRACKET_ANY_RE.sub("", n))) for n in e["names"]}
                         if any(len(n) >= 2 and n in txt for n in nms) or (len(tn) >= 5 and tn in psv):
                             v = 1.0
                         elif any(f"[{k}인격]" in psv for k in kw_of.get(i, ())):

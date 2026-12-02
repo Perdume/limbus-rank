@@ -198,22 +198,9 @@ def main():
                     decks_of[m["id"]].append(f"{d['key']} ({d['rank']}위)")
     out = {i["id"]: guide(i, defs, notes.get(i["id"], ""), decks_of, i["title_kr"]) for i in ids}
     json.dump(out, open(os.path.join(D, "guides.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    # 탐색기용 묶음: 운용법 + 시뮬레이션 결과 + 흐름 시트
-    simp = os.path.join(D, "sim.json")
-    simd = {}
-    if os.path.exists(simp):
-        S = json.load(open(simp, encoding="utf-8"))
-        order = sorted(S, key=lambda x: -x["sim_total"])
-        for n, x in enumerate(order, 1):
-            simd[x["id"]] = {"total": x["sim_total"], "dmg": x["sim_dmg"], "kw": x["sim_kw"], "clash": x["sim_clash"],
-                             "clash_strong": x["sim_clash_strong"], "unparsed": x["sim_unparsed"], "panic": x.get("sim_panic", 0), "pair": x.get("sim_pair"),
-                             "rank": n, "n": len(order)}
-    flows = {}
-    for i in ids:
-        fp = os.path.join(D, "flow", f"{i['id']}.md")
-        if os.path.exists(fp):
-            flows[i["id"]] = open(fp, encoding="utf-8").read().split("\n", 1)[1]
-    json.dump({"guides": out, "sim": simd, "flow": flows}, open(os.path.join(ROOT, "viewer", "guides.json"), "w", encoding="utf-8"),
+    # 탐색기용 묶음: 운용법만 (사용자 2026-12-02 "인격 설명에는 시뮬레이션, 전투흐름 보기 끼우지 말고".
+    # 시뮬 결과는 data/sim.json, 흐름 시트는 data/flow/<id>.md 에 그대로 있음)
+    json.dump({"guides": out}, open(os.path.join(ROOT, "viewer", "guides.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
     print(f"[guide] 인격 {len(out)}개 운용법")
 

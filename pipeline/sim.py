@@ -17,15 +17,40 @@
   - "[사용전] ... 이면, '스킬명'으로 발동됨" 을 판정해 강화 스킬로 바꿔 쓴다.
   - 팀 공용 자원(정의에 "모든 캐릭터가 공유")은 맞는 덱에서 쓴다고 보고 턴마다 일정량(assume team_pool_income)이 들어온다고 가정.
   - 해석 못 한 조건부 효과는 절반만 적용하고, 그 비율을 sim_unparsed 로 남긴다.
-  - 키워드 덱 가정: 같은 키워드 팀원이 턴마다 대상에게 그 인격의 주 키워드를 위력 2·횟수 1씩 더해 준다고 본다 (TEAM_KW_SUPPLY).
-    출혈은 적의 코인마다 횟수가 줄어 횟수를 턴당 3 (TEAM_KW_SUPPLY_BY).
+  - 키워드 덱 가정: 같은 키워드 팀원 team_kw_mates 명이 턴마다 대상에게 그 인격의 주 키워드를 더해 준다고 본다.
+    한 명이 더하는 양은 데이터에서 잰다: 팀 공급 없이 돌린 그 키워드 인격들의 턴당 순 위력·횟수 평균
+    (더한 양 - 자기 타격으로 줄인 파열·침잠·진동 횟수). measure_team_supply -> TEAM_KW_SUPPLY_BY.
   - 조건 해석 (pipeline/conds.py): 여러 자원의 합, 괄호 없는 이름, '-' 줄의 머리 조건, 소모한·소모할 양, "(X + 5)만큼" 계산식.
     조건이 읽는 자원이 장부에 들어올 길이 없으면(패시브 상시 효과, 남이 거는 상태) 0 이 아니라 '해석 못 함'으로 둔다.
   - 상태 조건(속도·체력·부정 효과 수·공명·공격 대상 수·정신력·이전 턴 피격)은 assumptions.sim_state 로 턴마다 정한 값을 읽는다.
   - 판정이 NEVER_MIN 번 넘게 있었는데 한 번도 채워지지 않은 조건(팀이 채워 주는 조건)은 '해석 못 함'으로 돌리고 다시 돌린다 (NEVER).
+3단계 (조건 해석 3차, 2026-12-02)
+  - 팀 키워드 공급은 위쪽 절반 평균(measure_team_supply), 대상 부정 효과 수의 팀 몫은 분포에서 뽑는다(measure_neg_team).
+  - 시작 버프(initBuffList), 한 턴짜리 버프(정적 데이터 VolatileBuff), 소속 인원 조건(ASSOC_N), 팀원 속도로 정하는 '이번 턴 피격',
+    편성 스킬 분포로 뽑는 '다음 스킬 공격 유형'.
+  - 코인 줄의 꼬리표 없는 소모는 그 코인 피해 판정 전에 낸다(prehit). [재사용 …] 줄은 재사용된 코인만(reuse).
+  - 공통 규칙으로 안 풀리는 고유 메커니즘은 pipeline/mech/m<id>.py 스크립트가 맡는다 (훅: setup, turn_start, skill_use, coin_hit,
+    attack_end, turn_end. OWNS 에 적은 자원은 설명문 이벤트로 얻지 않는다).
+4단계 (조건 해석 4차, 2026-12-02 사용자 "인격별로 메커니즘 코드 짜서 점수로 환산")
+  - 팀원이 주는 자기 버프(신속·방어 레벨 증가·[충전] 횟수 등)는 데이터에서 잰다: 주 키워드 덱과 소속 덱마다 다른 수감자의 가장 많이 주는 인격 4명을 더하고
+    덱 중 가장 큰 값 (measure_ally_supply -> ALLY_SUP). [충전]은 [보존]·[표류 관성] 같은 대체 자원이 있으면 그쪽으로.
+  - 상태: 보스 흐트러짐(체력 문턱 boss_stagger), 보호막([보호막] 자원), 적 종류(표준 보스는 <혈귀> 등이 아님), 이번 턴 피격, 다음 스킬 유형,
+    이 스킬의 위력. 적 종류·빈 가중치는 팀이 있어도 그대로라 '한 번도 안 채워짐' 처리에서 뺀다.
+  - 문장: "자신의 속도가 대상보다 높으면," 아래 "- 대상보다 2 이상 높으면", "해당 슬롯의 [X]"(대상), "[X]를 N 초과하는 만큼 소모",
+    "자신과 자신을 제외한 … 1명의 [X] 횟수 N 증가"(자기 몫), "[코인 시작 시] … 소모"(그 코인 판정 전), "해당"의 '당'은 '당(per)'이 아님,
+    시작 버프와 "스테이지 첫 등장 시 같은 양"은 한 번만, 바뀐 스킬(섬궁) 전용 슬롯 강화 줄은 기본 스킬에 붙이지 않음.
+  - 메커니즘 스크립트 API 추가: USED + cx.spent (스크립트가 '소모한 [X]' 값을 정함), TEXT(ident) (그 인격 하나뿐인 문장을 공통 규칙이 읽는 꼴로),
+    REAL (8턴 안에 구조적으로 못 채우는 조건은 절반으로 돌리지 않음).
+5단계 (조건 해석 5차, 2026-12-02 사용자 "나머지도 마저 분석해": 남은 미해석 3명과 한 번도 안 채워진 조건 11개)
+  - 팀원 자기 버프는 평균 대신 팀원마다 턴마다 스킬 하나를 몫대로 뽑아 그 줄의 양을 덩어리째 (ally_chunks, ally_turn). [호흡] 위력·횟수도 공급.
+  - 문장: "[X]이 15, [Y] 횟수가 3 이상이면"은 문턱 둘 (전에는 min(X, Y) >= 3), 머리 줄의 범위·문턱 둘을 '-' 줄이 둘 다 잇는다,
+    주어 없는 적 키워드 "횟수 N 증가"는 대상, "([X] - 1)만큼 합/코인 위력이 증가"는 계산식 위력 규칙 (XPOW, 전에는 말없이 빠짐).
+  - [사용시] 재사용 조건은 [사용시] 효과가 끝난 때의 장부로 (소모하는 줄이면 자기 장부는 소모 전), 스크립트 TEXT 가 재사용 규칙에도 닿게 (text_ident).
 빠진 것: 그 밖의 팀원 간 효과, 적 AI의 표적 선택, E.G.O, 흐트러짐 상태의 피해 배율, 적 처치 조건(보스는 죽지 않음).
 """
 import copy
+import glob
+from collections import Counter
 import json
 import os
 import random
@@ -38,31 +63,50 @@ import build  # noqa: E402
 import flow   # noqa: E402
 import reuse as RU  # noqa: E402
 import conds as CD  # noqa: E402
+import mech as MX  # noqa: E402
 
 KW = {"출혈": "Laceration", "파열": "Burst", "진동": "Vibration", "화상": "Combustion", "침잠": "Sinking", "호흡": "Breath", "충전": "Charge"}
+KR_KW = {v: k for k, v in KW.items()}
 COUNT_ONLY = set()
-TEAM_POOL_INCOME = 30   # 공용 자원(예: 혈찬)이 맞는 덱에서 턴마다 들어오는 양 (가정)
+TEAM_POOL_INCOME = (10, 50, 100)   # 공용 자원(예: 혈찬)이 맞는 덱에서 턴마다 들어오는 양: 1턴, 2턴, 3턴부터 (가정, config sim_state.pool_income)
+TEAM_NEG_BY = {}   # 주 키워드 -> 팀원 4명이 그 턴 대상에게 거는 다른 부정 효과 종류 수의 분포 [P(0), P(1), ...] (measure_neg_team)
 TEAM_KW_SUPPLY = (2, 1)   # 같은 키워드 덱의 팀원이 턴마다 대상에게 더해 주는 그 인격 주 키워드 (위력, 횟수). 대상 키워드는 상한 TEAM_KW_CAP 까지만
-TEAM_KW_CAP = (15, 6)
+TEAM_KW_CAP = (15, 99)   # 위력은 15 까지만. 횟수는 게임 상한(99): 공급과 턴 종료 감소·적 코인 소모가 균형을 정한다 (진동 횟수 중앙 5, 상위 10% 9)
 # 출혈은 대상이 코인을 쓸 때마다 횟수가 줄어 (표준 적: 턴당 3번) 턴 종료에 1 줄어드는 화상보다 빨리 사라진다.
 # 팀원 횟수 공급을 그 소모만큼(턴당 3) 잡아, 키워드마다 '팀원이 적의 소모분을 메워 준다'는 같은 가정이 되게 한다 (2026-12-02 조건 해석 1차).
 TEAM_KW_SUPPLY_BY = {"Laceration": (2, 3)}
+# 2026-12-02 조건 해석 3차 (사용자 결정 "데이터로 다시 잡기"): main() 이 measure_team_supply 로 키워드마다 다시 정한다.
+# 위 두 값은 측정 전(테스트·단독 실행)의 기본값.
+KW5 = ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")
+# 팀원이 아군에게 주는 자기 버프 (2026-12-02 조건 해석 4차, 사용자 지시 "팀원 공급(덱 맥락) 가정으로"): 인격 id -> {자원: 턴당 양}.
+# measure_ally_supply 가 설명문 "아군에게 [신속]/방어 레벨 증가/[충전 역장]/[충전] 횟수 N 부여" 에서 잰다.
+ALLY_SUP = {}
 ENEMIES = {
     "boss":   {"base": 5, "coin": 3, "n": 3},   # 보통 보스 한 슬롯
     "strong": {"base": 8, "coin": 4, "n": 3},   # 합이 강한 적
 }
-CONVERT_RE = re.compile(r"\[([^\]]+)\]\s*(?:을|를)?\s*최대 (\d+)\s*소모하여,?\s*(?:소모한\s*)?\[[^\]]+\]\s*(\d+)\s*당,?\s*\[([^\]]+)\]\s*(\d+)\s*(?:얻음|부여)")
+OVER_RE = re.compile(r"(\d+)\s*(?:을|를)?\s*초과하는\s*(?:자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(위력|횟수)?\s*(?:을|를)?\s*(?:최대\s*(\d+)\s*까지\s*)?"
+                     r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:으)?로\s*전환")   # "25를 초과하는 [호흡] 위력을 최대 15까지 [월하청도]로 전환"
+CONVERT_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:을|를)?\s*최대 (\d+)\s*소모하여,?\s*(?:소모한\s*)?\[[^\]]+\]\s*(\d+)\s*당,?\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(\d+)\s*(?:얻음|부여)")
 SP_RE = re.compile(r"(?<!대상의 )(?<!적의 )정신력(?:을|이)?\s*(\d+)\s*(감소|소모|회복)")
 SELF_INCL = ("자신과", "자신을 포함", "본인을 포함", "자신 포함")
-SKIP_WORDS = ("아군", "적 처치", "사망", "처치했", "처치 시", "처치하", "흐트러짐 상태가 되거나", "흐트러짐, 부위", "E.G.O", "퇴각", "대기", "편성", "합 패배")
+
+
+def self_incl(t):
+    """자신도 받는 아군 대상: "자신을 포함한 …", 제외 말이 없는 "모든 아군에게" (2026-12-02 진단 11216 [새벽맞이])."""
+    return any(w in t for w in SELF_INCL) or (bool(re.search(r"모든 아군(?:\s*인격)?에게", t)) and not re.search(r"제외|다른 아군|자신을 뺀|자신 외", t))
+SKIP_WORDS = ("아군", "적 처치", "사망", "처치했", "처치 시", "처치하", "흐트러짐 상태가 되거나", "흐트러짐, 부위", "E.G.O", "퇴각", "대기", "편성", "합 패배",
+              "처음으로 흐트러")
 
 
 def key(name):
+    name = name.strip()   # "[공격 레벨 감소 ]" 같은 괄호 안 공백
     return KW.get(name, name)
 
 
 class Unit:
-    def __init__(self, caps, dual=()):
+    def __init__(self, caps, dual=(), is_tg=False):
+        self.is_tg = is_tg  # 시뮬의 대상(적). 자원 상한은 자신과 같은 정의를 쓴다
         self.st = {}        # 자원 -> [위력, 횟수]
         self.next = {}
         self.sp = 0
@@ -80,6 +124,9 @@ class Unit:
         v = self.st.get(k)
         if not v:
             return 0
+        if k.startswith("진동 - "):   # 특수 진동은 대상 [진동]의 위력·횟수를 그대로 쓴다 (표식이 있을 때)
+            w = self.st.get("Vibration")
+            return (w[1] if count else w[0]) if w else 0
         if k in KW.values() or k in self.dual:
             return v[1] if count else v[0]
         return v[0]   # 고유 자원은 수치 하나
@@ -87,18 +134,21 @@ class Unit:
     def add(self, k, pot=0, cnt=0, nxt=False):
         tgt = self.next if nxt else self.st
         v = tgt.setdefault(k, [0, 0])
-        if k in self.dual:
+        if k in self.dual or k == "Charge":   # [충전]도 위력과 횟수를 따로 센다 (횟수만 얻어도 위력이 생기지 않는다)
             v[0] = max(0, min(self.caps.get(k, 99), v[0] + pot))
             v[1] = max(0, min(self.caps.get(k + "#횟수", 99), v[1] + cnt))
             if not v[0] and not v[1]:
                 tgt.pop(k, None)
-        elif k in KW.values():
+        elif k in KW.values():   # 위력만 얻으면 횟수 1, 횟수만 얻으면 위력 1 (없던 상태가 생길 때, 충전 제외)
             if pot and not v[1] and not cnt:
                 cnt = 1
+            if cnt > 0 and not v[0] and not pot:
+                pot = 1
             v[0] = min(self.caps.get(k, 99), v[0] + pot)
             v[1] = min(self.caps.get(k + "#횟수", 99), v[1] + cnt)
         else:
-            v[0] = max(0, min(self.caps.get(k, 99), v[0] + pot + cnt))
+            nv = max(v[0], pot + cnt) if k in REFRESH and pot + cnt > 0 else v[0] + pot + cnt
+            v[0] = max(0, min(self.caps.get(k, 99), nv))
             v[1] = 1 if v[0] else 0
             if not v[0]:
                 tgt.pop(k, None)
@@ -109,6 +159,9 @@ class Unit:
             return 0
         if n is None:   # 전부 소모: 횟수로 쓴 줄이면 횟수를 돌려준다
             had = v[1] if count and (k in KW.values() or k in self.dual) else v[0]
+            if count and v[0] > 0 and (k in self.dual or k == "Charge"):   # "[충전] 횟수를 전부 소모": 위력은 남는다
+                v[1] = 0
+                return had
             self.st.pop(k, None)
             return had
         i = 1 if (count and (k in KW.values() or k in self.dual)) else 0
@@ -132,19 +185,26 @@ class Unit:
 
 NUM = r"(\d+)"
 COND_RE = re.compile(r"(대상|자신|메인 대상)(?:에게|의|이|에게서)?\s*\[([^\]]+)\]\s*(횟수)?\s*(?:와 [^,]*?)?(?:이|가)?\s*(\d+)?\s*(이상|당|미만|이면|면|이 있으면|가 있으면|있으면|마다)")
-CONSUME_RE = re.compile(r"\[([^\]]+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:최대 )?(\d+)\s*(?:까지)?\s*(?:을|를)?\s*소모")
-CONSUME_ALL_RE = re.compile(r"\[([^\]]+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:전부|모두) 소모")
-GAIN_RE = re.compile(r"\[([^\]]+)\]\s*(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로 )?(?:얻|획득)")
-SELFCNT_RE = re.compile(r"자신의\s*\[([^\]]+)\]\s*(횟수)?\s*(\d+)\s*증가")
-GIVE_RE = re.compile(r"\[([^\]]+)\]\s*(횟수)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로 )?(?:부여|증가)")
-EXPR_RE = re.compile(r"\(([^()]{1,40})\)\s*만큼\s*(자신의\s*|자신에게\s*|대상의\s*|대상에게\s*)?\[([^\]]+)\]\s*(횟수)?\s*(?:을|를)?\s*(증가|얻음|얻고|부여)(?:\s*\(최대\s*(\d+)\))?")
-CUMUL_RE = re.compile(r"누적으로\s*(?:자신의\s*)?\[([^\]]+)\]\s*(횟수)?\s*(\d+)\s*(?:을|를)?\s*소모할 때마다,?\s*\[([^\]]+)\]\s*(?:위력\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*얻")
+CONSUME_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟수)?\s*(?:을|를)?\s*(?:최대 )?(\d+)\s*(?:까지)?\s*(?:을|를)?\s*소모")
+CONSUME_ALL_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:전부|모두) 소모")
+GAIN_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟수\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로 )?(?:얻|획득)")   # "[맥동] 횟수 1 얻음" 도
+SELFCNT_RE = re.compile(r"자신의\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*증가")
+GIVE1_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*()(?:을|를)?\s*부여(?!하|되)")   # 숫자 없는 "[X] 부여" (패시브)
+GIVE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로?\s*)?(?:부여|증가)")
+EXPR_RE = re.compile(r"\(([^()]{1,40})\)\s*만큼\s*(자신의\s*|자신에게\s*|대상의\s*|대상에게\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:추가로\s*)?(증가|얻음|얻고|부여)(?:\.?\s*\(최대\s*(\d+)[^)]*\))?")
+CUMUL_RE = re.compile(r"(?:누적으로\s*)?(?:자신(?:의|이)\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*소모할\s*때\s*마다,?\s*"
+                      r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*얻")
+# 다른 어순: "전투 중 소모한 자신의 [맥동] 횟수 누적 10당 [맥동] 위력 1 얻음" (그룹 순서는 CUMUL_RE 와 같다)
+CUMUL2_RE = re.compile(r"소모한\s*(?:자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:누적\s*)?(\d+)\s*당,?\s*"
+                       r"(?:자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*얻")
 # 정의문 "턴 종료 시 횟수 1 감소" ([충전]과 특수 충전 자원). 화상·출혈 등 기본 키워드는 따로 처리한다
+TBURST_RE = re.compile(r"\[?진동 폭발\]?\s*(?:(\d+)\s*회)?\s*(?=\.|,|$|발생)")
+DEC_RE = re.compile(r"(자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(\d+)\s*감소")
 DECAY_RE = re.compile(r"턴 종료\s*시,?\s*횟수\s*1\s*감소")
 # "[충전]이 3/5 이상이면, 코인 위력 +1/+2" 처럼 문턱과 수치를 단계로 묶은 줄
 TIER_RE = re.compile(r"(\d+(?:\s*/\s*\d+)+)\s*(이상|미만)")
 TIER_VAL_RE = re.compile(r"\+(\d+)((?:\s*/\s*\+?\d+)+)(%?)")
-LIMIT_RE = re.compile(r"(턴|스킬)\s*당\s*(?:최대\s*)?(\d+)\s*회")
+LIMIT_RE = re.compile(r"(턴|스킬|전투)\s*당\s*(?:최대\s*)?(\d+)\s*회")
 
 
 def limit_of(line):
@@ -153,16 +213,214 @@ def limit_of(line):
     return (m.group(1), int(m.group(2))) if m else None
 
 
-START_RE = re.compile(r"\[([^\]]+)\]\s*(\d+)\s*(?:을|를)?\s*가지고 시작")
-TRANSFORM_RE = re.compile(r"\[사용전\]\s*(.*?)(?:,|이면|면)\s*['‘](.+?)['’]\s*(?:으)?로 발동")
-CAP_DEF_RE = re.compile(r"(?:최댓값|최대값|최대치|최대)\s*[:：]\s*(\d+)|^-?\s*최대 (\d+)\s*(?:/|$)")
+GAIN0_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:을|를)?\s*(?:얻(?:음|으며|고)(?![가-힣])|획득(?!하))")   # 숫자 없는 상태 획득 ("[도깨비팔]을 얻으며")
+CLAUSE_CUT = re.compile(r"(얻으며|얻고|부여하며|부여하고|증가하고|증가하며),\s*")
+
+
+def cut_clause(line):
+    """"[X]을 얻으며, 자신을 제외한 … 아군 …" 처럼 뒤 절만 모형 밖이면 그 절을 떼고 앞 절은 살린다."""
+    m = CLAUSE_CUT.search(line)
+    if m and any(w in line[m.end():] for w in SKIP_WORDS) and not any(w in line[:m.start()] for w in SKIP_WORDS):
+        return line[:m.start()] + ("얻음" if m.group(1).startswith("얻") else "부여" if m.group(1).startswith("부여") else "증가")
+    return line
+
+
+START_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(\d+)\s*(?:을|를)?\s*가지고 시작")
+AMP_RE = re.compile(r"\[(진동 - [^\[\]]+)\]\s*(?:으)?로\s*\[(진폭 변환|진폭 얽힘)\]")   # 특수 진동: "[진동 - 작열]로 [진폭 변환]"
+HOLD_RE = re.compile(r"상시 적용\s*:?\s*(.+?)\s*보유")   # "상시 적용: [작열 추진탄] 15개 보유" (탄환류: 전투를 가득 찬 채 시작)
+HOLD_ITEM = re.compile(r"(?:\[((?:[^\[\]]|\[[^\[\]]*\])+)\]|(탄환))\s*(\d+)\s*개")
+TRANSFORM_RE = re.compile(r"^\s*(?:\[사용전\]|턴 시작 시)?\s*(.*?)(?:,|이면|면)\s*['‘](.+?)['’]\s*(?:으)?로\s*(?:발동|변경)")
+TRANSFORM2_RE = re.compile(r"^\s*['‘](.+?)['’]\s*(?:으)?로\s*(?:발동|변경)")   # 앞 줄 "[사용전] …이면," 에 이어지는 줄
+CAP_DEF_RE = re.compile(r"(?<!횟수 )(?<!횟수)(?:최댓값|최대값|최대치|최대)\s*[:：]\s*(\d+)|(?:^|/|\n)\s*-?\s*최대 (\d+)\s*(?=/|\n|$)")
 
 
 LIST_RE = re.compile(r"((?:\[[^\]]+\]\s*\d+\s*,\s*)+\[[^\]]+\]\s*\d+)\s*(?:을|를)?\s*(부여|얻음|얻고|획득)")
 
 
+BARE_KW = re.compile(r"(출혈|파열|진동|화상|침잠|호흡|충전)(?!\s*(?:폭발|범람|증폭|역장))(?!법|량|률|[가-힣]*\])")
+
+
+NEST_BR = r"\[(?:[^\[\]]|\[[^\[\]]*\])*\]"   # 겹친 괄호 이름 "[묵 공방 - 예[銳] 2식 발도 / 추력:도깨비불]"
+
+
+def split_outside(text, pat):
+    """괄호 이름 밖에서만 나눈다 (이름 안의 " / " 는 구분자가 아니다)."""
+    prot = re.sub(NEST_BR, lambda m: m.group(0).replace("/", "\x00"), text)
+    return [x.replace("\x00", "/") for x in re.split(pat, prot)]
+
+
+ANY_HDR = re.compile(r"아래\s*조건(?:을|를|들)?\s*(?:중\s*)?(?:(하나라도|하나|모두|전부)\s*(?:를|을)?\s*)?만족\s*(?:시|하면|할 경우|하는 경우)\s*,?\s*")
+
+
+def join_cond(lines):
+    """"[사용시] [코트]가 50 이상이면," + 다음 줄 "합 위력 +1, 피해량 +30%" 처럼 조건만 있는 줄과 효과 줄이 갈라진 것을 잇는다
+    (다음 줄이 "-"·"·"·"[태그]" 로 시작하면 머리 줄과 하위 줄이라 잇지 않는다)."""
+    out = []
+    for c, l, k in lines:
+        if out and out[-1][0] == c and cond_only(out[-1][1], l):
+            out[-1] = (c, out[-1][1].rstrip() + " " + l.strip(), out[-1][2])
+            continue
+        out.append((c, l, k))
+    return out
+
+
+def cond_only(prev, nxt):
+    """prev 가 조건만 있는 줄("…15 이상이면,")이고 nxt 가 그 효과 줄인가 (nxt 가 "-"·"·"·"[시점 태그]" 로 시작하면 하위 줄이라 아님)."""
+    return bool(re.search(r"(?:면|경우)\s*,\s*$", prev)) and not CD.MOD_AT.search(prev) and bool(nxt.strip()) \
+        and not re.match(r"\s*[-·‘']", nxt) and not re.match(r"\s*\[[^\[\]\-]*(?:시|전|후|패배|승리)\]", nxt) \
+        and not re.search(r"얻|부여|소모|증가|감소|발동", prev.split(",")[-2] if "," in prev else "")
+
+
+def skip_txt(t):
+    """SKIP_WORDS 검사용: "기본 공격 스킬 또는 E.G.O 스킬", "'사쿠라센' 또는 E.G.O 스킬" 처럼 스킬 범위만 말하는 E.G.O 는 뺀다."""
+    return re.sub(r"(?:'[^']*'|‘[^’]*’|기본 공격 스킬|기본 스킬)\s*또는\s*E\.G\.O\s*스킬", "", t)
+
+
+def join_cond_txt(parts):
+    """패시브의 " / " 조각: "전투 종료 시 …15 이상이면," + "[맥동] 횟수를 모두 소모하고 다음 턴에 [폭주] 3 얻음" 을 잇는다."""
+    out = []
+    for x in parts:
+        if out and cond_only(out[-1], x):
+            out[-1] = out[-1].rstrip() + " " + x.strip()
+        else:
+            out.append(x)
+    return out
+
+
+BARE_USE = re.compile(r"(?:^|(?<=[\s,]))(?:최대\s*)?(\d+)\s*(?:까지\s*)?(?:을|를)?\s*소모(?=하여|하고|함|하면|,)")
+
+
+def bare_use(line, hdr=None):
+    """괄호 없는 "6 소모하여"·"최대 20까지 소모하여": 자원은 같은 줄 앞쪽(없으면 머리 줄)의 마지막 [괄호] (횟수 여부도 그 자리에서)."""
+    if CONSUME_RE.search(line) or CONSUME_ALL_RE.search(line):
+        return line
+    m = BARE_USE.search(line)
+    if not m:
+        return line
+    for t in (line[:m.start()], hdr or ""):
+        bs = list(re.finditer(NEST_BR + r"(\s*횟수)?", t))
+        if bs:
+            b = bs[-1]
+            return line[:m.start()] + b.group(0).strip() + " " + line[m.start():]
+    return line
+
+
+def any_blocks(lines):
+    """스킬의 "아래 조건 중 하나라도 만족 시, 코인 위력 +1" + 뒤따르는 "- … 경우" 줄들 -> "A ‖ B ‖ C, 코인 위력 +1" 한 줄
+    (‖ 는 조건 해석기의 '갈래 중 하나라도'. "모두"면 쉼표로 이어 모두 채워야)."""
+    out, skip = [], set()
+    for i, (c, l, k) in enumerate(lines):
+        if i in skip:
+            continue
+        m = ANY_HDR.search(l)
+        if m and not l.lstrip().startswith("-") and CD.MOD_AT.search(l[m.end():]):
+            brs, j = [], i + 1
+            while j < len(lines) and lines[j][0] == c and lines[j][1].lstrip().startswith("-") and not CD.MOD_AT.search(lines[j][1]):
+                brs.append(lines[j][1].lstrip().lstrip("-").strip().rstrip("."))
+                j += 1
+            if brs:
+                skip |= set(range(i + 1, j))
+                sep = " ‖ " if m.group(1) in (None, "하나라도", "하나") and len(brs) > 1 and m.group(1) else ", "
+                l = l[:m.start()] + sep.join(brs) + ", " + l[m.end():]
+        out.append((c, l, k))
+    return out
+
+
+def join_broken(parts):
+    """문장 중간에서 끊긴 줄 ("… [보존] 횟수를" / "10 소모할 때마다 …")을 잇는다."""
+    out = []
+    for x in parts:
+        if out and re.search(r"(?:을|를|이|가|의)\s*$", out[-1]) and x.strip() and not x.lstrip().startswith(("-", "·")):
+            out[-1] = out[-1].rstrip() + " " + x.strip()
+        else:
+            out.append(x)
+    return out
+
+
+def bare_kw(line):
+    """괄호 없이 쓴 기본 키워드 이름("진동 횟수 3 감소", "충전 횟수를 전부 소모")을 괄호로 감싸 이벤트 정규식이 읽게 한다.
+    괄호 이름 안쪽("[진동 - 분배]")과 "진동 폭발"·"호흡법" 같은 합성어는 그대로 둔다."""
+    parts = re.split(f"({NEST_BR})", line)
+    return "".join(x if i % 2 else BARE_KW.sub(r"[\1]", x) for i, x in enumerate(parts))
+
+
+SET_RE = re.compile(r"(자신의\s*|대상의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:가|이|를|을)?\s*(\d+)\s*(?:으로|로)\s*(증가|초기화|변경)")
+HALVE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*절반\s*(?:감소|소모)")
+USED_AMT = re.compile(r"(?:(?:소모|감소)한\s*(?:값|양|수치)?|그 수치)\s*만큼")
+
+
+PER_GAIN = re.compile(r"((?:자신|대상)의\s*|소모한\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수|위력)?\s*(\d+)\s*(?:당|마다),?\s*(다음 턴에\s*)?((?:자신|대상)(?:에게|의)\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*"
+                      r"(\d+)\s*(?:을|를)?\s*(?:추가로\s*)?(얻음|얻고|얻|획득|부여|증가)")
+BARE_AMT = re.compile(r"(?<![)\w])((?:자신|대상|메인 공격 대상)의\s*|소모한\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*만큼\s*((?:자신|대상)(?:에게|의)\s*)?\[")
+
+
+EXTRA_N = re.compile(r"(?:이 코인의?\s*최종\s*)?피해량의\s*(\d+)\s*%\s*만큼\s*(?:모든 공격 대상에게\s*)?(?:[가-힣]{1,3}\s*)?피해(?![량가-힣])")
+EXTRA_X = re.compile(r"(?:이 코인의?\s*최종\s*)?피해량의\s*\(([^()]{1,60})\)\s*%\s*만큼\s*(?:모든 공격 대상에게\s*)?(?:[가-힣]{1,3}\s*)?피해(?![량가-힣])")
+
+
+def extra_hit(line):
+    """"이 코인 최종 피해량의 25%만큼 관통 피해" (추가 피해) -> "피해량 +25%", 계산식이면 "(식)%만큼 피해량이 증가"."""
+    line = EXTRA_N.sub(r"피해량 +\1%", line)
+    return EXTRA_X.sub(r"(\1)%만큼 피해량이 증가", line)
+
+
+def amount_refs(line):
+    """양이 계산식인 부여·획득을 계산식 이벤트(EXPR_RE)가 읽는 "(식)만큼 [Y] …" 꼴로 바꾼다.
+    "소모한 값만큼 [Y]" -> "(소모한 [X] 횟수)만큼 [Y]", "[X] 2 당 [Y] 1 얻음" -> "([X]//2*1)만큼 [Y] 얻음", "[X]만큼 [Y] 부여" -> "([X])만큼 [Y] 부여"."""
+    # "[가속탄] 소모한 수치 1당," / "[X]을 소모할 때마다, 소모한 수치 2당," -> "소모한 [X] 1당,"
+    line = re.sub(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:을|를)?\s*소모한\s*(?:수치|값|양)\s*(\d+)\s*당", r"소모한 [\1] \2당", line)
+    if not CONVERT_RE.search(line):
+        line = PER_GAIN.sub(lambda m: f"{m.group(5) or ''}({m.group(1) or ''}[{m.group(2)}]{' 횟수' if m.group(3) == '횟수' else ''}//{m.group(4)}*{m.group(9)})만큼 "
+                                      f"{m.group(6) or ''}[{m.group(7)}]{' 횟수' if m.group(8) else ''} {'얻음' if m.group(10).startswith('얻') or m.group(10) == '획득' else m.group(10)}", line)
+    line = re.sub(r"(?<!\()(?:대상과의\s*)?속도\s*차이\s*만큼", "(대상과의 속도 차이)만큼", line)
+    line = re.sub(r"(?<!\()((?:[가-힣]+\s*)?(?:완전\s*)?공명\s*(?:의\s*)?수)\s*만큼", r"(\1)만큼", line)   # "색욕 공명 수만큼 [맥동] 횟수 증가"
+    # "(대상의 [파열] / 5) + 2 만큼" -> "(대상의 [파열] / 5 + 2)만큼" (괄호 밖 덧셈·뺄셈)
+    line = re.sub(r"\(([^()]{1,40})\)((?:\s*[+\-]\s*\d+)+)\s*만큼", lambda m: f"({m.group(1)}{m.group(2)})만큼", line)
+    line = BARE_AMT.sub(lambda m: m.group(0) if re.search(r"부여(?:하|되)는\s*$", line[:m.start()]) else
+                        f"({m.group(1) or ''}[{m.group(2)}]{' 횟수' if m.group(3) else ''})만큼 {m.group(4) or ''}[", line)
+    if not USED_AMT.search(line):
+        return line
+    m = HALVE_RE.search(line) or CONSUME_ALL_RE.search(line) or CONSUME_RE.search(line)
+    if not m:
+        return line
+    return USED_AMT.sub(f"(소모한 [{m.group(1)}]{' 횟수' if m.group(2) else ''})만큼", line)
+
+
+ALT_COST_RE = re.compile(r"^\s*-.*(?:없으면|아니면|미만이면),.*(?:소모|감소)\s*(?:후|하고|하여)\s*(?:위 효과(?:를|가)?\s*)?발동")
+SWAP_SLOT_HDR = re.compile(r"사용하는 기본 공격 스킬에 따라\s*아래 효과")   # 패시브가 바꿔 쓰는 스킬의 슬롯별 효과 머리 줄 (10213 섬궁)
+TAG_LEAD_RE = re.compile(r"\s*-?\s*\[[^\[\]\-]*(?:시|전|후|패배|승리)\]")   # 줄 머리의 시점 꼬리표 ("[적중시]", "[사용전]", "[합 승리]")
+EXCESS_USE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*초과하는\s*만큼\s*소모")
+
+
+
+SELF_ALLY_RE = re.compile(r"자신과\s*자신을 제외한\s.{0,60}?아군(?:\s*\[[^\[\]]+\])?(?:\s*인격)?\s*\d+\s*명의\s*(?=\[)")
+
+
+def self_ally(line):
+    """"자신과 자신을 제외한 … 아군 인격 1명의 [충전] 횟수 4 증가" -> "자신의 [충전] 횟수 4 증가" (자기 몫만 장부에 넣는다)."""
+    return SELF_ALLY_RE.sub("자신의 ", line)
+
+
+def shield_norm(line):
+    """보호막을 자원 [보호막] 으로 (조건 해석 4차): "호흡 횟수 1 마다 보호막을 2 얻음 (최대 20)" -> "[호흡] 횟수 1 당 [보호막] 2 얻음 (최대 20)",
+    "자신의 보호막이 15 이상이면" -> "자신의 [보호막]이 15 이상이면", "(보호막 수치 x 2)%" -> "([보호막] x 2)%". 보호막은 턴 종료에 사라진다 (one_turn)."""
+    if "보호막" not in line or "[보호막]" in line:
+        return line
+    line = re.sub(r"\[?(호흡|충전|진동|화상|출혈|파열|침잠)\]?\s*(횟수|위력)?\s*(\d+)\s*마다\s*보호막(?:을|를)?\s*(\d+)\s*(얻|획득)",
+                  lambda m: f"[{m.group(1)}] {m.group(2) or ''} {m.group(3)} 당 [보호막] {m.group(4)} {m.group(5)}", line)
+    line = re.sub(r"보호막\s*수치", "[보호막]", line)
+    line = re.sub(r"(?<!\[)보호막(?=\s*(?:을|를|이|가)?\s*(?:\d|얻|획득|있))", "[보호막]", line)
+    line = re.sub(r"만큼\s*보호막", "만큼 [보호막]", line)
+    return line
+ALL_LIST_RE = re.compile(r"(?:" + NEST_BR + r"\s*(?:과|와|,|및)\s*)+" + NEST_BR + r"\s*(횟수\s*)?(?:을|를)?\s*(?:전부|모두)\s*소모")
+
+
 def expand_list(line):
-    """'[A] 2, [B] 2 부여' 처럼 동사 하나에 묶인 목록을 '[A] 2 부여, [B] 2 부여' 로 풀어 각각 읽히게 한다."""
+    """'[A] 2, [B] 2 부여' 처럼 동사 하나에 묶인 목록을 '[A] 2 부여, [B] 2 부여' 로 풀어 각각 읽히게 한다.
+    '[A]과 [B]를 전부 소모' 도 '[A] 전부 소모, [B] 전부 소모' 로."""
+    ma = ALL_LIST_RE.search(line)
+    if ma:
+        line = line[:ma.start()] + ", ".join(f"{n} {ma.group(1) or ''}전부 소모" for n in re.findall(NEST_BR, ma.group(0))) + line[ma.end():]
     m = LIST_RE.search(line)
     if not m:
         return line
@@ -204,8 +462,55 @@ def eval_cond(text, me, tg):
     return 1.0 if have >= n else 0.0
 
 
+# 수치 앞(조건 자리)에 "…면 / …다면 / 경우 / 이상 / 수록" 이 있으면 조건부다 ("받지 않았으면", "새겨졌으면", "소모하였다면", "흐트러진 상태면").
+# 읽지 못한 조건이 무조건으로 새지 않게 절반으로 돌린다. "앞면이 나오면" 은 req=head 가 맡는다.
+# "([탐구한 지식] - 1)만큼 합 위력이 증가 (최대 2)", "자신의 [사완]만큼 합 위력이 증가": 계산식 위력 (5차. 전에는 parse_mods 가 0 이라 말없이 빠졌다)
+XPOW = re.compile(r"(\([^()]{1,80}\)|(?:자신의\s*|대상의\s*)?\[(?:[^\[\]]|\[[^\[\]]*\])+\](?:\s*(?:위력|횟수))?)\s*만큼\s*(?:이 스킬의\s*)?"
+                  r"(합|코인|최종|기본)\s*위력(?:이|을)?\s*증가(?:\s*\(최대\s*(\d+)[^)]*\))?")
+XDMG_A = re.compile(r"\(([^()]{1,80})\)\s*%\s*만큼\s*(?:가하는\s*)?(?:추가로\s*)?피해량이?\s*(?:추가로\s*)?증가(?:함)?(?:\s*\(최대\s*(\d+)\s*%[^)]*\))?")
+XDMG_B = re.compile(r"(?<!크리티컬 )피해량\s*\+\s*\(([^()]{1,80})\)\s*%(?:\s*\(최대\s*(\d+)\s*%[^)]*\))?")
+COND_HEAD = re.compile(r"(?<![앞뒷])면(?=\s|,|$)|다면|경우|당(?=[\s,])|미만|이하|초과|이상|수록")
+
+
+def death_branch(line):
+    """보스 한 명과 싸우는 시뮬에서 대상은 죽지 않는다: "메인 타겟이 사망하지 않았으면," 은 늘 참이라 지우고,
+    "… 1 얻음. 메인 타겟 사망 시, 대신 2 얻음" 처럼 처치·사망 때의 '대신' 갈래는 잘라 낸다."""
+    if not re.search(r"사망|처치", line):
+        return line
+    line = re.sub(r"(?:메인\s*)?(?:타겟|대상|적)(?:이|가)\s*사망하지 않았(?:으면|다면),?\s*", "", line)
+    line = re.sub(r"(?:메인\s*)?(?:타겟|대상|적)(?:이|가)\s*사망했거나\s*", "", line)   # "대상이 사망했거나 대상의 [현혹]이 3이면": 사망 갈래는 늘 거짓
+    m = re.search(r"[.,]?\s*[^.,]*(?:사망|처치)[^.,]*,?\s*대신\b.*$", line)
+    if m and line[:m.start()].strip():
+        line = line[:m.start()]
+    return line
+
+
+def pre_cond(prefix):
+    """이벤트 앞 구절에 조건 낱말이 있는가 ("[X]가 3 이상이면 [Y] 1 얻음"): 조건을 못 읽었을 때 절반으로 돌릴지 판정."""
+    l_ = re.sub(r"(?:앞|뒷)면이 나오면|(?:앞|뒷)면\s*(?:이면|일 때)", "", CD.TAG_RE.sub("", prefix.lstrip().lstrip("-")))
+    return bool(COND_HEAD.search(l_))
+
+
+def cond_head(line):
+    l_ = re.sub(r"(?:앞|뒷)면이 나오면", "", CD.TAG_RE.sub("", line.lstrip().lstrip("-")))
+    mm = CD.MOD_AT.search(l_)
+    return bool(COND_HEAD.search(l_[:mm.start()] if mm else l_))
+
+
+def text_ident(ident):
+    """메커니즘 스크립트가 공통 규칙이 읽는 문장으로 고쳐 쓴 설명문 (원문 꼴이 그 인격 하나뿐일 때). 한 번만 고친다."""
+    M0 = MX.get(ident.get("id"))
+    if ident.get("_text") or not (M0 and getattr(M0, "TEXT", None)):
+        return ident
+    ident = copy.deepcopy(ident)
+    ident = M0.TEXT(ident) or ident   # 사본을 제자리에서 고치거나 고친 사본을 돌려준다
+    ident["_text"] = True
+    return ident
+
+
 def compile_identity(ident, defs):
     """설명문을 흐름 단계별 이벤트(자원 획득·소모)와 조건부 수치 규칙으로 바꾼다."""
+    ident = text_ident(ident)
     skills = {}
     caps = {}
     for name, d in defs.items():
@@ -215,41 +520,83 @@ def compile_identity(ident, defs):
         m = re.search(r"횟수\s*(?:를|을)?\s*(?:최댓값|최대값|최대)\s*[:：]?\s*(\d+)", d)
         if m:
             caps[key(name) + "#횟수"] = int(m.group(1))
+    for name in list(caps):   # 단계 자원 ("[경혈] 10 이상이면 경혈 II 로 전환"): 상한은 마지막 단계의 것
+        m = re.match(r"(.+?)\s+(II|III|IV)$", name)
+        if m and m.group(1) in caps:
+            caps[m.group(1)] = max(caps[m.group(1)], caps[name])
     allsk = ident["skills"] + ident["extra_skills"]
     alltext = "\n".join([s["desc_kr"] + "\n" + "\n".join(x for c in s["coins"] for x in c["desc_kr"]) for s in allsk + ident["defense_skills"]]
                          + [p["desc_kr"] for p in ident["passives"]])
-    used = {t for t in re.findall(r"\[([^\]]+)\]", alltext) if t in defs}
-    shared = {key(n) for n in used if "공유" in defs[n]}
-    dual = {key(n) for n in used if key(n) not in KW.values() and ("특수 충전" in defs[n] or "횟수 최댓값" in defs[n])}
+    used = {t for t in re.findall(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", alltext) if t in defs}
+    # 공용 수치 (혈찬·작열지대·뷔페): 모두가 공유하고 전장에서 쌓이는 값. [정오]·[타오르는 노을] 처럼 공유하지만 쌓이지 않는 상태는 뺀다
+    shared = {key(n) for n in used if "공유" in defs[n] and re.match(r"\s*-?\s*최댓값\s*:\s*999", defs[n])}
+    dual = {key(n) for n in used if key(n) not in KW.values() and (re.search(r"(?:^|/)\s*-?\s*특수 충전\s*(?:/|$)", defs[n]) or "횟수 최댓값" in defs[n])}
     deffx = def_effects(defs, used)
-    byname = {s["name_kr"]: s for s in allsk}
+    # [보존]·[맥동] 처럼 "충전 위력 및 횟수를 증가, 감소시키는 효과를 동일하게 적용받음": 자기 [충전] 증감이 그 자원으로 간다
+    calias = next((key(n) for n in sorted(used) if key(n) in dual and re.search(r"충전 위력 및 횟수를\s*증가,?\s*감소시키는 효과를 동일하게", defs[n])), None)
+    # 특수 탄환 ([LCA 균열탄], [가속탄] …): "[재장전]" 은 최댓값까지 다시 채운다 (정의: 보유한 탄환을 모두 버리고 최대치만큼 다시 얻음)
+    ammo = {key(n): caps[key(n)] for n in used if "탄환" in defs[n] and key(n) in caps and key(n) not in KW.values()}
+    byname = {}   # 같은 이름이면 공격 스킬을 (반격용 사본 'COUNTER' 보다)
+    for s_ in allsk:
+        for nm_ in dict.fromkeys([s_["name_kr"], re.sub(r"\s*\[[^\[\]]*\]$", "", s_["name_kr"] or "")]):   # '흑풍마각월참 [黑風馬脚月斬]' 은 '흑풍마각월참' 으로도 (5차)
+            if nm_ and (nm_ not in byname or (s_.get("def_type") == "ATTACK" and byname[nm_].get("def_type") != "ATTACK")):
+                byname[nm_] = s_
     # 조건 해석기 (pipeline/conds.py): 이 인격 설명문의 [자원] 이름을 괄호 없이 쓴 줄도 읽고, 대상에게 부여하는 자원은 주어가 없어도 대상 것으로 본다
     br_names = {n for n in re.findall(CD.BR, alltext)}
-    tg_res = {key(m.group(1)) for l in alltext.split("\n") for m in GIVE_RE.finditer(l) if "자신" not in l[:m.start()]}
+    # 주어 없는 "[호흡] 횟수 2 증가" 도 GIVE_RE 에 걸리지만 호흡·충전은 늘 자기 자원이다
+    # 대상 자원: "[X] N 부여" 이거나 "대상의 [X] N 증가" (주어 없는 "[마탄] 1 증가"는 자기 자원)
+    tg_res = {key(m.group(1)) for l in alltext.split("\n") for m in GIVE_RE.finditer(l)
+              if "자신" not in l[:m.start()] and (m.group(0).endswith("부여") or re.search(r"(?:대상|적)(?:의|에게)\s*$", l[:m.start()]))} - {"Breath", "Charge"}
     tg_res |= {key(ID2NAME.get(b["keyword"], b["keyword"])) for s in allsk for b in s["buffs"] if b["side"] == "enemy"}
     P = CD.Parser(br_names, tg_res)
     for s in allsk:
-        rules, events, unparsed, total = [], [], 0.0, 0.0
+        rules, events, unparsed, total, bspec = [], [], 0.0, 0.0, []
         lines = [(None, l, None) for l in s["desc_kr"].split("\n") if l.strip()]
         for ci, c in enumerate(s["coins"]):
             for y in c["desc_kr"]:
                 lines += [(ci, x, k_) for k_, x in enumerate(y.split("\n")) if x.strip()]
-        lines = [(c_, x2, k_) for c_, x, k_ in lines for x2 in expand_tiers(x)]
+        lines = join_cond(any_blocks([(c_, x2, k_) for c_, x, k_ in lines for x2 in expand_tiers(x)]))
         transform = None
         header = {}
+        weight = []
+        prev_line = last_line = None
         for coin, line, _k in lines:
-            line = expand_list(line)
+            prev_line, last_line = last_line, line
+            line = cut_clause(extra_hit(amount_refs(expand_list(bare_kw(death_branch(self_ally(shield_norm(build.norm_mod(line)))))))))
             hdr = header.get(coin) if line.lstrip().startswith("-") else None
+            line = bare_use(line, hdr)
+            if hdr and "초과한 [" in line and re.search(r"최대\s*(\d+)", hdr):   # "- (초과한 [진동] x 5)%": 머리 줄 "전부 소모하여 … 부여 (최대 20)" 의 상한을 넘긴 소모량
+                line = re.sub(r"초과한\s*(\[(?:[^\[\]]|\[[^\[\]]*\])+\])", lambda m_: f"(소모할 {m_.group(1)} 횟수 - {re.search(r'최대\s*(\d+)', hdr).group(1)})", line)
             if not line.lstrip().startswith("-"):
                 header[coin] = line
+            if hdr and ALT_COST_RE.search(line):
+                # "- [새단장]이 없으면, 체력을 … 소모 후 발동": 조건을 채우거나 비용을 내거나 해서 머리 줄 효과는 늘 발동한다
+                for r_ in rules:
+                    if r_["line"] == hdr and r_["coin"] == coin:
+                        if r_.pop("half", None):
+                            unparsed -= r_["val"]
+                        r_.pop("spec", None)
+                        r_.pop("gate", None)
+                continue
             ph = flow.phase_of(line) if coin is None else "코인 적중"
+            if coin is None and hdr and ph == "상시":   # "[공격 종료시]" 머리 줄 아래 "- …" 줄은 그 시점
+                ph = flow.phase_of(hdr)
             if coin is not None and "공격 종료" in line:
                 ph = "공격 종료"
             if coin is not None and line.strip().startswith("[사용시]"):
                 ph = "스킬 사용"
             tm = TRANSFORM_RE.search(line)
             if tm and tm.group(2) in byname:
-                transform = (tm.group(1), tm.group(2))
+                transform = (re.sub(r"^\s*(?:\[사용전\]|턴 시작 시)\s*", "", tm.group(1)), tm.group(2))
+                continue
+            tm = TRANSFORM2_RE.search(line)
+            if tm and tm.group(1) in byname and prev_line and re.search(r"면\s*,?\s*$", prev_line):
+                transform = (re.sub(r"^\s*(?:\[사용전\]|턴 시작 시)\s*", "", prev_line).rstrip(" ,"), tm.group(1))
+                continue
+            ov = OVER_RE.search(line)
+            if ov:
+                events.append({"ph": ph, "coin": coin, "op": "convert", "who": "me", "res": key(ov.group(2)), "n": int(ov.group(4) or 99), "thr": int(ov.group(1)),
+                               "per": 1, "to": key(ov.group(5)), "k": 1, "cnt": ov.group(3) == "횟수", "req": None, "line": line})
                 continue
             cv = CONVERT_RE.search(line)
             if cv:
@@ -257,15 +604,28 @@ def compile_identity(ident, defs):
                                "per": int(cv.group(3)), "to": key(cv.group(4)), "k": int(cv.group(5)), "cnt": False, "req": None, "line": line})
                 continue
             skip = [w for w in SKIP_WORDS if w in line]
-            if (skip and not (skip == ["아군"] and any(w in line for w in SELF_INCL))) or "대신" in line or "못했으면" in line:
+            lose = skip == ["합 패배"] and coin is None and line.lstrip().startswith("[합 패배")   # "[합 패배] 침잠 3 얻음": 진 합 뒤 이벤트만
+            if (skip and not lose and not (skip == ["아군"] and self_incl(line))) or "대신" in line or "못했으면" in line:
+                cu_ = CONSUME_RE.search(line) if skip == ["아군"] and "대신" not in line else None
+                if cu_ and re.search(r"자신의\s*$", line[:cu_.start()]) and line[cu_.end():].startswith("하여"):
+                    # "자신의 [맥동] 횟수를 최대 15까지 소모하여 … 아군에게 …": 아군 몫은 모형 밖이지만 자기 비용은 장부에 넣는다
+                    events.append({"ph": ph, "coin": coin, "op": "use", "who": "me", "res": key(cu_.group(1)), "n": int(cu_.group(3)), "cnt": bool(cu_.group(2)),
+                                   "req": None, "line": line, "upto": "최대" in cu_.group(0), "spec": None, "lim": limit_of(line)})
                 continue
-            req = "head" if "앞면" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else None
+            req = "head" if "앞면" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else "lose" if lose else None
+            if re.search(r"부여|얻|증가", line):   # 데이터의 조건부 부여(IfHas… 스크립트)가 판정할 설명문 조건
+                bs_ = P.parse(line, hdr)
+                if bs_ and bs_["gates"]:
+                    bspec.append((coin, line, bs_))
             for m in SP_RE.finditer(line):
                 if "대상" not in line[:m.start()] and "아군" not in line:
+                    sp_ = P.parse(line[:m.start()], hdr) if (hdr or line[:m.start()].strip()) else None   # "정신력이 최대일 경우, …" / "- 이 효과가 발동되었다면"
                     events.append({"ph": ph, "coin": coin, "op": "sp", "who": "me", "res": "SP", "n": int(m.group(1)) * (1 if m.group(2) == "회복" else -1),
-                                   "cnt": False, "req": req, "line": line})
+                                   "cnt": False, "req": req, "line": line, "spec": sp_ if sp_ and sp_["gates"] else None,
+                                   **({"half": True} if sp_ is False else {})})
             # 자원 이벤트
             ev_spec = P.parse(line.split(",")[0] if "," in line else "", hdr) if (hdr or "," in line) else None
+            ev_per = ev_spec if ev_spec and ev_spec["per"] and not ev_spec["gates"] else None
             ev_spec = ev_spec if ev_spec and ev_spec["gates"] else None
             n_ev = len(events)
             for rx, op in ((CONSUME_ALL_RE, "all"), (CONSUME_RE, "use"), (GAIN_RE, "gain"), (SELFCNT_RE, "gain")):
@@ -274,43 +634,150 @@ def compile_identity(ident, defs):
                     if res in ("파괴 불가 코인",):
                         continue
                     n = int(m.group(3)) if op in ("use",) else (None if op == "all" else int(m.group(m.lastindex)))
-                    tgt_ = op in ("use", "all") and re.search(r"대상(?:의|에게서|이 보유한)\s*$", line[:m.start()])   # "대상의 [진동]을 4 소모"
+                    tgt_ = op in ("use", "all") and re.search(r"(?:메인\s*)?(?:대상|타겟)(?:의|에게서|이 보유한)\s*$", line[:m.start()])   # "대상의 [진동]을 4 소모"
                     events.append({"ph": ph, "coin": coin, "op": op, "who": "tg" if tgt_ else "me", "res": key(res), "n": n,
-                                   "cnt": rx is not GAIN_RE and bool(m.group(2)), "req": req, "line": line,
-                                   "upto": op == "use" and "최대" in m.group(0)})
+                                   "cnt": bool(m.group(2)), "req": req, "line": line,
+                                   "upto": op == "use" and "최대" in m.group(0), "_at": m.start()})
+            for m in EXCESS_USE_RE.finditer(line):   # "[피로 물든 손]을 10을 초과하는 만큼 소모하여": 문턱을 넘는 몫만 소모
+                events.append({"ph": ph, "coin": coin, "op": "use", "who": "me", "res": key(m.group(1)), "n": 99, "over": int(m.group(3)),
+                               "cnt": bool(m.group(2)), "req": req, "line": line, "upto": True, "_at": m.start()})
             if not any(rx.search(line) for rx in (GAIN_RE, SELFCNT_RE, CONSUME_RE, CONSUME_ALL_RE)):
                 for m in GIVE_RE.finditer(line):
                     res = m.group(1)
-                    if key(res) in KW.values() or res not in defs:
-                        continue   # 기본 키워드 부여는 buffs 데이터로 처리
+                    if key(res) in KW.values():
+                        if "당" in line[:m.start()]:
+                            continue   # "소모한 [충전] 횟수 5 당 [파열] 3 부여": 양이 계산식이라 고정 부여로 읽지 않는다
+                        w_ = "skill" if coin is None else f"coin{coin + 1}"
+                        if any(b["keyword"] == key(res) for b in s["buffs"] if b["when"] == w_ or coin is None):
+                            continue   # 기본 키워드 부여는 buffs 데이터로 처리 (그 시점 buffs 에 없는 것만 설명문으로 보충)
+                    elif res not in defs:
+                        continue
                     # "자신의 [X] 횟수 3 증가" 는 자신, "자신이 [A]를 보유한 상태면, [B] 2 부여" 는 대상
                     pre_ = line[:m.start()]
                     if re.search(r"자신(?:의|에게)\s*(?:\[[^\]]+\]\s*(?:과|와)\s*)?$", pre_):
                         mine = True
+                    elif self_incl(pre_) and "아군" in pre_:   # "자신을 포함한 … 모든 아군 인격에게 [공격 레벨 증가] 1 부여"
+                        mine = True
                     elif re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_):
                         mine = False
-                    else:   # 주어 없이 "[X] 횟수 2 증가" 는 자신, "[X] 2 부여" 는 대상
-                        mine = m.group(0).endswith("증가")
+                    else:   # 주어 없이 "[X] 횟수 2 증가" 는 자신, "[X] 2 부여" 는 대상. 적에게 거는 키워드(출혈·파열 등)의 "횟수 N 증가"는 대상 (5차)
+                        mine = m.group(0).endswith("증가") and key(res) not in CD.ENEMY_KW
                     events.append({"ph": ph, "coin": coin, "op": "give", "who": "me" if mine else "tg", "res": key(res), "n": int(m.group(3)),
-                                   "cnt": bool(m.group(2)), "req": req, "line": line})
+                                   "cnt": bool(m.group(2)), "req": req, "line": line, "_at": m.start()})
+            for m in HALVE_RE.finditer(line):   # "자신의 [호흡] 횟수를 절반 감소하고, …"
+                events.append({"ph": ph, "coin": coin, "op": "halve", "who": "tg" if re.search(r"대상의\s*$", line[:m.start()]) else "me",
+                               "res": key(m.group(1)), "n": 0, "cnt": bool(m.group(2)), "req": req, "line": line})
+            for m in SET_RE.finditer(line):   # "[충전] 횟수가 10으로 증가", "[탐구한 지식]을 1로 초기화"
+                if m.group(2) in defs or key(m.group(2)) in KW.values():
+                    events.append({"ph": ph, "coin": coin, "op": "set", "who": "tg" if (m.group(1) or "").startswith("대상") else "me",
+                                   "res": key(m.group(2)), "n": int(m.group(4)), "cnt": bool(m.group(3)), "raise": m.group(5) == "증가",
+                                   "req": req, "line": line})
+            if "[재장전]" in line:
+                for r_, cap_ in ammo.items():
+                    events.append({"ph": ph, "coin": coin, "op": "set", "who": "me", "res": r_, "n": cap_, "cnt": False, "raise": True,
+                                   "req": req, "line": line, "_at": line.index("[재장전]")})
+            for m in GAIN0_RE.finditer(line):   # 숫자 없는 상태 획득 ("[본국검술] 얻음"): 1 로 올린다
+                if m.group(1) in defs and key(m.group(1)) not in KW.values():
+                    events.append({"ph": ph, "coin": coin, "op": "set", "who": "me", "res": key(m.group(1)), "n": 1, "cnt": False, "raise": True,
+                                   "req": req, "line": line, "_at": m.start()})
+            for m in AMP_RE.finditer(line):   # 대상 [진동]을 특수 진동으로: 표식 두 개(변환 종류, 진동 이름)를 1 로 둔다
+                for r_ in (m.group(2), m.group(1)):
+                    events.append({"ph": ph, "coin": coin, "op": "set", "who": "tg", "res": r_, "n": 1, "cnt": False, "raise": True,
+                                   "req": req, "line": line, "_at": m.start()})
             for m in EXPR_RE.finditer(line):   # "([충전] + 5)만큼 자신의 [충전] 횟수 증가 (최대 8)"
                 if "소모" in m.group(1) and "소모한" not in m.group(1):
                     continue
                 subj = (m.group(2) or "").strip()
-                mine = subj.startswith("자신") or (not subj and m.group(5) != "부여")
+                # 주어 없는 "(식)만큼 [파열] 횟수 증가": 기본 키워드 5종(대상 키워드)의 증가는 대상 것
+                mine = subj.startswith("자신") or (not subj and m.group(5) != "부여" and not (m.group(5) == "증가" and key(m.group(3)) in CD.ENEMY_KW))
                 events.append({"ph": ph, "coin": coin, "op": "expr", "who": "me" if mine else "tg", "res": key(m.group(3)), "expr": m.group(1),
-                               "cap": int(m.group(6)) if m.group(6) else None, "cnt": bool(m.group(4)), "req": req, "line": line, "P": P})
+                               "cap": int(m.group(6)) if m.group(6) else None, "cnt": bool(m.group(4)), "req": req, "line": line, "P": P,
+                               "_at": m.start()})
+            tb_ = TBURST_RE.search(line)
+            if tb_:   # "[진동 폭발] 2회. 대상의 [진동] 횟수 1 감소"
+                dm_ = re.search(r"\[진동\]\s*횟수\s*(?:을|를)?\s*(\d+)\s*감소", line[tb_.end():])
+                events.append({"ph": ph, "coin": coin, "op": "tburst", "who": "tg", "res": "Vibration", "n": int(tb_.group(1) or 1),
+                               "dec": int(dm_.group(1)) if dm_ else 0, "cnt": True, "req": req, "line": line,
+                               "half": not ev_spec and bool(COND_HEAD.search(line[:tb_.start()]))})   # "2회 재사용된 경우, … 진동 폭발" 처럼 못 읽은 조건
+            elif re.search(r"진동 폭발\]?\s*시", line):   # "진동 폭발 시 진동 횟수 1 감소": 같은 코인의 앞선 진동 폭발에 붙인다
+                dm_ = re.search(r"\[진동\]\s*횟수\s*(?:을|를)?\s*(\d+)\s*감소", line)
+                tbs_ = [e_ for e_ in events if e_["op"] == "tburst" and e_["coin"] == coin]
+                if dm_ and tbs_:
+                    tbs_[-1]["dec"] = tbs_[-1]["dec"] or int(dm_.group(1))
+            else:
+                for m in DEC_RE.finditer(line):   # "대상의 [화상] 횟수 2 감소"
+                    if key(m.group(2)) in KW.values():
+                        events.append({"ph": ph, "coin": coin, "op": "use", "who": "me" if m.group(1) else "tg", "res": key(m.group(2)),
+                                       "n": int(m.group(4)), "cnt": bool(m.group(3)), "req": req, "line": line, "upto": True})
             for e_ in events[n_ev:]:
                 e_["spec"] = ev_spec
                 e_["lim"] = limit_of(line)
-            mod = build.parse_mods([line])
+                if ev_per and e_["op"] in ("gain", "give") and not e_.get("per_spec"):
+                    e_["per_spec"] = ev_per   # "[X] 1당, [Y] 1 얻음 (최대 2)" 중 계산식으로 바뀌지 않은 꼴 (상태 '당')
+                    cm_ = re.search(r"최대\s*(\d+)", line)
+                    e_["cap"] = e_.get("cap") or (int(cm_.group(1)) if cm_ else None)
+                at_ = e_.pop("_at", None)
+                if not ev_spec and at_ is not None and not e_.get("half") and pre_cond(line[:at_]):
+                    sp2_ = P.parse(line[:at_].rstrip(" ,") + ",", hdr)   # 쉼표 없는 "[X]가 3 이상이면 [Y] 1 얻음"
+                    if sp2_ and sp2_["gates"]:
+                        e_["spec"] = sp2_
+                    else:
+                        e_["half"] = True   # 앞 조건("…이면", "…했다면")을 못 읽은 이벤트는 무조건이 아니라 절반
+            wm_ = re.search(r"(?:공격\s*)?가중치\s*\+\s*(\d+)", line)
+            if wm_:   # "[생체 재료]가 3 이상이면, 공격 가중치 +1", "[얽힘] 2당 가중치 +1 (최대 2)": '가중치보다 낮은 공격 대상' 계산에 더한다
+                wsp_ = P.parse(line[:wm_.start()].rstrip(" ,") + ",", hdr) if line[:wm_.start()].strip(" ,") else P.parse(line, hdr)
+                cm_ = re.search(r"최대\s*(\d+)", line[wm_.end():])
+                weight.append({"n": int(wm_.group(1)), "spec": wsp_ if wsp_ and (wsp_["gates"] or wsp_["per"]) else None,
+                               "half": wsp_ is False or (not wsp_ and pre_cond(line[:wm_.start()])), "cap": int(cm_.group(1)) if cm_ else None})
+            xm = XDMG_A.search(line) or XDMG_B.search(line)
+            if xm:   # "(대상과의 속도 차이 x 대상의 [파열] 위력)%만큼 피해량이 증가 (최대 50%)", "피해량 +(소모한 [보존] 횟수)% (최대 20%)"
+                cap_ = int(xm.group(2)) if xm.group(2) else None
+                mod = {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": cap_ / 100 if cap_ else 1.0}
+                val = mod["dmg"] * 10
+                total += val
+                pre_ = line[:xm.start()]
+                r = {"coin": coin, "mod": mod, "line": line, "req": req, "val": val, "pre": False, "sid": s["id"]}
+                xs_ = P.parse(pre_, hdr) if (COND_HEAD.search(pre_) or hdr) else None
+                if P.expr_value(xm.group(1), Unit({}), Unit({}), {}) is None or "당" in pre_ or (COND_HEAD.search(pre_) and not (xs_ and xs_["gates"])):
+                    r["half"] = True   # 계산식이나 앞 조건을 못 읽음 ("관통 내성", "소모한 탄환", "횟수당 +(식)%")
+                    unparsed += val
+                else:
+                    r.update({"xdmg": xm.group(1), "xcap": cap_, "P": P})
+                    if xs_ and xs_["gates"]:
+                        r["xspec"] = xs_
+                rules.append(r)
+                continue
+            pm_ = XPOW.search(line)
+            if pm_ and not any(build.parse_mods([line]).values()):
+                cap_ = int(pm_.group(3)) if pm_.group(3) else None
+                kp_ = {"합": "clash", "코인": "coin", "최종": "final", "기본": "base"}[pm_.group(2)]
+                mod = {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": 0.0}
+                mod[kp_] = float(cap_ or 1)
+                val = float(cap_ or 2)   # 상한이 없으면 2 단계로 본다 (전체 대비 비중용)
+                total += val
+                pre_ = line[:pm_.start()]
+                ex_ = pm_.group(1)[1:-1] if pm_.group(1).startswith("(") else pm_.group(1)
+                r = {"coin": coin, "mod": mod, "line": line, "req": req, "val": val, "pre": False, "sid": s["id"]}
+                xs_ = P.parse(pre_, hdr) if (COND_HEAD.search(pre_) or hdr) else None
+                if P.expr_value(ex_, Unit({}), Unit({}), {}) is None or (COND_HEAD.search(pre_) and not (xs_ and xs_["gates"])):
+                    r["half"] = True
+                    unparsed += val
+                else:
+                    r.update({"xdmg": ex_, "xcap": cap_, "xdiv": 1, "P": P})
+                    if xs_ and xs_["gates"]:
+                        r["xspec"] = xs_
+                rules.append(r)
+                continue
+            mod = each_cap(line, build.parse_mods([line]))
             val = mod["coin"] + mod["final"] + mod["base"] + mod["clash"] + mod["dmg"] * 10
-            if not val:
+            if not val or req == "lose":
                 continue
             total += val
             # "[X]가 10 이상이면, [X]를 5 소모하고 아래 효과" 의 조건은 소모 전 값으로 본다
-            r = {"coin": coin, "mod": mod, "line": line, "req": req, "val": val, "pre": coin is None and "소모" in (hdr or "") + line,
+            r = {"coin": coin, "mod": mod, "line": line, "req": req, "val": val, "pre": coin is None and "소모" in re.sub(r"\[(?:[^\[\]]|\[[^\[\]]*\])+\]", "", (hdr or "") + line),   # 자원 이름 안의 "소모"([누적 소모 혈찬])는 빼고
                  "sid": s["id"]}
+            if "마지막 코인의" in line and s["coins"]:   # "[적중시] 마지막 코인의 피해량 +10%": 마지막 코인에 붙인다 (스킬 단위 줄도)
+                r["coin"] = len(s["coins"]) - 1
             cm = CONSUME_RE.search(line)
             cd = COND_RE.search(line)
             spec = P.parse(line, hdr)
@@ -321,66 +788,248 @@ def compile_identity(ident, defs):
             elif cd:
                 who, res, cnt, n, kind = cd.groups()
                 r["gate"] = ("tg" if who != "자신" else "me", key(res), bool(cnt), int(n) if n else 1, kind)
-            elif any(w in line for w in ("이면", "있으면", "경우", "당 ", "높으면", "낮으면", "미만", "높을수록", "낮을수록")):
+            elif any(w in line for w in ("이면", "있으면", "경우", "높으면", "낮으면", "미만", "높을수록", "낮을수록")) or re.search(r"(?<!해)당 ", line) or cond_head(line) \
+                    or re.search(r"\d\s*당", line) or (spec is False and hdr):   # 머리 줄 조건("…와 공명 시 아래 효과")을 못 읽은 "-" 줄도
                 r["half"] = True
                 unparsed += val
             rules.append(r)
+        for e in events:   # "[재사용 적중시] [X] 1 부여": 재사용된 코인이 적중할 때만
+            if re.match(r"\s*-?\s*\[재사용", e["line"]):
+                e["reuse"] = True
+            # 시점 꼬리표 없는 코인 줄의 소모 ("[작열 추진탄] 1 소모"): 그 코인의 피해 판정 전에 낸다
+            # ("이 코인 효과로 [X]을 소모하였다면, 피해량 +25%", "이 스킬에서 소모한 [X] 1당 피해량 +4%" 가 이번 코인 소모를 보게)
+            # "[코인 시작 시] 자신의 [진동] 횟수를 모두 소모" 도 그 코인의 판정 전 (아래 "- 소모한 [진동] 횟수 4당 코인 위력 +1" 이 본다)
+            cs_ = lambda t_: bool(re.match(r"\s*-?\s*\[코인\s*시작\s*시?\]", t_ or ""))
+            if e["coin"] is not None and e["ph"] == "코인 적중" and e["op"] in ("use", "all") and not e.get("reuse") \
+                    and (cs_(e["line"]) or not TAG_LEAD_RE.match(e["line"])) \
+                    and not (e["line"].lstrip().startswith("-") and TAG_LEAD_RE.match(header.get(e["coin"]) or "") and not cs_(header.get(e["coin"]))):
+                e["prehit"] = True
         covered = {e["res"] for e in events}
-        skills[s["id"]] = {"rules": rules, "events": events, "transform": transform, "covered": covered, "parser": P,
+        # 같은 시점(스킬 사용시 / 코인 n)·같은 쪽에 설명문 획득·부여 이벤트가 있는 기본 키워드는 데이터 부여(buffs)와 겹친다
+        # "- [X] 10 당 [파열] 횟수 1 추가로 증가" (계산식 하위 줄)는 머리 줄 부여에 더하는 몫이라 데이터 부여를 막지 않는다
+        gained = {(e["coin"], e["who"], e["res"]) for e in events if e["op"] in ("gain", "give", "expr")
+                  and not (e["op"] == "expr" and e["who"] == "tg" and e["line"].lstrip().startswith("-"))}
+        skills[s["id"]] = {"rules": rules, "events": events, "transform": transform, "covered": covered, "gained": gained, "bspec": bspec, "parser": P,
+                           "weight": weight,
+                           # [양극성]+[대상 변경 불가]+[합 불가능]: 일반 전투에서 아군을 대상으로 쓰는 스킬 (정의: 대상이 아군이면 공격이 적중하지 않음)
+                           "ally_only": all(t in s["desc_kr"] for t in ("[양극성]", "[대상 변경 불가]", "[합 불가능]")),
                            "unparsed": unparsed / total if total else 0.0, "total": total}
     # 패시브 이벤트 (자기 자원만)
     pev = []
+    prules = []
     for p in ident["passives"]:
-        for line in re.split(r"\n| / ", p["desc_kr"]):
-            line = expand_list(line)
-            if not line.strip() or any(w in line for w in SKIP_WORDS):
+        phdr = shdr = None   # 머리 줄 ("턴 종료 시 [X]가 3 이상이면, 아래 효과 적용"): 뒤따르는 "- …"("· …") 줄의 조건·시점
+        hflag = None  # (이 줄 이벤트 시작 위치, 머리 줄 조건을 못 읽었는가): 다음 줄에서 절반 표시
+        only_other = False   # "【거미집 중지 제자 이스마엘 전용 효과】" 아래는 다른 인격이 받는 효과
+        for line in [x2 for x in join_cond_txt(join_broken(split_outside(p["desc_kr"], r"\n| / "))) for x2 in expand_tiers(x)] + [""]:
+            if re.match(r"\s*【[^】]*전용 효과】", line):
+                only_other = True
                 continue
+            am_ = next(((a_, re.search(re.escape(a_) + r"\s*소속 인격이\s*(\d+)\s*명 이상이면", line)) for a_ in ASSOC_N
+                        if re.search(re.escape(a_) + r"\s*소속 인격이\s*(\d+)\s*명 이상이면", line)), None)
+            if am_ and not only_other:
+                # "아군 쐐기 사무소 소속 인격이 2명 이상이면, … 해당 인원 수만큼 [쐐기 사무소] 부여": 그 소속으로 모은 편성이라고 본다 (가정)
+                a_, m_ = am_
+                if ASSOC_N[a_] >= int(m_.group(1)):
+                    tail_ = line[m_.end():]
+                    bm_ = re.search(r"인원 수만큼\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", tail_)
+                    gm_ = None if bm_ else re.search(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(\d+)\s*(?:을|를)?\s*(?:얻|부여|획득)", tail_)
+                    r_ = key((bm_ or gm_).group(1)) if (bm_ or gm_) else None
+                    if r_:
+                        n_ = min(ASSOC_N[a_], caps.get(r_, 99)) if bm_ else int(gm_.group(2))
+                        ph_ = flow.phase_of(line)
+                        pev.append({"ph": "전투 시작" if ph_ not in ("턴 시작", "전투 시작") else ph_, "coin": None, "op": "set", "who": "me", "res": r_,
+                                    "n": n_, "cnt": False, "raise": True, "req": None, "line": line, "once": "첫 등장" in line, "spec": None, "lim": None})
+                continue
+            if not line.strip():
+                only_other = False
+            if only_other:
+                continue
+            if hflag and hflag[1]:
+                for e_ in pev[hflag[0]:]:
+                    if not e_.get("spec"):
+                        e_["half"] = True
+            if hflag and hflag[2]:   # "전투 시작 시 질투 공명 1당 [X] 1 얻음 (최대 7)": 조건이 '당' 뿐이면 단계 수만큼
+                for e_ in pev[hflag[0]:]:
+                    if e_["op"] in ("gain", "give") and not e_.get("spec"):
+                        e_["per_spec"] = hflag[2]
+                        e_["cap"] = e_.get("cap") or (int(re.search(r"최대\s*(\d+)", e_["line"]).group(1)) if re.search(r"최대\s*(\d+)", e_["line"]) else None)
+            hflag = None
+            line = cut_clause(amount_refs(expand_list(bare_kw(death_branch(self_ally(shield_norm(build.norm_mod(line))))))))
+            sub_ = line.lstrip().startswith("·")   # "- 머리 줄" 아래 "· 하위 줄"
+            if sub_:
+                line = "-" + line.lstrip()[1:]
+            dash_ = line.lstrip().startswith("-")
+            if line.strip() and not dash_:
+                phdr, shdr = line, None
+            elif dash_ and not sub_:
+                shdr = line
+            hdr_ = ((shdr or phdr) if sub_ else phdr) if dash_ else None
+            if dash_ and phdr and SWAP_SLOT_HDR.search(phdr):
+                continue   # 바뀐 스킬('섬궁')이 쓰는 슬롯별 강화: 그 스킬을 쓸 때만이라 기본 스킬 규칙이 아니다 (score.py psv_parse 도 뺀다)
+            if not line.strip() or any(w in skip_txt(line) for w in SKIP_WORDS) or (hdr_ and any(w in skip_txt(hdr_) for w in SKIP_WORDS)):
+                continue
+            if re.search(r"(?:피해량|위력)\s*\+\s*\d", line) and not any(w in line for w in ("받는", "흐트러짐", "감소")):
+                # 패시브의 조건부 자기 강화 ("[X] 1당 피해량 +5% (최대 55%)"): 스킬 규칙처럼 판정한다.
+                # 점수의 psv_dmg·psv_power(조건 충족 최대치)에서 이 규칙들의 최대치를 빼고 남는 몫만 늘 더한다
+                mod_ = each_cap(line, build.parse_mods([line]))
+                if any(mod_.values()):
+                    sp_ = P.parse(line, hdr_)
+                    r_ = {"coin": None, "mod": mod_, "line": line, "req": "win" if "합 승리" in line else None, "pre": False, "val": 0.0,
+                          "slots": {int(x) for x in re.findall(r"스킬 (\d)", line)} or None}
+                    if sp_ is False or (sp_ is None and pre_cond(line[:CD.MOD_AT.search(line).start()] if CD.MOD_AT.search(line) else line)):
+                        r_["half"] = True
+                    elif sp_ and (sp_["gates"] or sp_["per"]):
+                        r_["spec"] = sp_
+                    prules.append(r_)
             if "제거" in line and "얻" in line:
                 continue   # "전부 제거하고 다음 턴에 그만큼 얻음" 같은 이월은 그대로 둔다
+            hm_ = HOLD_RE.search(line)
+            if hm_:
+                for it in HOLD_ITEM.finditer(hm_.group(1)):
+                    nm_, n_ = (it.group(1) or it.group(2)).strip(), int(it.group(3))
+                    pev.append({"ph": "전투 시작", "coin": None, "op": "gain", "who": "me", "res": key(nm_), "n": n_, "line": line, "req": None,
+                                "once": True, "cnt": False, "spec": None, "lim": None})
+                    caps[key(nm_)] = max(caps.get(key(nm_), 0), n_)
+                continue
             ph = flow.phase_of(line)
-            once = "첫 등장" in line or "가지고 시작" in line   # 전투 첫 턴에 한 번만
+            if re.match(r"\s*\[출혈\]\s*(?:이\s*)?발동\s*시", line):
+                ph = "출혈 발동"   # 대상 [출혈]이 발동할 때마다 (턴 끝 bleed_n 회, 합 진행마다)
+            for h_ in ((hdr_, phdr) if hdr_ else ()):   # 하위 줄은 머리 줄의 시점 ("- … 스킬 사용시," 다음은 그 위 줄)
+                if ph == "상시" and h_:
+                    ph = flow.phase_of(h_)
+            if ph == "상시" and "소모한 [" in line:
+                ph = "공격 종료"   # "[X] 소모한 수치 1당, [Y] 2 얻음": 소모가 일어난 스킬이 끝날 때
+            once = "첫 등장" in line or "가지고 시작" in line or bool(re.search(r"(?:전장|전투|스테이지)에\s*(?:첫\s*)?등장\s*시", line))   # 전투 첫 턴에 한 번만
             if once:
                 ph = "전투 시작"
             req = "head" if "앞면" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else None
-            cm_ = CUMUL_RE.search(line)
+            ov = OVER_RE.search(line)
+            if ov:   # 패시브의 초과분 전환 ("턴 종료시 25를 초과하는 [호흡] 위력을 최대 15까지 [월하청도]로 전환")
+                pev.append({"ph": ph, "coin": None, "op": "convert", "who": "me", "res": key(ov.group(2)), "n": int(ov.group(4) or 99), "thr": int(ov.group(1)),
+                            "per": 1, "to": key(ov.group(5)), "k": 1, "cnt": ov.group(3) == "횟수", "req": req, "line": line, "once": once,
+                            "spec": None, "lim": limit_of(line)})
+                continue
+            cm_ = CUMUL_RE.search(line) or (CUMUL2_RE.search(line) if "누적" in line else None)
             if cm_:   # "전투 중 누적으로 자신의 [충전] 횟수 10을 소모할 때마다, [충전] 1 얻음"
                 pev.append({"ph": "누적", "coin": None, "op": "cumul", "who": "me", "res": key(cm_.group(1)), "n": int(cm_.group(3)),
                             "to": key(cm_.group(4)), "k": int(cm_.group(5)), "cnt": bool(cm_.group(2)), "req": None, "line": line})
                 continue
-            pspec = P.parse(line.split(",")[0]) if "," in line else None
+            lc_ = list(re.finditer(r"(?:면|경우)\s*,", line))   # 조건이 쉼표 둘 이상에 걸친 줄("…상태가 아니고, …15 이상이면, …")
+            pspec = P.parse(line[:lc_[-1].end()] if lc_ else (line.split(",")[0] if "," in line else ""), hdr_) if ("," in line or hdr_) else None
+            hflag = (len(pev), bool(hdr_) and not (pspec and pspec["gates"]) and pre_cond(hdr_),
+                     pspec if pspec and pspec["per"] and not pspec["gates"] else None)
             for rx, op in ((CONSUME_ALL_RE, "all"), (CONSUME_RE, "use"), (GAIN_RE, "gain"), (SELFCNT_RE, "gain"), (START_RE, "gain")):
                 for m in rx.finditer(line):
                     n = int(m.group(3)) if op == "use" else (None if op == "all" else int(m.group(m.lastindex)))
                     pev.append({"ph": ph, "coin": None, "op": op, "who": "me", "res": key(m.group(1)), "n": n, "line": line, "req": req, "once": once,
-                                "cnt": rx in (SELFCNT_RE, CONSUME_RE) and bool(m.group(2)), "spec": pspec if pspec and pspec["gates"] else None,
+                                "cnt": rx in (SELFCNT_RE, CONSUME_RE, CONSUME_ALL_RE, GAIN_RE) and bool(m.group(2)), "spec": pspec if pspec and pspec["gates"] else None,
                                 "lim": limit_of(line)})
+            ps_ = pspec if pspec and pspec["gates"] else None
+            if "[재장전]" in line:
+                for r_, cap_ in ammo.items():
+                    pev.append({"ph": ph, "coin": None, "op": "set", "who": "me", "res": r_, "n": cap_, "cnt": False, "raise": True,
+                                "line": line, "req": req, "once": once, "spec": ps_, "lim": limit_of(line), "half": not ps_ and bool(COND_HEAD.search(line))})
+            for m in GAIN0_RE.finditer(line):   # 숫자 없는 상태 획득: 1 로 올린다 (쌓지 않음)
+                if m.group(1) in defs and key(m.group(1)) not in KW.values():
+                    pev.append({"ph": ph, "coin": None, "op": "set", "who": "me", "res": key(m.group(1)), "n": 1, "cnt": False, "raise": True,
+                                "line": line, "req": req, "once": once, "spec": ps_, "lim": limit_of(line),
+                                "half": not ps_ and bool(COND_HEAD.search(line[:m.start()]))})
+            if not any(rx.search(line) for rx in (GAIN_RE, SELFCNT_RE, CONSUME_RE, CONSUME_ALL_RE, START_RE)):
+                gm_ = list(GIVE_RE.finditer(line)) or [m for m in GIVE1_RE.finditer(line) if not EXPR_RE.search(line)]
+                for m in gm_:   # 패시브의 부여 ("크리티컬 적중 시 [홍매화] 1 부여", 숫자 없으면 1)
+                    if m.group(1) not in defs and key(m.group(1)) not in KW.values():
+                        continue
+                    pre_ = line[:m.start()]
+                    mine = bool(re.search(r"자신(?:의|에게)\s*$", pre_)) or (not re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_) and m.group(0).endswith("증가"))
+                    pev.append({"ph": ph, "coin": None, "op": "give", "who": "me" if mine else "tg", "res": key(m.group(1)),
+                                "n": int(m.group(3)) if m.re is GIVE_RE else 1, "cnt": m.re is GIVE_RE and bool(m.group(2)), "line": line, "req": req,
+                                "once": once, "spec": ps_, "lim": limit_of(line), "half": not ps_ and bool(COND_HEAD.search(pre_))})
+            for m in EXPR_RE.finditer(line):   # "[진동] 횟수만큼 [방어 레벨 증가] 얻음 (최대 5)"
+                if "소모" in m.group(1) and "소모한" not in m.group(1):
+                    continue
+                subj = (m.group(2) or "").strip()
+                # 주어 없는 "(식)만큼 [파열] 횟수 증가": 기본 키워드 5종(대상 키워드)의 증가는 대상 것
+                mine = subj.startswith("자신") or (not subj and m.group(5) != "부여" and not (m.group(5) == "증가" and key(m.group(3)) in CD.ENEMY_KW))
+                pev.append({"ph": ph, "coin": None, "op": "expr", "who": "me" if mine else "tg", "res": key(m.group(3)), "expr": m.group(1),
+                            "cap": int(m.group(6)) if m.group(6) else None, "cnt": bool(m.group(4)), "req": req, "line": line, "P": P, "once": once,
+                            "spec": ps_, "lim": limit_of(line)})
+    for b_ in ident.get("init_buffs") or ():   # 데이터 initBuffList: 이 버프를 가지고 전투 시작
+        r_ = key(ID2NAME.get(b_["buff"], b_["buff"]))
+        for n_, c_ in ((b_["stack"], False), (b_["turn"], True)):
+            # 설명문의 "스테이지 첫 등장 시 [X] 횟수 10 증가" 와 데이터 시작 버프는 같은 것: 설명문 이벤트가 같은 양을 이미 주면 더하지 않는다
+            if n_ and any(e.get("once") and e["op"] in ("gain", "set") and e["who"] == "me" and e["res"] == r_ and e.get("n") == n_
+                          and bool(e.get("cnt")) == c_ and re.search(r"첫\s*등장|등장\s*시|가지고 시작|상시 적용\s*:.*보유", e["line"]) for e in pev):
+                continue
+            if n_ and (not c_ or r_ in dual or r_ in KW.values()):
+                pev.append({"ph": "전투 시작", "coin": None, "op": "gain", "who": "me", "res": r_, "n": n_, "cnt": c_, "req": None,
+                            "line": f"(데이터) [{r_}] {'횟수 ' if c_ else ''}{n_} 가지고 시작", "once": True, "spec": None, "lim": None})
+    for r_, cap_ in ammo.items():   # 특수 탄환은 가득 찬 채로 시작한다고 본다 (설명문에 "가지고 시작"·"상시 적용 … 보유" 줄이 없을 때, 가정)
+        if not any(e["res"] == r_ and e["ph"] == "전투 시작" for e in pev):
+            pev.append({"ph": "전투 시작", "coin": None, "op": "set", "who": "me", "res": r_, "n": cap_, "cnt": False, "raise": True,
+                        "req": None, "line": f"(가정) [{r_}] 최댓값으로 시작", "once": True, "spec": None, "lim": None})
+    for n_ in used:   # [앙갚음 대상]: "이전 턴에 아군에게 스킬로 가장 많이 피해를 준 대상에게 부여됨" -> 보스 한 명이면 2턴째부터 늘 대상에게
+        if re.match(r"\s*-?\s*이전 턴에 아군에게[^/]*피해를 준 대상에게 부여", defs[n_]):
+            pev.append({"ph": "턴 시작", "coin": None, "op": "set", "who": "tg", "res": key(n_), "n": 1, "cnt": False, "raise": True,
+                        "req": None, "line": defs[n_][:40], "min_turn": 1})
     # 조건의 자원이 시뮬레이터 장부에 들어올 길이 없으면 (패시브 '상시' 효과, 다른 인격이 거는 상태 등) 0 으로 판정하지 않고 '해석 못 함'으로 돌린다
-    fired = {"턴 시작", "전투 시작", "합", "피격·수비", "공격 종료", "턴 종료", "코인 적중", "스킬 사용"}
+    for C in skills.values():
+        C["calias"] = calias
+        if calias:
+            for e in C["events"]:
+                if e["who"] == "me" and e["res"] == "Charge":
+                    e["res"] = calias
+            C["gained"] = {(c_, w_, calias if (w_ == "me" and r_ == "Charge") else r_) for c_, w_, r_ in C["gained"]}
+    for e in pev if calias else ():
+        if e["who"] == "me" and e["res"] == "Charge":
+            e["res"] = calias
+    fired = {"턴 시작", "전투 시작", "합", "피격·수비", "공격 종료", "턴 종료", "코인 적중", "스킬 사용", "출혈 발동"}
     sk_ev = [e for C in skills.values() for e in C["events"]]
-    src = {"me": set(shared), "tg": set()}
+    src = {"me": set(shared) | {"누적 소모 " + k_ for k_ in shared if "누적 소모 " + k_ in defs}, "tg": set()}   # [누적 소모 혈찬]: 공용 자원 자기 소모 누적
+    M_ = MX.get(ident.get("id"))
+    if M_ and getattr(M_, "OWNS", None):   # 스크립트가 직접 관리하는 자원: 설명문 이벤트로 또 얻지 않게 뺀다
+        pev[:] = [e for e in pev if not (e["op"] in ("gain", "give", "set", "expr") and e["res"] in M_.OWNS)]
+        for C in skills.values():
+            C["events"] = [e for e in C["events"] if not (e["op"] in ("gain", "give", "set", "expr") and e["res"] in M_.OWNS)]
+    if M_ and getattr(M_, "SOURCES", None):   # 메커니즘 스크립트가 장부에 넣는 자원
+        for w_, rs_ in M_.SOURCES.items():
+            src[w_] |= {key(r_) for r_ in rs_}
     for e in sk_ev + [e for e in pev if e["ph"] in fired | {"누적"}]:   # 특수 충전 자원은 위력(X)과 횟수(X#횟수)를 따로 본다
-        if e["op"] in ("gain", "give", "expr"):
+        if e["op"] in ("gain", "give", "expr", "set"):
             src[e["who"]].add(e["res"] + ("#횟수" if e["res"] in dual and e["cnt"] else ""))
         elif e["op"] in ("convert", "cumul"):
             src["me"].add(e["to"])
     for s in allsk:
         for b in s["buffs"]:
             k_ = key(ID2NAME.get(b["keyword"], b["keyword"]))
-            src["tg" if b["side"] == "enemy" else "me"] |= {k_ + "#횟수"} if k_ in dual and not b["potency"] else {k_}
+            t_ = b.get("target") or ""
+            if "ExceptSelf" in t_:
+                continue   # 자신을 뺀 아군에게만 주는 버프는 자기 장부가 아니다
+            v_ = {k_ + "#횟수"} if k_ in dual and not b["potency"] else {k_}
+            for w_ in (("me", "tg") if t_ == "Both" else ("tg",) if b["side"] == "enemy" or "Enemy" in t_ else ("me",)):
+                src[w_] |= v_
     consumed = {e["res"] for e in sk_ev + pev if e["op"] in ("use", "all", "convert")}
+    if M_ and getattr(M_, "USED", None):   # 스크립트가 "소모한 [X]" 값을 정하는 자원 (cx.spent 에 넣는다)
+        consumed |= {key(r_) for r_ in M_.USED}
 
     def usable(spec):
         if not spec:
             return spec
+        def ok(who, res, _cnt):
+            if res in KW.values() or res[:1] == "@":   # 기본 키워드와 상태 값은 늘 장부에 있다
+                return True
+            have = src["me"] | src["tg"]
+            if who in ("used", "will") and (res not in consumed or not ({res, res + "#횟수"} & have)):
+                return False
+            if who in src and (res + "#횟수" if res in dual and _cnt else res) not in src[who]:
+                return False
+            return True
         for c in spec["gates"] + ([spec["per"]] if spec["per"] else []):
-            for who, res, _cnt in c[0]:
-                if res in KW.values() or res[:1] == "@":   # 기본 키워드와 상태 값은 늘 장부에 있다
-                    continue
-                have = src["me"] | src["tg"]
-                if who in ("used", "will") and (res not in consumed or not ({res, res + "#횟수"} & have)):
-                    return None
-                if who in src and (res + "#횟수" if res in dual and _cnt else res) not in src[who]:
-                    return None
+            # "[X] 또는 [Y]" (max) 는 하나라도 들어올 길이 있으면 판정할 수 있다
+            # "[X] 또는 [Y]" (max)·갈래 중 하나 (any)는 하나라도 들어올 길이 있으면 판정할 수 있다.
+            # "[진동]과 [무두질된 죄수]의 합" (sum)도 한 항이라도 들어오면 나머지를 0 으로 둔 하한으로 판정한다
+            if not (any if c[1] in ("max", "any", "sum") else all)(ok(*t) for t in c[0]):
+                return None
         return spec
 
     for C in skills.values():
@@ -389,10 +1038,29 @@ def compile_identity(ident, defs):
                 del r["spec"]
                 r["half"] = True
                 C["unparsed"] += r["val"] / C["total"] if C["total"] else 0.0
+            if "xdmg" in r and not r.get("half"):   # 계산식이 읽는 자원도 장부에 들어올 길이 있어야 (5차)
+                ts_ = C["parser"].terms(r["xdmg"]) or []
+                if (ts_ and not usable({"gates": [(ts_, "sum", "ge", 1.0, 0.0)], "per": None})) or (r.get("xspec") and not usable(r["xspec"])):
+                    r["half"] = True
+                    C["unparsed"] += r["val"] / C["total"] if C["total"] else 0.0
         for e in C["events"]:
             if e.get("spec") and not usable(e["spec"]):
                 e["spec"] = None
+                e["half"] = True   # 조건 자원이 장부에 들어올 길이 없음: 무조건도 0 도 아니라 절반
         C["usable"] = usable
+    for r in prules:
+        if "spec" in r and not usable(r["spec"]):
+            del r["spec"]
+            r["half"] = True
+    for e in pev:
+        if e.get("spec") and not usable(e["spec"]):
+            e["spec"] = None
+            e["half"] = True
+    for C in skills.values():
+        C["prules"] = prules
+        for w_ in C["weight"]:
+            if w_["spec"] and not usable(w_["spec"]):
+                w_["spec"], w_["half"] = None, True
     return skills, pev, caps, shared, byname, deffx, dual
 
 
@@ -405,15 +1073,33 @@ def def_effects(defs, used):
     for name in used:
         if key(name) in KW.values():
             continue
-        for seg in re.split(r" / |·|•", defs[name]):
+        segs, sub = [], False
+        for part in split_outside(defs[name], r"\s*/\s*|\n"):
+            p_ = part.strip()
+            if re.search(r"[‘'][^’']+[’']\s*에\s*아래 효과", p_):   # "‘타오르는 일격’에 아래 효과 추가 / · 피해량 +100%": 그 스킬 몫이라 뺀다
+                sub = True
+                continue
+            if p_.startswith("-"):
+                sub = False
+            if not sub:
+                segs += re.split(r"·|•", p_)
+        for seg in segs:
             if not seg.strip() or any(w in seg for w in DEF_SKIP):
                 continue
             slots = {int(x) for x in re.findall(r"스킬 (\d)", seg)} or None
-            per = "수치당" in seg or "1당" in seg or "스택당" in seg
+            pm_ = re.search(r"(?:수치|스택)?\s*(\d+)\s*당", seg)   # "수치 5당 …": 5 단위로 한 단계
+            per = "수치당" in seg or "스택당" in seg or bool(pm_)
+            rf_ = re.search(r"(?:자신의\s*)?\[?([가-힣][가-힣 ]*?)\]?\s*(위력|횟수)?\s*\d+\s*당", seg)   # "자신의 호흡 위력 3당": 다른 자원 기준
+            ref = None
+            if rf_ and rf_.group(1).strip() not in ("수치", "스택") and (rf_.group(1).strip() in defs or rf_.group(1).strip() in KW):
+                ref = (key(rf_.group(1).strip()), rf_.group(2) == "횟수")
+            th_ = re.search(r"수치(?:가|이)\s*(\d+)\s*(?:이상이)?\s*면", seg)   # "수치가 5면, …": 문턱
             mod = build.parse_mods([seg])
             lv = re.search(r"공격 레벨\s*(?:\+\s*)?(\d+)\s*(?:증가)?", seg)
             dm = re.search(r"(\d+)\s*당\s*피해량 증가\s*(\d+)[^(]*(?:\(최대 (\d+)\))?", seg)
-            fx = {"res": key(name), "slots": slots, "per": per, "mod": mod, "lvl": int(lv.group(1)) if lv and "감소" not in seg else 0, "seg": seg}
+            fx = {"res": key(name), "slots": slots, "per": per, "mod": mod, "lvl": int(lv.group(1)) if lv and "감소" not in seg else 0, "seg": seg,
+                  "pstep": max(1, int(pm_.group(1))) if pm_ else 1, "ref": ref, "min": int(th_.group(1)) if th_ and not per else 0,
+                  "nocap": per and "최대" not in seg}
             if dm:   # "N당 피해량 증가 M (최대 K)": 피해량 증가 1 = +10%
                 fx.update(per=False, step=int(dm.group(1)), dmg_step=int(dm.group(2)) * 0.1, dmg_cap=(int(dm.group(3)) * 0.1 if dm.group(3) else 9))
             if any(mod.values()) or fx["lvl"] or dm:
@@ -431,11 +1117,112 @@ def one_turn(defs):
     """'이번 턴 동안' 효과(공격 위력 증가, 취약, 방어 레벨 감소 같은 한 턴짜리)는 턴이 끝나면 사라진다."""
     k = id(defs)
     if k not in _ONE_TURN:
-        _ONE_TURN[k] = {key(n) for n, d in defs.items() if d.startswith("이번 턴 동안")}
+        # "이번 턴 동안 …", "한 턴 동안 …"(크리티컬 피해량 증가), 공용 합 위력 증가·감소 ("합 진행 시, 합 위력이 수치만큼": 다음 턴에 얻어 그 턴에만 쓰는 버프)
+        _ONE_TURN[k] = {key(n) for n, d in defs.items() if re.match(r"(?:이번|한) 턴 동안|합 진행 시, 합 위력이 수치만큼", d)} | VOLATILE | {"보호막"}
     return _ONE_TURN[k]
 
 
-def std_bonus(me, tg, atype):
+_LIFE = {}
+LIFE_GAIN = re.compile(r"^턴 (종료|시작)\s*시\s*,?\s*((?:다음 턴에\s*)?(?:수치\s*(\d+)\s*당\s*,?\s*)?(?:다음 턴에\s*)?)\[?([가-힣][가-힣 ]*?)\]?\s*(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*(?:얻|획득)"
+                       r"(?:[^(]*\(최대\s*(\d+)\))?")
+LIFE_DEC = re.compile(r"^턴 종료\s*(?:시|후)\s*,?\s*(?:수치|횟수|위력)?\s*(\d+)\s*감소\s*\.?$")
+LIFE_GONE = re.compile(r"^턴 종료\s*(?:시|후)\s*,?\s*(?:이 (?:효과|버프)\s*)?(?:효과\s*)?(?:소멸|사라짐)\s*\.?$|(?:얻|획득)고,?\s*(?:이 효과|사라짐|소멸)")
+
+
+def def_life(defs):
+    """보유 자원 정의문의 턴 시작·종료 효과 (자신의 고유 자원에만 적용):
+    "턴 종료 시 다음 턴에 신속을 5 얻음", "턴 시작 시 수치 1당, 호흡 1 얻음", "턴 종료 시 1 감소", "턴 종료 시 소멸".
+    조건이 붙은 구절("수치가 4 이상이면", "없으면")과 보호막은 읽지 않는다. 자원 이름 -> {"start": [...], "end": [...]}."""
+    k_ = id(defs)
+    if k_ in _LIFE:
+        return _LIFE[k_]
+    out = {}
+    for name, d in defs.items():
+        r = {"start": [], "end": [], "use": [], "after": []}
+        for part in split_outside(d, r"\s*/\s*|\n"):
+            part = part.strip().lstrip("-·").strip()
+            part = re.sub(r"^전투 (종료|시작)\s*시", r"턴 \1 시", part)   # 정의문의 "전투 종료 시" = 그 턴의 전투가 끝날 때
+            part = re.sub(r"\s*\(턴당 \d+회\)\s*$", "", part)   # 시뮬은 한 턴에 스킬 하나라 턴당 횟수 제한은 걸리지 않는다
+            # "기본 공격 스킬 사용시 대상에게 파열이 있으면, 호흡 5 얻음", "기본 공격 스킬 사용시 호흡 2, 호흡 횟수 1 얻음"
+            if re.match(r"^(?:기본 공격 |공격 )?(?:스킬|공격) 종료\s*(?:시|후)\s*,?\s*(?:이 효과\s*)?(?:소멸|사라짐)\s*\.?$", part):
+                r["after"].append(("gone",))   # "스킬 종료 시 소멸": 그 스킬에만 붙는 자원
+                continue
+            mu = re.match(r"^(?:기본 공격 |공격 )?스킬 사용\s*시,?\s*(?:(대상|자신)에게\s*\[?([가-힣 ]+?)\]?(?:이|가)\s*있으면,?\s*)?(다음 턴에\s*)?(.*)$", part)
+            if mu and re.search(r"얻|증가", mu.group(4)) and not re.search(r"\(|보호막|없음|각 아군", mu.group(4)):
+                for it in re.finditer(r"(?:자신의\s*)?\[?([가-힣][가-힣 ]*?)\]?\s*(위력|횟수)?\s*(\d+)", mu.group(4)):
+                    nm_ = it.group(1).strip()
+                    if (nm_ in defs or nm_ in KW) and key(nm_) != key(name):
+                        r["use"].append(("gain", key(nm_), int(it.group(3)), None, None, bool(mu.group(3)), it.group(2) == "횟수",
+                                         (mu.group(1), key(mu.group(2).strip())) if mu.group(1) else None))
+                continue
+            if not part.startswith("턴") or re.search(r"이면|없으면|있으면|라면|했으면|경우|때|보호막|{", part):
+                continue
+            # 여러 항목: "턴 종료 시, 다음 턴에 호흡 3 얻음, 호흡 횟수 2 증가", "턴 종료 시, 호흡 위력 3, 호흡 횟수 1 얻고 …"
+            mm = re.match(r"^턴 (종료|시작)\s*시\s*,?\s*(다음 턴에\s*)?(.*)$", part)
+            items = []
+            if mm and "당" not in mm.group(3):
+                seg = mm.group(3)
+                for it in re.finditer(r"\[?([가-힣][가-힣 ]*?)\]?\s*(위력|횟수)?\s*(\d+)\s*(?:을|를)?\s*(얻|증가|획득)?", seg):
+                    nm_ = it.group(1).strip()
+                    if (nm_ in defs or nm_ in KW) and key(nm_) != key(name):
+                        items.append((nm_, it.group(2) == "횟수", int(it.group(3))))
+                if not re.search(r"얻|증가|획득", seg):
+                    items = []
+            if len(items) > 1 or (items and items[0][1]):
+                for nm_, is_cnt, n_ in items:
+                    r["start" if mm.group(1) == "시작" else "end"].append(("gain", key(nm_), n_, None, None, bool(mm.group(2)), is_cnt))
+                m = None
+            else:
+                m = LIFE_GAIN.search(part)
+            g_ = m.group(4).strip() if m else ""
+            if m and (g_ in defs or g_ in KW) and key(g_) != key(name):
+                r["start" if m.group(1) == "시작" else "end"].append(
+                    ("gain", key(g_), int(m.group(5)), int(m.group(3)) if m.group(3) else None,
+                     int(m.group(6)) if m.group(6) else None, "다음 턴" in m.group(2)))
+            m = LIFE_DEC.search(part)
+            if m:
+                r["end"].append(("dec", int(m.group(1))))
+            m = re.search(r"^턴 종료\s*시\s*,?\s*수치\s*(\d+)\s*증가\s*\.?$", part)
+            if m:
+                r["end"].append(("inc", int(m.group(1))))
+            if LIFE_GONE.search(part):
+                r["end"].append(("gone",))
+        if r["start"] or r["end"] or r["use"] or r["after"]:
+            out[key(name)] = r
+    _LIFE[k_] = out
+    return out
+
+
+def life_tick(life, u, when, skip=(), other=None):
+    """턴 시작·종료(·스킬 사용)에 보유 자원의 정의 효과를 낸다 (얻기 먼저, 감소·소멸은 그 뒤). other: 조건 "대상에게 X가 있으면"의 대상."""
+    for k in [k for k in u.st if k in life and k not in skip]:
+        acts = life[k][when]
+        have = u.get(k)
+        for a in acts:
+            if len(a) > 7 and a[7]:
+                w_ = other if a[7][0] == "대상" else u
+                if w_ is None or not w_.get(a[7][1]):
+                    continue
+            if a[0] == "gain" and have:
+                n = a[2] * (have // a[3]) if a[3] else a[2]
+                n = min(n, a[4]) if a[4] else n
+                if n:
+                    u.add(a[1], 0 if a[6:] and a[6] else n, n if a[6:] and a[6] else 0, a[5])
+        for a in acts:
+            if k not in u.st:
+                break
+            if a[0] == "gone":
+                u.st.pop(k, None)
+            elif a[0] == "inc" and k not in KW.values() and k not in u.dual:
+                u.add(k, a[1])
+            elif a[0] == "dec" and k not in u.dual and k != "Charge" and k not in KW.values():
+                v = u.st[k]
+                v[0] -= a[1]
+                if v[0] <= 0:
+                    u.st.pop(k, None)
+
+
+def std_bonus(me, tg, atype, sin=None):
     """게임 공용 한 턴 버프·디버프의 수치 (정의: KR_Bufs). 자신: 공격 위력·공격 레벨·피해량·합 위력 증가, 속성별 위력·피해량 증가.
     대상: 취약(받는 피해 +10%/1), 속성 취약, 방어 레벨 감소(내 공격 레벨과 같은 효과), 공격 위력 감소·마비(적의 합 위력을 깎음)."""
     out = {"final": 0.0, "lvl": 0, "dmg": 0.0, "clash": 0.0, "en": 0.0, "para": 0}
@@ -447,6 +1234,9 @@ def std_bonus(me, tg, atype):
         out["final"] += me.get(f"{atype} 위력 증가")
         out["dmg"] += min(me.get(f"{atype} 피해량 증가"), 10) * 0.1 + min(tg.get(f"{atype} 취약"), 10) * 0.1
     out["dmg"] += min(tg.get("취약"), 10) * 0.1
+    if sin:   # 죄악 속성 취약 ("질투 취약"), 자신의 죄악 속성 피해량 증가·감소 ("분노 피해량 증가")
+        out["dmg"] += min(tg.get(f"{sin} 취약"), 10) * 0.1
+        out["dmg"] += (min(me.get(f"{sin} 피해량 증가"), 10) - min(me.get(f"{sin} 피해량 감소"), 10)) * 0.1
     out["lvl"] += tg.get("방어 레벨 감소")
     out["en"] += tg.get("공격 위력 감소")
     out["para"] += tg.get("마비")
@@ -464,16 +1254,20 @@ def def_bonus(deffx, me, slot):
         if "step" in fx:
             add["dmg"] += min(fx["dmg_cap"], have // fx["step"] * fx["dmg_step"])
             continue
+        if have < fx.get("min", 0):
+            continue
+        base_ = me.get(fx["ref"][0], fx["ref"][1]) if fx.get("ref") else have
+        steps = base_ // fx.get("pstep", 1)
         for k in ("coin", "final", "base", "clash", "dmg"):
             v = fx["mod"][k]
             if not v:
                 continue
             if fx["per"]:
                 unit = fx["unit"] / 100 if k == "dmg" else fx["unit"]
-                add[k] += min(v, unit * have) if unit else v
+                add[k] += (unit * steps if fx.get("nocap") else min(v, unit * steps)) if unit else v
             else:
                 add[k] += v
-        add["lvl"] += fx["lvl"] * (have if fx["per"] else 1)
+        add["lvl"] += fx["lvl"] * (steps if fx["per"] else 1)
     return add
 
 
@@ -484,23 +1278,70 @@ def upward(c):
         return False
     if isinstance(c, tuple):   # 옛 COND_RE 판정 (who, res, cnt, n, kind)
         return c[4] != "미만"
-    return bool(c.get("per")) or any(g[2] not in ("lt", "le") for g in c["gates"])
+    fixed = ("@적 종류", "@빈 가중치")   # 적 종류·공격 대상 수(표준 보스 한 부위)는 팀이 있어도 그대로
+    return bool(c.get("per") and not all(t[1] in fixed for t in c["per"][0])) \
+        or any(g[2] not in ("lt", "le") and not all(t[1] in fixed for t in g[0]) for g in c["gates"])
+
+
+def is_per(r):
+    """"N 당 +X" 꼴 규칙 (충족 비율이 단계 수라 굴리지 않는다)."""
+    if "xdmg" in r:
+        return True
+    if "spec" in r:
+        return bool(r["spec"].get("per"))
+    if "gate" in r:
+        return r["gate"][4] in ("당", "마다")
+    return False
+
+
+MOD_KEYS = {"합 위력": "clash", "최종 위력": "final", "코인 위력": "coin", "기본 위력": "base", "피해량": "dmg"}
+
+
+def each_cap(line, mod):
+    """"3당, 합 위력 +1, 피해량 +20% (각각 최대 3, 60%)": build.parse_mods 는 '각각 최대'를 몰라 한 단계 값만 준다. 수치마다 상한으로 바꾼다."""
+    m = re.search(r"각각\s*최대\s*([\d.%\s,]+)", line)
+    if not m:
+        return mod
+    caps_ = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", m.group(1))]
+    keys = [MOD_KEYS[k] for k in re.findall(r"(합 위력|최종 위력|코인 위력|기본 위력|피해량)\s*\+\s*\d", line[:m.start()])]
+    if not caps_ or not keys:
+        return mod
+    mod = dict(mod)
+    for j, k in enumerate(keys):
+        c = caps_[j] if j < len(caps_) else caps_[-1]
+        mod[k] = c / 100 if k == "dmg" else c
+    return mod
+
+
+def per_step(line, mod, mx):
+    """'N당 +X' 의 한 단계 X. 위력과 피해량이 같이 붙은 줄("3당, 합 위력 +1, 피해량 +20% (각각 최대 3, 60%)")은
+    mx 가 피해량 % 이므로 단계도 피해량 쪽 수치로 잰다."""
+    i_ = line.find("당")
+    tail = line[i_:] if i_ >= 0 else line
+    m_ = re.search(r"피해량\s*\+\s*(\d+(?:\.\d+)?)", tail) if mod["dmg"] else None
+    m_ = m_ or re.search(r"\+\s*(\d+(?:\.\d+)?)", tail)
+    return float(m_.group(1)) if m_ else mx
 
 
 def frac(r, me, tg, spent=None):
     """조건이 채워진 비율 (0~1)."""
     if "half" in r:
         return 0.5
+    if "xdmg" in r:   # 계산식 피해량: 식의 값 / 최대 (최대가 없으면 mod 가 1.0 이라 값/100)
+        g = CD.value(r["xspec"], me, tg, spent)[0] if r.get("xspec") else 1.0
+        v = r["P"].expr_value(r["xdmg"], me, tg, spent) or 0
+        return g * (min(1.0, v / r["xcap"]) if r["xcap"] else v / r.get("xdiv", 100))
     if "spec" in r:
         g, steps = CD.value(r["spec"], me, tg, spent)
         if steps is None or not g:
             return g
         mod = r["mod"]
         mx = mod["dmg"] * 100 if mod["dmg"] else max(mod["coin"], mod["final"], mod["base"], mod["clash"])
-        i_ = r["line"].find("당")
-        m_ = re.search(r"\+\s*(\d+(?:\.\d+)?)", r["line"][i_:] if i_ >= 0 else r["line"])
-        per = float(m_.group(1)) if m_ else mx
-        return min(1.0, steps * per / mx) if mx else 0.0
+        per = per_step(r["line"], mod, mx)
+        if not mx:
+            return 0.0
+        # "(최대 M)" 이 없는 "N 당 +X" 는 상한이 없다: mod 는 X 한 단계뿐이라 단계 수를 그대로 곱한다
+        return steps * per / mx if "최대" not in r["line"] else min(1.0, steps * per / mx)
     if "gate" not in r:
         return 1.0
     who, k, cnt, n, kind = r["gate"]
@@ -511,10 +1352,10 @@ def frac(r, me, tg, spent=None):
         return 1.0 if have >= n else 0.0
     mod = r["mod"]
     mx = mod["dmg"] * 100 if mod["dmg"] else max(mod["coin"], mod["final"], mod["base"], mod["clash"])
-    tail = r["line"][r["line"].find("당"):]
-    m_ = re.search(r"\+\s*(\d+(?:\.\d+)?)", tail)
-    per = float(m_.group(1)) if m_ else mx
-    return min(1.0, (have // n) * per / mx) if mx else 0.0
+    per = per_step(r["line"], mod, mx)
+    if not mx:
+        return 0.0
+    return (have // n) * per / mx if "최대" not in r["line"] else min(1.0, (have // n) * per / mx)
 
 
 _A = {}
@@ -536,6 +1377,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     """supply: 팀원이 대상에게 쌓아 준다고 볼 키워드(영문 이름) 목록. None 이면 인격의 주 키워드 (키워드 덱 가정).
     never: 앞선 실행에서 한 번도 채워지지 않은 조건 (NEVER 참고). 그 조건은 못 읽은 것으로 보고 반만 친다."""
     rnd = random.Random(seed)
+    ident = text_ident(ident)   # 스크립트 TEXT 가 고친 문장을 재사용 규칙(reuse_for)도 읽게 (5차)
     base_sk = [s for s in ident["skills"] if s.get("deck_count", 0) > 0 and s["coins"] and s["def_type"] == "ATTACK"]
     if not base_sk:
         return None
@@ -546,17 +1388,30 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             e["key"] = f"e|{sid}|{e['ph']}|{e['res']}|{e['line']}"
         for r in C["rules"]:
             r["key"] = f"r|{sid}|{r['coin']}|{r['line']}"
-            if r["key"] in never and ("spec" in r or "gate" in r):
+            if r["key"] in never and ("spec" in r or "gate" in r or "consume" in r):
                 r.pop("spec", None)
                 r.pop("gate", None)
+                r.pop("consume", None)
                 r["half"] = True
                 C["unparsed"] += r["val"] / C["total"] if C["total"] else 0.0
     for e in pev:
         e["key"] = f"e|p|{e['ph']}|{e['res']}|{e['line']}"
+    for r in (next(iter(comp.values()))["prules"] if comp else []):
+        r["key"] = f"r|p|{r['line']}"
+        if r["key"] in never and "spec" in r:
+            r.pop("spec", None)
+            r["half"] = True
     for e in [e for C in comp.values() for e in C["events"]] + pev:
         if e["key"] in never and e.get("spec"):
             e["half"] = True
     seen = {}    # 조건 판정 기록: key -> [판정 수, 충족 정도 합] (한 번도 안 채워지는 조건 찾기)
+
+    def cjudge(r, f):
+        """소모 조건 규칙("[X] 15 소모하여 코인 위력 +3")도 한 번도 안 채워지는지 기록한다."""
+        v_ = seen.setdefault(r["key"], [0, 0.0])
+        v_[0] += 1
+        v_[1] += f
+        return f
 
     def judge(r, me_, tg_):
         f = frac(r, me_, tg_, spent)
@@ -566,13 +1421,19 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             v_[1] += f
         return f
     team_kw = [KW[k] for k in (ident.get("keywords_kr") or []) if KW.get(k) in ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")]
+    neg_dist = TEAM_NEG_BY.get(team_kw[0] if team_kw else "")
     if supply is not None:
         team_kw = list(supply)
     psv_dmg = (row.get("psv_dmg") or 0) / 100
     psv_pow = row.get("psv_power") or 0
+    prules = next(iter(comp.values()))["prules"] if comp else []
+    # 시뮬이 판정하는 패시브 규칙의 최대치는 점수의 '조건 충족 최대치'에서 뺀다 (두 번 세지 않게)
+    psv_dmg = max(0.0, psv_dmg - sum(r["mod"]["dmg"] for r in prules))
+    psv_pow = max(0.0, psv_pow - sum(r["mod"]["coin"] * 2.5 + r["mod"]["final"] + r["mod"]["clash"] + r["mod"]["base"] for r in prules))
     E = ENEMIES[enemy]
     SS = _assume()["sim_state"]
     decay = {key(n) for n, t in defs.items() if DECAY_RE.search(t)}
+    life = def_life(defs)
     spd = (ident.get("speed_min") or 3, max(ident.get("speed_min") or 3, ident.get("speed_max") or 6))
     tot_dmg = tot_kw = 0.0
     wins = clashes = transforms = panics = reuses = 0
@@ -602,19 +1463,59 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         k = b["keyword"]
         if b["potency"] < 0 or b["count"] < 0:
             return   # 계산식으로 정해지는 양 (데이터 자리표시 -1): 설명문의 "(...)만큼" 이벤트가 맡는다
+        at = None if b["when"] == "skill" else int(b["when"][4:]) - 1 if b["when"].startswith("coin") else "?"
+        nm = KR_KW.get(k) or ID2NAME.get(k, k)
         if k not in KW.values():
-            k = key(ID2NAME.get(k, k))
+            k = key(nm)
             if k in C.get("covered", ()):
                 return
-        (tg if b["side"] == "enemy" else me).add(k, b["potency"], b["count"], b["next_turn"])
+        else:   # 기본 키워드: 같은 시점·같은 쪽 설명문 이벤트가 이미 주면 두 번 주지 않는다 (설명문 쪽이 조건을 판정한다)
+            if (at, "tg" if b["side"] == "enemy" else "me", k) in C.get("gained", ()):
+                return
+        sc = b["script"]
+        if "Kill" in sc:
+            return   # 적 처치 시: 보스는 죽지 않는다
+        if "If" in sc or "Using" in sc or "Per" in sc or "ByDuplicate" in sc:
+            # 데이터 스크립트의 조건부 부여: 같은 시점 설명문 줄("대상에게 [출혈]이 있으면 … [마비] 1 부여")의 조건으로 판정,
+            # 그런 줄이 없으면 절반 (조건 해석 못 함과 같은 처리)
+            sp_ = next((x for c_, l_, x in C.get("bspec", ()) if c_ == at and nm in l_), None) if "If" in sc else None
+            if sp_ is not None:
+                g_ = CD.value(sp_, me, tg, spent)[0]
+                if not g_ or (g_ < 1 and rnd.random() >= g_):
+                    return
+            elif rnd.random() >= 0.5:
+                return
+        t_ = b.get("target") or ""
+        if b["side"] == "enemy" or t_.startswith("RandomEnemy") or t_ == "EveryEnemy" or (t_ in ("Custom", "") and k in KW5):
+            to = (tg,)   # 대상이 하나뿐인 모형: "[화상] 위력이 가장 낮은 적 2명에게" 같은 부여도 대상에게
+        elif t_ == "Both":
+            to = (tg, me)
+        elif "ExceptSelf" in t_:
+            to = ()      # 자신을 뺀 아군에게만
+        else:
+            to = (me,)
+        for u_ in to:
+            kk = C["calias"] if (k == "Charge" and u_ is me and C.get("calias")) else k   # [보존]: 자기 [충전] 증감을 대신 받음
+            if kk != k and (at, "me", kk) in C.get("gained", ()):
+                continue
+            u_.add(kk, b["potency"], b["count"], b["next_turn"])
 
-    def fire(evs, ph, me, tg, coin=None, head=True, crit=False, won=True):
+    def fire(evs, ph, me, tg, coin=None, head=True, crit=False, won=True, reuse=False, prehit=False):
+        nonlocal tot_kw
+        got_ = {}   # 줄 -> (자원, 이 줄에서 소모한 양): "소모한 값만큼" 이 같은 줄의 이번 소모량을 읽게
+        judged_ = {}   # 줄 -> 조건 판정: "…15 이상이면, [X]를 모두 소모하고 [Y] 3 얻음" 은 소모 전 장부로 한 번만 판정한다
         for e in evs:
             if e["ph"] != ph or (coin is not None and e["coin"] != coin) or (coin is None and e["coin"] is not None and ph == "코인 적중"):
                 continue
-            if (e["req"] == "head" and not head) or (e["req"] == "crit" and not crit) or (e["req"] == "win" and not won):
+            if (e["req"] == "head" and not head) or (e["req"] == "crit" and not crit) or (e["req"] == "win" and not won) or (e["req"] == "lose" and won):
+                continue
+            if e.get("reuse") and not reuse:
+                continue
+            if bool(e.get("prehit")) != prehit:   # 코인 피해 전 소모는 strike 가 따로 먼저 낸다
                 continue
             if e.get("once") and turn:
+                continue
+            if e.get("min_turn") and turn < e["min_turn"]:
                 continue
             if e.get("lim"):
                 lk = (id(e), e["lim"][0])
@@ -624,7 +1525,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 if rnd.random() >= 0.5:
                     continue
             elif e.get("spec"):
-                ok_ = CD.value(e["spec"], me, tg, spent)[0]
+                if e["line"] in judged_:
+                    ok_ = judged_[e["line"]]
+                else:
+                    ok_ = judged_[e["line"]] = CD.value(e["spec"], me, tg, spent)[0]
                 if upward(e["spec"]):
                     v_ = seen.setdefault(e["key"], [0, 0.0])
                     v_[0] += 1
@@ -638,39 +1542,71 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             if e.get("lim"):
                 lim_used[lk] = lim_used.get(lk, 0) + 1
             u = tg if e["who"] == "tg" else me
+            if e.get("per_spec"):
+                st_ = CD.value(e["per_spec"], me, tg, spent)[1] or 0
+                e = dict(e, n=min(e["n"] * st_, e["cap"]) if e.get("cap") else e["n"] * st_)
+                if not e["n"]:
+                    continue
             if (e["op"] == "gain" or e["op"] == "give") and e["res"] in u.dual:
                 u.add(e["res"], 0 if e["cnt"] else e["n"], e["n"] if e["cnt"] else 0, "다음 턴" in e["line"])
-            elif e["op"] == "gain" or e["op"] == "give":
-                u.add(e["res"], e["n"] if e["res"] not in KW.values() or e["res"] in ("Breath", "Charge") and "횟수" not in e["line"] else 0,
-                      e["n"] if e["res"] in KW.values() and "횟수" in e["line"] else 0, "다음 턴" in e["line"])
+            elif e["op"] == "gain" or e["op"] == "give":   # 기본 키워드: "[X] N" 은 위력, "[X] 횟수 N" 은 횟수
+                kc_ = e["res"] in KW.values() and e["cnt"]
+                u.add(e["res"], 0 if kc_ else e["n"], e["n"] if kc_ else 0, "다음 턴" in e["line"])
+            elif e["op"] == "tburst":   # 진동 폭발: 대상 진동 위력의 절반을 피해로 (흐트러짐 피해 환산), 줄에 적힌 만큼 횟수 감소
+                for _ in range(e["n"]):
+                    if tg.get("Vibration"):
+                        tot_kw += tg.get("Vibration") * 0.5
+                if e["dec"] and tg.get("Vibration"):
+                    tg.tick("Vibration", e["dec"])
             elif e["op"] == "expr":
-                v = e["P"].expr_value(e["expr"], me, tg, spent)
+                sp_ = spent
+                if e["line"] in got_:
+                    sp_ = dict(spent)
+                    sp_[got_[e["line"]][0]] = got_[e["line"]][1]
+                v = e["P"].expr_value(e["expr"], me, tg, sp_)
                 if v:
                     v = min(v, e["cap"]) if e["cap"] else v
                     as_cnt = e["cnt"] and (e["res"] in u.dual or e["res"] in KW.values())
                     u.add(e["res"], 0 if as_cnt else v, v if as_cnt else 0, "다음 턴" in e["line"])
-            elif e["op"] == "use":
-                n_ = min(e["n"], u.get(e["res"], e["cnt"])) if e.get("upto") else e["n"]
-                got = u.spend(e["res"], n_, e["cnt"]) if n_ else 0
+            elif e["op"] in ("use", "all", "halve"):
+                if e["op"] == "all":
+                    got = u.spend(e["res"], None, e["cnt"])
+                else:
+                    n_ = u.get(e["res"], e["cnt"]) // 2 if e["op"] == "halve" else min(e["n"], u.get(e["res"], e["cnt"])) if e.get("upto") else e["n"]
+                    if e.get("over") is not None:
+                        n_ = max(0, u.get(e["res"], e["cnt"]) - e["over"])
+                    got = u.spend(e["res"], n_, e["cnt"]) if n_ else 0
                 spent[e["res"]] = spent.get(e["res"], 0) + got
+                got_[e["line"]] = (e["res"], got)
                 if u is me:
                     note_spend(e["res"], got)
-            elif e["op"] == "all":
-                got = u.spend(e["res"], None, e["cnt"])
-                spent[e["res"]] = spent.get(e["res"], 0) + got
-                if u is me:
-                    note_spend(e["res"], got)
+            elif e["op"] == "set":
+                cur_ = u.get(e["res"], e["cnt"])
+                if e["n"] != cur_ and (not e["raise"] or e["n"] > cur_):
+                    kc_ = e["cnt"] and (e["res"] in KW.values() or e["res"] in u.dual)
+                    u.add(e["res"], 0 if kc_ else e["n"] - cur_, e["n"] - cur_ if kc_ else 0)
             elif e["op"] == "sp":
                 u.sp = max(-45, min(45, u.sp + e["n"]))
             elif e["op"] == "convert":
-                have = u.get(e["res"])
+                have = max(0, u.get(e["res"], e["cnt"]) - e.get("thr", 0))
                 amt = min(have, e["n"])
                 if amt:
-                    u.spend(e["res"], amt)
+                    u.spend(e["res"], amt, e["cnt"])
                     u.add(e["to"], amt // e["per"] * e["k"])
                     if u is me:
                         spent[e["res"]] = spent.get(e["res"], 0) + amt
                         note_spend(e["res"], amt)
+
+    M = MX.get(ident.get("id"))
+
+    def hook(name, *a):
+        """메커니즘 스크립트 훅 (pipeline/mech): 돌려준 피해는 직접 피해, cx.kw 는 키워드 피해로 더한다."""
+        nonlocal tot_dmg, tot_kw
+        f_ = getattr(M, name, None) if M else None
+        if f_:
+            tot_dmg += f_(cx, *a) or 0.0
+            tot_kw += cx.kw
+            cx.kw = 0.0
 
     cum_rules = [e for e in pev if e["op"] == "cumul"]
     cum = {}
@@ -678,6 +1614,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
 
     def note_spend(res, amt):
         """패시브 "전투 중 누적으로 [X] N 을 소모할 때마다 [Y] M 얻음"."""
+        if amt and res in shared and "누적 소모 " + res in defs:   # "자신의 [누적 소모 혈찬] 100당": 이번 전투에서 자신이 소모한 공용 자원 누적 (정의: 최댓값 999)
+            me.add("누적 소모 " + res, amt)
         for e in cum_rules:
             if e["res"] == res and amt:
                 cum[res] = cum.get(res, 0) + amt
@@ -686,8 +1624,12 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     me.add(e["to"], e["k"])
 
     for t_ in range(trials):
-        me, tg = Unit(caps, dual), Unit({})
+        me, tg = Unit(caps, dual), Unit({k_: v_ for k_, v_ in caps.items() if k_ not in KW.values()}, is_tg=True)
+        cx = MX.Ctx(me, tg, rnd)
+        cx.spent = spent   # 이번 스킬 소모 장부: skill_use 훅이 "소모한 [X]" 값을 넣는다
+        hook("setup")
         cum.clear()
+        lim_used.clear()   # "(전투당 N회)" 는 시행마다 새로
         lost, hurt = 0, False
         panic = False
         deck, hand = [], []
@@ -699,27 +1641,67 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     else:
                         u.add(k, p)
                 u.next = {}
+            life_tick(life, me, "start", shared)
+            life_tick(life, tg, "start")
             for k in shared:
-                me.add(k, TEAM_POOL_INCOME)
-            for k in team_kw:
-                sup_ = TEAM_KW_SUPPLY_BY.get(k, TEAM_KW_SUPPLY)
-                if tg.get(k) < TEAM_KW_CAP[0] or tg.get(k, True) < TEAM_KW_CAP[1]:
-                    tg.add(k, sup_[0] if tg.get(k) < TEAM_KW_CAP[0] else 0, sup_[1] if tg.get(k, True) < TEAM_KW_CAP[1] else 0)
+                inc_ = SS.get("pool_income") or TEAM_POOL_INCOME
+                me.add(k, inc_[min(turn, len(inc_) - 1)])
+            for k in team_kw:   # 팀원 공급: 소수 몫은 확률로 (2.87 -> 87% 로 3, 아니면 2), 팀 몫은 TEAM_KW_CAP 까지만
+                sp_, sc_ = TEAM_KW_SUPPLY_BY.get(k, TEAM_KW_SUPPLY)
+                sp_ = max(0, min(int(sp_) + (rnd.random() < sp_ % 1), TEAM_KW_CAP[0] - tg.get(k)))
+                sc_ = max(0, min(int(sc_) + (rnd.random() < sc_ % 1), TEAM_KW_CAP[1] - tg.get(k, True)))
+                if sp_ or sc_:
+                    tg.add(k, sp_, sc_)
+            for r_, v_ in ALLY_SUP.get(ident["id"], {}).items():   # 팀원이 주는 자기 버프 (덱 맥락 가정, measure_ally_supply). 팀원마다 스킬 하나씩 덩어리로
+                n_ = ally_turn(v_, rnd)
+                if n_:
+                    if r_ == "Charge":   # [보존] 처럼 자기 [충전] 증감을 대신 받는 자원이 있으면 그쪽으로
+                        me.add(next((C_["calias"] for C_ in comp.values() if C_.get("calias")), "Charge"), 0, n_)
+                    elif r_ == "Breath:cnt":
+                        me.add("Breath", 0, n_)
+                    else:
+                        me.add(r_, n_)
             # 상태 조건 값 (config assumptions.sim_state)
             me.state["속도"] = rnd.randint(spd[0], spd[1]) + me.get("신속") - me.get("속박")
             tg.state["속도"] = rnd.randint(*SS["enemy_speed"][enemy]) + tg.get("신속") - tg.get("속박")
+            # 팀원 TEAM_N 명 중 누가 나보다 먼저 공격했으면 대상은 이번 턴에 이미 피해를 받았다 (속도 순, 같으면 반반. 팀원 속도는 인격 전체 범위에서, 가정)
+            fast_ = 0
+            for _ in range(TEAM_N):
+                s_ = rnd.randint(*rnd.choice(TEAM_SPD))
+                fast_ += s_ > me.state["속도"] or (s_ == me.state["속도"] and rnd.random() < 0.5)
+            tg.state["이번 턴 피격"] = 1 if fast_ else 0
+            # 조작 패널의 다음 스킬: 팀 편성 스킬의 공격 유형 분포에서 뽑는다 (가정)
+            nx_ = rnd.choices(TEAM_ATK[0], weights=TEAM_ATK[1])[0]
+            me.state.update({f"다음 스킬 {t_}": int(t_ == nx_) for t_ in ("참격", "관통", "타격")})
             hp_ = 100 * max(SS["hp_min"], 1 - SS["hp_turn"] * turn - SS["hp_clash"] * lost)
             thp_ = 100 * (1 - (1 - SS["boss_hp_end"]) * turn / max(1, turns - 1))
             me.state.update({"체력%": hp_, "잃은 체력%": 100 - hp_, "지난 턴 피격": 1 if hurt else 0})
-            tg.state.update({"체력%": thp_, "잃은 체력%": 100 - thp_, "부정 효과+": SS["neg_team"]})
+            neg_ = rnd.choices(range(len(neg_dist)), weights=neg_dist)[0] if neg_dist else SS["neg_team"]
+            tg.state.update({"체력%": thp_, "잃은 체력%": 100 - thp_, "부정 효과+": neg_})
+            # 보스 흐트러짐: 체력 문턱(sim_state.boss_stagger)을 이번 턴에 넘기면 내 공격 때 흐트러져 있을 확률 절반, 다음 턴은 내내 (가정)
+            hp_at = lambda t: 100 * (1 - (1 - SS["boss_hp_end"]) * t / max(1, turns - 1))
+            stg_ = 0
+            for th_ in SS.get("boss_stagger", (70, 40)):
+                if hp_at(turn) > th_ >= hp_at(turn + 1) and rnd.random() < 0.5:
+                    stg_ = 1
+                if turn and hp_at(turn - 1) > th_ >= hp_at(turn):
+                    stg_ = 1
+            tg.state["흐트러짐"] = stg_
             hurt = False
             for lk in [lk for lk in lim_used if lk[1] == "턴"]:
                 del lim_used[lk]
+            me.sp = min(45, me.sp + SS.get("sp_team", 0))   # 팀의 정신력 회복 (서포트 패시브·E.G.O 등, 가정)
+            cx.turn, cx.won = turn, False
+            hook("turn_start")
             fire(pev, "턴 시작", me, tg)
             fire(pev, "전투 시작", me, tg)
             if panic:   # 패닉: 정신력이 -45에 닿은 다음 턴은 행동하지 못하고, 턴이 끝나면 정신력 0으로 돌아온다
                 panic, me.sp = False, 0
                 panics += 1
+                for _ in range(E["n"]):   # 적은 그대로 일방 공격한다
+                    if tg.get("Laceration"):
+                        tot_kw += tg.get("Laceration")
+                        tg.tick("Laceration")
                 if tg.get("Combustion"):
                     tot_kw += tg.get("Combustion")
                     tg.tick("Combustion")
@@ -733,10 +1715,15 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             s = hand.pop(0)
             C = comp[s["id"]]
             if C["transform"]:
+                # "[사용전] 자신의 [X]가 N 이상이면 'Y'로 발동": 조건 해석기로 판정, 장부에 들어올 길이 없거나 못 읽으면 절반
                 cond, name = C["transform"]
-                ok = eval_cond(cond + " 이상", me, tg)
-                if ok is None:
-                    ok = 1.0 if any(k in cond and me.get(key(k)) for k in re.findall(r"\[([^\]]+)\]", cond)) else 0.0
+                if "tspec" not in C:
+                    C["tspec"] = C["usable"](C["parser"].parse(cond if re.search(r"면$", cond) else cond + "이면")) or None
+                if C["tspec"]:
+                    g_ = CD.value(C["tspec"], me, tg, spent)[0]
+                    ok = g_ >= 1 or (g_ > 0 and rnd.random() < g_)
+                else:
+                    ok = rnd.random() < 0.5
                 if ok and name in byname and byname[name]["coins"]:
                     s = byname[name]
                     C = comp[s["id"]]
@@ -748,7 +1735,25 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             u_ = rnd.random()
             me.state["공명"] = 1 + sum(1 for q in SS["resonance"] if u_ < q)
             me.state["완전 공명"] = 1 + sum(1 for q in SS["resonance_abs"] if u_ < q)
-            me.state["빈 가중치"] = max(0, (s.get("atk_weight") or 1) - SS["targets"])
+            w_add = 0
+            for w_ in C.get("weight", ()):
+                if w_["half"]:
+                    w_add += w_["n"] if rnd.random() < 0.5 else 0
+                    continue
+                sp_ = C["usable"](w_["spec"]) if w_["spec"] else None
+                if w_["spec"] and not sp_:
+                    w_add += w_["n"] if rnd.random() < 0.5 else 0
+                    continue
+                if not sp_:
+                    w_add += w_["n"]
+                    continue
+                g_, st_ = CD.value(sp_, me, tg, spent)
+                if st_ is not None:
+                    w_add += min(w_["cap"] or 99, st_ * w_["n"]) if g_ else 0
+                elif g_ >= 1 or (g_ > 0 and rnd.random() < g_):
+                    w_add += w_["n"]
+            me.state["빈 가중치"] = max(0, (s.get("atk_weight") or 1) + w_add - SS["targets"])
+            me.state["공격 대상"] = SS["targets"]
             for e in evs:   # "이 스킬에서 소모할 [X]": 보유량과 이 스킬의 소모 상한 중 작은 값
                 if e["who"] == "me" and e["op"] in ("use", "all"):
                     k_ = ("will", e["res"])
@@ -758,12 +1763,20 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             fire(evs, "전투 시작", me, tg)
             me0 = Unit(caps, dual)   # 사용시 소모 전 상태 (소모 조건 판정용)
             me0.st, me0.sp = {k_: v_[:] for k_, v_ in me.st.items()}, me.sp
+            life_tick(life, me, "use", shared, tg)
+            hook("skill_use", s)
             fire(evs, "스킬 사용", me, tg)
             fire(pev, "스킬 사용", me, tg)
             fire(evs, "상시", me, tg)
+            for b in s["buffs"]:   # 데이터의 [사용시] 부여는 스킬 단위 조건 판정 전에 (설명문 [사용시] 이벤트와 같은 때)
+                if b["when"] == "skill" and "OnUse" in b["script"]:
+                    give_buff(b, C)
+            # [사용시] 효과가 끝난 때의 장부: 스킬 단위 조건과 같은 때 ([사용시] 재사용 조건이 읽는다, 5차)
+            use_st = ({k_: v_[:] for k_, v_ in me.st.items()}, {k_: v_[:] for k_, v_ in tg.st.items()}, me.sp)
             add = {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": 0.0}
             coin_rules = {}
-            for r in rules:
+            sn_ = int(s["slot"][1]) if (s.get("slot") or "")[:1] == "S" and s["slot"][1:].isdigit() else None
+            for r in rules + [r_ for r_ in prules if not r_["slots"] or sn_ in r_["slots"]]:
                 if r["coin"] is not None:
                     coin_rules.setdefault(r["coin"], []).append(r)
                     continue
@@ -771,16 +1784,16 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     continue
                 if "consume" in r:   # 소모는 같은 줄의 소모 이벤트가 이미 했다 (두 번 빼지 않는다)
                     k, cnt, n = r["consume"]
-                    f = 1.0 if spent.get(k, 0) >= n else 0.0
+                    f = cjudge(r, 1.0 if spent.get(k, 0) >= n else 0.0)
                 else:
                     f = judge(r, me0 if r["pre"] else me, tg)
+                    if 0 < f < 1 and not is_per(r):
+                        # 문턱형 조건의 충족 비율(절반 처리 등)은 0/1 로 굴린다: 기댓값을 위력에 더하면 합 결과가 계단처럼 튄다
+                        f = float(rnd.random() < f)
                 for k in add:
                     add[k] += r["mod"][k] * f
-            for b in s["buffs"]:
-                if b["when"] == "skill" and "OnUse" in b["script"]:
-                    give_buff(b, C)
             db = def_bonus(deffx, me, s.get("slot") or "S3")
-            sb = std_bonus(me, tg, s.get("atk_type_kr"))
+            sb = std_bonus(me, tg, s.get("atk_type_kr"), s.get("sin_kr"))
             for k in ("final", "clash", "dmg"):
                 db[k] += sb[k]
             db["lvl"] += sb["lvl"]
@@ -792,9 +1805,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             neg = coins[0]["op"] != "ADD"
             my_n, en_n = len(coins), E["n"]
             won = True
+            bleed_n = E["n"]   # 대상 [출혈] 발동 수: 일방 공격이면 적 스킬 코인 수
+            guard = 0
             if s["can_clash"]:
                 clashes += 1
-                guard = 0
                 while my_n > 0 and en_n > 0 and guard < 30:
                     guard += 1
                     p = heads_p(me.sp)
@@ -808,9 +1822,18 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     elif his > mine:
                         my_n -= 1
                 won = my_n > 0
+                cx.won = won
+                # 출혈은 합을 한 번 진행할 때마다 발동하고, 합에서 이긴 적 코인은 남은 수만큼 공격하며 또 발동한다.
+                # 적이 합에서 지면 코인이 모두 깨져 공격하지 못한다 (2026-12-02 사용자 답)
+                bleed_n = guard + (en_n if not won else 0)
+                for _ in range(0 if won else en_n):   # 합에서 이긴 적 코인이 자신을 친다: 자신의 파열·침잠 횟수 감소
+                    for k_ in ("Burst", "Sinking"):
+                        if me.get(k_):
+                            me.tick(k_)
                 if won:
                     wins += 1
-                    me.sp = min(45, me.sp + win_sp)
+                    # 합 승리 정신력: 기본 10 에 합 횟수 1회당 +20% (2026-12-02 사용자 답)
+                    me.sp = min(45, me.sp + win_sp * (1 + SS.get("sp_clash_bonus", 0.2) * max(0, guard - 1)))
                     for b in s["buffs"]:
                         if "WinDuel" in b["script"]:
                             give_buff(b, C)
@@ -820,10 +1843,11 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     me.sp = max(-45, me.sp - 5)
                     lost += 1
                     hurt = True
-                    for _ in range(en_n):
-                        if tg.get("Laceration"):
-                            tot_kw += tg.get("Laceration")
-                            tg.tick("Laceration")
+                    for b in s["buffs"]:
+                        if "LoseDuel" in b["script"]:
+                            give_buff(b, C)
+                    fire([e_ for e_ in evs if e_["req"] == "lose"], "합", me, tg, won=False)
+                    # 적 코인의 출혈 발동은 턴 끝의 bleed_n 회에서 센다 (합 진행 횟수 + 합에서 이겨 남은 적 코인 수)
                     fire(pev, "피격·수비", me, tg)
             if won:
                 p = heads_p(me.sp)
@@ -832,20 +1856,31 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 lvl += db["lvl"]
                 lvlf = 1 + lvl / (abs(lvl) + 25)
                 ru, rbon = reuse_for(s)
+                pre_hit = {}   # 코인 i 적중 이벤트 직전 장부 (재사용 조건 판정용)
 
                 def strike(i, power, head, re_):
                     """코인 한 번 적중: 피해, [적중시] 부여, 코인 적중 이벤트. re_ 는 재사용된 코인 ([재사용 적중시] 효과도 낸다)."""
                     nonlocal tot_dmg, tot_kw
                     cadd = 0.0
                     crit = rnd.random() < min(1.0, me.get("Breath") * 0.05)
+                    fire(evs, "코인 적중", me, tg, coin=i, head=head, crit=crit, reuse=re_, prehit=True)
+                    me.state["스킬 위력"] = power   # "피해량 +(이 스킬의 위력 x 5)%"
                     for r in coin_rules.get(i, []):
                         if (r["req"] == "head" and not head) or (r["req"] == "crit" and not crit):
                             continue
-                        f = (1.0 if me.get(r["consume"][0], r["consume"][1]) >= r["consume"][2] else 0.0) if "consume" in r else judge(r, me, tg)
+                        f = cjudge(r, 1.0 if me.get(r["consume"][0], r["consume"][1]) >= r["consume"][2] else 0.0) if "consume" in r else judge(r, me, tg)
                         cadd += r["mod"]["dmg"] * f + 0 * f
                     if re_:
                         cadd += sum(x for x, need_head, only_cond in rbon.get(i, []) if (head or not need_head) and (not only_cond or rnd.random() < rc_))
-                    d = max(0, power) * lvlf * (1 + add["dmg"] + psv_dmg + cadd) * (1.2 if crit else 1.0)
+                    # 앞 코인이 건 취약·속성 취약·방어 레벨 감소는 같은 스킬의 다음 코인에 바로 반영된다 (2026-12-02 사용자 답)
+                    sb2 = std_bonus(me, tg, s.get("atk_type_kr"), s.get("sin_kr"))
+                    lvl2 = lvl + sb2["lvl"] - sb["lvl"]
+                    lvlf2 = 1 + lvl2 / (abs(lvl2) + 25)
+                    d = max(0, power) * lvlf2 * (1 + add["dmg"] + sb2["dmg"] - sb["dmg"] + psv_dmg + cadd) * (1.2 if crit else 1.0)
+                    if C.get("ally_only"):
+                        d = 0.0
+                    if me.get("Laceration"):   # 자신의 출혈: 코인으로 공격할 때마다 횟수 1 감소
+                        me.tick("Laceration")
                     if crit:
                         me.tick("Breath")
                     tot_dmg += d
@@ -853,11 +1888,13 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         if b["when"] != f"coin{i + 1}":
                             continue
                         sc = b["script"]
-                        if ("Head" in sc and not head) or ("Critical" in sc and not crit) or (RU.reuse_only_buff(b) and not re_):
+                        if ("Head" in sc and not head) or ("Tail" in sc and head) or ("Critical" in sc and not crit) or (RU.reuse_only_buff(b) and not re_):
                             continue
                         give_buff(b, C)
-                    fire(evs, "코인 적중", me, tg, coin=i, head=head, crit=crit)
+                    pre_hit[i] = ({k_: v_[:] for k_, v_ in me.st.items()}, {k_: v_[:] for k_, v_ in tg.st.items()})
+                    fire(evs, "코인 적중", me, tg, coin=i, head=head, crit=crit, reuse=re_)
                     fire(pev, "코인 적중", me, tg, head=head, crit=crit)
+                    hook("coin_hit", s, i, head, crit)
                     if tg.get("Burst"):
                         tot_kw += tg.get("Burst")
                         tg.tick("Burst")
@@ -888,7 +1925,18 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                             if "spec" not in r:
                                 r["spec"] = C["usable"](C["parser"].parse(r["cond_line"], r["cond_header"]) or None)
                             if r["spec"]:
-                                g_, st_ = CD.value(r["spec"], me, tg, spent)
+                                me_, tg_ = me, tg
+                                if r["kind"] == "use":
+                                    # "[사용시] 대상의 [파열]이 15, [파열] 횟수가 3 이상이면, … 마지막 코인을 재사용": 쓸 때의 장부로 판정 (5차)
+                                    me_, tg_ = Unit(me.caps, me.dual), Unit(tg.caps, is_tg=True)
+                                    (me_.st, tg_.st, me_.sp), me_.state, tg_.state = use_st, me.state, tg.state
+                                    if "소모" in r["text"] + (r.get("cond_header") or ""):   # "[X]를 10을 초과하는 만큼 소모하여 / - 소모한 수치가 20이면": 자기 장부는 소모 전
+                                        me_.st, me_.sp = me0.st, me0.sp
+                                elif "소모" in r["text"] and i in pre_hit:
+                                    # "[호흡]이 30 이상이면, [호흡] 10 소모하여 코인 1회 재사용": 같은 줄 소모 이벤트가 먼저 돌았으니 소모 전 값으로 판정
+                                    me_, tg_ = Unit(me.caps, me.dual), Unit(tg.caps, is_tg=True)
+                                    (me_.st, tg_.st), me_.state, tg_.state, me_.sp = pre_hit[i], me.state, tg.state, me.sp
+                                g_, st_ = CD.value(r["spec"], me_, tg_, spent)
                                 rk_ = rrate.setdefault(f"{s['id']}:{r['_i']}", [0, 0.0])
                                 rk_[0] += 1
                                 if not g_ or st_ == 0:
@@ -912,17 +1960,20 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                             last_c = strike(i, pw2, h2, True)
                             last_h, any_re = h2, True
                             reuses += 1
-                if any("진동 폭발" in x for c in coins for x in c["desc_kr"]) and tg.get("Vibration"):
-                    tot_kw += tg.get("Vibration") * 0.5
-                    tg.tick("Vibration")
                 fire(evs, "공격 종료", me, tg)
                 fire(pev, "공격 종료", me, tg)
-            for _ in range(E["n"]):
+                hook("attack_end", s)
+                life_tick(life, me, "after", shared)
+            for _ in range(bleed_n):
                 if tg.get("Laceration"):
                     tot_kw += tg.get("Laceration")
                     tg.tick("Laceration")
+                    fire(pev, "출혈 발동", me, tg)
             fire(evs, "턴 종료", me, tg)
             fire(pev, "턴 종료", me, tg)
+            hook("turn_end")
+            life_tick(life, me, "end", shared)
+            life_tick(life, tg, "end")
             for k in [k for k in me.st if k in decay and (k in me.dual or k == "Charge")]:
                 v = me.st[k]
                 v[1] = max(0, v[1] - 1)
@@ -931,6 +1982,22 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             if tg.get("Combustion"):
                 tot_kw += tg.get("Combustion")
                 tg.tick("Combustion")
+            if me.get("Combustion"):   # 자신에게 쌓인 화상도 턴 종료에 발동하고 횟수 1 감소 (자기 피해는 세지 않는다)
+                me.tick("Combustion")
+            for u_ in (me,):   # 자신에게 쌓인 진동도 "{1}턴 동안" (횟수 1 감소)
+                w_ = u_.st.get("Vibration")
+                if w_:
+                    w_[1] -= 1
+                    if w_[1] <= 0:
+                        del u_.st["Vibration"]
+            v_ = tg.st.get("Vibration")
+            if v_:   # 진동은 "{1}턴 동안": 턴 종료에 횟수 1 감소 (tick 이 아니라 직접: 팀 공급 측정에서 자기 타격 감소로 세지 않게)
+                v_[1] -= 1
+                if v_[1] <= 0:
+                    del tg.st["Vibration"]
+            if "Vibration" not in tg.st:   # 진동이 사라지면 특수 진동 표식도 사라진다
+                for k_ in [k_ for k_ in tg.st if k_ in ("진폭 변환", "진폭 얽힘") or k_.startswith("진동 - ")]:
+                    del tg.st[k_]
             if me.sp <= -45:
                 panic = True
             for u in (me, tg):
@@ -942,8 +2009,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             "sim_transform": round(transforms / n, 3), "sim_panic": round(panics / n, 3), "sim_shared": 1 if shared else 0,
             "sim_reuse": round(reuses / n, 3),
             "sim_reuse_rate": {k: round(v[1] / v[0], 3) for k, v in rrate.items() if v[0] >= 20},
-            "sim_never": sorted([k for k, v in seen.items() if v[0] >= NEVER_MIN and v[1] == 0]
-                                + [f"u|{k}" for k, v in rrate.items() if v[0] >= NEVER_MIN and v[1] == 0])}
+            # 메커니즘 스크립트의 REAL: 모형이 그 자원을 다 넣어도 8턴 안에 못 채우는 조건 (절반으로 돌리지 않고 실제 값 0 그대로)
+            "sim_never": sorted(k for k in [k for k, v in seen.items() if v[0] >= NEVER_MIN and v[1] == 0]
+                                + [f"u|{k}" for k, v in rrate.items() if v[0] >= NEVER_MIN and v[1] == 0]
+                                if k not in (getattr(MX.get(ident["id"]), "REAL", None) or ()))}
 
 
 def strip_lines(ident, pred):
@@ -964,7 +2033,7 @@ def coverage(ids, rows, defs, trials=60):
     texts = {i["id"]: " ".join(l for _, l in audit.lines_of(i)) for i in ids}
     tcount = {}
     for tx in texts.values():
-        for t in set(re.findall(r"\[([^\]]+)\]", tx)):
+        for t in set(re.findall(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", tx)):
             tcount[t] = tcount.get(t, 0) + 1
     out = {}
     for i in ids:
@@ -972,7 +2041,7 @@ def coverage(ids, rows, defs, trials=60):
         full = run_identity(i, r, "boss", defs, seed=i["id"], trials=trials)
         if not full:
             continue
-        own = {t for t in re.findall(r"\[([^\]]+)\]", texts[i["id"]]) if tcount[t] <= 10}
+        own = {t for t in re.findall(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", texts[i["id"]]) if tcount[t] <= 10}
         cats = [(n, rx.search) for n, _, rx in audit.CATS]
         if own:
             cats.append(("고유 자원·전용 효과", lambda l, own=own: any(f"[{t}]" in l for t in own)))
@@ -1010,21 +2079,249 @@ def keyword_need(ident, row, defs, trials=60):
 ID2NAME = {}   # 원본 버프 id(영문) -> 한국어 이름 (데이터의 buffs 는 영문 id, 설명문 조건은 한국어 이름)
 
 
+REFRESH = set()
+ASSOC_N = {}   # 소속 이름 -> 그 소속 인격을 가진 수감자 수
+TEAM_SPD = [(3, 6)]   # 인격들의 속도 범위 목록: 팀원 속도를 여기서 뽑는다 ("대상이 이번 턴에 피해를 받은 상태면")
+TEAM_ATK = (["참격", "관통", "타격"], [1, 1, 1])   # 인격들의 편성 스킬 공격 유형 분포 ("조작 패널에서 다음 스킬이 타격 스킬이면")
+TEAM_N = 5   # 같이 싸우는 팀원 수
+VOLATILE = set()   # 한 턴짜리 버프 (정적 데이터 buffClass VolatileBuff)
+
+
 def load_defs():
-    defs = {}
+    """버프 정의문: 이름 -> 설명. 같은 이름이 여러 파일에 있으면 본편 KR_Bufs.json 을 먼저 보고,
+    인격 데이터(buffs)가 가리키는 버프 id 의 정의가 있으면 그것을 쓴다 (스토리·이벤트판 같은 이름 정의가 가리지 않게)."""
+    defs, byid = {}, {}
     kr = os.path.join(ROOT, "sources", "story-data", "kr")
     if os.path.isdir(kr):
-        for f in os.listdir(kr):
-            if f.startswith("KR_Bufs"):
-                try:
-                    for b in json.load(open(os.path.join(kr, f), encoding="utf-8-sig")).get("dataList", []):
-                        if b.get("name") and b.get("id"):
-                            ID2NAME.setdefault(b["id"], b["name"])
-                        if b.get("name") and b.get("desc"):
-                            defs.setdefault(b["name"], re.sub(r"<[^>]+>", "", b["desc"]).replace("\n", " / "))
-                except Exception:
-                    pass
+        files = sorted((f for f in os.listdir(kr) if f.startswith("KR_Bufs")), key=lambda f: (f != "KR_Bufs.json", f))
+        for f in files:
+            try:
+                for b in json.load(open(os.path.join(kr, f), encoding="utf-8-sig")).get("dataList", []):
+                    nm = (b.get("name") or "").strip()
+                    if nm and b.get("id"):
+                        ID2NAME.setdefault(b["id"], nm)
+                    if nm and b.get("desc"):
+                        d = re.sub(r"<[^>]+>", "", b["desc"]).replace("\n", " / ")
+                        defs.setdefault(nm, d)
+                        if b.get("id"):
+                            byid.setdefault(b["id"], (nm, d))
+            except Exception:
+                pass
+    try:
+        ids_ = json.load(open(os.path.join(ROOT, "data", "identities.json"), encoding="utf-8"))
+        used = {b["keyword"] for i in ids_ for s in i["skills"] + i.get("extra_skills", []) for b in s.get("buffs", [])}
+        ASSOC_N.clear()
+        for a_, n_ in Counter(a_ for a_, _ in {(a_, i["sinner_id"]) for i in ids_ for a_ in i.get("associations_kr") or []}).items():
+            ASSOC_N[a_] = n_   # 소속 -> 그 소속 인격이 있는 수감자 수 (한 편성에 같은 소속으로 모을 수 있는 최대 인원)
+        TEAM_SPD[:] = [(i["speed_min"], max(i["speed_min"], i.get("speed_max") or i["speed_min"])) for i in ids_ if i.get("speed_min")] or TEAM_SPD
+        atk_ = Counter()
+        for i in ids_:
+            for s_ in i["skills"]:
+                if s_.get("deck_count", 0) > 0 and s_.get("def_type") == "ATTACK" and s_.get("atk_type_kr"):
+                    atk_[s_["atk_type_kr"]] += s_["deck_count"]
+        if atk_:
+            globals()["TEAM_ATK"] = (list(atk_), list(atk_.values()))
+    except Exception:
+        used = set()
+    for bid in sorted(used):
+        if bid in byid:
+            nm, d = byid[bid]
+            defs[nm] = d
+    REFRESH.clear()
+    REFRESH.update(key(n) for n, d in defs.items() if "합산되지 않" in d)   # "이 효과는 합산되지 않고, 갱신됨": 더하지 않고 큰 값으로
+    # 정적 데이터 buffClass: VolatileBuff 는 그 턴이 끝나면 사라진다 (신속·보호·[지키는 검] 등). 같은 이름의 버프가 모두 Volatile 일 때만
+    cls = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "sources", "openlethe", "src", "OpenLethe.Resources", "StaticData", "static-data", "buff", "*.json"))):
+        try:
+            d_ = json.load(open(f, encoding="utf-8-sig"))
+        except Exception:
+            continue
+        for b in (d_.get("list", []) if isinstance(d_, dict) else d_):
+            nm = ID2NAME.get(b.get("id"))
+            if nm:
+                cls.setdefault(nm, set()).add(b.get("buffClass"))
+    VOLATILE.clear()
+    VOLATILE.update(key(n) for n, c in cls.items() if c == {"VolatileBuff"})
     return defs
+
+
+def measure_team_supply(ids, rows, defs, mates, trials=60):
+    """같은 키워드 팀원 한 명이 턴마다 대상 주 키워드에 더하는 순 위력·횟수 (키워드 인격 평균) x mates.
+    팀 공급 없이(supply=[]) 돌리며 대상 장부의 더하기와 자기 타격 감소(파열·침잠·진동)를 센다.
+    출혈(적 코인)·화상(턴 종료) 감소는 팀원 몫이 아니라 적·시간 몫이라 빼지 않는다."""
+    acc = {}
+    cur = {"kw": None, "p": 0.0, "c": 0.0}
+    o_add, o_tick = Unit.add, Unit.tick
+
+    def add2(u, k, pot=0, cnt=0, nxt=False):
+        if u.is_tg and k == cur["kw"]:
+            cur["p"] += max(0, pot)
+            cur["c"] += max(0, cnt) if cnt else (1 if pot and not (u.st.get(k) or [0, 0])[1] else 0)
+        return o_add(u, k, pot, cnt, nxt)
+
+    def tick2(u, k, n=1):
+        if u.is_tg and k == cur["kw"] and k in ("Burst", "Sinking", "Vibration") and u.st.get(k):
+            cur["c"] -= min(n, u.st[k][1])
+        return o_tick(u, k, n)
+    Unit.add, Unit.tick = add2, tick2
+    try:
+        for i in ids:
+            kws = [KW[k] for k in (i.get("keywords_kr") or []) if KW.get(k) in KW5]
+            if not kws:
+                continue
+            cur.update(kw=kws[0], p=0.0, c=0.0)
+            if run_identity(i, rows.get(i["id"], {}), "boss", defs, seed=i["id"], trials=trials, supply=[]) is None:
+                continue
+            acc.setdefault(kws[0], []).append((cur["p"] / (trials * 8), cur["c"] / (trials * 8)))
+    finally:
+        Unit.add, Unit.tick = o_add, o_tick
+    def top(xs):   # 키워드 덱은 그 키워드 인격 중 공급이 많은 쪽을 고른다: 위쪽 절반 평균 (2026-12-02 사용자 답 "4명이면 3~4턴에 횟수 10~20")
+        xs = sorted(xs)[len(xs) // 2:]
+        return sum(xs) / len(xs)
+    return {k: (round(mates * top([x[0] for x in v]), 2), round(mates * max(0.0, top([x[1] for x in v])), 2))
+            for k, v in acc.items()}
+
+
+ALLY_RE = re.compile(r"\[?(신속|방어 레벨 증가|충전 역장|충전|호흡)\]?\s*(횟수\s*)?(?:을|를)?\s*(\d+)")
+ALLY_RES = ("신속", "방어 레벨 증가", "Charge", "Breath", "Breath:cnt")   # Breath:cnt = [호흡] 횟수 (5차)
+
+
+def ally_chunks(i):
+    """인격 하나가 '나 아닌 아군 한 명'에게 주는 자기 버프를 덩어리로: {소속 키: {자원: {"sk": {스킬 번호: [몫, [(양, 확률)]]}, "ps": [(양, 확률)]}}}.
+    소속 키는 None(누구에게나) 또는 ("소속", 이름)(그 소속 아군에게만). 몫 = 그 스킬을 쓸 비율(편성 수량), 확률 = 받는 아군 비율 x 조건.
+    스킬 줄은 그 스킬을 쓸 몫, 패시브 줄은 턴마다 (전투 시작 시는 매 턴, 사용자가 붙여 준 답).
+    대상: 모든 아군 1, 'N명' N/5, '양 옆' 2/5, 그 밖 한 명 1/5 (팀원 5명 중). 앞에 조건이 붙으면 절반. 적 처치·아군 공격 조건은 뺀다.
+    (2026-12-02 조건 해석 5차) 평균만 주면 '방어 레벨 증가 10 이상' 같은 문턱이 덩어리(한 번에 3)째 들어오는 경우를 못 본다."""
+    out = {}
+    sk = [s_ for s_ in i["skills"] if (s_.get("deck_count") or 0) > 0 and s_.get("coins")]
+    tot = sum(s_["deck_count"] for s_ in sk) or 1
+    lines = [(n_, s_["deck_count"] / tot, l) for n_, s_ in enumerate(sk) for t in [s_["desc_kr"]] + [y for c in s_["coins"] for y in c["desc_kr"]] for l in t.split("\n")]
+    lines += [(None, 1.0, l) for p_ in i.get("passives") or [] for l in (p_.get("desc_kr") or "").split("\n")]
+    for n_, f_, l in lines:
+        if "아군" not in l or not re.search(r"부여|증가|얻", l) or re.search(r"적 처치|사망|대상이 아군|아군을 공격", l):
+            continue
+        at = l.index("아군")
+        for m in ALLY_RE.finditer(l):
+            if m.start() < at:
+                continue
+            res = {"신속": "신속", "방어 레벨 증가": "방어 레벨 증가", "충전 역장": "Charge", "충전": "Charge", "호흡": "Breath"}[m.group(1)]
+            if res == "Breath" and m.group(2):
+                res = "Breath:cnt"
+            if res == "Charge" and m.group(1) == "충전" and not m.group(2):
+                continue   # [충전] 위력은 팀원이 주지 않는다 ("횟수" 만)
+            pre = l[:m.start()]
+            k_ = re.search(r"(\d+)\s*명", pre)
+            pr = 1.0 if "모든 아군" in pre else min(1.0, int(k_.group(1)) / 5) if k_ else 0.4 if re.search(r"양\s*옆", pre) else 0.2
+            cond = 0.5 if re.search(r"(?:이면|있으면|경우|라면|했다면|였다면|았다면),", pre) else 1.0
+            am_ = re.search(r"(\S+?)\s*소속 아군|아군\s*(\S+?)\s*인격", pre)
+            key_ = ("소속", am_.group(1) or am_.group(2)) if am_ and (am_.group(1) or am_.group(2)) in ASSOC_N else None
+            d_ = out.setdefault(key_, {}).setdefault(res, {"sk": {}, "ps": []})
+            ch = (int(m.group(3)), pr * cond)
+            if n_ is None:
+                d_["ps"].append(ch)
+            else:
+                d_["sk"].setdefault(n_, [f_, []])[1].append(ch)
+    return out
+
+
+def ally_grants(i):
+    """인격 하나가 '나 아닌 아군 한 명'에게 턴마다 주는 자기 버프 기댓값 {자원: 양, ("소속", 소속): {...}} (ally_chunks 의 평균)."""
+    out = {}
+    for key_, rd in ally_chunks(i).items():
+        sub = out if key_ is None else out.setdefault(key_, {})
+        for res, d_ in rd.items():
+            sub[res] = sub.get(res, 0.0) + sum(f_ * sum(a_ * p_ for a_, p_ in ch) for f_, ch in d_["sk"].values()) + sum(a_ * p_ for a_, p_ in d_["ps"])
+    return out
+
+
+def measure_ally_supply(ids, mates=4):
+    """인격마다 들어갈 수 있는 덱(주 키워드 덱, 소속 덱)에서 팀원 mates 명이 그 인격에게 턴마다 주는 자기 버프.
+    덱마다 다른 수감자의 인격 중 그 자원을 가장 많이 주는 인격을 수감자당 하나 골라 위에서 mates 명을 더하고,
+    자원마다 덱 중 가장 큰 값을 쓴다 (덱은 공급이 많은 쪽으로 짠다는 가정, 팀 키워드 공급의 위쪽 절반과 같은 생각).
+    {인격: {자원: {"e": 턴당 기댓값, "m": [팀원마다 {"sk": [[몫, [[양, 확률]]]], "ps": [[양, 확률]]}]}}}. 시뮬은 팀원마다
+    턴마다 스킬 하나를 몫대로 뽑고 그 스킬 줄을 확률대로 준다 (ally_turn)."""
+    g = {i["id"]: ally_grants(i) for i in ids}
+    ch = {i["id"]: ally_chunks(i) for i in ids}
+    mk = lambda i: next((KW[k] for k in (i.get("keywords_kr") or []) if k in KW), None)
+    out = {}
+    for x in ids:
+        ctx = [("kw", mk(x))] if mk(x) else []
+        ctx += [("as", a_) for a_ in x.get("associations_kr") or []]
+        best = {}
+        for kind, v in ctx:
+            pool = [i for i in ids if i["sinner_id"] != x["sinner_id"] and (mk(i) == v if kind == "kw" else v in (i.get("associations_kr") or []))]
+            for res in ALLY_RES:
+                per = {}
+                for i in pool:
+                    a_ = g[i["id"]].get(res, 0.0) + (g[i["id"]].get(("소속", v), {}).get(res, 0.0) if kind == "as" else 0.0)
+                    if a_ > per.get(i["sinner_id"], (0.0, None))[0]:
+                        per[i["sinner_id"]] = (a_, i["id"])
+                top = sorted(per.values(), key=lambda t_: -t_[0])[:mates]
+                tot_ = sum(a_ for a_, _ in top)
+                if tot_ > best.get(res, {}).get("e", 0.0):
+                    ms = []
+                    for _, iid in top:
+                        sk_, ps_ = {}, []
+                        for key_ in [None] + ([("소속", v)] if kind == "as" else []):
+                            d_ = ch[iid].get(key_, {}).get(res)
+                            if not d_:
+                                continue
+                            for n_, (f_, c_) in d_["sk"].items():
+                                sk_.setdefault(n_, [round(f_, 4), []])[1].extend([a_, round(p_, 4)] for a_, p_ in c_)
+                            ps_ += [[a_, round(p_, 4)] for a_, p_ in d_["ps"]]
+                        ms.append({"sk": list(sk_.values()), "ps": ps_})
+                    best[res] = {"e": round(tot_, 2), "m": ms}
+        if best:
+            out[x["id"]] = best
+    return out
+
+
+def ally_turn(sup, rnd):
+    """measure_ally_supply 의 한 자원 몫을 한 턴 굴린다: 팀원마다 스킬 하나를 몫대로 뽑아 그 줄을 확률대로, 패시브 줄은 늘."""
+    if not isinstance(sup, dict):   # 예전 꼴(평균 하나): 소수 몫은 확률로
+        return int(sup) + (rnd.random() < sup % 1)
+    n_ = 0
+    for m in sup["m"]:
+        r_ = rnd.random()
+        for f_, c_ in m["sk"]:
+            if r_ < f_:
+                n_ += sum(a_ for a_, p_ in c_ if rnd.random() < p_)
+                break
+            r_ -= f_
+        n_ += sum(a_ for a_, p_ in m["ps"] if rnd.random() < p_)
+    return n_
+
+
+def measure_neg_team(ids, mates, draws=4000, seed=1):
+    """팀원이 그 턴 대상에게 거는 '다른' 부정 효과 종류 수의 분포 (조건 '대상의 부정적인 효과가 N개 이상'의 팀 몫).
+    같은 주 키워드 인격 mates 명을 뽑아 덱 가중치로 스킬 하나씩 고르고, buffs 의 적 쪽 상태 종류를 합친 뒤 주 키워드는 뺀다
+    (주 키워드는 시뮬 대상 장부에 이미 있다). 키워드 없는 인격은 전체에서 뽑는다. {주 키워드 또는 "": [P(0), P(1), ...]}"""
+    r_ = random.Random(seed)
+    sk = {}
+    for i in ids:
+        sk[i["id"]] = [(s["deck_count"], {b["keyword"] for b in s.get("buffs", []) if b["side"] == "enemy" and (b["potency"] or b["count"])})
+                       for s in i["skills"] if (s.get("deck_count") or 0) > 0 and s.get("coins")]
+    pools = {}
+    for i in ids:
+        kws = [KW[k] for k in (i.get("keywords_kr") or []) if KW.get(k) in KW5]
+        pools.setdefault(kws[0] if kws else "", []).append(i)
+    pools[""] = list(ids)
+    out = {}
+    for kw, pool in pools.items():
+        if len(pool) < mates + 1:
+            continue
+        cnt = {}
+        for _ in range(draws):
+            me_ = r_.choice(pool)
+            st = set()
+            for m in r_.sample([x for x in pool if x["id"] != me_["id"]], mates):
+                S_ = sk[m["id"]]
+                if S_:
+                    st |= r_.choices(S_, weights=[a for a, _ in S_])[0][1]
+            st.discard(kw)
+            cnt[len(st)] = cnt.get(len(st), 0) + 1
+        out[kw] = [round(cnt.get(n, 0) / draws, 3) for n in range(max(cnt) + 1)]
+    return out
 
 
 def main():
@@ -1032,6 +2329,19 @@ def main():
     ids = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
     rows = {r["id"]: r for r in json.load(open(os.path.join(D, "metrics.json"), encoding="utf-8"))["identities"]}
     defs = load_defs()
+    TEAM_KW_SUPPLY_BY.clear()
+    TEAM_KW_SUPPLY_BY.update(measure_team_supply(ids, rows, defs, _assume().get("team_kw_mates", 4)))
+    json.dump({k: list(v) for k, v in TEAM_KW_SUPPLY_BY.items()}, open(os.path.join(D, "sim_team_supply.json"), "w"), ensure_ascii=False)
+    TEAM_NEG_BY.clear()
+    TEAM_NEG_BY.update(measure_neg_team(ids, _assume().get("team_kw_mates", 4)))
+    json.dump(TEAM_NEG_BY, open(os.path.join(D, "sim_team_neg.json"), "w"), ensure_ascii=False)
+    print("[sim] 팀원이 거는 다른 부정 효과 수 평균:", {k or "무키워드": round(sum(n * p for n, p in enumerate(v)), 2) for k, v in sorted(TEAM_NEG_BY.items())})
+    print("[sim] 팀 키워드 공급 (턴당 위력, 횟수):", {k: v for k, v in sorted(TEAM_KW_SUPPLY_BY.items())})
+    ALLY_SUP.clear()
+    ALLY_SUP.update(measure_ally_supply(ids, _assume().get("team_kw_mates", 4)))
+    json.dump({str(k): v for k, v in ALLY_SUP.items()}, open(os.path.join(D, "sim_ally_supply.json"), "w"), ensure_ascii=False)
+    print("[sim] 팀원이 주는 자기 버프 (턴당, 인격 수·평균):", {r_: (sum(1 for v in ALLY_SUP.values() if v.get(r_)), round(sum(v[r_]["e"] for v in ALLY_SUP.values() if v.get(r_)) / max(1, sum(1 for v in ALLY_SUP.values() if v.get(r_))), 2))
+                                                  for r_ in ALLY_RES})
     out = []
     for i in ids:
         r = rows.get(i["id"], {})

@@ -92,6 +92,14 @@ def extract_buffs(scripts, when_default):
 
 
 MOD_RE = re.compile(r"(크리티컬 |받는 |대상의 )?(코인의? |최종 |합 |기본 |스킬 )?(위력|피해량)\s*([+-])\s*(\d+(?:\.\d+)?)\s*(%?)(?:[^()\n]{0,12}\(최대\s*([+-]?\s*\d+(?:\.\d+)?)\s*%?\))?")
+# 부호 없이 쓴 "피해량이 6% 증가"·"피해량 1% 증가" -> "피해량 +6%" (MOD_RE 와 시뮬 규칙이 같은 꼴로 읽게)
+UNSIGNED_RE = re.compile(r"피해량(?:이|가)?\s*(\d+(?:\.\d+)?)\s*%\s*(증가|감소)")
+
+
+def norm_mod(line):
+    return UNSIGNED_RE.sub(lambda m: f"피해량 {'+' if m.group(2) == '증가' else '-'}{m.group(1)}%", line)
+
+
 MOD_KEY = {"코인": "coin", "코인의": "coin", "최종": "final", "스킬": "final", "합": "clash", "기본": "base"}
 
 
@@ -101,7 +109,7 @@ def parse_mods(lines):
     for line in lines:
         if "대신" in line or "합 패배" in line:
             continue
-        for m in MOD_RE.finditer(line):
+        for m in MOD_RE.finditer(norm_mod(line)):
             excl, label, kind, sign, num, pct, cap = m.groups()
             if excl or sign == "-":
                 continue
@@ -265,6 +273,11 @@ def main():
         battle = [build_passive(x, static_passive, L["pa_kr"], L["pa_en"], kw) for x in pick(ps.get("battlePassiveList"))]
         support = [build_passive(x, static_passive, L["pa_kr"], L["pa_en"], kw) for x in pick(ps.get("supporterPassiveList"))]
         res = {r["type"]: r["value"] for r in p.get("resistInfo", {}).get("atkResistList", [])}
+        init_buffs = []   # 전투를 이 버프를 가지고 시작 (initBuffList, 동기화 단계별: 특수 탄환·[보존] 등)
+        for e in p.get("initBuffList") or []:
+            if e.get("level", 1) <= U:
+                init_buffs = [{"buff": b["buff"], "stack": b.get("stack", 0) or 0, "turn": b.get("turn", 0) or 0}
+                              for b in e.get("list", []) if (b.get("stack") or b.get("turn"))]
         season = p.get("season")
         hp = p.get("hp", {})
         idx = min(U, len(p.get("minSpeedList", [1]))) - 1
@@ -288,7 +301,7 @@ def main():
             "associations_kr": [assoc.get(a, a) for a in p.get("associationList", [])],
             "unit_keywords": p.get("unitKeywordList", []),
             "skills": slots, "extra_skills": extra, "defense_skills": defense,
-            "passives": battle, "support_passives": support,
+            "passives": battle, "support_passives": support, "init_buffs": init_buffs,
         })
 
     T = A["threadspin"]

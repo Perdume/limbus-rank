@@ -1,0 +1,196 @@
+"""흑수 - 묘 필두 파우스트: [천구성도] (패시브 '흑수화[묘] / 묘 필두'의 주살 효과 발동·[원호 방어] 발동) -> S2 '(속도 차이 x [천구성도])%'."""
+import json
+import os
+import random
+
+NOTE = ("패시브 '흑수화[묘] / 묘 필두': 아군이 주살 효과를 발동시킬 때마다 [천구성도] 1 (턴당 최대 5회), 자신이 발동시켰으면 1 더, "
+        "[원호 방어] 발동 시 5. [천구성도] 정의: 최대 20, 10 이상이면 턴 종료 시 다음 턴에 [신속] 1. "
+        "'주살 효과 발동' = 대상의 주살 표식이 자기 정의 조건으로 수치가 줄어드는 일 (스킬의 '[주살【독】] N 소모·감소'는 발동이 아니라 수치만 줄인다, 가정). "
+        "표식 정의: [주살【신속】] 기본값 3, 속도 10 이상인 공격자의 공격 스킬 적중으로 파열이 발동될 때 1 감소. "
+        "[주살【파】] 기본값 3, 다른 주살이 있는 상태에서 파열이 발동될 때 1 감소 (다음 턴 [속박]이 3 이상이면 2 감소) "
+        "('자신에게 주살이 있는 상태에서'를 주살【파】 말고 다른 주살로 읽음, 가정). [주살【독】] 기본값 5, 크리티컬 적중으로 파열이 발동될 때 1 감소. "
+        "셋 다 '갱신되지 않음' (있으면 다시 부여해도 그대로), 0 이 되면 사라진다. 적중의 파열 발동이 그 적중의 [적중시] 부여보다 먼저 (가정). "
+        "시뮬 장부: 자기 S3·운해현현이 데이터 부여로 대상에 더한 표식을 갱신 불가로 바로잡고, 자기 코인 적중(파열이 있을 때)마다 위 조건으로 줄인다. "
+        "가정: 흑수 소속 덱, 팀원 5명은 흑수 인격을 가진 다른 수감자 8명(오 이상·미 돈키호테·묘 료슈·유 필두 히스클리프·유 싱클레어·묘 오티스·사 그레고르·사 로쟈) "
+        "중 시행마다 무작위 5명 (m10613 과 같은 5명). 팀원마다 덱 3/2/1 에서 손패 2장 중 등급 높은 스킬, 속도는 인격 범위 + [신속] "
+        "(묘: S3 [각력【묘】] 3 -> 3턴 동안 [신속] 5, 료슈 S2 다음 턴 2, 오티스 S2 1코인 적중 1. 오 이상: S2 다음 턴 2, S3 [각력【오】] 3 -> 3턴 동안 2). "
+        "팀원은 속도가 자신보다 빠르면 자신의 공격 전에(턴 시작), 아니면 뒤에(턴 종료) 행동한다. 팀원 스킬이 맞을 확률 0.88 (흑수 8명 v43 sim_clash 평균), "
+        "맞으면 코인 수만큼 적중, 적중마다 대상에 파열이 있으면 파열 발동. 크리티컬 확률: 사 0.4 (config crit_rate_poise), 나머지 0.15 (crit_rate_other). "
+        "표식 부여: 묘 S3 1코인 [주살【신속】] (속도 10 이상이면 마지막 코인 재사용 적중에도), 사 S2 3코인 [주살【독】], 그레고르 S3 [주살【독】] 2 소모(크리티컬 5) 뒤 부여, "
+        "로쟈 S3 3코인 크리티컬에 1 감소·재사용(최대 2). 다른 재사용·팀원 피해는 넣지 않는다. "
+        "[원호 방어]: S3 [전투 시작시] 1 (운해현현으로 바뀐 턴에도, 슬롯의 S3 효과라 변환 전에 얻음). 가정: 그 턴에 아군이 일방 공격을 받을 확률 0.5, "
+        "발동은 자신의 공격 뒤 (자신이 보스보다 대체로 빠름). 발동하면 [천구성도] 5, 그 뒤 10 이상이면 원호 전용 스킬이 운해현현(반격)으로 바뀌어 "
+        "맞으면(0.88) [주살【파】]·[주살【신속】] 부여와 [공격 종료시] 10 소모 (시뮬의 공격 종료 관례대로 합 승리 때만). "
+        "패시브 발동 조건(탐식 보유 5)은 시뮬의 다른 패시브 규칙처럼 충족으로 본다. "
+        "넣지 않은 것: 주살 표식의 부수 효과([주살【신속】]의 대상 파열 횟수 +1, [주살【파】]의 [속박], [주살【독】]의 공격·방어 레벨 감소, 0 이 될 때 탐식 피해, "
+        "패시브 '천구성'의 [붕괴 표식]), 원호 운해현현·초속호위의 피해와 그 적중의 주살 발동, 수비 '존명.'의 [원호 방어]")
+Z, COVER, HASTE, BIND = "천구성도", "원호 방어", "신속", "속박"
+SPD, PA, DOK = "주살【신속】", "주살【파】", "주살【독】"
+BASE = {SPD: 3, PA: 3, DOK: 5}   # 정의 기본값
+SOURCES = {"me": {Z}, "tg": {SPD, PA, DOK}}
+OWNS = {Z}   # 패시브 '[원호 방어] 효과 발동시 [천구성도] 5' 를 스크립트가 낸다 (설명문 '상시' 이벤트는 빼서 두 번 주지 않게)
+UNHAE = 1021205   # S3 의 [사용전] 변환 '흑수 묘 오의 - 운해현현'
+CAP_TURN = 5      # 주살 효과 발동으로 얻는 횟수 (턴당)
+P_COVER = 0.5     # [원호 방어]를 가진 턴에 아군이 일방 공격을 받을 확률 (가정)
+P_LAND = 0.88     # 팀원 스킬·원호 운해현현이 맞을 확률 (가정: 흑수 8명 v43 sim_clash 평균)
+MATES = 5
+# 흑수 인격을 가진 다른 수감자 8명: id -> (종류, 속도 최소, 최대, S1·S2·S3 코인 수). 덱 수는 모두 3/2/1
+TEAM = {
+    10114: ("오", 4, 7, (2, 2, 3)),     # 흑수 - 오 필두 이상
+    10313: ("미", 4, 7, (2, 3, 4)),     # 흑수 - 미 돈키호테
+    10411: ("묘L", 4, 7, (2, 2, 3)),    # 흑수 - 묘 료슈
+    10714: ("유", 4, 7, (3, 3, 4)),     # 흑수 - 유 필두 히스클리프
+    11014: ("유", 4, 6, (3, 3, 4)),     # 흑수 - 유 싱클레어
+    11112: ("묘O", 4, 7, (2, 2, 3)),    # 흑수 - 묘 오티스
+    11212: ("사G", 3, 7, (2, 3, 1)),    # 흑수 - 사 그레고르
+    10912: ("사R", 3, 7, (2, 3, 3)),    # 흑수 - 사 로쟈
+}
+
+
+def _crit_rates():
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config.json"), encoding="utf-8") as f:
+            a = json.load(f)["assumptions"]
+        return float(a.get("crit_rate_poise", 0.4)), float(a.get("crit_rate_other", 0.15))
+    except (OSError, ValueError, KeyError):
+        return 0.4, 0.15
+
+
+CRIT_POISE, CRIT_OTHER = _crit_rates()
+
+
+def _set(cx, k, v):
+    if v > 0:
+        cx.tg.st[k] = [v, 1]
+    else:
+        cx.tg.st.pop(k, None)
+    cx.mem["seen"][k] = max(0, v)
+
+
+def _give(cx, k):
+    if not cx.tg.get(k):   # 갱신되지 않음: 있으면 그대로
+        _set(cx, k, BASE[k])
+
+
+def _count(cx, me_):
+    if cx.mem["n"] < CAP_TURN:
+        cx.mem["n"] += 1
+        cx.me.add(Z, 2 if me_ else 1)   # 최댓값 20 은 장부가 자른다
+
+
+def _burst(cx, spd, crit, me_):
+    """적중 하나의 파열 발동: 조건이 맞는 주살 표식마다 수치 감소 = 주살 효과 발동 1회."""
+    if cx.tg.get("Burst") <= 0:
+        return
+    have = {k: cx.tg.get(k) for k in (SPD, PA, DOK)}
+    for k, ok in ((SPD, spd >= 10), (DOK, crit), (PA, have[SPD] or have[DOK])):
+        if have[k] and ok:
+            nb = cx.tg.next.get(BIND)
+            _set(cx, k, have[k] - (2 if k == PA and nb and nb[0] >= 3 else 1))
+            _count(cx, me_)
+
+
+def _hit(cx, m, i, re_):
+    r, k, sk = cx.mem["r"], m["k"], m["sk"]
+    crit = r.random() < (CRIT_POISE if k[0] == "사" else CRIT_OTHER)
+    _burst(cx, m["spd"], crit, False)
+    # [적중시] 효과 (파열 발동 뒤)
+    if k[0] == "묘" and sk == 3 and ((i == 0 and not re_) or (i == 2 and re_)):
+        _give(cx, SPD)
+    elif k == "묘O" and sk == 2 and i == 0:
+        m["nx"] += 1   # 다음 턴에 [신속] 1
+    elif k[0] == "사" and sk == 2 and i == 2 and not re_:
+        _give(cx, DOK)
+    elif k == "사G" and sk == 3:
+        _set(cx, DOK, cx.tg.get(DOK) - (5 if crit else 2))   # 2 소모, 크리티컬이면 3 더
+        _give(cx, DOK)
+    elif k == "사R" and sk == 3 and i == 2 and crit:
+        _set(cx, DOK, cx.tg.get(DOK) - 1)
+    return crit
+
+
+def _act(cx, m):
+    r, k, sk = cx.mem["r"], m["k"], m["sk"]
+    if sk == 3 and k in ("묘L", "묘O", "오"):
+        m["gak"] = 3   # [사용시] [각력【묘】]/[각력【오】] 3
+    if sk == 2 and k in ("묘L", "오"):
+        m["nx"] += 2   # [사용시] 다음 턴에 [신속] 2
+    if r.random() >= P_LAND:
+        return
+    n = m["coins"][sk - 1]
+    for i in range(n):
+        crit = _hit(cx, m, i, False)
+    if k[0] == "묘" and sk in (1, 3) and m["spd"] >= 10:   # 마지막 코인 재사용 (속도 10 이상, 스킬당 1회)
+        _hit(cx, m, n - 1, True)
+    if k == "사R" and sk == 3:   # 크리티컬 적중 시 이 코인 재사용 (스킬당 2회)
+        for _ in range(2):
+            if not crit:
+                break
+            crit = _hit(cx, m, n - 1, True)
+
+
+def setup(cx):
+    # 팀 판정은 따로 굴린다 (공용 난수를 쓰면 다른 판정이 흔들린다). 씨앗은 공용 난수 상태에서 (소비 없이)
+    r = cx.mem["r"] = random.Random(hash(cx.rnd.getstate()[1]))
+    cx.mem["seen"] = {}
+    cx.mem["team"] = [{"k": TEAM[i][0], "lo": TEAM[i][1], "hi": TEAM[i][2], "coins": TEAM[i][3],
+                       "deck": [], "hand": [], "nx": 0, "gak": 0} for i in r.sample(sorted(TEAM), MATES)]
+
+
+def turn_start(cx):
+    r = cx.mem["r"]
+    cx.mem["n"] = 0
+    my = cx.me.state.get("속도", 0)
+    early, late = [], []
+    for m in cx.mem["team"]:
+        m["spd"], m["nx"] = r.randint(m["lo"], m["hi"]) + m["nx"], 0
+        while len(m["hand"]) < 2:
+            if not m["deck"]:
+                m["deck"] = [1, 1, 1, 2, 2, 3]
+                r.shuffle(m["deck"])
+            m["hand"].append(m["deck"].pop())
+        m["hand"].sort(reverse=True)
+        m["sk"] = m["hand"].pop(0)
+        (early if m["spd"] > my or (m["spd"] == my and r.random() < 0.5) else late).append(m)
+    cx.mem["late"] = sorted(late, key=lambda m: -m["spd"])
+    for m in sorted(early, key=lambda m: -m["spd"]):
+        _act(cx, m)
+
+
+def skill_use(cx, skill):
+    if skill.get("id") == UNHAE and not cx.me.get(COVER):
+        cx.me.add(COVER, 1)   # 슬롯의 S3 '[전투 시작시] [원호 방어] 1' 은 [사용전] 변환보다 먼저
+
+
+def coin_hit(cx, skill, i, head, crit):
+    seen, new = cx.mem["seen"], []
+    for k in (SPD, PA, DOK):
+        v, s = cx.tg.get(k), seen.get(k, 0)
+        if v > s:   # 이번 적중의 데이터 부여: 파열 발동 뒤로 미루고 갱신 불가로
+            new.append(k)
+            _set(cx, k, s)
+        elif v < s:
+            seen[k] = v
+    _burst(cx, cx.me.state.get("속도", 0), crit, True)
+    for k in new:
+        _give(cx, k)
+
+
+def turn_end(cx):
+    r = cx.mem["r"]
+    for m in cx.mem.get("late", ()):
+        _act(cx, m)
+    cx.mem["late"] = []
+    if cx.me.get(COVER) and r.random() < P_COVER:   # 아군이 일방 공격을 받음: [원호 방어] 1 소모
+        cx.me.spend(COVER, 1)
+        cx.me.add(Z, 5)
+        if cx.me.get(Z) >= 10 and r.random() < P_LAND:   # 원호 전용 스킬 [사용전] -> 운해현현: 1코인 부여, [공격 종료시] 10 소모
+            _give(cx, PA)
+            _give(cx, SPD)
+            cx.me.spend(Z, 10)
+    if cx.me.get(Z) >= 10:
+        cx.me.add(HASTE, 1, nxt=True)   # 정의: 10 이상이면 턴 종료 시 다음 턴에 [신속] 1
+    for m in cx.mem["team"]:
+        if m["gak"]:
+            m["nx"] += 5 if m["k"][0] == "묘" else 2
+            m["gak"] -= 1

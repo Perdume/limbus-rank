@@ -121,8 +121,11 @@ def test_speed_more_and_body_subject():
     tg = S({}, {"속도": 4, "체력%": 20})
     spec = P.parse("자신의 속도가 대상보다 높을수록 코인 위력 +1 (속도 차이 2당 코인 위력 +1. 최대 2)")
     assert CD.value(spec, me, tg) == (1.0, 2)
-    g = P.parse("대상(본체)의 체력이 25% 이하거나 대상에게 [화상]이 있으면, 피해량 +60%")["gates"][0]
-    assert g[0] == [("tg", "@체력%", False)]
+    spec = P.parse("대상(본체)의 체력이 25% 이하거나 대상에게 [화상]이 있으면, 피해량 +60%")
+    g = spec["gates"][0]
+    assert g[1] == "any" and [b[0][0] for b in g[3]] == [[("tg", "@체력%", False)], [("tg", "Combustion", False)]]
+    assert CD.value(spec, me, tg)[0] == 1.0                                # 체력 20% 라 첫 갈래
+    assert CD.value(spec, me, S({}, {"속도": 4, "체력%": 80}))[0] == 0.0     # 둘 다 아님
 
 
 def test_expression_amounts():
