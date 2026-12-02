@@ -5,222 +5,295 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>림버스 순위 탐색기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
-/* 레이아웃: 폰 우선. 위에 조건 패널, 아래에 카드 목록(넓은 화면은 표), 티어표, 덱 비교 중 하나. 항목을 누르면 스킬과 패시브가 펼쳐진다. */
+/* VOICE 작업 도구: 조밀하고 정돈된 분석 화면, 폰 우선
+   IDEA 색은 게임의 말(일곱 죄악 속성, 상태이상 키워드)에만 쓴다. 화면 자체는 먹(ink)과 종이(paper). 선택 상태와 티어도 먹의 진하기로 구분
+   PICTURE 순위 목록 자체(폰은 한 장의 종이에 줄로 나눈 목록, 넓은 화면은 표). 죄악 띠는 사용자 요청으로 모두 뺐고 죄악 색은 배지에만
+   COLOUR 종이 #eceef2, 먹 #1d1e29, 연먹 #5b5e6f, 일곱 죄악 색. 밤에는 #161821 바탕에 같은 구성
+   TYPE 이름과 제목 Noto Serif KR(명조, 수감자들이 고전 문학 인물이라는 데서) + 본문과 수치 IBM Plex Sans KR
+   LAYOUT 제목, 대상 탭, 죄악 띠, 조건 패널, 목록(넓은 화면은 표) 한 줄기. 폰은 같은 순서로 쌓고 목록은 한 장의 종이에 줄로 나눔 */
 [hidden] { display: none !important; }   /* 브라우저에서 바로 열 때(GitHub Pages)도 숨긴 패널이 보이지 않게 */
 :root {
-  --bg: #f6f5f2; --panel: #ffffff; --fg: #1d2126; --muted: #636b74; --line: #dcdad4;
-  --accent: #8a5a00; --accent-soft: #f3e7cc; --row: #faf9f6; --bar: #c9a24a;
-  --wrath: #c0392b; --lust: #d2691e; --sloth: #b8940a; --glut: #5b8c1f; --gloom: #1f8a9a; --pride: #2f5fb0; --envy: #7d3fa8;
+  --paper: #eceef2; --sheet: #fafbfc; --wash: #f2f3f6; --ink: #1d1e29; --graphite: #5b5e6f; --rule: #d2d5de;
+  --wrath: #d23f31; --lust: #e07a26; --sloth: #d4a20c; --glut: #5e9e2a; --gloom: #1f97a6; --pride: #3565c4; --envy: #8545b5;
+  --display: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
   --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #15171a; --panel: #1d2024; --fg: #e8e6e1; --muted: #9aa1a9; --line: #33373d;
-  --accent: #e0b455; --accent-soft: #3a3020; --row: #1a1c20; --bar: #a5823a;
-  --wrath: #ef6a5c; --lust: #f0934f; --sloth: #e0c040; --glut: #93c456; --gloom: #4fc0d0; --pride: #6f9be8; --envy: #b57be0;
+  --paper: #161821; --sheet: #1e212b; --wash: #242835; --ink: #e9eaf0; --graphite: #9c9fb2; --rule: #333849;
+  --wrath: #ee6a5c; --lust: #f29550; --sloth: #e8c547; --glut: #95c95b; --gloom: #52c3d2; --pride: #7aa2ee; --envy: #b986e3;
   color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #15171a; --panel: #1d2024; --fg: #e8e6e1; --muted: #9aa1a9; --line: #33373d;
-  --accent: #e0b455; --accent-soft: #3a3020; --row: #1a1c20; --bar: #a5823a;
-  --wrath: #ef6a5c; --lust: #f0934f; --sloth: #e0c040; --glut: #93c456; --gloom: #4fc0d0; --pride: #6f9be8; --envy: #b57be0;
+  --paper: #161821; --sheet: #1e212b; --wash: #242835; --ink: #e9eaf0; --graphite: #9c9fb2; --rule: #333849;
+  --wrath: #ee6a5c; --lust: #f29550; --sloth: #e8c547; --glut: #95c95b; --gloom: #52c3d2; --pride: #7aa2ee; --envy: #b986e3;
   color-scheme: dark }
-body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14px; line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
-.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
-h1 { font-size: 22px; font-weight: 600; margin: 0; text-wrap: balance; }
-.sub { color: var(--muted); font-size: 13px; }
-.tabs { display: flex; gap: 4px; }
-.tabs button, .chip, select, input[type=search] { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
-.tabs button { cursor: pointer; font-weight: 500; }
-.tabs button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-button:focus-visible, select:focus-visible, input:focus-visible, tr:focus-visible, th:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.55; font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; }
+.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+:is(button, select, input, summary, tr, th, a):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 머리: 제목과 데이터 기준 */
+.masthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
+.masthead h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
+.masthead .sub { margin: 0; color: var(--graphite); font-size: 13px; }
+
+/* 대상 탭: 제목과 같은 글꼴, 먹 밑줄로 선택 표시 */
+.nav { display: flex; flex-wrap: wrap; gap: 0 22px; border-bottom: 1px solid var(--rule); margin-top: 4px; }
+.nav button { appearance: none; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 6px 0 8px; cursor: pointer;
+  font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--graphite); }
+.nav button:hover { color: var(--ink); }
+.nav button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* 조건 패널 */
+.panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-label.f { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); min-width: 0; }
+.frow { margin-top: 8px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.seg button { font: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 6px;
+  padding: 5px 11px; min-height: 36px; cursor: pointer; }
+.seg button:hover { border-color: var(--graphite); }
+.seg button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+select, input[type=search] { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 10px; }
+label.f { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--graphite); min-width: 0; }
+.panel .row > label.f { flex: 1 1 130px; }
+.panel .row > #l-preset { flex: 0 1 340px; }
+.panel .row > label.f select, .panel .row > label.f input { width: 100%; box-sizing: border-box; min-height: 36px; }
 input[type=search] { width: 200px; max-width: 100%; }
-.weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 16px; }
-.w { display: grid; grid-template-columns: 1fr 44px; align-items: center; gap: 2px 8px; font-size: 12px; color: var(--muted); }
-.w input { grid-column: 1; width: 100%; accent-color: var(--accent); }
-.w output { font-family: var(--mono); color: var(--fg); text-align: right; }
+details.adv > summary { cursor: pointer; font-weight: 600; font-size: 13.5px; padding: 2px 0; }
+details.adv[open] > summary { margin-bottom: 4px; }
+.weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 18px; }
+.w { display: grid; grid-template-columns: 1fr 40px; align-items: center; gap: 2px 8px; font-size: 12px; color: var(--graphite); }
+.w input { grid-column: 1; width: 100%; accent-color: var(--ink); }
+.w output { color: var(--ink); text-align: right; font-weight: 500; }
 .w span { grid-column: 1 / -1; }
-details.adv > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
-.tablebox { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-th, td { padding: 6px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
-th { position: sticky; top: 0; background: var(--panel); font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; }
-th[aria-sort] { color: var(--accent); }
-td.n, th.n { text-align: right; font-family: var(--mono); font-size: 13px; }
+.count { margin-left: auto; color: var(--graphite); font-size: 13px; }
+
+/* 죄악 배지는 색 견본 + 먹 글씨, 상태이상 키워드는 색 글씨: 둘을 헷갈리지 않게 */
+.sin { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink); margin-right: 7px; white-space: nowrap; }
+.sin::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--graphite)); flex: none; }
+.s-분노 { --c: var(--wrath); } .s-색욕 { --c: var(--lust); } .s-나태 { --c: var(--sloth); } .s-탐식 { --c: var(--glut); }
+.s-우울 { --c: var(--gloom); } .s-오만 { --c: var(--pride); } .s-질투 { --c: var(--envy); }
+.k { font-weight: 600; color: var(--ink); }
+.k-wrath { color: var(--wrath); color: color-mix(in oklab, var(--wrath) 78%, var(--ink)); }
+.k-lust { color: var(--lust); color: color-mix(in oklab, var(--lust) 72%, var(--ink)); }
+.k-sloth { color: var(--sloth); color: color-mix(in oklab, var(--sloth) 62%, var(--ink)); }
+.k-glut { color: var(--glut); color: color-mix(in oklab, var(--glut) 72%, var(--ink)); }
+.k-gloom { color: var(--gloom); color: color-mix(in oklab, var(--gloom) 75%, var(--ink)); }
+.k-pride { color: var(--pride); color: color-mix(in oklab, var(--pride) 85%, var(--ink)); }
+.k-envy { color: var(--envy); color: color-mix(in oklab, var(--envy) 85%, var(--ink)); }
+.kw { color: var(--graphite); font-size: 12px; }
+
+/* 티어: 색이 아니라 먹의 진하기. S가 가장 진함 */
+.t-S { --tb: var(--ink); --tf: var(--sheet); }
+.t-A { --tb: var(--graphite); --tf: var(--sheet); }
+.t-B { --tb: var(--rule); --tf: var(--ink); }
+.t-C { --tb: transparent; --tf: var(--ink); --tbd: var(--rule); }
+.t-D { --tb: transparent; --tf: var(--graphite); --tbd: var(--rule); }
+.tb { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 4px; box-sizing: border-box;
+  font-family: var(--display); font-size: 13px; font-weight: 700; background: var(--tb); color: var(--tf); box-shadow: inset 0 0 0 1px var(--tbd, transparent); }
+
+/* 넓은 화면: 표 */
+.tablebox { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 7px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+th { position: sticky; top: 0; background: var(--sheet); font-size: 12px; font-weight: 600; color: var(--graphite); cursor: pointer; user-select: none; }
+th[aria-sort] { color: var(--ink); }
+td.n, th.n { text-align: right; font-size: 13px; }
 tbody tr.main { cursor: pointer; }
-tbody tr.main:hover { background: var(--row); }
-td.name { white-space: normal; min-width: 180px; font-weight: 500; }
-.score { display: inline-block; min-width: 46px; }
+tbody tr.main:hover { background: var(--wash); }
+td.name { white-space: normal; min-width: 180px; font-family: var(--display); font-weight: 600; font-size: 15px; }
+.score { display: inline-block; min-width: 46px; font-weight: 600; }
 .barcell { position: relative; }
-.barcell i { position: absolute; left: 0; bottom: 2px; height: 3px; background: var(--bar); border-radius: 2px; }
-.sin { display: inline-block; font-size: 12px; font-weight: 600; padding: 0 5px; border-radius: 4px; border: 1px solid currentColor; margin-right: 3px; }
-.s-분노 { color: var(--wrath); } .s-색욕 { color: var(--lust); } .s-나태 { color: var(--sloth); } .s-탐식 { color: var(--glut); }
-.s-우울 { color: var(--gloom); } .s-오만 { color: var(--pride); } .s-질투 { color: var(--envy); }
-.kw { color: var(--muted); font-size: 12px; }
-tr.detail td { white-space: normal; background: var(--row); padding: 0; }
-.dwrap { position: sticky; left: 0; width: var(--boxw, 100%); max-width: 100%; box-sizing: border-box; padding: 14px 16px 18px; }
-.dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start; }
-.sec { margin: 14px 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
-.sec small { font-weight: 400; color: var(--muted); margin-left: 6px; }
-.card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--panel); min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.card header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.card h4 { margin: 0; font-size: 15px; font-weight: 600; margin-right: 2px; }
-.slot { font-family: var(--mono); font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
-.kind { font-size: 12px; color: var(--muted); }
-.pw { display: flex; align-items: baseline; gap: 8px; font-family: var(--mono); }
-.pw .base { font-size: 22px; font-weight: 500; line-height: 1; }
-.pw .cp { font-size: 14px; color: var(--muted); }
-.pips { display: inline-flex; gap: 3px; align-self: center; }
-.pip { width: 10px; height: 10px; border-radius: 50%; background: var(--bar); display: inline-block; }
-.pip.neg { background: var(--wrath); }
-.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 8px 0; border-block: 1px solid var(--line); }
-.st dt { font-size: 11px; color: var(--muted); white-space: nowrap; }
-.st dd { margin: 0; font-family: var(--mono); font-size: 14px; }
-.st em { font-style: normal; font-weight: 500; color: var(--accent); margin-left: 6px; }
-.st em::before { content: "→ "; font-weight: 400; color: var(--muted); }
-.fx { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
-.fx li.sub { padding-left: 14px; color: var(--muted); border-left: 2px solid var(--line); margin-left: 4px; }
-.fx b { font-weight: 600; color: var(--fg); }
-.fx.partners li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.fx.partners .pw2 { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
-.fx.syn { font-size: 13px; gap: 4px; }
-.bench .tchip .bn { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.barcell i { position: absolute; left: 0; bottom: 4px; height: 3px; border-radius: 2px; background: var(--ink); opacity: .35; }
+tr.detail td { white-space: normal; background: var(--wash); padding: 0; }
+.dwrap { position: sticky; left: 0; width: var(--boxw, 100%); max-width: 100%; box-sizing: border-box; padding: 14px 16px 20px; }
+
+/* 폰: 한 장의 종이에 줄로 나눈 목록 */
+.list { display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.item { min-width: 0; border-bottom: 1px solid var(--rule); }
+.item:last-child { border-bottom: 0; }
+.item > button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr auto; gap: 3px 12px; align-items: center; width: 100%; padding: 12px 14px; cursor: pointer; }
+.item > button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.item > button[aria-expanded=true] { background-color: var(--wash); }
+.item .rk { font-size: 13px; color: var(--graphite); display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 28px; }
+.item .nm { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.item .sb { font-size: 12.5px; color: var(--graphite); }
+.item .sc { font-family: var(--display); font-weight: 600; font-size: 20px; text-align: right; }
+.item .ms { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--graphite); padding-top: 6px; }
+.item .ms b { font-weight: 600; color: var(--ink); margin-left: 4px; }
+.item .dwrap { position: static; width: auto; padding: 4px 14px 18px; background: var(--wash); }
+
+/* 티어표 */
+.tiers { display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.trow { display: grid; grid-template-columns: 52px 1fr; border-bottom: 1px solid var(--rule); }
+.trow:last-child { border-bottom: 0; }
+.trow > .tl { display: grid; place-items: start center; padding-top: 9px; font-family: var(--display); font-size: 24px; font-weight: 700; background: var(--tb); color: var(--tf); box-shadow: inset -1px 0 0 var(--rule); }
+.trow > .tc { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; min-width: 0; }
+.tiers > .note { padding: 12px 14px; margin: 0; }
+.tchip { font: inherit; font-size: 13px; text-align: left; color: var(--ink); background-color: var(--paper);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 4px 8px; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+.tchip:hover { border-color: var(--graphite); }
+.tchip small { color: var(--graphite); margin-right: 5px; }
+.tchip[aria-pressed=true] { border-color: var(--ink); background-color: var(--sheet); box-shadow: inset 0 0 0 1px var(--ink); }
+.tcount { font-size: 12px; color: var(--graphite); align-self: center; }
+
+/* 덱과 도상구축 */
+.decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 14px; align-items: start; }
+.deck { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.deck h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.35; display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.deck h3 small { flex-basis: 100%; font-family: var(--sans); font-weight: 400; font-size: 12px; line-height: 1.5; color: var(--graphite); }
+.deck .team { display: flex; flex-wrap: wrap; gap: 6px; }
+.deck summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.deck .tiers { margin-top: 8px; }
+.core { color: var(--ink); font-size: 10px; vertical-align: 1px; }
+.dnote { grid-column: 1 / -1; margin: 0; }
+.how > summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+.how > .note { margin: 8px 0 0; }
+.how > .legend { margin: 8px 0 0; }
+.dscore { margin: -4px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.dscore b { font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1; }
+.dscore span { font-size: 12.5px; color: var(--graphite); }
+.dfolds { border-top: 1px solid var(--rule); }
+.dfold { border-bottom: 1px solid var(--rule); }
+.dfold > summary, .dfold.dnone { list-style: none; display: flex; align-items: baseline; gap: 8px; padding: 9px 2px; font-size: 13.5px; font-weight: 600; }
+.dfold > summary { cursor: pointer; }
+.dfold > summary::-webkit-details-marker { display: none; }
+.dfold > summary::before { content: "▸"; width: 10px; flex: none; color: var(--graphite); transition: transform .15s; }
+.dfold[open] > summary::before { transform: rotate(90deg); }
+.dfold.dnone { padding-left: 20px; color: var(--graphite); font-weight: 500; }
+.dfold .v { margin-left: auto; white-space: nowrap; }
+.dfold > summary:hover .v, .dfold > summary:hover > span:first-of-type { text-decoration: underline; text-underline-offset: 3px; }
+.dbody { padding: 0 0 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+.dbody .note { margin: 0; }
+.dbody .tiers { margin-top: 0; }
+.legend { display: flex; flex-direction: column; gap: 3px; }
+.fill { font-size: 10.5px; color: var(--graphite); border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; margin-left: 2px; }
+.lbl { font-size: 12px; font-weight: 500; color: var(--graphite); margin-bottom: 4px; }
+.bench .tchip .bn { color: var(--graphite); font-size: 12px; margin-left: 4px; }
 .bitem { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
-.bpos { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-table.btab { border-collapse: collapse; font-size: 11px; width: 100%; }
-table.btab th, table.btab td { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+.bpos { font-weight: 600; color: var(--graphite); }
+table.btab { border-collapse: collapse; font-size: 11.5px; width: 100%; }
+table.btab th, table.btab td { padding: 4px 5px; border-bottom: 1px solid var(--rule); text-align: right; position: static; background: none; cursor: default; }
 table.btab th:first-child, table.btab td:first-child { text-align: left; }
 .btabw { overflow-x: auto; }
 table.egot th, table.egot td { text-align: left; vertical-align: top; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
 table.egot td:first-child { white-space: nowrap; }
-.egk { color: var(--accent); } .ega { color: var(--muted); }
-.tg { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 0 6px; margin-right: 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.k { font-weight: 600; color: var(--accent); }
-.k-wrath { color: var(--wrath); } .k-lust { color: var(--lust); } .k-sloth { color: var(--sloth); } .k-glut { color: var(--glut); }
-.k-gloom { color: var(--gloom); } .k-pride { color: var(--pride); } .k-envy { color: var(--envy); }
-.coins { display: flex; flex-direction: column; gap: 8px; }
-.coin { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; }
-.coin .cn { width: 22px; height: 22px; border-radius: 50%; background: var(--bar); color: var(--panel); font-family: var(--mono); font-size: 12px; font-weight: 500; display: grid; place-items: center; margin-top: 1px; }
-.coin ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.6; min-width: 0; overflow-wrap: anywhere; }
-.tabs { flex-wrap: wrap; }
-.panel .row > label.f { flex: 1 1 130px; }
-.panel .row > label.f select, .panel .row > label.f input { width: 100%; box-sizing: border-box; min-height: 36px; }
-.tabs button { min-height: 36px; }
-.tb { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 5px; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--panel); box-sizing: border-box; }
-.t-S { background: var(--wrath); } .t-A { background: var(--lust); } .t-B { background: var(--sloth); } .t-C { background: var(--glut); } .t-D { background: var(--muted); }
-.list { display: flex; flex-direction: column; gap: 8px; }
-.item { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
-.item > button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; width: 100%; padding: 10px 12px; cursor: pointer; }
-.item > button:focus-visible, .tchip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.item .rk { font-family: var(--mono); font-size: 13px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 28px; }
-.item .nm { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
-.item .sb { font-size: 12.5px; color: var(--muted); }
-.item .sc { font-family: var(--mono); font-size: 15px; text-align: right; }
-.item .ms { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); padding-top: 4px; border-top: 1px solid var(--line); }
-.item .ms b { font-family: var(--mono); font-weight: 500; color: var(--fg); margin-left: 4px; }
-.item .dwrap { position: static; width: auto; padding: 4px 12px 14px; }
-.tiers { display: flex; flex-direction: column; gap: 8px; }
-.trow { display: grid; grid-template-columns: 40px 1fr; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.trow > .tl { display: grid; place-items: center; font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--panel); }
-.trow > .tc { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; min-width: 0; }
-.tchip { font: inherit; font-size: 13px; text-align: left; color: var(--fg); background: var(--row); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
-.tchip small { color: var(--muted); margin-right: 5px; }
-.tchip[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); }
-.tcount { font-size: 12px; color: var(--muted); align-self: center; }
-.decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 12px; align-items: start; }
-.deck { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.deck h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.deck h3 small { font-weight: 400; font-size: 12px; color: var(--muted); }
-.deck .team { display: flex; flex-wrap: wrap; gap: 6px; }
-.deck summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 500; }
-.deck .tiers { margin-top: 8px; }
-.core { color: var(--accent); font-size: 10px; vertical-align: 1px; }
-.dnote { grid-column: 1 / -1; margin: 0; }
-.guide li { margin: 2px 0; }
-.legend { display: flex; flex-direction: column; gap: 3px; }
-.fill { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 2px; }
-.cv2 { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.egk { color: var(--ink); } .ega { color: var(--graphite); }
 .links { display: flex; flex-direction: column; gap: 6px; }
 .lk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.sg { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 5px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); }
-.sg3 { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-.sg1 { color: var(--muted); }
-.aka { font-weight: 400; color: var(--muted); font-size: 14px; }
-.crit { display: grid; gap: 5px; margin-bottom: 6px; max-width: 760px; }
-.cr { display: grid; grid-template-columns: 84px minmax(60px, 180px) 30px 1fr; gap: 8px; align-items: center; font-size: 13px; }
-.cr .cb { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
-.cr .cb i { display: block; height: 100%; background: var(--muted); border-radius: 4px; }
-.cr .cb i.hi { background: var(--accent); } .cr .cb i.lo { background: var(--line); border: 1px solid var(--muted); box-sizing: border-box; }
-.cr .cv { font-family: var(--mono); text-align: right; }
-.cr .cw { color: var(--muted); font-size: 12px; }
-@media (max-width: 760px) { .cr { grid-template-columns: 78px 1fr 30px; } .cr .cw { display: none; } }
-.gift { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
-.gift h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.gift h3 small { font-weight: 400; font-size: 12px; color: var(--muted); }
-.gift p { margin: 0; font-size: 13.5px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
-.gift .rc { font-size: 12.5px; color: var(--muted); }
-.gift .rc b { color: var(--fg); font-weight: 500; }
-.gift details summary { cursor: pointer; color: var(--accent); font-size: 12.5px; }
-.gt { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 5px; font-family: var(--mono); font-size: 12px; font-weight: 600; border: 1px solid var(--line); box-sizing: border-box; }
+.sg { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 4px; font-size: 12px; font-weight: 600; border: 1px solid var(--rule); box-sizing: border-box; }
+.sg3 { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.sg1 { color: var(--graphite); }
+.aka { font-weight: 400; color: var(--graphite); font-size: 14px; }
+.cv2 { font-size: 11px; color: var(--graphite); }
+
+/* 기프트 */
+.gift { padding: 12px 14px 12px 16px; display: flex; flex-direction: column; gap: 6px; }
+.gift h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.gift h3 small { font-family: var(--sans); font-weight: 400; font-size: 12px; color: var(--graphite); }
+.gift p { margin: 0; font-size: 13.5px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.gift .rc { font-size: 12.5px; color: var(--graphite); }
+.gift .rc b { color: var(--ink); font-weight: 500; }
+.gift details summary { cursor: pointer; font-size: 12.5px; font-weight: 600; }
+.gt { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 4px; font-family: var(--display); font-size: 13px; font-weight: 700; border: 1px solid var(--ink); box-sizing: border-box; }
 .glist { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 12.5px; }
-.glist span { border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; background: var(--bg); }
-.glist span.on { border-color: var(--accent); }
-.glist span.off { color: var(--muted); }
-/* 게임 원문 서식 태그(<color>, <size>)를 그린 조각. .glist span 같은 칩 모양을 물려받지 않게 함 */
+.glist span { border: 1px solid var(--rule); border-radius: 4px; padding: 1px 7px; background: var(--paper); }
+.glist span.on { border-color: var(--ink); }
+.glist span.off { color: var(--graphite); }
+/* 게임 원문 서식 태그(<color>, <size>)를 그린 조각. .glist span 같은 칩 모양을 물려받지 않게 함. 원문 색은 게임의 말이라 그대로 둠 */
 .glist span.rt { border: 0; border-radius: 0; padding: 0; background: none; }
 .rt-c { color: var(--rc); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rt-c { color: color-mix(in srgb, var(--rc) 60%, #fff); } }
 :root[data-theme="dark"] .rt-c { color: color-mix(in srgb, var(--rc) 60%, #fff); }
-.lbl { font-size: 12px; color: var(--muted); }
-.detailbox { background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 16px 18px; scroll-margin-top: 12px; }
-.detailbox h2 { margin: 0 0 4px; font-size: 17px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.detailbox h2 small { font-weight: 400; font-size: 13px; color: var(--muted); }
+
+/* 상세 */
+.detailbox { background: var(--sheet); border: 1px solid var(--ink); border-radius: 10px; padding: 16px 18px 20px; scroll-margin-top: 12px; }
+.detailbox h2 { margin: 0 0 6px; font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.3; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.detailbox h2 small { flex-basis: 100%; font-family: var(--sans); font-weight: 400; font-size: 13px; color: var(--graphite); }
+.sec { margin: 20px 0 10px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 600; }
+.sec small { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; color: var(--graphite); }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.item .card, tr.detail .card { background: var(--sheet); }
+.card header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.card h4 { margin: 0 4px 0 0; font-family: var(--display); font-size: 16px; font-weight: 600; line-height: 1.3; }
+.slot { font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 3px; border: 1px solid var(--ink); line-height: 18px; }
+.kind { font-size: 12px; color: var(--graphite); }
+.pw { display: flex; align-items: baseline; gap: 8px; }
+.pw .base { font-family: var(--display); font-size: 28px; font-weight: 700; line-height: 1; }
+.pw .cp { font-size: 14px; color: var(--graphite); }
+.pips { display: inline-flex; gap: 3px; align-self: center; }
+.pip { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); display: inline-block; }
+.pip.neg { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 8px 0; border-block: 1px solid var(--rule); }
+.st dt { font-size: 11px; color: var(--graphite); white-space: nowrap; }
+.st dd { margin: 0; font-size: 14px; font-weight: 500; }
+.st em { font-style: normal; font-weight: 700; margin-left: 6px; }
+.st em::before { content: "→ "; font-weight: 400; color: var(--graphite); }
+.fx { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.fx li.sub { padding-left: 14px; color: var(--graphite); border-left: 2px solid var(--rule); margin-left: 4px; }
+.fx b { font-weight: 600; color: var(--ink); }
+.fx.partners li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.fx.partners .pw2 { color: var(--graphite); font-size: 12px; }
+.fx.syn { font-size: 13px; gap: 4px; }
+.tg { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 0 6px; margin-right: 6px; border-radius: 3px; border: 1px solid var(--rule); color: var(--graphite); white-space: nowrap; line-height: 1.6; }
+.coins { display: flex; flex-direction: column; gap: 8px; }
+.coin { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; }
+.coin .cn { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--sheet); font-size: 12px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
+.coin ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.65; min-width: 0; overflow-wrap: anywhere; }
+.guide li { margin: 2px 0; }
+.crit { display: grid; gap: 6px; margin-bottom: 6px; max-width: 760px; }
+.cr { display: grid; grid-template-columns: 84px minmax(60px, 180px) 30px 1fr; gap: 8px; align-items: center; font-size: 13px; }
+.cr .cb { height: 8px; background: var(--paper); border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--rule); }
+.cr .cb i { display: block; height: 100%; background: var(--graphite); border-radius: 4px; }
+.cr .cb i.hi { background: var(--ink); } .cr .cb i.lo { background: var(--rule); }
+.cr .cv { text-align: right; font-weight: 500; }
+.cr .cw { color: var(--graphite); font-size: 12px; }
+.note { color: var(--graphite); font-size: 12.5px; max-width: 75ch; }
+
 @media (max-width: 760px) {
-  body { padding-block: 12px 32px; }
-  h1 { font-size: 19px; }
+  body { padding-block: 18px 36px; }
+  .nav { gap: 0 18px; }
+  .nav button { font-size: 17px; }
   .count { margin-left: 0; flex-basis: 100%; }
   .card { padding: 10px 12px; }
+  .cr { grid-template-columns: 78px 1fr 30px; } .cr .cw { display: none; }
 }
-.frow { margin-top: 8px; }
-.note { color: var(--muted); font-size: 12.5px; max-width: 75ch; }
-.count { margin-left: auto; color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .dfold > summary::before { transition: none; } }
 </style>
 <div class="wrap">
-  <header>
+  <header class="masthead">
     <h1>림버스 순위 탐색기</h1>
-    <span class="sub" id="meta">데이터 불러오는 중</span>
+    <p class="sub" id="meta">데이터 불러오는 중</p>
   </header>
+  <nav class="nav" role="group" aria-label="대상">
+    <button id="tab-id" aria-pressed="true">인격</button>
+    <button id="tab-ego" aria-pressed="false">E.G.O</button>
+    <button id="tab-deck" aria-pressed="false">덱</button>
+    <button id="tab-gift" aria-pressed="false">기프트</button>
+    <button id="tab-craft" aria-pressed="false">도상구축</button>
+  </nav>
   <div class="panel">
     <div class="row">
-      <div class="tabs" role="group" aria-label="대상">
-        <button id="tab-id" aria-pressed="true">인격</button>
-        <button id="tab-ego" aria-pressed="false">E.G.O</button>
-        <button id="tab-deck" aria-pressed="false">덱</button>
-        <button id="tab-gift" aria-pressed="false">기프트</button>
-        <button id="tab-craft" aria-pressed="false">도상구축</button>
-      </div>
-      <div class="tabs" role="group" aria-label="보기" id="viewsw">
+      <div class="seg" role="group" aria-label="보기" id="viewsw">
         <button id="v-list" aria-pressed="true">목록</button>
         <button id="v-tier" aria-pressed="false">티어표</button>
       </div>
-      <div class="tabs" role="group" aria-label="덱 유형" id="decksw" hidden>
+      <div class="seg" role="group" aria-label="덱 유형" id="decksw" hidden>
         <button id="d-all" aria-pressed="true">전체</button>
         <button id="d-keyword" aria-pressed="false">키워드</button>
         <button id="d-hybrid" aria-pressed="false">복합 키워드</button>
         <button id="d-assoc" aria-pressed="false">소속</button>
         <button id="d-mixed" aria-pressed="false">혼합</button>
       </div>
-      <div class="tabs" role="group" aria-label="덱 순위 기준" id="decksort" hidden>
+      <div class="seg" role="group" aria-label="덱 순위 기준" id="decksort" hidden>
         <button id="ds-overall" aria-pressed="true">종합 기준</button>
         <button id="ds-mirror" aria-pressed="false">거울 던전 기준</button>
       </div>
-      <div class="tabs" role="group" aria-label="도상구축 보기" id="craftsw" hidden>
+      <div class="seg" role="group" aria-label="도상구축 보기" id="craftsw" hidden>
         <button id="c-cost" aria-pressed="true">코스트별</button>
         <button id="c-value" aria-pressed="false">코스트 대비</button>
         <button id="c-syn" aria-pressed="false">시너지</button>
@@ -554,7 +627,7 @@ function render() {
     const mir = S.deckSort === "mirror", GN = Object.fromEntries((S.gifts?.gifts || []).map(g => [g.id, g.name]));
     const EGN = Object.fromEntries(S.data.egos.map(e => [e.id, e])), EC = S.data.deck_cfg?.ego || {};
     const egoCell = ([g, id, v, a, kw, lk]) => `<td title="${attr(EGN[id]?.name || id)}: 값 ${v.toFixed(2)}, 자원 여유 ${pct(a)}, 덱 키워드 ${pct(kw)}${lk ? ", 출전 인격과 이어짐" : ""}">${esc(EGN[id]?.name || id)}${lk ? ` <span class="core">●</span>` : ""}${kw >= 0.4 ? ` <span class="egk">◆</span>` : ""}${a < 0.35 ? ` <span class="ega">△</span>` : ""}</td>`;
-    const egoBox = d => !d.ego?.loadout?.length ? "" : `<div><div class="lbl">E.G.O 편성 ${sgn2(mir ? (d.ego_score_m ?? d.ego_score) : d.ego_score)} · 덱 키워드 ${Object.keys(d.ego.keys).length ? Object.entries(d.ego.keys).map(([k, w]) => `${kwSpan(k)} ${pct(w)}`).join(", ") : "없음"} · 한 턴 죄악 자원 ${Object.entries(d.ego.supply).map(([k, v]) => `${esc(k)} ${v.toFixed(1)}`).join(", ")}${d.ego.wild ? ` (+ 자원 얻는 효과 ${d.ego.wild.toFixed(1)})` : ""}</div>
+    const egoBox = d => !d.ego?.loadout?.length ? "" : `<div><div class="lbl">덱 키워드 ${Object.keys(d.ego.keys).length ? Object.entries(d.ego.keys).map(([k, w]) => `${kwSpan(k)} ${pct(w)}`).join(", ") : "없음"} · 한 턴 죄악 자원 ${Object.entries(d.ego.supply).map(([k, v]) => `${esc(k)} ${v.toFixed(1)}`).join(", ")}${d.ego.wild ? ` (+ 자원 얻는 효과 ${d.ego.wild.toFixed(1)})` : ""}</div>
       <div class="btabw"><table class="btab egot"><thead><tr><th>수감자</th>${["ZAYIN", "TETH", "HE", "WAW"].map(g => `<th>${g}</th>`).join("")}</tr></thead><tbody>${d.ego.loadout.map(([sn, i, ps]) => `<tr><td>${esc(sn)}</td>${["ZAYIN", "TETH", "HE", "WAW"].map(g => { const x = ps.find(p => p[0] === g); return x ? egoCell(x) : "<td>-</td>"; }).join("")}</tr>`).join("")}</tbody></table></div>
       <p class="note"><span class="core">●</span> 출전 인격과 이어짐(인격 설명문이 그 E.G.O를 말하거나 E.G.O 패시브가 그 인격·키워드 인격을 말함) · <span class="egk">◆</span> 덱 키워드를 씀 · <span class="ega">△</span> 이 편성의 죄악 자원으로는 한 전투에 한 번 쓰기 어려움(여유 35% 미만).</p></div>`;
     const list = S.data.decks.filter(d => S.deckType === "all" || d.type === S.deckType).sort((a, b) => mir ? a.mirror_rank - b.mirror_rank : a.rank - b.rank);
@@ -563,29 +636,37 @@ function render() {
       ? `거울 던전 기준 덱 순위입니다. 편성 점수 = 출전 7명의 거울 던전 점수 평균 + 시너지 가산점 + 대기 가치 + E.G.O 편성 + 기프트 지원 × ${gw}. E.G.O 편성은 E.G.O 거울 던전 점수로 다시 계산합니다. 대기 교체 몫은 거울 던전 점수로 다시 계산합니다. 기프트 지원은 주력 키워드 기프트 풀의 두께(60%)와 편성의 소속·인격을 직접 지목하는 전용 기프트 수(40%, 4개면 만점)로 계산합니다.`
       : `덱 순위입니다. 편성은 수감자 12명이고 7명이 출전, 5명이 대기합니다. 편성 점수 = 출전 7명의 출전 점수 평균 + 덱 시너지 + 대기 가치 + E.G.O 편성. 출전 점수는 종합 판단에서 덱 결속과 서포트 패시브를 뺀 값(피해, 합, 키워드, 지원)입니다. 서포트 패시브는 대기일 때만 켜지므로 대기 가치에서 셉니다. 특정 소속 팀원이 있어야 켜지는 효과(예: 홍원 군주의 [흑수환염]·존명과 흑수 아군에게 주는 [호위]·정신력 회복은 흑수 팀원이 필요)는 인격 점수에서 다 켜진다고 봤으므로, 그 소속 팀원이 3자리보다 적은 덱에서는 모자란 만큼 출전 점수에서 뺍니다(소속 의존 할인). 덱 시너지는 다섯 항목의 합입니다. ① 게임 도상구축 시너지 표의 연결(약 1, 중 2, 강 3점, 소속 전체와의 연결은 받는 팀원 1명당 1/3. 표 데이터에 빠진 새 인격도 그 소속이면 소속 연결에 넣음(르루주 B2F 타래둥지, 르누아르 B3F 건조장). 묶음 인원이 편성 12명(출전 + 대기) 안에 모일수록 커져서 (모인 인원 − 1) / (묶음 구성 인원 − 1)만큼 인정. 거미집은 10명 묶음이라 4명 33%, 7명 67%, 10명이면 전부. 2명짜리 묶음은 둘이 모이면 전부), ② 설명문 지목(팀원의 이름 1점, 띄어쓰기는 무시. 팀원의 소속이나 [충전 인격]처럼 키워드 인격 묶음은 받는 팀원 1명당 0.5점, 3명까지. 같은 관계가 ①에도 있으면 큰 쪽만), ③ 팀원 3명 이상이 같은 전용 효과를 쓰면 1명당 1점. ①~③은 1점당 ${S.data.deck_cfg?.synergy?.point_weight ?? 0.03}. ④ 키워드 공급: 키워드에 기대는 인격(시뮬레이션으로 잰 의존도)에게 다른 팀원이 그 키워드를 충분히 쌓아 주는지. ⑤ 패시브 발동률: 전투 패시브의 죄악 공명·보유 조건이 이 편성의 스킬로 얼마나 자주 켜지는지(인격 점수는 늘 켜진다고 봤으므로 못 켜는 만큼 감점). ④⑤는 피해 비율을 인격 점수 단위로 바꿔 더합니다. 합계에 상한·하한은 두지 않습니다. 대기 가치는 세 항목의 합입니다. ⑥ 대기 교체: 출전 인원이 쓰러지거나 퇴각하면 대기 1번부터 나오므로, 대기 k번째가 나올 확률(가정 50, 25, 12, 6, 2%)만큼 출전 평균과의 차이를 더하거나 뺌. 쓰러진 출전 인원의 시너지 연결을 얼마나 이어받는지(덱과 이어진 정도 − 출전 1명의 평균 연결)도 여기에 들어감. ⑦ 대기 서포트: 대기 5명 모두의 서포트 패시브. 줄마다 효과 크기(피해량 +N%, 공격 레벨, 위력, 키워드 등)를 피해 비율로 바꾸고 받는 사람 수와 죄악 조건 발동률을 곱함. ⑧ 등장·퇴각 효과: 대기 해제·복귀로 등장할 때, 다른 아군이 등장할 때, 퇴각하거나 쓰러질 때 켜지는 효과를 한 전투에 일어날 기대 횟수만큼. 대기 가치 합은 ±${S.data.deck_cfg?.standby?.cap ?? 0.3}로 자르고, 대기 순서는 대기 점수(출전 점수 + 서포트, 등장 효과, 덱과 이어진 정도)가 높은 인격부터입니다. 대기도 덱 조건(소속·키워드)에 맞는 그 수감자의 인격이 있으면 그중에서 고릅니다. 편성은 점수 순으로 채운 뒤 같은 후보 목록 안에서 한 자리씩 바꿔 보고(다른 수감자로 바꾸면 출전과 대기가 맞바뀜), 혼자는 점수가 낮아도 서로 이어진 두 인격(짝 점수 2점 이상)을 두 자리 함께 넣어 보고, 대기 자리도 바꿔 보며 편성 점수가 가장 높은 12명을 고릅니다. E.G.O 편성: 출전 수감자마다 등급(ZAYIN, TETH, HE, WAW)별로 E.G.O 하나를 고릅니다. E.G.O 하나의 값 = E.G.O 종합 점수 + 덱 키워드 맞음(출전 3자리 이상이 쓰는 키워드를 각성 스킬이 쓰면 1, 패시브가 말하면 0.5, 키워드 세기 = 쓰는 자리 / 7) + 출전 인격과 이어짐(같은 수감자 인격 설명문이 그 E.G.O 이름을 말하거나 E.G.O 패시브가 그 인격 이름을 말하면 1, [호흡 인격]처럼 키워드 인격을 말하고 출전 인격이 그 키워드면 0.5) − (1 − 자원 여유). 자원 여유는 출전 인격들의 스킬 덱 죄악 비율로 한 턴에 들어오는 죄악 자원을 ${EC.turns ?? 10}턴 모아 출전 수감자 수로 나눈 몫으로 그 E.G.O를 몇 번 쓸 수 있는지입니다(1번이면 100%). 수감자 값은 고른 네 개의 평균, E.G.O 편성 점수 = ${EC.weight ?? 0.3} × (출전 수감자 값 평균 − 기준값). 기준값은 일곱 죄악 자원이 고르게 들어오고 덱 키워드·이어짐이 없을 때의 열두 수감자 평균입니다. 편성 고르기에도 이 점수를 넣었습니다. 혼합 덱은 소속 2~3개 조합 중 상위 8개와 직접 요청하신 조합만 보여 줍니다.`;
     const legend = `<p class="note dnote legend"><span><span class="core">●</span> 효과로 이어짐: 게임 시너지 표로 팀원과 연결되거나, 설명문이 팀원·팀원의 소속을 지목하거나 지목당하거나, 팀원 3명 이상과 같은 전용 효과를 씀</span><span><span class="fill">보조</span> 덱 조건에는 안 맞지만 빈 자리를 채운 인격</span><span>표시 없음: 덱 조건(소속·키워드)은 맞지만 효과로 이어진 팀원이 없음</span></p>`;
-    $("decks").innerHTML = `<p class="note dnote">${note}</p>` + legend + list.map(d => {
+    $("decks").innerHTML = `<details class="dnote how"><summary>${mir ? "거울 던전 기준 덱 점수를 매기는 방법과 표시 기호" : "덱 점수를 매기는 방법과 표시 기호"}</summary><p class="note">${note}</p>${legend}</details>` + list.map(d => {
       const link = new Set(d.linked || []), fillers = new Set(d.team.slice(d.team_core));
       const mark = i => (link.has(i) ? ` <span class="core" title="효과로 이어짐">●</span>` : "") + (fillers.has(i) ? ` <span class="fill">보조</span>` : "");
       const g = {}; d.members.forEach(m => (g[m.tier] ||= []).push(chip(byId[m.id])));
       const kn = k => k.split(" + ").map(kwSpan).join(" + ");
       const name = kn(d.key) + (d.aliases ? ` <span class="aka">= ${d.aliases.map(kn).join(", ")}</span>` : "");
-      const sb = (d.standby_score != null ? ` ${sgn2(d.standby_score)} 대기` : "") + (d.ego_score != null ? ` ${sgn2(d.ego_score)} E.G.O` : "");
-      const sc = mir ? `편성 점수 ${d.mirror_score.toFixed(2)} (거울 던전 점수 평균 ${d.mirror_base.toFixed(2)} + 시너지 ${(d.synergy_bonus ?? 0).toFixed(2)}${d.standby_score != null ? " + 대기" : ""}${d.ego_score != null ? " + E.G.O" : ""} + 기프트 ${(d.gift_score*100).toFixed(0)}%)`
-                     : `편성 점수 ${d.team_score.toFixed(2)} (출전 점수 평균 ${d.base_score.toFixed(2)} + 시너지 ${(d.synergy_bonus ?? 0).toFixed(2)}${sb})`;
-      const meta = [TK[d.type], sc, `핵심 후보 ${d.size}명`, mir ? `종합 기준 ${d.rank}위` : `거울 던전 기준 ${d.mirror_rank}위`,
+      const meta = [TK[d.type], `핵심 후보 ${d.size}명`, mir ? `종합 기준 ${d.rank}위` : `거울 던전 기준 ${d.mirror_rank}위`,
         d.team_size < 7 ? `편성 ${d.team_size}명뿐` : ""].filter(Boolean).join(" · ");
       const gl = (lbl, ids) => ids?.length && S.gifts ? `<div><div class="lbl">${lbl}</div><div class="glist">${ids.map(i => `<span>${esc(GN[i] || i)}</span>`).join("")}</div></div>` : "";
       const tier = mir ? d.mirror_tier : d.tier;
+      // 덱 카드는 점수, 출전 7명, 대기 5명만 펼쳐 두고 나머지 내역은 한 줄짜리 장부로 접어 둠 (줄 오른쪽이 그 항목의 점수)
+      const fold = (label, val, body) => `<details class="dfold"><summary><span>${label}</span>${val != null ? `<span class="v">${val}</span>` : ""}</summary><div class="dbody">${body}</div></details>`;
+      const synSum = (d.synergy_items || []).reduce((a, t) => a + t[1], 0);
+      const synHtml = d.synergy_items?.length ? fold("덱 시너지", sgn2(d.synergy_bonus),
+        `${synSum > d.synergy_bonus + 0.005 ? `<p class="note">항목 합 ${sgn2(synSum)}, 상한 ${S.data.deck_cfg?.synergy?.cap ?? 0.8}</p>` : ""}<ul class="fx syn">${d.synergy_items.map(([n, v, why]) => `<li><b>${esc(n)} ${sgn2(v)}</b> ${esc(why || "")}</li>`).join("")}</ul>`)
+        : `<div class="dfold dnone"><span>덱 시너지</span><span class="v">성립 없음</span></div>`;
+      const sbHtml = d.standby_items?.length ? fold(mir ? "대기 가치 (종합 기준)" : "대기 가치", sgn2(d.standby_score),
+        `${d.standby_clipped ? `<p class="note">항목 합 ${sgn2(d.standby_raw)}, 상한 ±${S.data.deck_cfg?.standby?.cap ?? 0.3}</p>` : ""}<ul class="fx syn">${d.standby_items.map(([n, v, why]) => `<li><b>${esc(n)} ${sgn2(v)}</b> ${esc(why || "")}</li>`).join("")}</ul>
+          <details><summary>대기별 내역</summary><div class="btabw"><table class="btab"><thead><tr><th>대기</th><th>점수</th><th>교체</th><th>└시너지</th><th>서포트</th><th>발동</th><th>등장</th></tr></thead><tbody>${d.bench_items.filter(b => byId[b.id]).map(b => `<tr><td>${b.pos}. ${esc(nameOf(byId[b.id]))}</td><td>${b.key.toFixed(2)}</td><td>${sgn3(b.repl)}</td><td>${b.fit != null ? sgn3(b.fit) : "-"}</td><td>${sgn3(b.sup)}</td><td>${b.rate != null ? pct(b.rate) : "-"}</td><td>${sgn3(b.ev)}</td></tr>`).join("")}</tbody></table></div><p class="note">점수 = 대기 점수 = 출전 점수 − 소속 의존 할인 + 7 × (서포트 + 자신 등장 효과 1회 + 덱과 이어진 정도), 높은 인격부터 1번. 교체·서포트·등장 효과는 덱 점수 단위, └시너지는 교체에 들어 있는 시너지 이어받기 몫.${Object.keys(d.standby_ev_team || {}).length ? " 출전 인원의 등장·퇴각 효과: " + Object.entries(d.standby_ev_team).filter(([i]) => byId[i]).map(([i, v]) => `${esc(nameOf(byId[i]))} ${sgn3(v)}`).join(", ") : ""}</p></details>`) : "";
+      const egoHtml = d.ego?.loadout?.length ? fold("E.G.O 편성", sgn2(mir ? (d.ego_score_m ?? d.ego_score) : d.ego_score), egoBox(d)) : "";
+      const giftHtml = mir ? fold("기프트 지원", `${(d.gift_score * 100).toFixed(0)}% × ${gw}`, `<p class="note">주력 키워드 기프트 풀의 두께(60%)와 편성의 소속·인격을 직접 지목하는 전용 기프트 수(40%, 4개면 만점)</p>${gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated)}${gl("주력 키워드 4등급 이상 기프트", d.gift_top)}`)
+        : (d.gift_dedicated?.length || d.gift_top?.length) && S.gifts ? fold("기프트", `전용 ${d.gift_dedicated?.length || 0} · 주력 ${d.gift_top?.length || 0}`, gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated) + gl("주력 키워드 4등급 이상 기프트", d.gift_top)) : "";
+      const dep = (d.dep_items || []).filter(x => x[4] < 0 && byId[x[0]]);
+      const depHtml = dep.length ? fold("소속 의존 할인 (출전 평균에 포함)", sgn3(dep.reduce((a, x) => a + x[4], 0)),
+        `<ul class="fx syn">${dep.map(([i, f, m, n, v]) => `<li><b>${esc(nameOf(byId[i]))} ${sgn3(v)}</b> ${esc(f)} 팀원 ${m}/${n}자리</li>`).join("")}</ul>`) : "";
+      const base = mir ? ["거울 던전 점수 평균", d.mirror_base] : ["출전 점수 평균", d.base_score];
       return `<article class="deck"><h3><span class="tb t-${tier}">${tier}</span>${mir ? d.mirror_rank : d.rank}위 · ${name} 덱<small>${meta}</small></h3>
+        <p class="dscore"><b>${(mir ? d.mirror_score : d.team_score).toFixed(2)}</b><span>편성 점수 = ${base[0]} ${base[1].toFixed(2)} + 아래 항목</span></p>
         <div><div class="lbl">출전 7명</div><div class="team">${d.team.map(i => chip(byId[i], mark(i))).join("")}</div></div>
-        ${d.dep_items?.filter(x => x[4] < 0 && byId[x[0]]).length ? `<p class="note">소속 의존 할인: ${d.dep_items.filter(x => x[4] < 0 && byId[x[0]]).map(([i, f, m, n, v]) => `${esc(nameOf(byId[i]))} (${esc(f)} 팀원 ${m}/${n}자리) ${sgn3(v)}`).join(", ")}</p>` : ""}
         ${d.bench_items?.length ? `<div><div class="lbl">대기 5명 (쓰러지거나 퇴각하면 1번부터 나옴)</div><div class="team bench">${d.bench_items.filter(b => byId[b.id]).map(b => `<span class="bitem"><span class="bpos">${b.pos}</span>${chip(byId[b.id], b.rate != null ? ` <span class="bn">서포트 ${pct(b.rate)}</span>` : "")}</span>`).join("")}</div></div>` : ""}
-        ${d.synergy_items?.length ? `<div><div class="lbl">덱 시너지 ${sgn2(d.synergy_bonus)} 내역${d.synergy_items.reduce((a, t) => a + t[1], 0) > d.synergy_bonus + 0.005 ? ` (항목 합 ${sgn2(d.synergy_items.reduce((a, t) => a + t[1], 0))}, 상한 ${S.data.deck_cfg?.synergy?.cap ?? 0.8})` : ""}</div><ul class="fx syn">${d.synergy_items.map(([n, v, why]) => `<li><b>${esc(n)} ${sgn2(v)}</b> ${esc(why || "")}</li>`).join("")}</ul></div>` : `<div class="lbl">성립한 시너지 없음</div>`}
-        ${d.standby_items?.length ? `<div><div class="lbl">대기 가치 ${sgn2(d.standby_score)} 내역${d.standby_clipped ? ` (항목 합 ${sgn2(d.standby_raw)}, 상한 ±${S.data.deck_cfg?.standby?.cap ?? 0.3})` : ""}</div><ul class="fx syn">${d.standby_items.map(([n, v, why]) => `<li><b>${esc(n)} ${sgn2(v)}</b> ${esc(why || "")}</li>`).join("")}</ul>
-          <details><summary>대기별 내역</summary><div class="btabw"><table class="btab"><thead><tr><th>대기</th><th>점수</th><th>교체</th><th>└시너지</th><th>서포트</th><th>발동</th><th>등장</th></tr></thead><tbody>${d.bench_items.filter(b => byId[b.id]).map(b => `<tr><td>${b.pos}. ${esc(nameOf(byId[b.id]))}</td><td>${b.key.toFixed(2)}</td><td>${sgn3(b.repl)}</td><td>${b.fit != null ? sgn3(b.fit) : "-"}</td><td>${sgn3(b.sup)}</td><td>${b.rate != null ? pct(b.rate) : "-"}</td><td>${sgn3(b.ev)}</td></tr>`).join("")}</tbody></table></div><p class="note">점수 = 대기 점수 = 출전 점수 − 소속 의존 할인 + 7 × (서포트 + 자신 등장 효과 1회 + 덱과 이어진 정도), 높은 인격부터 1번. 교체·서포트·등장 효과는 덱 점수 단위, └시너지는 교체에 들어 있는 시너지 이어받기 몫.${Object.keys(d.standby_ev_team || {}).length ? " 출전 인원의 등장·퇴각 효과: " + Object.entries(d.standby_ev_team).filter(([i]) => byId[i]).map(([i, v]) => `${esc(nameOf(byId[i]))} ${sgn3(v)}`).join(", ") : ""}</p></details></div>` : ""}
-        ${egoBox(d)}
-        ${gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated)}${gl("주력 키워드 4등급 이상 기프트", d.gift_top)}
-        <details><summary>핵심 후보 전체 티어</summary><div class="tiers">${board(g)}</div></details></article>`;
+        <div class="dfolds">${synHtml}${sbHtml}${egoHtml}${giftHtml}${depHtml}${fold("핵심 후보 전체 티어", `${d.size}명`, `<div class="tiers">${board(g)}</div>`)}</div></article>`;
     }).join("");
     detailBox(byId[S.open]);
   } else {
