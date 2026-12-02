@@ -1,0 +1,338 @@
+"""원본 static-data + 현지화 텍스트를 정규화된 데이터셋으로 변환한다.
+
+출력: data/identities.json, data/egos.json, data/keywords.json
+사용: python pipeline/build.py
+"""
+import glob
+import json
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+SIN_KR = {"CRIMSON": "분노", "SCARLET": "색욕", "AMBER": "나태", "SHAMROCK": "탐식",
+          "AZURE": "우울", "INDIGO": "오만", "VIOLET": "질투", "WHITE": "백", "BLACK": "흑",
+          "NEUTRAL": "무속성", "NONE": "없음"}
+ATK_KR = {"SLASH": "참격", "PENETRATE": "관통", "HIT": "타격", "NONE": "없음"}
+DEF_KR = {"ATTACK": "공격", "GUARD": "방어", "EVADE": "회피", "COUNTER": "반격", "NON_ACTION": "행동 없음"}
+RANK_LABEL = {1: "0", 2: "00", 3: "000"}
+SINNER_EN = {1: "Yi Sang", 2: "Faust", 3: "Don Quixote", 4: "Ryoshu", 5: "Meursault", 6: "Hong Lu",
+             7: "Heathcliff", 8: "Ishmael", 9: "Rodion", 10: "Sinclair", 11: "Outis", 12: "Gregor"}
+MAIN_STATUS = ["Combustion", "Laceration", "Vibration", "Burst", "Sinking", "Breath", "Charge"]
+
+
+def load_json(path):
+    with open(path, encoding="utf-8-sig") as f:
+        text = f.read()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        # 원본 일부 파일에 있는 후행 쉼표를 제거하고 다시 시도
+        return json.loads(re.sub(r",(\s*[\]}])", r"\1", text))
+
+
+def load_static(base, pattern):
+    out = []
+    for f in sorted(glob.glob(os.path.join(base, pattern))):
+        out += load_json(f).get("list", [])
+    return out
+
+
+def load_loc(base, prefix, pattern):
+    """현지화 파일 여러 개를 id -> 항목 dict 로 합친다."""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(base, prefix + pattern))):
+        try:
+            for item in load_json(f).get("dataList", []):
+                if "id" in item:
+                    out.setdefault(item["id"], item)
+        except (json.JSONDecodeError, AttributeError):
+            print(f"[build] 경고: 현지화 파일 파싱 실패 {os.path.basename(f)}")
+    return out
+
+
+def clean_text(s, kw):
+    """<style> 태그 제거, [Keyword] 를 한글 키워드명으로 치환."""
+    if not s:
+        return ""
+    s = re.sub(r"</?[a-zA-Z][^>]*>", "", s).replace("[TabExplain]", "")
+    return re.sub(r"\[([A-Za-z0-9_]+)\]", lambda m: f"[{kw.get(m.group(1), m.group(1))}]", s).strip()
+
+
+def resolve_levels(skill_data, upto):
+    merged = {}
+    for d in sorted(skill_data, key=lambda x: x.get("gaksungLevel", 1)):
+        if d.get("gaksungLevel", 1) <= upto:
+            # 상위 동기화 단계가 빈 coinList 등을 두면 '변경 없음'이므로 이전 값 유지
+            merged.update({k: v for k, v in d.items() if v not in (None, [], {})})
+    return merged
+
+
+def loc_level(loc_item, upto):
+    best = None
+    for lv in (loc_item or {}).get("levelList", []):
+        if lv.get("level", 1) <= upto and (best is None or lv.get("level", 1) >= best.get("level", 1)):
+            best = lv
+    return best or {}
+
+
+def extract_buffs(scripts, when_default):
+    out = []
+    for a in scripts or []:
+        b = a.get("buffData") or {}
+        name = a.get("scriptName", "")
+        if not b.get("buffKeyword") or "GiveBuff" not in name:
+            continue
+        tgt = b.get("target") or ""
+        side = "self" if tgt.startswith("Self") else ("enemy" if "Target" in tgt or tgt in ("Main", "MainTarget") else "other")
+        out.append({"keyword": b["buffKeyword"], "side": side, "target": tgt,
+                    "potency": b.get("stack", 0) or 0, "count": b.get("turn", 0) or 0,
+                    "next_turn": bool(b.get("activeRound")), "script": name, "when": when_default})
+    return out
+
+
+MOD_RE = re.compile(r"(크리티컬 |받는 |대상의 )?(코인의? |최종 |합 |기본 |스킬 )?(위력|피해량)\s*([+-])\s*(\d+(?:\.\d+)?)\s*(%?)(?:[^()\n]{0,12}\(최대\s*([+-]?\s*\d+(?:\.\d+)?)\s*%?\))?")
+MOD_KEY = {"코인": "coin", "코인의": "coin", "최종": "final", "스킬": "final", "합": "clash", "기본": "base"}
+
+
+def parse_mods(lines):
+    """설명문에서 조건부 위력/피해량 증가를 읽는다. 조건을 모두 채웠다고 보고 최대치를 더한다."""
+    out = {"coin": 0.0, "final": 0.0, "clash": 0.0, "base": 0.0, "dmg": 0.0}
+    for line in lines:
+        if "대신" in line or "합 패배" in line:
+            continue
+        for m in MOD_RE.finditer(line):
+            excl, label, kind, sign, num, pct, cap = m.groups()
+            if excl or sign == "-":
+                continue
+            val = abs(float(cap.replace(" ", ""))) if cap else float(num)
+            if kind == "피해량":
+                if pct:
+                    out["dmg"] += val / 100
+            elif not pct and label and label.strip() in MOD_KEY:
+                out[MOD_KEY[label.strip()]] += val
+    return out
+
+
+def min_uptie(require):
+    for r in require or []:
+        m = re.match(r"CheckAwakenLevel(\d)", r)
+        if m:
+            return int(m.group(1))
+    return 1
+
+
+def build_skill(raw, loc_kr, loc_en, upto, kw):
+    d = resolve_levels(raw["skillData"], upto)
+    if not d:
+        return None
+    kr = loc_level(loc_kr.get(raw["id"]), upto)
+    en = loc_level(loc_en.get(raw["id"]), upto)
+    coins, buffs, all_kw = [], [], set()
+    buffs += extract_buffs(d.get("abilityScriptList"), "skill")
+    kr_coins = kr.get("coinlist") or []
+    for i, c in enumerate(d.get("coinList") or []):
+        scripts = [a.get("scriptName", "") for a in c.get("abilityScriptList") or []]
+        dmg_bonus = 0.0
+        for s in scripts:
+            m = re.fullmatch(r"AttackDmgUpByRatio(\d+)", s)
+            if m:
+                dmg_bonus += int(m.group(1)) / 100
+        descs = [clean_text(x.get("desc"), kw) for x in (kr_coins[i].get("coindescs") or [])] if i < len(kr_coins) else []
+        cm = parse_mods(descs)
+        coins.append({"op": c.get("operatorType", "ADD"), "power": c.get("scale", 0),
+                      "cond_power": cm["coin"] + cm["final"] + cm["base"], "cond_dmg": max(cm["dmg"], dmg_bonus),
+                      "unbreakable": "SuperCoin" in scripts, "dmg_bonus": dmg_bonus,
+                      "scripts": scripts, "desc_kr": [x for x in descs if x]})
+        buffs += extract_buffs(c.get("abilityScriptList"), f"coin{i + 1}")
+    for a in (d.get("abilityScriptList") or []) + [x for c in d.get("coinList") or [] for x in c.get("abilityScriptList") or []]:
+        k = (a.get("buffData") or {}).get("buffKeyword")
+        if k:
+            all_kw.add(k)
+    return {
+        "id": raw["id"], "name_kr": kr.get("name", ""), "name_en": en.get("name", ""),
+        "skill_type": raw.get("skillType", ""), "tier": raw.get("skillTier"),
+        "min_uptie": min_uptie(raw.get("requireIDList")),
+        "sin": d.get("attributeType", "NONE"), "sin_kr": SIN_KR.get(d.get("attributeType", "NONE"), d.get("attributeType")),
+        "atk_type": d.get("atkType", "NONE"), "atk_type_kr": ATK_KR.get(d.get("atkType", "NONE"), d.get("atkType")),
+        "def_type": d.get("defType", ""), "def_type_kr": DEF_KR.get(d.get("defType", ""), d.get("defType")),
+        "base_power": d.get("defaultValue", 0), "coins": coins, "coin_count": len(coins),
+        "offense_correction": d.get("skillLevelCorrection", 0), "atk_weight": d.get("targetNum", 1),
+        "sp_cost": d.get("mpUsage", 0), "can_clash": d.get("canDuel", True),
+        "skill_scripts": [a.get("scriptName", "") for a in d.get("abilityScriptList") or []],
+        "cond": parse_mods(clean_text(kr.get("desc"), kw).split("\n")),
+        "buffs": buffs, "keywords": sorted(all_kw),
+        "keywords_kr": sorted({kw.get(k, k) for k in all_kw}),
+        "desc_kr": clean_text(kr.get("desc"), kw), "desc_en": clean_text(en.get("desc"), {}),
+    }
+
+
+def build_passive(pid, static_passive, loc_kr, loc_en, kw):
+    sp = static_passive.get(pid, {})
+    kr, en = loc_kr.get(pid, {}), loc_en.get(pid, {})
+    cond = None
+    for key, kind in (("attributeResonanceCondition", "resonance"), ("attributeStockCondition", "owned")):
+        if sp.get(key):
+            cond = {"kind": kind, "kind_kr": "공명" if kind == "resonance" else "보유",
+                    "req": [{"sin": c["type"], "sin_kr": SIN_KR.get(c["type"], c["type"]), "num": c["value"]} for c in sp[key]]}
+    return {"id": pid, "name_kr": kr.get("name", ""), "name_en": en.get("name", ""),
+            "condition": cond, "min_uptie": min_uptie(sp.get("requireIDList")),
+            "desc_kr": clean_text(kr.get("desc"), kw), "desc_en": clean_text(en.get("desc"), {})}
+
+
+def main():
+    cfg = load_json(os.path.join(ROOT, "config.json"))
+    A = cfg["assumptions"]
+    st = os.path.join(ROOT, cfg["sources"]["static"]["dir"], cfg["sources"]["static"]["static_path"])
+    en_dir = os.path.join(ROOT, cfg["sources"]["static"]["dir"], cfg["sources"]["static"]["en_path"])
+    kr_dir = os.path.join(ROOT, cfg["sources"]["localize_kr"]["dir"], cfg["sources"]["localize_kr"]["kr_path"])
+
+    personalities = load_static(st, "personality/personality-*.json")
+    egos = load_static(st, "ego/ego-*.json")
+    skills = {s["id"]: s for s in load_static(st, "skill/personality-skill-*.json") + load_static(st, "skill/ego-skill-*.json")
+              + load_static(st, "skill/common-skill.json") + load_static(st, "skill/personality-skin-skill-*.json")}
+    static_passive = {p["id"]: p for p in load_static(st, "passive/passive*.json")}
+    pp = {p["personalityID"]: p for p in load_static(st, "personality-passive/*.json")}
+    seasons = {s["seasonId"]: s for s in load_static(st, "season-info/*.json")}
+
+    kw = {k: v.get("name", k) for k, v in load_loc(kr_dir, "KR_", "BattleKeywords*.json").items()}
+    for k, v in load_loc(kr_dir, "KR_", "SkillTag*.json").items():
+        kw.setdefault(k, (v.get("name") or k).strip("[]"))
+    kw_en = {k: v.get("name", k) for k, v in load_loc(en_dir, "EN_", "BattleKeywords*.json").items()}
+    L = {
+        "p_kr": load_loc(kr_dir, "KR_", "Personalities*.json"), "p_en": load_loc(en_dir, "EN_", "Personalities*.json"),
+        "e_kr": load_loc(kr_dir, "KR_", "Egos*.json"), "e_en": load_loc(en_dir, "EN_", "Egos*.json"),
+        "s_kr": load_loc(kr_dir, "KR_", "Skills*.json"), "s_en": load_loc(en_dir, "EN_", "Skills*.json"),
+        "pa_kr": load_loc(kr_dir, "KR_", "Passive*.json"), "pa_en": load_loc(en_dir, "EN_", "Passive*.json"),
+        "assoc": load_loc(kr_dir, "KR_", "AssociationName*.json"),
+    }
+    assoc = {k.replace("associationName_", ""): v.get("content") or v.get("name") for k, v in L["assoc"].items()}
+    for k, v in load_loc(kr_dir, "KR_", "UnitKeyword*.json").items():
+        if isinstance(k, str) and k.startswith("UnitKeyword_") and (v.get("content") or v.get("name")):
+            assoc.setdefault(k[len("UnitKeyword_"):], v.get("content") or v.get("name"))
+    assoc.setdefault("L_CORP", "L사")
+    sinner_kr = {}
+    for p in personalities:
+        nm = L["p_kr"].get(p["id"], {}).get("name")
+        if nm:
+            sinner_kr.setdefault(p["characterId"], nm)
+
+    U = A["uptie"]
+    warnings = []
+    out_ids = []
+    for p in personalities:
+        pid = p["id"]
+        kr, en = L["p_kr"].get(pid, {}), L["p_en"].get(pid, {})
+        if not kr and not en:
+            warnings.append(f"identity {pid}: 현지화 텍스트 없음 (제외)")
+            continue
+        slots, extra = [], []
+        for a in p.get("attributeList", []):
+            raw = skills.get(a["skillId"])
+            if not raw:
+                warnings.append(f"identity {pid}: skill {a['skillId']} 원본 없음")
+                continue
+            sk = build_skill(raw, L["s_kr"], L["s_en"], U, kw)
+            if not sk:
+                continue
+            sk["deck_count"] = a.get("number", 0)
+            (slots if a.get("number", 0) > 0 else extra).append(sk)
+        slots.sort(key=lambda s: -s["deck_count"])
+        for i, s in enumerate(slots):
+            s["slot"] = f"S{i + 1}"
+        for s in extra:
+            s["slot"] = "추가"
+        defense = []
+        for sid in p.get("defenseSkillIDList", []):
+            raw = skills.get(sid)
+            if raw:
+                sk = build_skill(raw, L["s_kr"], L["s_en"], U, kw)
+                if sk:
+                    sk["slot"], sk["deck_count"] = "수비", 0
+                    defense.append(sk)
+        ps = pp.get(pid, {})
+
+        def pick(lst):
+            best = []
+            for e in lst or []:
+                if e.get("level", 1) <= U:
+                    best = e.get("passiveIDList", [])
+            return best
+        battle = [build_passive(x, static_passive, L["pa_kr"], L["pa_en"], kw) for x in pick(ps.get("battlePassiveList"))]
+        support = [build_passive(x, static_passive, L["pa_kr"], L["pa_en"], kw) for x in pick(ps.get("supporterPassiveList"))]
+        res = {r["type"]: r["value"] for r in p.get("resistInfo", {}).get("atkResistList", [])}
+        season = p.get("season")
+        hp = p.get("hp", {})
+        idx = min(U, len(p.get("minSpeedList", [1]))) - 1
+        d = str(p.get("updatedDate", ""))
+        out_ids.append({
+            "id": pid, "sinner_id": p["characterId"], "sinner_kr": sinner_kr.get(p["characterId"], ""),
+            "sinner_en": SINNER_EN.get(p["characterId"], ""),
+            "title_kr": " ".join((kr.get("title") or "").split()), "title_en": " ".join((en.get("title") or "").split()),
+            "rarity": p.get("rank"), "rarity_label": RANK_LABEL.get(p.get("rank"), str(p.get("rank"))),
+            "season": season, "is_walpurgis": bool(p.get("walpurgisType")) or (season or 0) >= 9000,
+            "season_end": (seasons.get(season) or {}).get("endDate", ""),
+            "updated_date": f"{d[:4]}-{d[4:6]}-{d[6:8]}" if len(d) == 8 else "",
+            "hp_base": hp.get("defaultStat", 0), "hp_per_level": hp.get("incrementByLevel", 0),
+            "def_correction": p.get("defCorrection", 0),
+            "speed_min": p.get("minSpeedList", [0])[idx], "speed_max": p.get("maxSpeedList", [0])[idx],
+            "stagger_thresholds": p.get("breakSection", {}).get("sectionList", []),
+            "resist": {"SLASH": res.get("SLASH", 1), "PENETRATE": res.get("PENETRATE", 1), "HIT": res.get("HIT", 1)},
+            "keywords": p.get("skillKeywordList", []),
+            "keywords_kr": [kw.get(k, k) for k in p.get("skillKeywordList", [])],
+            "associations": p.get("associationList", []),
+            "associations_kr": [assoc.get(a, a) for a in p.get("associationList", [])],
+            "unit_keywords": p.get("unitKeywordList", []),
+            "skills": slots, "extra_skills": extra, "defense_skills": defense,
+            "passives": battle, "support_passives": support,
+        })
+
+    T = A["threadspin"]
+    out_egos = []
+    for e in egos:
+        eid = e["id"]
+        kr, en = L["e_kr"].get(eid, {}), L["e_en"].get(eid, {})
+        if (not kr and not en) or e.get("hidden") or not e.get("requirementList"):
+            warnings.append(f"ego {eid}: 비공개/현지화 없음 (제외)")
+            continue
+
+        def sk(sid, slot):
+            raw = skills.get(sid)
+            if not raw:
+                return None
+            s = build_skill(raw, L["s_kr"], L["s_en"], T, kw)
+            if s:
+                s["slot"] = slot
+            return s
+        cost = {c["attributeType"]: c["num"] for c in e.get("requirementList", [])}
+        d = str(e.get("updatedDate", ""))
+        out_egos.append({
+            "id": eid, "sinner_id": e["characterId"], "sinner_kr": sinner_kr.get(e["characterId"], ""),
+            "sinner_en": SINNER_EN.get(e["characterId"], ""),
+            "name_kr": " ".join((kr.get("name") or "").split()), "name_en": " ".join((en.get("name") or "").split()),
+            "grade": e.get("egoType"), "season": e.get("season"),
+            "is_walpurgis": bool(e.get("walpurgisType")) or (e.get("season") or 0) >= 9000,
+            "updated_date": f"{d[:4]}-{d[4:6]}-{d[6:8]}" if len(d) == 8 else "",
+            "cost": cost, "cost_kr": {SIN_KR.get(k, k): v for k, v in cost.items()}, "cost_total": sum(cost.values()),
+            "resist": {r["type"]: r["value"] for r in e.get("attributeResistList", [])},
+            "awakening": sk(e.get("awakeningSkillId"), "각성"),
+            "corrosion": sk(e.get("corrosionSkillId"), "침식") if e.get("corrosionSkillId") else None,
+            "passives": [build_passive(x, static_passive, L["pa_kr"], L["pa_en"], kw) for x in e.get("awakeningPassiveList", [])],
+        })
+
+    os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
+
+    def dump(name, obj):
+        with open(os.path.join(ROOT, "data", name), "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+    dump("identities.json", out_ids)
+    dump("egos.json", out_egos)
+    used = {k for i in out_ids for s in i["skills"] + i["extra_skills"] + i["defense_skills"] for k in s["keywords"]}
+    used |= {k for e in out_egos for s in (e["awakening"], e["corrosion"]) if s for k in s["keywords"]}
+    dump("keywords.json", {k: {"kr": kw.get(k, k), "en": kw_en.get(k, k)} for k in sorted(used)})
+    dump("build_warnings.json", warnings)
+    print(f"[build] 인격 {len(out_ids)}개, E.G.O {len(out_egos)}개, 키워드 {len(used)}개, 경고 {len(warnings)}건")
+
+
+if __name__ == "__main__":
+    main()

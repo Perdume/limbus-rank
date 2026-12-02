@@ -1,0 +1,253 @@
+{
+  "sources": {
+    "static": {
+      "repo": "https://github.com/LEAGUE-OF-NINE/openlethe",
+      "dir": "sources/openlethe",
+      "sparse": [
+        "src/OpenLethe.Resources/StaticData",
+        "src/OpenLethe.Resources/Localize/en"
+      ],
+      "static_path": "src/OpenLethe.Resources/StaticData/static-data",
+      "en_path": "src/OpenLethe.Resources/Localize/en"
+    },
+    "localize_kr": {
+      "repo": "https://github.com/LimbusTraditionalMandarin/story-data",
+      "dir": "sources/story-data",
+      "sparse": [
+        "kr"
+      ],
+      "kr_path": "kr"
+    }
+  },
+  "assumptions": {
+    "level": 65,
+    "uptie": 4,
+    "threadspin": 4,
+    "sp_high": 45,
+    "sp_low": 0,
+    "enemy_head_chance": 0.5,
+    "clash_panel_size": 24,
+    "status_damage_coef": {
+      "Combustion": 1.0,
+      "Laceration": 1.5,
+      "Burst": 2.0,
+      "Sinking": 0.5,
+      "Vibration": 0.3
+    },
+    "counter_rate": 0.5,
+    "extra_auto_rate": 0.3,
+    "extra_swap_rate": 0.15,
+    "aoe_value": 0.3,
+    "sim_weight": 0.4,
+    "crit_rate_poise": 0.4,
+    "crit_rate_other": 0.15,
+    "unbreakable_value": 0.7,
+    "form_uptime": 0.5
+  },
+  "deck_weights": [
+    3,
+    2,
+    1
+  ],
+  "presets": {
+    "holistic": {
+      "label": "종합 판단 (5개 기준)",
+      "weights": {
+        "c_damage": 0.28,
+        "c_clash": 0.22,
+        "c_keyword": 0.15,
+        "c_cohesion": 0.175,
+        "c_support": 0.175
+      }
+    },
+    "overall": {
+      "label": "전투 수치 (조건 충족)",
+      "weights": {
+        "rot_dmg_full": 0.3,
+        "rot_clash_win_cond": 0.2,
+        "rot_clash_win_sp45": 0.1,
+        "rot_max_power_cond": 0.08,
+        "burst_dmg_cond": 0.12,
+        "hp": 0.08,
+        "speed_avg": 0.05,
+        "stagger_score": 0.02,
+        "status_total": 0.05
+      }
+    },
+    "mirror": {
+      "label": "거울 던전",
+      "weights": {
+        "rot_dmg_full": 0.25,
+        "burst_dmg_cond": 0.2,
+        "rot_dmg_total_cond": 0.15,
+        "rot_clash_win_cond": 0.12,
+        "rot_clash_win_sp45": 0.05,
+        "status_total": 0.13,
+        "rot_status_dmg": 0.05,
+        "speed_avg": 0.05
+      }
+    },
+    "base": {
+      "label": "전투 수치 (기본만)",
+      "weights": {
+        "rot_dmg_sp45": 0.3,
+        "rot_clash_win_sp45": 0.25,
+        "rot_max_power": 0.1,
+        "burst_dmg_sp45": 0.1,
+        "hp": 0.08,
+        "resist_score": 0.05,
+        "speed_avg": 0.05,
+        "status_total": 0.07
+      }
+    },
+    "damage": {
+      "label": "피해량",
+      "weights": {
+        "rot_dmg_cond": 0.45,
+        "burst_dmg_cond": 0.25,
+        "rot_status_dmg": 0.15,
+        "rot_dmg_sp45": 0.15
+      }
+    },
+    "clash": {
+      "label": "합",
+      "weights": {
+        "rot_clash_win_cond": 0.35,
+        "rot_clash_win_sp45": 0.25,
+        "rot_clash_win_sp0": 0.15,
+        "rot_max_power_cond": 0.25
+      }
+    },
+    "status": {
+      "label": "상태이상",
+      "weights": {
+        "rot_status_dmg": 0.6,
+        "status_total": 0.4
+      }
+    },
+    "survival": {
+      "label": "생존",
+      "weights": {
+        "hp": 0.45,
+        "resist_score": 0.2,
+        "stagger_score": 0.15,
+        "def_level": 0.1,
+        "speed_avg": 0.1
+      }
+    },
+    "low_sanity": {
+      "label": "저정신력 안정성",
+      "weights": {
+        "rot_clash_win_sp0": 0.5,
+        "rot_dmg_sp0": 0.3,
+        "rot_min_power": 0.2
+      }
+    }
+  },
+  "ego_presets": {
+    "overall": {
+      "label": "종합 (조건 충족)",
+      "weights": {
+        "awk_dmg_total_cond": 0.35,
+        "awk_clash_win_cond": 0.2,
+        "awk_max_power_cond": 0.1,
+        "cost_efficiency": 0.2,
+        "awk_status_dmg": 0.05,
+        "status_total": 0.1
+      }
+    },
+    "mirror": {
+      "label": "거울 던전",
+      "weights": {
+        "awk_dmg_total_cond": 0.45,
+        "cost_efficiency": 0.25,
+        "awk_clash_win_cond": 0.1,
+        "status_total": 0.15,
+        "sp_cost_inv": 0.05
+      }
+    },
+    "base": {
+      "label": "종합 (기본 수치만)",
+      "weights": {
+        "awk_dmg_total_sp45": 0.45,
+        "awk_clash_win_sp45": 0.3,
+        "awk_max_power": 0.15,
+        "status_total": 0.1
+      }
+    },
+    "damage": {
+      "label": "피해량",
+      "weights": {
+        "awk_dmg_total_cond": 0.7,
+        "awk_max_power_cond": 0.3
+      }
+    },
+    "clash": {
+      "label": "합",
+      "weights": {
+        "awk_clash_win_cond": 0.4,
+        "awk_clash_win_sp45": 0.3,
+        "awk_max_power_cond": 0.3
+      }
+    },
+    "efficiency": {
+      "label": "자원 효율",
+      "weights": {
+        "cost_efficiency": 0.7,
+        "sp_cost_inv": 0.3
+      }
+    }
+  },
+  "deck_min_sinners": 5,
+  "deck": {
+    "cohesion_weight": 0.7,
+    "min_core_sinners": 4,
+    "gift_weight": 0.4,
+    "mixed_keep": 8,
+    "mixed_max_group": 12,
+    "mixed_always": [
+      [
+        "쐐기 사무소",
+        "새벽 사무소",
+        "엄지"
+      ]
+    ],
+    "synergy": {
+      "point_weight": 0.03,
+      "cap": null,
+      "floor": null,
+      "_cap_note": "상한·하한 없음 (사용자 지시 2026-12-02 \"시너지에 점수 제한 두지말고\")",
+      "pair_move": {"min_link": 2.0, "top": 15, "passes": 3},
+      "kw_ref": 3.0,
+      "need_min": 0.05,
+      "text_identity": 1.0,
+      "text_assoc": 0.5,
+      "group_max": 3,
+      "excl_pair": 0.5,
+      "max_pass": 20,
+      "fill_pool": 60,
+      "mixed_improve": 24,
+      "gather_full": 12
+    },
+    "standby": {
+      "_note": "12명 편성 대기 5명 (설계: docs/specs/2026-12-02-standby-12-design.md). entry_prob = 대기 k번째가 한 전투에 나올 확률(가정), entry_time = 나오면 싸우는 시간 비율, retreat_share = 나가는 출전 인원 중 퇴각 몫, turns = 전투 턴 수, resource/free_skill = 등장 때 고유 자원·공짜 행동 값(피해 몫), cap = 대기 가치 상한",
+      "entry_prob": [
+        0.5,
+        0.25,
+        0.12,
+        0.06,
+        0.02
+      ],
+      "entry_time": 0.5,
+      "retreat_share": 0.3,
+      "turns": 8,
+      "cond_factor": 0.5,
+      "resource": 0.05,
+      "free_skill": 0.12,
+      "cap": 0.3
+    }
+  },
+  "craft": {
+    "link_weight": 0.1
+  }
+}

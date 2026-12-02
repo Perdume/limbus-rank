@@ -1,0 +1,1266 @@
+from collections import Counter
+"""정규화 데이터에서 지표를 계산하고 순위표를 만든다.
+
+입력: data/identities.json, data/egos.json, config.json
+출력: data/*.csv, data/rankings/*.csv, data/metrics.json
+사용: python pipeline/score.py
+"""
+import csv
+import json
+import re
+import math
+import os
+import sys
+from functools import lru_cache
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAIN_STATUS = {"Combustion": "화상", "Laceration": "출혈", "Vibration": "진동", "Burst": "파열",
+               "Sinking": "침잠", "Breath": "호흡", "Charge": "충전"}
+SINS = ["CRIMSON", "SCARLET", "AMBER", "SHAMROCK", "AZURE", "INDIGO", "VIOLET"]
+SIN_KR = {"CRIMSON": "분노", "SCARLET": "색욕", "AMBER": "나태", "SHAMROCK": "탐식", "AZURE": "우울", "INDIGO": "오만", "VIOLET": "질투"}
+
+
+def head_chance(sp):
+    return min(0.95, max(0.05, 0.5 + sp / 100))
+
+
+def signed(skill):
+    return tuple(c["power"] if c["op"] == "ADD" else -c["power"] for c in skill["coins"])
+
+
+def roll_dist(base, coins, p):
+    """코인 묶음의 최종 위력 분포 {위력: 확률}."""
+    dist = {base: 1.0}
+    for v in coins:
+        nxt = {}
+        for k, pr in dist.items():
+            nxt[k + v] = nxt.get(k + v, 0) + pr * p
+            nxt[k] = nxt.get(k, 0) + pr * (1 - p)
+        dist = nxt
+    return {max(k, 0): v for k, v in dist.items()} if min(dist) < 0 else dist
+
+
+@lru_cache(maxsize=None)
+def clash_win(base_a, coins_a, p_a, base_b, coins_b, p_b):
+    """합 승률. 매 라운드 남은 코인을 모두 던지고, 진 쪽이 앞 코인 1개를 잃는다. 동률은 재굴림."""
+    na, nb = len(coins_a), len(coins_b)
+    if na == 0:
+        return 0.0
+    if nb == 0:
+        return 1.0
+
+    @lru_cache(maxsize=None)
+    def go(i, j):
+        if i == na:
+            return 0.0
+        if j == nb:
+            return 1.0
+        da, db = roll_dist(base_a, coins_a[i:], p_a), roll_dist(base_b, coins_b[j:], p_b)
+        pw = sum(x * y for ka, x in da.items() for kb, y in db.items() if ka > kb)
+        pl = sum(x * y for ka, x in da.items() for kb, y in db.items() if ka < kb)
+        if pw + pl < 1e-12:
+            return 0.5
+        return (pw * go(i, j + 1) + pl * go(i + 1, j)) / (pw + pl)
+    return go(0, 0)
+
+
+def skill_metrics(s, A, panel):
+    v = signed(s)
+    base = s["base_power"]
+    m = {"max_power": base + sum(x for x in v if x > 0), "min_power": max(0, base + sum(x for x in v if x < 0)),
+         "offense_level": A["level"] + s["offense_correction"]}
+    for tag, sp in (("sp45", A["sp_high"]), ("sp0", A["sp_low"])):
+        p = head_chance(sp)
+        m[f"exp_power_{tag}"] = base + p * sum(v)
+        dmg, run = 0.0, 0.0
+        for c, x in zip(s["coins"], v):
+            run += p * x
+            dmg += (1 + c["dmg_bonus"]) * max(0.0, base + run)
+        m[f"dmg_{tag}"] = dmg if s["def_type"] in ("ATTACK", "COUNTER") else 0.0
+        m[f"dmg_total_{tag}"] = m[f"dmg_{tag}"] * max(1, s["atk_weight"] or 1)
+        if panel and s["can_clash"] and s["def_type"] in ("ATTACK", "GUARD", "EVADE"):
+            m[f"clash_win_{tag}"] = sum(clash_win(base, v, p, b, cv, A["enemy_head_chance"]) for b, cv in panel) / len(panel)
+        else:
+            m[f"clash_win_{tag}"] = None
+    # 조건 충족 시나리오: 설명문의 조건부 위력/피해량 증가를 최대치로 적용 (정신력 높음 기준)
+    cd = s.get("cond") or {"coin": 0, "final": 0, "clash": 0, "base": 0, "dmg": 0}
+    p = head_chance(A["sp_high"])
+    cv = tuple((x + cd["coin"] + c.get("cond_power", 0)) if x >= 0 else x for x, c in zip(v, s["coins"]))
+    cbase = base + cd["base"] + cd["final"]
+    m["max_power_cond"] = cbase + cd["clash"] + sum(x for x in cv if x > 0)
+    dmg, run = 0.0, 0.0
+    for c, x in zip(s["coins"], cv):
+        run += p * x
+        dmg += (1 + c.get("cond_dmg", c["dmg_bonus"]) + cd["dmg"]) * max(0.0, cbase + run)
+    m["dmg_cond"] = dmg if s["def_type"] in ("ATTACK", "COUNTER") else 0.0
+    m["dmg_total_cond"] = m["dmg_cond"] * max(1, s["atk_weight"] or 1)
+    if m["clash_win_sp45"] is not None:
+        key = (round(cbase + cd["clash"], 2), tuple(round(x, 2) for x in cv))
+        m["clash_win_cond"] = sum(clash_win(key[0], key[1], p, b, c2, A["enemy_head_chance"]) for b, c2 in panel) / len(panel)
+    else:
+        m["clash_win_cond"] = None
+    st, sdmg = {}, 0.0
+    coef = A.get("status_damage_coef", {})
+    for b in s["buffs"]:
+        if b["keyword"] in MAIN_STATUS:
+            st[b["keyword"]] = st.get(b["keyword"], 0) + b["potency"] + b["count"]
+            if b["side"] == "enemy":
+                sdmg += coef.get(b["keyword"], 0) * (b["potency"] + 0.5 * b["count"])
+    m["status"] = st
+    m["status_dmg"] = sdmg
+    return m
+
+
+def build_panel(identities, size):
+    """합 기준 상대: 전체 인격 덱 스킬을 기대 위력 순으로 줄 세워 고르게 뽑은 표본."""
+    pool = []
+    for i in identities:
+        for s in i["skills"]:
+            if s["def_type"] == "ATTACK" and s["can_clash"] and s["coins"]:
+                v = signed(s)
+                pool += [(s["base_power"] + 0.5 * sum(v), s["base_power"], v)] * s["deck_count"]
+    pool.sort()
+    return [pool[int((k + 0.5) * len(pool) / size)][1:] for k in range(size)]
+
+
+def zscores(rows, key):
+    vals = [r[key] for r in rows if r.get(key) is not None]
+    if not vals:
+        return {}
+    mu = sum(vals) / len(vals)
+    sd = math.sqrt(sum((x - mu) ** 2 for x in vals) / len(vals)) or 1.0
+    return {r["id"]: ((r[key] - mu) / sd if r.get(key) is not None else 0.0) for r in rows}
+
+
+def apply_presets(rows, presets):
+    keys = {k for p in presets.values() for k in p["weights"]}
+    z = {k: zscores(rows, k) for k in keys}
+    for name, p in presets.items():
+        tot = sum(p["weights"].values())
+        for r in rows:
+            r[f"score_{name}"] = round(sum(w * z[k].get(r["id"], 0.0) for k, w in p["weights"].items()) / tot, 4)
+        for rank, r in enumerate(sorted(rows, key=lambda r: -r[f"score_{name}"]), 1):
+            r[f"rank_{name}"] = rank
+    return z
+
+
+def write_csv(path, rows, cols=None):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    cols = cols or list(rows[0].keys())
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()})
+
+
+def main():
+    cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
+    A = cfg["assumptions"]
+    D = os.path.join(ROOT, "data")
+    identities = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
+    raw_by_id = {i["id"]: i for i in identities}     # 짝 인격을 합치기 전 원본 (덱 시너지의 죄악 확률은 수감자 자리마다 따로 본다)
+    FEEDBACK = "--feedback" in sys.argv               # 두 번째 덱 계산: 앞 실행이 시너지로 고른 편성(deck_picks.json)으로 결속·소속 가중을 다시 계산
+    egos = json.load(open(os.path.join(D, "egos.json"), encoding="utf-8"))
+    panel = build_panel(identities, A["clash_panel_size"])
+    wts = cfg["deck_weights"]
+
+    skill_rows, id_rows, passive_rows = [], [], []
+    for i in identities:
+        owner = {"owner_type": "인격", "owner_id": i["id"], "sinner": i["sinner_kr"], "owner": i["title_kr"]}
+        mets = []
+        for s in i["skills"] + i["extra_skills"] + i["defense_skills"]:
+            m = skill_metrics(s, A, panel)
+            s["metrics"] = m
+            mets.append((s, m))
+            skill_rows.append(skill_row(owner, s, m))
+        deck = [(s, m) for s, m in mets if s.get("deck_count", 0) > 0]
+        wsum = sum(wts[:len(deck)]) or 1
+
+        def rot(key):
+            vals = [(m[key], w) for (s, m), w in zip(deck, wts) if m[key] is not None]
+            return sum(v * w for v, w in vals) / (sum(w for _, w in vals) or 1) if vals else None
+        res = i["resist"]
+        r = {
+            "id": i["id"], "sinner": i["sinner_kr"], "sinner_en": i["sinner_en"], "title": i["title_kr"], "title_en": i["title_en"],
+            "rarity": i["rarity_label"], "season": i["season"], "walpurgis": i["is_walpurgis"], "updated": i["updated_date"],
+            "keywords": "/".join(i["keywords_kr"]), "associations": "/".join(i["associations_kr"]),
+            "hp": math.floor(i["hp_base"] + i["hp_per_level"] * A["level"]), "def_level": A["level"] + i["def_correction"],
+            "speed_min": i["speed_min"], "speed_max": i["speed_max"], "speed_avg": (i["speed_min"] + i["speed_max"]) / 2,
+            "res_slash": res["SLASH"], "res_pierce": res["PENETRATE"], "res_blunt": res["HIT"],
+            "resist_score": sum(1 - x for x in res.values()),
+            "stagger": "/".join(str(x) for x in i["stagger_thresholds"]),
+            "stagger_score": 1 - sum(i["stagger_thresholds"]) / 100,
+        }
+        for n, (s, m) in enumerate(deck, 1):
+            r[f"s{n}_name"] = s["name_kr"]
+            r[f"s{n}_sin"] = s["sin_kr"]
+            r[f"s{n}_type"] = s["atk_type_kr"]
+            r[f"s{n}_power"] = f"{s['base_power']}{'+' if not s['coins'] or s['coins'][0]['op'] == 'ADD' else '-'}{s['coins'][0]['power'] if s['coins'] else 0}x{s['coin_count']}"
+            r[f"s{n}_max"] = m["max_power"]
+        for key in ("dmg_sp45", "dmg_sp0", "dmg_total_sp45", "exp_power_sp45", "exp_power_sp0", "clash_win_sp45", "clash_win_sp0", "max_power", "min_power", "offense_level"):
+            r[f"rot_{key}"] = rot(key)
+        for key in ("dmg_cond", "dmg_total_cond", "clash_win_cond", "max_power_cond", "status_dmg"):
+            r[f"rot_{key}"] = rot(key)
+        r["extra_dmg_cond"] = max([m["dmg_total_cond"] for s, m in mets if s["slot"] == "추가"] or [0])
+        r["burst_dmg_cond"] = max([m["dmg_total_cond"] for s, m in deck] + [r["extra_dmg_cond"]])
+        # 반격: 맞으면 공짜로 나가는 추가 공격. 가장 강한 반격(강화형 포함) 피해 x 턴당 발동률 가정.
+        r["counter_dmg"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond"] or 0 for s, m in mets if s["slot"] != "추가" and s.get("deck_count", 0) == 0 and s["def_type_kr"] == "반격"] or [0])
+        # ── 설명문에만 있던 효과들 (가정값은 config.json assumptions) ──
+        all_lines = [l for x in i["passives"] + i["skills"] + i["extra_skills"] + i["defense_skills"] for l in x["desc_kr"].split("\n")] \
+            + [l for x in i["skills"] + i["extra_skills"] for c_ in x["coins"] for d_ in c_["desc_kr"] for l in d_.split("\n")]
+        txt_i = "\n".join(all_lines)
+        base_rot = r["rot_dmg_cond"] or 0
+        # 자동 추가 공격: 저절로 나가는 추가 스킬은 턴당 발동률만큼, 기본 스킬을 대체하는 강화형은 차액만큼 회전 피해에 더한다
+        # 형태 전환: 덱 스킬 설명의 "‘X’로 발동됨"을 따라가 강화형 스킬로 바꾼 회전 피해를 구하고, 유지율만큼 섞는다
+        extras = [(s_, m_) for s_, m_ in mets if s_["slot"] in ("추가",) and s_["name_kr"] and m_["dmg_cond"]]
+        form_of, form_names = {}, set()
+        for s_, m_ in deck:
+            cands = []
+            for nm in re.findall(r"[‘'’]([^‘'’]{2,40})[’'](?:으로|로) 발동됨", s_["desc_kr"]):
+                cands += [(e, me) for e, me in extras if e["name_kr"] == nm or e["name_kr"].startswith(nm + " ")]
+            if cands:
+                e, me = max(cands, key=lambda t: t[1]["dmg_cond"])
+                form_of[id(s_)] = me
+                form_names.update(c_[0]["name_kr"] for c_ in cands)
+        if form_of and base_rot:
+            vals = [(min(form_of.get(id(s_), m_)["dmg_cond"], 4 * base_rot), w) for (s_, m_), w in zip(deck, wts)]
+            rot_form = sum(v * w for v, w in vals) / (sum(w for _, w in vals) or 1)
+            r["form_rot_dmg"] = round(rot_form, 2)
+            r["form_gain"] = round(min(A.get("form_uptime", 0.5) * max(0.0, rot_form - base_rot), base_rot), 2)
+            pw_form = [(form_of.get(id(s_), m_)["max_power_cond"], w) for (s_, m_), w in zip(deck, wts)]
+            r["form_power_gain"] = round(A.get("form_uptime", 0.5) * max(0.0, sum(v * w for v, w in pw_form) / (sum(w for _, w in pw_form) or 1) - (r["rot_max_power_cond"] or 0)), 2)
+        else:
+            r["form_rot_dmg"], r["form_gain"], r["form_power_gain"] = None, 0.0, 0.0
+        gains = []
+        for s_, m_ in mets:
+            if s_["slot"] != "추가" or not m_["dmg_cond"] or not s_["name_kr"] or s_["name_kr"] in form_names:
+                continue
+            d_ = min(m_["dmg_cond"], 4 * base_rot)
+            n_ = re.escape(s_["name_kr"])
+            swap = re.search(n_ + r"[’'」]?\s*(으로|로) ?(발동|변경|적용)", txt_i)
+            used = re.search(n_ + r"[’'」]?\s*(을|를)? ?(사용|발동)|" + n_ + r"[’'」]?(으로|로) .{0,20}일방 ?공격", txt_i)
+            gains.append(A.get("extra_auto_rate", 0.3) * d_ if used and not swap else A.get("extra_swap_rate", 0.15) * max(0.0, d_ - base_rot))
+        r["extra_rot_dmg"] = round(min(sum(sorted(gains, reverse=True)[:2]), 0.6 * base_rot), 2)
+        # 파괴 불가 코인: 합에서 져도 남는 코인 비율 (덱 가중)
+        def ub(s_):
+            if not s_["coins"]:
+                return 0.0
+            n_ = sum(1 for c_ in s_["coins"] if c_.get("unbreakable"))
+            if "모든 코인이 [파괴 불가 코인]" in s_["desc_kr"]:
+                n_ = len(s_["coins"])
+            elif "코인이 [파괴 불가 코인]" in s_["desc_kr"] or "[파괴 불가 코인]으로 변경" in s_["desc_kr"]:
+                n_ = max(n_, 1)
+            return n_ / len(s_["coins"])
+        r["unbreak_share"] = round(sum(ub(s_) * w for (s_, m_), w in zip(deck, wts)) / wsum, 3)
+        # 광역: 여러 적을 때릴 때의 총 피해 / 단일 피해
+        r["aoe_ratio"] = round((r["rot_dmg_total_cond"] or 0) / base_rot, 3) if base_rot else 1.0
+        # 치명타: 호흡 인격은 발동률을 높게 가정. 기본 치명타 피해 +20% 에 설명문의 치명타 피해량 증가를 더한다
+        cb = 0.0
+        for l in all_lines:
+            if "크리티컬 피해량" in l and "+" in l:
+                m2 = re.search(r"최대 (\d+(?:\.\d+)?)%", l) or re.search(r"크리티컬 피해량 \+(\d+(?:\.\d+)?)%", l)
+                cb += float(m2.group(1)) if m2 else 10.0
+        has_crit = "크리티컬" in txt_i
+        poise = "호흡" in i["keywords_kr"]
+        rate = A.get("crit_rate_poise", 0.5) if poise else (A.get("crit_rate_other", 0.15) if has_crit else 0.0)
+        r["crit_bonus"] = min(cb, 50.0)
+        r["crit_factor"] = round(1 + rate * (0.2 + r["crit_bonus"] / 100), 3)
+        r["rot_dmg_full"] = (r["rot_dmg_cond"] or 0) + (r["rot_status_dmg"] or 0) + r["counter_dmg"] + r["extra_rot_dmg"] + r["form_gain"]
+        r["cond_gain"] = (r["rot_dmg_cond"] or 0) / (r["rot_dmg_sp45"] or 1) - 1
+        r["burst_dmg_sp45"] = max([m["dmg_total_sp45"] for s, m in deck] or [0])
+        r["extra_skill_count"] = len(i["extra_skills"])
+        r["extra_max_power"] = max([m["max_power"] for s, m in mets if s["slot"] == "추가"] or [0])
+        r["def_skill_type"] = "/".join(s["def_type_kr"] for s in i["defense_skills"])
+        tot = 0.0
+        for k, kr in MAIN_STATUS.items():
+            v = sum(m["status"].get(k, 0) * w for (s, m), w in zip(deck, wts)) / wsum
+            r[f"st_{kr}"] = v
+            tot += v
+        r["status_total"] = tot
+        for sin in SINS:
+            r[f"sin_{SIN_KR[sin]}"] = sum(s["deck_count"] for s, m in deck if s["sin"] == sin)
+        r["passive_cond"] = "; ".join(cond_text(p) for p in i["passives"] if p["condition"])
+        r["support_cond"] = "; ".join(cond_text(p) for p in i["support_passives"] if p["condition"])
+        id_rows.append(r)
+        for kind, lst in (("전투", i["passives"]), ("서포트", i["support_passives"])):
+            for p in lst:
+                passive_rows.append({**owner, "kind": kind, "passive_id": p["id"], "name": p["name_kr"], "condition": cond_text(p), "min_uptie": p["min_uptie"], "desc": p["desc_kr"]})
+
+    ego_rows = []
+    for e in egos:
+        owner = {"owner_type": "E.G.O", "owner_id": e["id"], "sinner": e["sinner_kr"], "owner": e["name_kr"]}
+        r = {"id": e["id"], "sinner": e["sinner_kr"], "sinner_en": e["sinner_en"], "name": e["name_kr"], "name_en": e["name_en"],
+             "grade": e["grade"], "season": e["season"], "walpurgis": e["is_walpurgis"], "updated": e["updated_date"],
+             "cost": " ".join(f"{k}{v}" for k, v in e["cost_kr"].items()), "cost_total": e["cost_total"]}
+        for tag, s in (("awk", e["awakening"]), ("cor", e["corrosion"])):
+            if not s:
+                continue
+            m = skill_metrics(s, A, panel)
+            s["metrics"] = m
+            skill_rows.append(skill_row(owner, s, m))
+            r.update({f"{tag}_name": s["name_kr"], f"{tag}_sin": s["sin_kr"], f"{tag}_type": s["atk_type_kr"],
+                      f"{tag}_sp_cost": s["sp_cost"], f"{tag}_atk_weight": s["atk_weight"], f"{tag}_coins": s["coin_count"],
+                      f"{tag}_max_power": m["max_power"], f"{tag}_exp_power_sp45": m["exp_power_sp45"],
+                      f"{tag}_dmg_sp45": m["dmg_sp45"], f"{tag}_dmg_total_sp45": m["dmg_total_sp45"],
+                      f"{tag}_dmg_total_cond": m["dmg_total_cond"], f"{tag}_clash_win_cond": m["clash_win_cond"],
+                      f"{tag}_max_power_cond": m["max_power_cond"], f"{tag}_status_dmg": m["status_dmg"],
+                      f"{tag}_clash_win_sp45": m["clash_win_sp45"], f"{tag}_clash_win_sp0": m["clash_win_sp0"]})
+        a = e["awakening"]
+        r["sin"] = a["sin_kr"] if a else ""
+        r["keywords"] = "/".join(a["keywords_kr"][:8]) if a else ""
+        r["status_total"] = sum(a["metrics"]["status"].values()) if a else 0
+        r["cost_efficiency"] = r.get("awk_dmg_total_cond", 0) / max(1, e["cost_total"])
+        r["sp_cost_inv"] = -(r.get("awk_sp_cost") or 0)
+        for sin in SINS:
+            r[f"res_{SIN_KR[sin]}"] = e["resist"].get(sin, 1)
+        ego_rows.append(r)
+        for p in e["passives"]:
+            passive_rows.append({**owner, "kind": "E.G.O", "passive_id": p["id"], "name": p["name_kr"], "condition": cond_text(p), "min_uptie": p["min_uptie"], "desc": p["desc_kr"]})
+
+    # 짝 인격: 하나를 편성하면 다른 수감자의 인격이 자동으로 함께 편성되는 경우(쐐기 사무소 해결사 돈키호테·싱클레어).
+    # 한 인격으로 합친다. 수치는 두 인격의 평균(자리당 값), 편성에서는 두 자리를 차지한다.
+    import copy as _copy
+    import re as _re0
+    ident_all = identities
+    byrow = {r["id"]: r for r in id_rows}
+    pairs, seen_pair = [], set()
+    for i in identities:
+        for p in i["passives"]:
+            m = _re0.search(r"편성하면, 자동으로 (\S+?)의 인격이 (.+?)로 편성됨", p["desc_kr"])
+            if not m:
+                continue
+            mate = next((o for o in identities if o["sinner_kr"] == m.group(1) and o["id"] != i["id"] and (o["title_kr"] + " " + o["sinner_kr"]) == m.group(2).strip()), None)
+            if mate and i["id"] not in seen_pair and mate["id"] not in seen_pair:
+                seen_pair |= {i["id"], mate["id"]}
+                pairs.append((i, mate))
+    for a, b in pairs:
+        ra, rb = byrow[a["id"]], byrow[b["id"]]
+        merged = dict(ra)
+        for k, v in ra.items():
+            w = rb.get(k)
+            if k != "id" and isinstance(v, (int, float)) and not isinstance(v, bool) and isinstance(w, (int, float)) and not isinstance(w, bool):
+                merged[k] = (v + w) / 2
+        merged.update({"sinner": f"{ra['sinner']}·{rb['sinner']}", "sinner_en": f"{ra['sinner_en']} & {rb['sinner_en']}", "slots": 2, "pair_ids": f"{a['id']}/{b['id']}"})
+        id_rows[id_rows.index(ra)] = merged
+        id_rows.remove(rb)
+        mi = _copy.deepcopy(a)
+        mi["sinner_kr"] = merged["sinner"]
+        for key in ("skills", "extra_skills", "defense_skills", "passives", "support_passives"):
+            out = []
+            for src in (a, b):
+                for x in _copy.deepcopy(src[key]):
+                    x["name_kr"] = f"[{src['sinner_kr']}] {x.get('name_kr') or ''}".strip()
+                    out.append(x)
+            mi[key] = out
+        identities = [mi if x["id"] == a["id"] else x for x in identities if x["id"] != b["id"]]
+    slots_of = {r["id"]: r.get("slots", 1) for r in id_rows}
+    sinners_of = lambda r: set(r["sinner"].split("·"))
+
+    apply_presets(id_rows, cfg["presets"])
+    apply_presets(ego_rows, cfg["ego_presets"])
+    # 수감자별 / 등급별 순위 (종합 기준)
+    for rows, groups in ((id_rows, ("sinner", "rarity")), (ego_rows, ("sinner", "grade"))):
+        for g in groups:
+            seen = {}
+            for r in sorted(rows, key=lambda r: -r["score_overall"]):
+                seen[r[g]] = seen.get(r[g], 0) + 1
+                r[f"rank_in_{g}"] = seen[r[g]]
+
+    def tier_of(pos, n):
+        q = pos / max(1, n)
+        return "S" if q < 0.10 else "A" if q < 0.30 else "B" if q < 0.60 else "C" if q < 0.85 else "D"
+    for rows, ps in ((id_rows, cfg["presets"]), (ego_rows, cfg["ego_presets"])):
+        for name in ps:
+            for r in rows:
+                r[f"tier_{name}"] = tier_of(r[f"rank_{name}"] - 1, len(rows))
+    # 키워드 덱: 수감자당 1명씩 종합 점수 상위 7명을 추천 편성으로 잡고, 그 평균으로 덱끼리 비교
+    decks = []
+    text_of = {}
+    for i in identities:
+        text_of[i["id"]] = " ".join([p["desc_kr"] for p in i["passives"] + i["support_passives"]] + [s["desc_kr"] for s in i["skills"] + i["extra_skills"]]
+                                    + [d for s in i["skills"] + i["extra_skills"] for c in s["coins"] for d in c["desc_kr"]])
+
+    # 덱 = 핵심 인격(조건을 만족) + 빈 자리를 채우는 보조 인격. 수감자당 1명씩 7명.
+    # 팀 점수 = 7명 점수 평균 + 결속도 x 가중치. 결속도 = 팀 안에서 서로의 소속이나 전용 효과를 실제로 참조하는 인격의 비율.
+    import re as _re
+    DC = cfg.get("deck", {})
+    SYN = DC.get("synergy", {})
+    W_COH, MIN_SINNERS, MIN_CORE = DC.get("cohesion_weight", 0.5), cfg.get("deck_min_sinners", 5), DC.get("min_core_sinners", 4)
+    assoc_of = {r["id"]: [a for a in r["associations"].split("/") if a and "<" not in a] for r in id_rows}
+    for v in assoc_of.values():          # "흑수 - 묘" 같은 하위 이름을 흑수로 묶는다. 설명문은 "흑수"로 서로를 지목한다.
+        if any(x.startswith("흑수 - ") for x in v) and "흑수" not in v:
+            v.append("흑수")
+    terms = {i: set(_re.findall(r"\[([^\]]+)\]", t)) for i, t in text_of.items()}
+    tcount = Counter(t for ts in terms.values() for t in ts)
+    excl = {i: {t for t in ts if 3 <= tcount[t] <= 10} for i, ts in terms.items()}   # 3~10명만 쓰는 전용 효과
+
+    title_of = {i["id"]: i["title_kr"] for i in identities}
+
+    def linked(team):
+        """효과로 서로 이어진 인격. 주는 쪽(소속·팀원을 지목)과 받는 쪽(지목당한 소속의 팀원, 지목당한 인격)을 모두 센다."""
+        ac = Counter(a for i in team for a in assoc_of[i])
+        xc = Counter(t for i in team for t in excl[i])
+        out = set()
+        for i in team:
+            for a in ac:
+                recv = [j for j in team if j != i and a in assoc_of[j]]
+                if a in text_of[i] and len(recv) >= 2:
+                    out.add(i)
+                    out.update(recv)
+            for j in team:
+                if j != i and len(title_of[j]) >= 5 and title_of[j].replace(" ", "") in text_of[i].replace(" ", ""):
+                    out.update((i, j))
+            if any(xc[t] >= 3 for t in excl[i]):
+                out.add(i)
+        return [i for i in team if i in out]
+
+    def make_deck(dtype, label, scored, extra=None, fill=()):
+        """scored: 핵심 [(점수, 행)] 내림차순. fill: 보조 후보 [(점수, 행)]. 수감자당 1명씩 7명."""
+        team, used, ncore = [], set(), 0
+        for pool in (scored, fill):
+            for sc, r in pool:
+                if not (sinners_of(r) & used) and len(used) + slots_of[r["id"]] <= 7:
+                    used.update(sinners_of(r))
+                    team.append((sc, r["id"]))
+            if pool is scored:
+                ncore = len(team)
+        ids = [i for _, i in team]
+        link = linked(ids)
+        base = sum(sc * slots_of[i] for sc, i in team) / 7
+        coh = sum(slots_of[i] for i in link) / 7
+        d = {"type": dtype, "key": label, "team_score": round(base + W_COH * coh, 3), "base_score": round(base, 3), "cohesion": round(coh, 2),
+             "team": ids, "team_core": ncore, "linked": link,
+             "_core": [r["id"] for _, r in scored], "_fill": [r["id"] for _, r in fill][:SYN.get("fill_pool", 60)],
+             "team_size": len(used), "size": len(scored), "sinners": len({x for _, r in scored for x in sinners_of(r)}),
+             "members": [{"id": r["id"], "score": round(sc, 3), "tier": tier_of(n, len(scored))} for n, (sc, r) in enumerate(scored)]}
+        d.update(extra or {})
+        decks.append(d)
+
+    kws = list(MAIN_STATUS.values())
+    has = lambda r, kr: kr in r["keywords"].split("/")
+    zst = {kr: zscores(id_rows, f"st_{kr}") for kr in kws}
+    clip = lambda x: max(-1.0, min(2.0, x))
+    nsin = lambda sub: len({x for r in sub for x in sinners_of(r)})
+    desc = lambda pairs: sorted(pairs, key=lambda t: -t[0])
+    med = lambda v: sorted(v)[len(v) // 2]
+    for kr in kws:
+        tagged = [r for r in id_rows if has(r, kr)]
+        cut = med([r[f"st_{kr}"] for r in tagged])      # 태그만 있는 인격은 빼고 부여량 중앙값 이상만 주력으로 인정
+        sub = [r for r in tagged if r[f"st_{kr}"] >= cut]
+        if nsin(sub) >= MIN_SINNERS:
+            make_deck("keyword", kr, desc((r["score_overall"] + 0.1 * clip(zst[kr][r["id"]]), r) for r in sub), {"keys": [kr]})
+    for x in range(len(kws)):
+        for y in range(x + 1, len(kws)):
+            ka, kb = kws[x], kws[y]
+            sub = [r for r in id_rows if has(r, ka) and has(r, kb)]
+            if nsin(sub) >= MIN_SINNERS:
+                scored = desc((r["score_overall"] + 0.05 * (clip(zst[ka][r["id"]]) + clip(zst[kb][r["id"]])), r) for r in sub)
+                fill = desc((r["score_overall"], r) for r in id_rows if has(r, ka) != has(r, kb))
+                make_deck("hybrid", f"{ka} + {kb}", scored, {"keys": [ka, kb]}, fill)
+    byid_pre = {r["id"]: r for r in id_rows}
+    assoc = {}
+    for r in id_rows:
+        for a in assoc_of[r["id"]]:
+            assoc.setdefault(a, []).append(r)
+    for a, sub in assoc.items():
+        if nsin(sub) < MIN_CORE:
+            continue
+        # 상위 묶음(예: 시지프 = 르누아르 + 르루주)은 구성원 대부분이 더 좁은 소속 덱에 들어가면 따로 세우지 않는다.
+        narrow = [r for r in sub if any(x != a and len(assoc[x]) < len(sub) and nsin(assoc[x]) >= MIN_CORE for x in assoc_of[r["id"]])]
+        if len(narrow) >= 0.8 * len(sub) and nsin(sub) <= 7:
+            continue
+        kc = Counter(k for r in sub for k in r["keywords"].split("/") if k in kws)
+        dom = [k for k, c in kc.items() if c >= len(sub) / 2]          # 핵심 인격 절반 이상이 쓰는 키워드
+        ac = Counter(x for r in sub for x in assoc_of[r["id"]] if x != a)
+        kin = {x for x, c in ac.items() if c >= 2}                       # 핵심 인격 둘 이상이 겸하는 다른 소속
+        # 보조는 덱의 주력 키워드를 가진 인격이 먼저(점수 + 맞는 키워드 하나당 0.3 순), 겸하는 소속만 맞는 인격은 그 다음.
+        nk = lambda r: sum(has(r, k) for k in dom)
+        cand = [r for r in id_rows if nk(r) or kin & set(assoc_of[r["id"]])]
+        fill = [(r["score_overall"], r) for r in sorted(cand, key=lambda r: (nk(r) == 0, -(r["score_overall"] + 0.3 * nk(r))))]
+        syn = sorted(r["id"] for r in sub if a in text_of.get(r["id"], ""))
+        make_deck("assoc", a, desc((r["score_overall"], r) for r in sub), {"keys": dom, "synergy": len(syn), "core": syn}, fill)
+    decks.sort(key=lambda d: -d["team_score"])
+    cands = _copy.deepcopy(decks)        # 겹침 합치기 전 덱 후보 전부: 끝에서 시너지로 편성을 다시 고를 때 쓴다
+    # ── 혼합 덱: 작은 소속 2~3개를 묶어 7자리를 채운다 (예: 쐐기 사무소 + 새벽 사무소 + 엄지) ──
+    from itertools import combinations as _comb
+    MX = cfg.get("deck", {})
+    grp = {}
+    for a, sub in assoc.items():
+        if nsin(sub) < 2 or len(sub) > MX.get("mixed_max_group", 12) or "<" in a or ">" in a:   # 너무 넓은 묶음(해결사 등)은 소속 조합으로 보지 않는다
+            continue
+        best = {}
+        for r in sorted(sub, key=lambda r: -r["score_overall"]):
+            best.setdefault(frozenset(sinners_of(r)), r)
+        grp[a] = list(best.values())
+    mixed = []
+    for n_g in (2, 3):
+        for combo in _comb(sorted(grp), n_g):
+            gi = {g: {r["id"] for r in assoc[g]} for g in combo}
+            if any(len(gi[x] & gi[y]) * 2 >= min(len(gi[x]), len(gi[y])) for x in combo for y in combo if x < y):   # 서로 절반 이상 겹치는 소속끼리는 조합으로 보지 않는다
+                continue
+            team, used, cnt, gpos = [], set(), Counter(), []
+            def take(r, g):
+                if r["id"] in [t["id"] for t in team] or (sinners_of(r) & used) or len(used) + slots_of[r["id"]] > 7:
+                    return False
+                used.update(sinners_of(r)); team.append(r); cnt[g] += slots_of[r["id"]]; gpos.append(g)
+                return True
+            for g in combo:                      # 소속마다 먼저 두 자리씩
+                for r in grp[g]:
+                    if cnt[g] >= 2:
+                        break
+                    take(r, g)
+            pool = sorted(((r, g) for g in combo for r in grp[g]), key=lambda t: -t[0]["score_overall"])
+            for r, g in pool:
+                take(r, g)
+            if len(used) < 7 or min(cnt[g] for g in combo) < 2 or max(cnt.values()) >= 5:
+                continue
+            ids = [r["id"] for r in team]
+            # 결속은 같은 소속끼리만 센다: 소속별로 따로 이어진 인격을 모은다
+            link = [i for i in ids if any(i in linked([j for j in ids if g in assoc_of[j]]) for g in combo)]
+            base = sum(r["score_overall"] * slots_of[r["id"]] for r in team) / 7
+            coh = sum(slots_of[i] for i in link) / 7
+            mixed.append((base + W_COH * coh, base, coh, combo, ids, link, dict(cnt), gpos))
+    mixed.sort(key=lambda t: -t[0])
+    forced = [set(x) for x in MX.get("mixed_always", [])]
+
+    def mixed_deck(sc, base, coh, combo, ids, link, cnt):
+        union = desc((r["score_overall"], r) for r in {r["id"]: r for g in combo for r in assoc[g]}.values())
+        kc = Counter(k for i in ids for k in byid_pre[i]["keywords"].split("/") if k in kws)
+        return {"type": "mixed", "key": " + ".join(sorted(combo, key=lambda g: -cnt[g])), "team_score": round(sc, 3), "base_score": round(base, 3), "cohesion": round(coh, 2),
+                "team": ids, "team_core": len(ids), "linked": link, "team_size": 7, "size": len(union), "sinners": nsin([r for _, r in union]),
+                "members": [{"id": r["id"], "score": round(s_, 3), "tier": tier_of(n, len(union))} for n, (s_, r) in enumerate(union)],
+                "keys": [k for k, c in kc.items() if c >= 4], "mix": cnt}
+
+    def pick_mixed(ms, others):
+        """점수 순 혼합 후보에서 상위 mixed_keep 개와 직접 요청한 조합을 고른다. 다른 덱과 5명, 이미 고른 혼합 덱과 4명 이상 겹치면 건너뛴다."""
+        out, n_free = [], 0
+        for sc, base, coh, combo, ids, link, cnt, *_ in ms:
+            must = set(combo) in forced
+            if not must and (n_free >= MX.get("mixed_keep", 8) or any(len(set(ids) & set(d["team"])) >= 5 for d in others) or any(len(set(ids) & set(p["team"])) >= 4 for p in out)):
+                continue
+            n_free += not must
+            out.append(mixed_deck(sc, base, coh, combo, ids, link, cnt))
+        return out
+
+    def dedup(ds):
+        """편성이 거의 같은 덱(7명 중 5명 이상 겹침)은 높은 쪽 하나로 합치고 이름만 남긴다."""
+        kept = []
+        for d in sorted(ds, key=lambda d: -d["team_score"]):
+            twin = None if d["type"] == "mixed" else next((k for k in kept if k["type"] != "mixed" and len(set(k["team"]) & set(d["team"])) >= 5), None)
+            if twin and d["type"] == "assoc" and twin["type"] != "assoc":
+                # 같은 편성이면 소속 이름을 대표로 쓴다 (르루주 = 출혈 + 충전)
+                d["aliases"] = [twin["key"]] + twin.get("aliases", [])
+                kept[kept.index(twin)] = d
+            elif twin:
+                twin.setdefault("aliases", []).append(d["key"])
+            else:
+                kept.append(d)
+        return sorted(kept, key=lambda d: -d["team_score"])
+
+    def rank_decks(ds):
+        for n, d in enumerate(ds):
+            d["rank"], d["tier"] = n + 1, tier_of(n, len(ds))
+            d["core_in_team"] = len(set(d["team"]) & set(d.get("core", [])))
+
+    decks = dedup(decks + pick_mixed(mixed, decks))
+    picks_path = os.path.join(D, "deck_picks.json")
+    if FEEDBACK and os.path.exists(picks_path):
+        # 앞 실행(시너지로 편성을 고른 결과)의 편성과 점수를 그대로 쓴다. 결속(best_deck)과 소속 한정 효과 가중(assoc_q)이 이 순위를 본다.
+        decks = sorted(json.load(open(picks_path, encoding="utf-8")), key=lambda d: -d["team_score"])
+    rank_decks(decks)
+    byid = {r["id"]: r for r in id_rows}
+    # 거울 던전 기준 덱 점수: 팀의 거울 던전 점수 평균 + 결속도 + 기프트 지원.
+    # 기프트 지원 = 0.6 x 주력 키워드 기프트 풀의 두께(등급 합, 가장 두꺼운 키워드 = 1) + 0.4 x 전용 기프트 수(4개면 만점).
+    gpath = os.path.join(D, "gifts.json")
+    gifts = [g for g in json.load(open(gpath, encoding="utf-8"))["gifts"] if g["current"]] if os.path.exists(gpath) else []
+    tw = lambda g: {"EX": 5}.get(g["tier"], int(g["tier"] or 0))
+    depth = {k: sum(tw(g) for g in gifts if g["keyword"] == k) for k in kws}
+    dmax = max(depth.values() or [0]) or 1
+    W_GIFT = DC.get("gift_weight", 0.4)
+
+    dep_hold = [lambda i, team: 0.0]   # 소속 의존 할인 (덱 점수 계산에서 채움)
+
+    def mirror_fields(d):
+        ac = Counter(a for i in d["team"] for a in assoc_of[i])
+        ded = [g for g in gifts if any(ac[a] >= 3 for a in g["assoc"]) or set(g["identities"]) & set(d["team"])]
+        kd = max([depth[k] / dmax for k in d.get("keys", [])] or [0])
+        gs = 0.6 * kd + 0.4 * min(len(ded), 4) / 4
+        mbase = sum((byid[i]["score_mirror"] - dep_hold[0](i, d["team"])) * slots_of[i] for i in d["team"]) / 7
+        top = sorted((g for g in gifts if g["keyword"] in d.get("keys", []) and tw(g) >= 4 and g not in ded), key=lambda g: (-tw(g), g["id"]))
+        d.update({"mirror_base": round(mbase, 3), "gift_score": round(gs, 2), "gift_dedicated": [g["id"] for g in ded], "gift_top": [g["id"] for g in top[:8]],
+                  "mirror_score": round(mbase + W_COH * d.get("cohesion", 0) + W_GIFT * gs, 3)})
+    for d in decks:
+        mirror_fields(d)
+    for n, d in enumerate(sorted(decks, key=lambda d: -d["mirror_score"])):
+        d["mirror_rank"] = n + 1
+        d["mirror_tier"] = tier_of(n, len(decks))
+    # ── 종합 판단: 7개 기준 점수 (각각 표준화, 0 = 평균) ──
+    #  1 피해  2 합  3 키워드 기여  4 덱 결속  5 패시브·지원  6 범용성  7 운용 난이도(쉬울수록 높음)
+    idmap = {i["id"]: i for i in identities}
+    Z = lambda key: zscores(id_rows, key)
+    BUFF_W = ("위력", "피해량", "레벨", "보호", "회복", "신속", "증가", "얻음", "부여", "감소")
+    COND_W = ("이면", "이상", "이하", "미만", "마다", "경우", "않으면", "있으면", "없으면", "대신")
+    DEBUFFS = ("속박", "마비", "취약", "공격 레벨 감소", "방어 레벨 감소", "공격 위력 감소", "수비 위력 감소", "위력 감소", "피해량 감소", "받는 피해량 증가",
+               "참격 취약", "관통 취약", "타격 취약", "무장 해제", "침묵")
+    in_team = Counter(i for d in decks for i in d["team"])
+    best_deck = {}
+    for d in decks:
+        for i in d["team"]:
+            best_deck[i] = max(best_deck.get(i, 0), d["team_score"])
+        for m_ in d["members"]:
+            best_deck.setdefault(m_["id"], 0)
+            best_deck[m_["id"]] = max(best_deck[m_["id"]], 0.6 * d["team_score"])
+        for i in d.get("bench", []):   # 대기 인격 (12명 편성): 핵심 후보와 같은 비율
+            best_deck[i] = max(best_deck.get(i, 0), 0.6 * d["team_score"])
+    all_assoc = sorted({a for v in assoc_of.values() for a in v if len(a) >= 2})
+    # 소속 한정 효과는 그 소속 덱이 강한 만큼만 값어치가 있다: 덱 순위로 0.25~1 가중 (덱이 없으면 0.25)
+    assoc_q = {}
+    for d in decks:
+        q_ = 0.25 + 0.75 * (1 - (d["rank"] - 1) / max(1, len(decks) - 1))
+        for k_ in [d["key"]] + d.get("aliases", []):
+            for a in all_assoc:
+                if a == k_ or (k_ == "흑수" and a.startswith("흑수")):
+                    assoc_q[a] = max(assoc_q.get(a, 0), q_)
+    line_q = lambda l: max([assoc_q.get(a, 0.25) for a in all_assoc if a + " 소속" in l] or [1.0])
+
+    def psv_parse(pl):
+        """전투 패시브의 자기 강화 (조건 충족 최대치): (피해량 % 합, 위력 합)."""
+        pd = pw = last = 0.0
+        for l in pl:
+            if any(w in l for w in ("아군", "받는", "흐트러짐", "감소")):
+                continue
+            if "피해량" in l and "+" in l:
+                m_ = re.search(r"최대 (\d+(?:\.\d+)?)%", l) or re.search(r"피해량이? \+(\d+(?:\.\d+)?)%", l)
+                if m_:
+                    v = float(m_.group(1)) * (0.5 if "체력" in l else 1)   # 체력 조건(빈사 등)은 절반만
+                    pd, last = (pd - last + max(last, v), max(last, v)) if "대신" in l else (pd + v, v)
+            for m_ in re.finditer(r"(코인 위력|최종 위력|합 위력|기본 위력) \+(\d+)(?:/\+?(\d+))?", l):
+                pw += max(int(m_.group(2)), int(m_.group(3) or 0)) * (2.5 if m_.group(1) == "코인 위력" else 1) * (0.5 if "체력" in l else 1)
+        return pd, pw
+
+    import synergy as SY_
+    FAMS = sorted({a.split(" - ")[0] for v in assoc_of.values() for a in v if len(a.split(" - ")[0]) >= 2}, key=len, reverse=True)
+    fam_of = {k: {a.split(" - ")[0] for a in v} for k, v in assoc_of.items()}
+
+    def dep_of(i):
+        """소속 의존 줄: 가장 많이 요구하는 소속 계열(흑수 - 유 -> 흑수) F 를 'F 아군 / F 인격 / F 소속 / F 필두 / 아군 F' 로 찾고,
+        그 줄에서 얻는 고유 자원([흑수환염] 등)을 쓰는 줄까지 한 단계 더 묶는다. (계열, 줄 집합)."""
+        own = [l for p in i["passives"] for l in p["desc_kr"].split("\n") if l.strip()]
+        own += [l for s_ in i["skills"] + i["extra_skills"] for l in s_["desc_kr"].split("\n") + [d_ for c in s_["coins"] for d_ in c["desc_kr"]] if l.strip()]
+        cnt, hit = Counter(), {}
+        for l in own:
+            for f in FAMS:
+                if re.search(rf"{re.escape(f)} (?:아군|인격|소속|필두)|아군 {re.escape(f)}", l):
+                    cnt[f] += 1
+                    hit.setdefault(f, []).append(l)
+                    break
+        if not cnt:
+            return None, set()
+        f = cnt.most_common(1)[0][0]
+        dl = set(hit[f])
+        res = {b for l in dl if "얻" in l for b in SY_._BRACKET_RE.findall(l) if not any(w in b for w in SY_._STD)}
+        dl |= {l for l in own if any(f"[{b}]" in l for b in res)}
+        return f, dl
+    for r in id_rows:
+        i = idmap[r["id"]]
+        lines = lambda items: [l for x in items for l in x["desc_kr"].split("\n") if l.strip()]
+        pl, sl = lines(i["passives"]), lines(i["support_passives"])
+        kl = lines(i["skills"] + i["extra_skills"]) + [d_ for s_ in i["skills"] + i["extra_skills"] for c in s_["coins"] for d_ in c["desc_kr"]]
+        txt = text_of[r["id"]]
+        ally = lambda ls: sum(line_q(l) for l in ls if "아군" in l and any(w in l for w in BUFF_W))
+        # 전투 패시브의 자기 강화 (조건 충족 최대치): 피해량 %와 위력
+        pd, pw = psv_parse(pl)
+        r["psv_dmg"] = min(pd, 50.0) / slots_of[r["id"]]
+        r["psv_power"] = min(pw, 4.0) / slots_of[r["id"]]
+        # 소속 의존: 설명문이 특정 소속 팀원(흑수 아군, 중지 소속 인격 ...)을 요구하는 줄과, 그 줄로 얻는 고유 자원을 쓰는 줄.
+        # 팀원이 없으면 켜지지 않는 자기 강화 몫을 따로 둔다 (2026-12-02 사용자 지적 "홍원 군주 << 얘 왜자꾸 나오는거야")
+        fam, dl = dep_of(i)
+        pd2, pw2 = psv_parse([l for l in pl if l not in dl])
+        r["dep_fam"] = fam or ""
+        r["dep_dmg"] = round((min(pd, 50.0) - min(pd2, 50.0)) / slots_of[r["id"]], 2)
+        r["dep_power"] = round((min(pw, 4.0) - min(pw2, 4.0)) / slots_of[r["id"]], 2)
+        r["dep_lines"] = len(dl)
+        # 스킬의 조건부 강화(피해량·위력 +) 줄 중 의존 줄의 비율만큼, 조건 충족으로 늘어난 회전 피해가 팀원 없이는 빠진다
+        sk_boost = [l for s_ in i["skills"] + i["extra_skills"] for l in s_["desc_kr"].split("\n") + [d_ for c in s_["coins"] for d_ in c["desc_kr"]]
+                    if re.search(r"피해량 \+|위력 \+", l)]
+        share = sum(1 for l in sk_boost if l in dl) / len(sk_boost) if sk_boost else 0.0
+        full_ = r.get("rot_dmg_full") or 0
+        upl = max(0.0, min(1.0, (full_ - (r.get("rot_dmg_sp45") or 0)) / full_)) if full_ > 0 else 0.0
+        r["dep_skill"] = round(share * upl, 3)
+        # 아군에게 쓰는 지원 스킬([양극성])이 덱에서 차지하는 비율. 그 턴은 피해가 거의 없으니 평균 공격 스킬만큼의 값어치로 쳐서 회전 피해를 보정한다 (최대 1.5배)
+        dc = sum(s_.get("deck_count", 0) for s_ in i["skills"]) or 1
+        r["sup_polar"] = sum(s_.get("deck_count", 0) for s_ in i["skills"] if "[양극성]" in s_["desc_kr"]) / dc / slots_of[r["id"]]
+        polar_fix = min(1.5, 1 / (1 - 0.7 * r["sup_polar"]))
+        boost = (1 + r["psv_dmg"] / 100) * (1 + 0.05 * r["psv_power"]) * r["crit_factor"]
+        aoe_fix = 1 + A.get("aoe_value", 0.3) * min(max(r["aoe_ratio"] - 1, 0), 2)
+        for k_ in ("cond", "sp45", "sp0"):    # 합에서 져도 파괴 불가 코인은 남는다
+            cw_ = r[f"rot_clash_win_{k_}"] or 0
+            r[f"rot_clash_eff_{k_}"] = round(cw_ + (1 - cw_) * r["unbreak_share"] * A.get("unbreakable_value", 0.7), 4)
+        r["rot_dmg_psv"] = round((r["rot_dmg_full"] or 0) * min(boost * polar_fix * aoe_fix, 2.2), 2)   # 보정이 겹쳐도 2.2배까지
+        r["burst_dmg_psv"] = round((r["burst_dmg_cond"] or 0) * min(boost, 2.2), 2)
+        r["rot_max_power_psv"] = (r["rot_max_power_cond"] or 0) + r["psv_power"] + (r.get("form_power_gain") or 0)
+        r["sup_passive_ally"] = min(ally(pl), 8)
+        r["sup_support_ally"] = min(sum(line_q(l) for l in sl if any(w in l for w in BUFF_W)), 4)
+        r["sup_skill_ally"] = min(ally(kl) + sum(1 for s_ in i["skills"] for b in s_["buffs"] if b["side"] != "enemy" and b["target"] not in ("Self", "Target", "")), 6)
+        r["sup_debuffs"] = sum(1 for w in DEBUFFS if f"[{w}" in txt)
+        # 소속 의존 줄이 주는 아군 지원(흑수 아군에게 [호위], 아군 흑수 정신력 회복 등)은 그 소속 팀원이 없으면 받을 사람이 없다
+        nb_ = sum(1 for s_ in i["skills"] for b in s_["buffs"] if b["side"] != "enemy" and b["target"] not in ("Self", "Target", ""))
+        r["dep_sup_pa"] = r["sup_passive_ally"] - min(ally([l for l in pl if l not in dl]), 8)
+        r["dep_sup_sk"] = r["sup_skill_ally"] - min(ally([l for l in kl if l not in dl]) + nb_, 6)
+        r["coh_refs"] = min(sum(txt.count(a + " 소속") * assoc_q.get(a, 0.25) for a in all_assoc) + sum(txt.replace(" ", "").count(o["title_kr"].replace(" ", "")) for o in identities if o["id"] != r["id"] and len(o["title_kr"]) >= 5), 8)
+        for k_ in ("sup_passive_ally", "sup_support_ally", "sup_skill_ally", "coh_refs", "dep_sup_pa", "dep_sup_sk"):   # 짝 인격은 두 명분 설명문을 합쳤으니 자리당 값으로
+            r[k_] = r[k_] / slots_of[r["id"]]
+        r["coh_best_deck"] = best_deck.get(r["id"], 0)
+        r["coh_shared"] = min(len(excl.get(r["id"], ())), 4) / slots_of[r["id"]] * max([assoc_q.get(a_, 0.25) for a_ in assoc_of[r["id"]]] or [0.25])   # 3~10명만 함께 쓰는 전용 효과(공유 자원) 종류 수
+        r["coh_teams"] = in_team.get(r["id"], 0)
+        r["kw_main"] = max([clip(zst[k][r["id"]]) for k in kws if has(r, k)] or [-1.0])
+        r["kw_use"] = min(sum(1 for l in pl + kl if any(f"[{k}]" in l for k in kws) and any(w in l for w in COND_W + ("당 ",))), 8)
+        r["kw_use"] = r["kw_use"] / slots_of[r["id"]]
+        own = {SIN_KR[sn]: r[f"sin_{SIN_KR[sn]}"] for sn in SINS}
+        ps = [p for p in i["passives"] if p["condition"]]
+        r["ver_self"] = (sum(min(1, own.get(q["sin_kr"], 0) / q["num"]) for p in ps for q in p["condition"]["req"])
+                         / max(1, sum(len(p["condition"]["req"]) for p in ps))) if ps else 1.0
+        r["ver_sins"] = len({s_["sin"] for s_ in i["skills"] if s_.get("deck_count", 0) > 0})
+        r["ease_conds"] = sum(1 for l in pl + kl if any(w in l for w in COND_W))
+        r["ease_text"] = len(txt)
+        r["ease_minus"] = sum(1 for s_ in i["skills"] if s_.get("deck_count", 0) > 0 and s_["coins"] and s_["coins"][0]["op"] != "ADD")
+
+    COMB_SD = {}
+
+    def combine(name, parts):
+        zs = {k: Z(k) for k in parts}
+        for r in id_rows:
+            r[name] = sum(w * zs[k].get(r["id"], 0.0) for k, w in parts.items())
+        vals_ = [r[name] for r in id_rows]
+        COMB_SD[name] = math.sqrt(sum((x - sum(vals_) / len(vals_)) ** 2 for x in vals_) / len(vals_)) or 1.0
+        z2 = Z(name)
+        for r in id_rows:
+            r[name] = round(min(z2[r["id"]], 2.5), 3)   # 한 기준이 혼자 순위를 끌어올리지 못하게 상한
+    for r in id_rows:
+        r["burst_log"] = math.log1p(r["burst_dmg_psv"])   # 한 방 피해는 극단값이 커서 로그로 눌러 쓴다
+    combine("c_damage", {"rot_dmg_psv": 0.6, "burst_log": 0.25, "rot_dmg_sp45": 0.15})
+    combine("c_clash", {"rot_clash_eff_cond": 0.35, "rot_clash_eff_sp45": 0.2, "rot_clash_eff_sp0": 0.15, "rot_max_power_psv": 0.15, "psv_power": 0.15})
+    combine("c_keyword", {"kw_main": 0.45, "status_total": 0.25, "rot_status_dmg": 0.15, "kw_use": 0.15})
+    combine("c_cohesion", {"coh_best_deck": 0.45, "coh_refs": 0.2, "coh_shared": 0.2, "coh_teams": 0.15})
+    combine("c_support", {"sup_passive_ally": 0.3, "sup_support_ally": 0.15, "sup_skill_ally": 0.2, "sup_debuffs": 0.15, "sup_polar": 0.2})
+    # 덱 출전 점수용: 서포트 패시브는 대기일 때만 켜지므로 뺀 지원 기준 (12명 편성 설계, 대기 서포트로 따로 센다)
+    combine("c_support_nos", {"sup_passive_ally": 0.3, "sup_skill_ally": 0.2, "sup_debuffs": 0.15, "sup_polar": 0.2})
+    # ── 직접 읽은 보정 (manual/kit_review.jsonl, 2026-12-02 사용자 지시 "모든 인격 읽고 조정해") ──
+    # 196개 인격의 패시브·스킬 원문을 사람이 읽고, 자동 계산이 못 잡는 고유 자원·조건부 강화·지원·생존 효과를 기준별 z 단위로 더한다.
+    # 0.1 소폭, 0.3 뚜렷함, 0.5 큼, 0.6~1.0 인격의 핵심. 생존(surv)은 생존 점수에만 들어가고 종합 판단에는 들어가지 않는다.
+    kr_path = os.path.join(ROOT, "manual", "kit_review.jsonl")
+    review = {}
+    if os.path.exists(kr_path):
+        for line in open(kr_path, encoding="utf-8"):
+            if line.strip():
+                o = json.loads(line)
+                review[o["id"]] = o
+    ADJ = {"dmg": "c_damage", "clash": "c_clash", "kw": "c_keyword", "sup": "c_support"}
+    for r in id_rows:
+        o = review.get(r["id"])
+        r["adj_reviewed"] = bool(o)
+        r["adj_note"] = (o or {}).get("note", "")
+        for k, c in ADJ.items():
+            v = float((o or {}).get(k, 0) or 0)
+            r["adj_" + k] = v
+            r[c] = round(r[c] + v, 3)
+            if k == "sup":
+                r["c_support_nos"] = round(r["c_support_nos"] + v, 3)
+        v = float((o or {}).get("surv", 0) or 0)
+        r["adj_surv"] = v
+        if r.get("score_survival") is not None:
+            r["score_survival"] = round(r["score_survival"] + v * 0.5, 4)   # 생존 점수는 z 평균이라 폭이 좁아 절반으로 환산
+    if any(r["adj_surv"] for r in id_rows) and "rank_survival" in id_rows[0]:
+        for rank, r in enumerate(sorted(id_rows, key=lambda r: -r["score_survival"]), 1):
+            r["rank_survival"] = rank
+            if "tier_survival" in r:
+                r["tier_survival"] = tier_of(rank - 1, len(id_rows))
+    # ── 전투 시뮬레이션 섞기 (3단계, 2026-12-02 사용자 지적 "점수에 반영되지 않은 효과 ... 이건 아직도 반영이 안된거야?") ──
+    # 시뮬레이터(pipeline/sim.py)는 고유 자원, 상태 즉시 발동, 한 턴 버프·디버프, 스킬 전환, 패닉처럼 계산식이 줄 수만 세던 효과를 실제로 돌린다.
+    # 피해·키워드·합 기준을 (계산식 + 직접 읽은 보정)과 시뮬레이션 z 값의 가중 평균으로 바꾼다. 두 추정을 섞는 것이라 같은 효과를 두 번 세지 않는다.
+    # 비중 = sim_weight x (해석한 조건 비율) x (팀 공용 자원 인격은 0.5: 팀 공급량이 가정값이라).
+    # sim.json 은 score.py 다음에 sim.py 가 만든다. run.py 가 score.py 를 sim.py 뒤에 한 번 더 돌려 최신 값을 쓴다.
+    sim_path = os.path.join(D, "sim.json")
+    SIM_W = A.get("sim_weight", 0.4)
+    simd = {o["id"]: o for o in json.load(open(sim_path, encoding="utf-8"))} if os.path.exists(sim_path) else {}
+    for r in id_rows:
+        r["sim_w"] = 0.0
+    if simd and SIM_W:
+        import statistics
+
+        def simv(r, k):
+            o = simd.get(r["id"])
+            if not o:
+                return None
+            if k == "dmg":   # 시뮬은 대상 1명이라 광역 공격은 계산식과 같은 가정값(aoe_value)으로 키운다
+                aoe = 1 + A.get("aoe_value", 0.3) * min(max((r.get("aoe_ratio") or 1) - 1, 0), 2)
+                return math.log1p(o["sim_dmg"] * aoe)
+            if k == "kw":
+                return math.log1p(o["sim_kw"])
+            return ((o["sim_clash"] or 0) + (o["sim_clash_strong"] or 0)) / 2
+        for k, c in (("dmg", "c_damage"), ("kw", "c_keyword"), ("clash", "c_clash")):
+            vals = {r["id"]: simv(r, k) for r in id_rows if simd.get(r["id"])}
+            mu, sd = statistics.mean(vals.values()), statistics.pstdev(vals.values()) or 1
+            for r in id_rows:
+                if r["id"] not in vals:
+                    continue
+                o = simd[r["id"]]
+                z = max(-2.5, min(2.5, (vals[r["id"]] - mu) / sd))
+                w = SIM_W * (1 - (o.get("sim_unparsed") or 0)) * (0.5 if o.get("sim_shared") else 1)
+                r["sim_z_" + k] = round(z, 3)
+                r["sim_w"] = round(w, 3)
+                r[c] = round((1 - w) * r[c] + w * z, 3)
+    for r in id_rows:
+        r["ver_floor"] = min(r["c_damage"], r["c_clash"], r["score_survival"])   # 가장 약한 축이 높을수록 어디서나 쓸 만함
+        r["ver_indep"] = -r["coh_refs"]
+    combine("c_versatile", {"ver_floor": 0.35, "ver_sins": 0.25, "ver_self": 0.2, "ver_indep": 0.2})
+    # 쉬운 운용: 설명 길이가 아니라 "아무 준비 없이도 성능이 나오는가"를 본다.
+    for r in id_rows:
+        i = idmap[r["id"]]
+        kl = [l for s_ in i["skills"] if s_.get("deck_count", 0) > 0 for l in s_["desc_kr"].split("\n") + [d_ for c in s_["coins"] for d_ in c["desc_kr"]] if l.strip()]
+        al = kl + [l for p in i["passives"] for l in p["desc_kr"].split("\n")]
+        r["ease_base_ratio"] = min(1.0, (r["rot_dmg_sp45"] or 0) / (r["rot_dmg_cond"] or 1))       # 조건 없이 나오는 피해의 비율
+        r["ease_skill_conds"] = sum(1 for l in kl if any(w in l for w in COND_W)) / max(1, len(kl))  # 기본 스킬 효과 중 조건이 붙은 비율
+        r["ease_risk"] = sum(1 for l in al if ("자신" in l and "체력" in l and ("소모" in l or "감소" in l)) or ("자신" in l and "정신력" in l and ("감소" in l or "소모" in l)))
+        r["ease_swap"] = sum(1 for l in al if "변경" in l and "스킬" in l)                          # 스킬이 바뀌는 조작 요소
+    ez = {k: Z(k) for k in ("rot_dmg_sp45", "ease_base_ratio", "rot_clash_win_sp45", "rot_clash_win_sp0", "coh_refs", "ease_skill_conds", "ease_risk", "ease_swap", "ease_minus")}
+    for r in id_rows:
+        g = lambda k: ez[k].get(r["id"], 0.0)
+        r["ease_raw"] = (0.15 * g("rot_dmg_sp45") + 0.10 * g("ease_base_ratio") + 0.10 * g("rot_clash_win_sp45") + 0.10 * g("rot_clash_win_sp0")
+                         - 0.15 * g("coh_refs") - 0.15 * g("ease_skill_conds") - 0.12 * g("ease_risk") - 0.08 * g("ease_swap") - 0.05 * g("ease_minus"))
+    combine("c_ease", {"ease_raw": 1.0})
+    CRIT = ["c_damage", "c_clash", "c_keyword", "c_cohesion", "c_support", "c_versatile", "c_ease"]
+    for c in CRIT:
+        order = sorted(id_rows, key=lambda r: r[c])
+        for n, r in enumerate(order):
+            r["p_" + c[2:]] = round(100 * n / (len(order) - 1))
+    # 덱 결속과 패시브·지원은 가산 기준: 평균보다 낮아도 감점하지 않는다 (혼자 강한 딜러가 깎이지 않게). 백분위는 원래 값으로 계산해 둠.
+    for r in id_rows:
+        for c in ("c_cohesion", "c_support", "c_support_nos"):
+            r[c] = max(r[c], 0.0)
+    if "holistic" in cfg["presets"]:
+        apply_presets(id_rows, {"holistic": cfg["presets"]["holistic"]})
+        # 직접 읽은 생존 보정(회복·보호막·자해 위험)도 종합 판단에 넣는다 (사용자 지시 2026-12-02 "넣어야지").
+        # 다른 보정처럼 기준 하나의 z 단위로 보고, 기준 평균 가중치(0.2)만큼 더한다.
+        SURV_W = cfg.get("assumptions", {}).get("surv_adj_weight", 0.2)
+        for r in id_rows:
+            r["score_holistic"] = round(r["score_holistic"] + SURV_W * r.get("adj_surv", 0.0), 4)
+        for rank, r in enumerate(sorted(id_rows, key=lambda r: -r["score_holistic"]), 1):
+            r["rank_holistic"] = rank
+        for r in id_rows:
+            r["tier_holistic"] = tier_of(r["rank_holistic"] - 1, len(id_rows))
+    # ── 덱 점수 재계산 (사용자 지시 2026-12-02): 인격 점수가 기본, 시너지는 가산점 ──
+    # 기본 = 편성 7자리의 인격 점수 평균 (종합 판단에서 덱 결속 기준을 뺀 값: 결속은 시너지 가산점으로 따로 센다)
+    hw = {k: v for k, v in cfg["presets"]["holistic"]["weights"].items() if k != "c_cohesion"}
+    hz = {k: Z(k) for k in hw}
+    for r in id_rows:
+        r["score_solo"] = round(sum(w * hz[k].get(r["id"], 0.0) for k, w in hw.items()) / sum(hw.values()) + SURV_W * r.get("adj_surv", 0.0), 4)
+    # 출전 점수 score_deck = score_solo 에서 지원 기준의 서포트 패시브 몫을 뺀 값 (서포트 패시브는 대기 서포트로 따로 센다)
+    z_nos = Z("c_support_nos")
+    for r in id_rows:
+        r["score_deck"] = round(r["score_solo"] - hw.get("c_support", 0) / sum(hw.values()) * (hz["c_support"].get(r["id"], 0.0) - z_nos.get(r["id"], 0.0)), 4)
+    # ── 덱 시너지 (설계 "덱 시너지 점수 설계", 2026-12-02 승인): pipeline/synergy.py ──
+    # 짝 점수(게임 시너지 표, 설명문 지목, 전용 효과 공유) x 0.03 + 피해 몫 항목(키워드 공급, 패시브 발동률)을 log(1 + v) x K / 7 로.
+    # 편성은 점수 순 탐욕 채우기에서 시작해 같은 후보 목록 안에서 바꿔 보며 (인격 점수 평균 + 덱 시너지)가 가장 높은 편성을 고른다.
+    import build
+    import synergy as SY
+    csrc = cfg["sources"]
+    stc = os.path.join(ROOT, csrc["static"]["dir"], csrc["static"]["static_path"])
+    syn_sets = build.load_json(os.path.join(stc, "schema-craft-synergy", "schema-craft-synergy.json")).get("list", [])
+    syn_ui = {k: v.get("content", "") for k, v in build.load_loc(os.path.join(ROOT, csrc["localize_kr"]["dir"], csrc["localize_kr"]["kr_path"]), "KR_", "LimtochessUI*.json").items()}
+    pair_alias = {int(p_): r["id"] for r in id_rows for p_ in str(r.get("pair_ids") or "").split("/") if p_}
+    rid_ = lambda x: pair_alias.get(x, x)
+    links, set_mem = [], {}
+    # 게임 시너지 표의 소속 연결(codeKind association)은 표 데이터가 만들어진 뒤 나온 같은 소속 인격을 빠뜨린다
+    # (르루주 표 3명, 실제 4명: B2F 타래둥지). 목록 인격이 함께 가진 소속 중 가장 좁은 것으로 그 소속 인격 전체를 받는 쪽으로 본다.
+    assoc_ids = {}
+    for i_, v_ in assoc_of.items():
+        for a_ in v_:
+            assoc_ids.setdefault(a_, set()).add(i_)
+
+    def expand_members(side):
+        ids_ = {rid_(x) for x in side.get("memberIds", [])}
+        if side.get("codeKind") != "association":
+            return frozenset(ids_)
+        listed = [x for x in ids_ if x in assoc_of]
+        common = set.intersection(*[set(assoc_of[x]) for x in listed]) if listed else set()
+        if not common:
+            return frozenset(ids_)
+        a_ = min(common, key=lambda c: (len(assoc_ids[c]), c))
+        return frozenset(ids_ | assoc_ids[a_])
+    for st_ in syn_sets:
+        for l in st_["links"]:
+            for side in (l["a"], l["b"]):
+                if "memberIds" in side:
+                    side["memberIds"] = sorted(expand_members(side))
+    for st_ in syn_sets:
+        nm = syn_ui.get(st_["nameKey"], st_["id"])
+        mem = {rid_(x) for l in st_["links"] for side in (l["a"], l["b"]) for x in ([side["personalityId"]] if "personalityId" in side else []) + list(side.get("memberIds", []))}
+        mem = frozenset(x for x in mem if x in byid)
+        n_sin = len({x for i in mem for x in sinners_of(byid[i])})
+        set_mem[nm] = (mem, min(SYN.get("gather_full", 12), n_sin))   # 다 모인 인원 = 묶음 구성 수감자 수 (거미집 10명)
+        for l in st_["links"]:
+            a_, b_ = l["a"], l["b"]
+            if "personalityId" not in a_ or rid_(a_["personalityId"]) not in byid:
+                continue
+            if "personalityId" in b_:
+                links.append((rid_(a_["personalityId"]), rid_(b_["personalityId"]), None, l["strength"], nm))
+            elif "memberIds" in b_:
+                links.append((rid_(a_["personalityId"]), None, frozenset(rid_(x) for x in b_["memberIds"]), l["strength"], nm))
+    parts = lambda i: [int(p_) for p_ in str(byid[i].get("pair_ids") or i).split("/")]
+    sim_ok = {r["id"]: simd[r["id"]] for r in id_rows if r["id"] in simd and (simd[r["id"]].get("sim_total") or 0) > 0}
+    if "k" in SYN:
+        K_SLOPE = SYN["k"]
+    elif len(sim_ok) > 20:
+        xs = [math.log(sim_ok[i]["sim_total"]) for i in sim_ok]
+        ys = [byid[i]["score_solo"] for i in sim_ok]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        K_SLOPE = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (sum((x - mx) ** 2 for x in xs) or 1)
+    else:
+        K_SLOPE = 0.7
+    ctx = SY.Context(
+        rows=byid, slots=slots_of, assoc_of=assoc_of, text_of=text_of, title_of={r["id"]: r["title"] for r in id_rows}, excl=excl, links=links,
+        skills_of={i: [raw_by_id[p_]["skills"] for p_ in parts(i)] for i in byid},
+        passives_of={i: [p_["condition"] for q_ in parts(i) for p_ in raw_by_id[q_]["passives"]] for i in byid},
+        need={i: (simd.get(i) or {}).get("sim_need", {}) for i in byid},
+        assumed={i: {k for k in byid[i]["keywords"].split("/") if k in SY.KEYWORDS} for i in byid},
+        k_slope=K_SLOPE, cfg=SYN, sets=set_mem)
+    sinners_map = {i: sinners_of(byid[i]) for i in byid}
+    MAXP = SYN.get("max_pass", 20)
+    # ── 소속 의존 할인 (2026-12-02 사용자 지적 "홍원 군주 << 얘 왜자꾸 나오는거야") ──
+    # 인격 점수는 설명문 조건을 다 채운다고 본다. 흑수 아군이 있어야 쌓이는 [흑수환염]처럼 특정 소속 팀원이 있어야 켜지는 자기 강화는
+    # 그 소속 팀원이 없는 덱에서는 켜지지 않으므로, 덱 점수에서 의존 몫(dep_score)을 (1 − min(1, 팀원 수 / need)) 만큼 뺀다.
+    # 의존 몫 = 의존 줄이 만든 패시브 피해량·위력의 로그 비율 x K + (직접 읽은 보정의 근거가 그 소속이면) 보정 몫.
+    import statistics
+    DEP_NEED = DC.get("dependency", {}).get("need", 3)
+    sig_ = {c: statistics.pstdev([r[c] for r in id_rows]) or 1 for c in hw}
+    sd_pa = statistics.pstdev([r["sup_passive_ally"] for r in id_rows]) or 1
+    sd_sk = statistics.pstdev([r["sup_skill_ally"] for r in id_rows]) or 1
+    sd_nos = statistics.pstdev([r["c_support_nos"] for r in id_rows]) or 1
+    for r in id_rows:
+        f, ds = r.get("dep_fam"), 0.0
+        if f:
+            a_ = (1 + r["psv_dmg"] / 100) * (1 + 0.05 * r["psv_power"])
+            b_ = (1 + (r["psv_dmg"] - r["dep_dmg"]) / 100) * (1 + 0.05 * (r["psv_power"] - r["dep_power"]))
+            ds = K_SLOPE * (math.log(a_ / b_) - math.log(1 - min(0.9, r.get("dep_skill", 0.0))))
+            if f in (r.get("adj_note") or ""):
+                ds += sum(hw[c] * r.get("adj_" + k, 0.0) * ((1 - r.get("sim_w", 0.0)) if c != "c_support" else 1) / sig_[c]
+                          for k, c in ADJ.items() if c in hw) / sum(hw.values())
+        if f and (r.get("dep_sup_pa") or r.get("dep_sup_sk")):
+            raw_ = (0.3 * r["dep_sup_pa"] / sd_pa + 0.2 * r["dep_sup_sk"] / sd_sk) / COMB_SD["c_support_nos"]
+            sup_ = hw["c_support"] / sum(hw.values()) * min(r["c_support_nos"], raw_) / sd_nos
+            r["dep_sup"] = round(sup_, 3)
+            ds += sup_
+        r["dep_score"] = round(max(0.0, ds), 3)
+
+    def dep_pen(i, team):
+        """소속 의존 할인 (인격 점수 단위): 같은 계열 소속 팀원(자신 제외, 자리 수)이 need 명보다 적은 만큼."""
+        r = byid[i]
+        if not r.get("dep_score"):
+            return 0.0
+        m = sum(slots_of[j] for j in team if j != i and r["dep_fam"] in fam_of[j])
+        return r["dep_score"] * (1 - min(1.0, m / DEP_NEED))
+    dep_hold[0] = dep_pen
+    # ── 12명 편성: 출전 7 + 대기 5 (설계 "12명 편성 덱 점수 설계", 2026-12-02 사용자 수정 반영) ──
+    # 대기 인원은 서포트 패시브로 쓰이다가 출전 인원이 쓰러지거나 퇴각하면 편성 순서대로 나온다.
+    # team_score = 출전 기본(score_deck 평균) + 덱 시너지 + 대기 가치(교체 + 서포트 + 등장·퇴각 효과, ±cap). 대기 순서는 대기 점수 내림차순.
+    SBC = DC.get("standby", {})
+    ALL_SIN = set().union(*sinners_map.values())
+    sup_of, ev_of = {}, {}
+    for i in byid:
+        for q_ in parts(i):
+            raw = raw_by_id[q_]
+            for p_ in raw["support_passives"]:
+                ls = SY.parse_lines(p_["desc_kr"])
+                sup_of.setdefault(i, []).append((p_["condition"], [l for l in ls if SY.event_kind(l) not in ("die", "last")]))
+                ev_of.setdefault(i, []).extend((SY.event_kind(l), l, p_["condition"]) for l in ls if SY.event_kind(l) in ("die", "last"))
+            for p_ in raw["passives"]:
+                for l in SY.parse_lines(p_["desc_kr"]):
+                    k_ = SY.event_kind(l)
+                    if k_ and k_ != "count":
+                        ev_of.setdefault(i, []).append((k_, l, None))
+    SB = SY.Standby(ctx, sup_of, ev_of, {i: byid[i]["score_deck"] for i in byid}, {i: byid[i]["score_mirror"] for i in byid}, slots_of, SBC, dep=dep_pen)
+    singles = {}
+    for i in byid:
+        if len(sinners_map[i]) == 1:
+            singles.setdefault(next(iter(sinners_map[i])), []).append(i)
+    base_of = lambda team: sum((byid[i]["score_deck"] - dep_pen(i, team)) * slots_of[i] for i in team) / 7
+    used_of = lambda team: set().union(*[sinners_map[i] for i in team]) if team else set()
+
+    def bench_ok(c, core):
+        """대기 후보 규칙 (사용자 지시 2026-12-02 "거미집덱 서포트 인격에 거미집 인격 넣고 그래야지"):
+        덱 조건(소속·키워드) 핵심 후보 core 에 그 수감자의 인격이 있으면 그중에서만, 없으면 아무 인격이나."""
+        return not core or c in core or not any(x in core_sin(core) for x in sinners_map[c])
+
+    _core_sin = {}
+
+    def core_sin(core):
+        k_ = frozenset(core)
+        if k_ not in _core_sin:
+            _core_sin[k_] = set().union(*[sinners_map[c] for c in core]) if core else set()
+        return _core_sin[k_]
+
+    def fill_bench(team, prev=(), core=None):
+        """대기 5자리: prev 중 아직 쓸 수 있는 인격은 두고, 빈 수감자마다 대기 값(평균 자리 기준)이 가장 큰 인격(덱 조건 후보 우선). 순서는 대기 점수 내림차순."""
+        free = ALL_SIN - used_of(team)
+        keep, cov = [], set()
+        for b_ in prev:
+            if sinners_map[b_] <= free and not (sinners_map[b_] & cov) and bench_ok(b_, core):
+                keep.append(b_)
+                cov |= sinners_map[b_]
+        if free - cov:
+            tq, base, cnt = ctx.team_q(team), base_of(team), SB._cnt(team)
+            for sn in sorted(free - cov):
+                cs = [c for c in singles.get(sn, []) if bench_ok(c, core)] or singles.get(sn, [])
+                if cs:
+                    keep.append(max(cs, key=lambda c: (SB.pick(c, team, tq, base, cnt), -c)))
+        return SB.order(keep, team)
+
+    _memo, _syn = {}, {}
+
+    def syn_of(team, bench):
+        # 대기 인원도 묶음 모임 정도에 들어가므로(편성 12명 기준) 늘 함께 넘긴다
+        k_ = (frozenset(team), frozenset(bench))
+        if k_ not in _syn:
+            _syn[k_] = ctx.team(team, bench=bench)
+        return _syn[k_]
+
+    def lineup(team, bench):
+        key = (frozenset(team), frozenset(bench))
+        if key not in _memo:
+            base = base_of(team)
+            _memo[key] = base + syn_of(team, bench) + SB.value(team, bench, base)
+        return _memo[key]
+
+    def objective(team):
+        return lineup(team, fill_bench(team))
+
+    def improve_bench(team, bench, core=None):
+        """대기 바꿔 보기: 빈 수감자의 모든 인격(짝 인격 포함, 덱 조건 후보 우선)을 넣어 보고 가장 많이 오르는 것을 고른다. 동점이면 그대로."""
+        bench = list(bench)
+        cur = lineup(team, bench)
+        free = ALL_SIN - used_of(team)
+        cands = [c for c in byid if sinners_map[c] <= free and bench_ok(c, core)]
+        for _ in range(MAXP):
+            best, best_b = cur, None
+            for c in cands:
+                if c in bench:
+                    continue
+                nb = fill_bench(team, [c] + [x for x in bench if not (sinners_map[x] & sinners_map[c])], core)
+                v = lineup(team, nb)
+                if v > best + 1e-9:
+                    best, best_b = v, nb
+            if best_b is None:
+                break
+            bench, cur = best_b, best
+        return bench
+
+    PM = SYN.get("pair_move", {})
+    score_deck_of = {i: byid[i]["score_deck"] for i in byid}
+
+    def with_partners(core, fill):
+        """보조 후보에 핵심 후보와 짝 점수 min_link 이상으로 이어진 인격을 더한다 (혼자 점수가 낮아 보조 상위 목록에 못 든 인격)."""
+        have = set(core) | set(fill)
+        extra = [c for c in sorted(byid) if c not in have and slots_of[c] == 1
+                 and any(c != x and ctx.pair_link(c, x) >= PM.get("min_link", 2.0) for x in core)]
+        return list(fill) + extra
+
+    def pick_lineup(team, pools, core=None):
+        """출전 바꿔 보기(자리 인격을 다른 수감자 인격으로 바꾸면 출전·대기 역할이 맞바뀜)와 대기 바꿔 보기를 번갈아 최대 3번.
+        core: 덱 조건 핵심 후보 (대기도 그 수감자의 핵심 후보가 있으면 그중에서)."""
+        bench = fill_bench(team, (), core)
+        for _ in range(3):
+            st = {"b": bench}
+            obj_ = lambda t: lineup(t, fill_bench(t, st["b"], core))
+            t2 = SY.improve(team, pools, obj_, slots_of, sinners_map, MAXP)
+            # 혼자는 약하지만 같이 있으면 강한 두 인격을 함께 넣어 보기 (사용자 지시 2026-12-02)
+            t2 = SY.improve_pairs(t2, pools, obj_, slots_of, sinners_map, ctx, score_deck_of, PM.get("top", 15), PM.get("passes", 3), PM.get("min_link", 2.0))
+            t2 = SY.improve(t2, pools, obj_, slots_of, sinners_map, MAXP)
+            b2 = improve_bench(t2, fill_bench(t2, bench, core), core)
+            if t2 == team and b2 == bench:
+                break
+            team, bench = t2, b2
+        return team, bench
+
+    def finish(d):
+        """편성이 정해진 덱의 기본 점수, 시너지 내역, 대기 가치, 이어진 인격, 거울 던전 점수."""
+        if not d.get("bench") or used_of(d["team"]) & used_of(d["bench"]):
+            d["bench"] = fill_bench(d["team"], d.get("bench") or ())
+        base = base_of(d["team"])
+        bonus, pts, items, rates = ctx.team(d["team"], detail=True, bench=d["bench"])
+        pp, xp = ctx.pair_points(d["team"]), ctx.excl_points(d["team"])
+        lk = {x for ab in pp for x in ab} | set(xp)
+        d["linked"] = [i for i in d["team"] if i in lk]
+        d["cohesion"] = round(sum(slots_of[i] for i in d["linked"]) / 7, 2)
+        mirror_fields(d)
+        sb = SB.value(d["team"], d["bench"], base, mbase=d["mirror_base"], detail=True)
+        d["dep_items"] = [[i, byid[i]["dep_fam"], sum(slots_of[j] for j in d["team"] if j != i and byid[i]["dep_fam"] in fam_of[j]), DEP_NEED, round(-dep_pen(i, d["team"]), 3)]
+                          for i in d["team"] if dep_pen(i, d["team"]) >= 5e-4]
+        d.update({"base_score": round(base, 3), "synergy_bonus": bonus, "synergy_points": pts, "synergy_items": items,
+                  "bench": sb["bench"], "bench_items": sb["rows"], "standby_score": sb["total"], "standby_raw": sb["raw"], "standby_clipped": sb["clipped"],
+                  "standby_items": sb["items"], "standby_ev_team": sb["ev_team"],
+                  "team_score": round(base + bonus + sb["total"], 3), "passive_rates": {str(i): round(v, 3) for i, v in rates.items()}})
+        d["mirror_score"] = round(d["mirror_base"] + bonus + sb["total_m"] + W_GIFT * d["gift_score"], 3)
+        return d
+
+    if FEEDBACK and os.path.exists(picks_path):
+        # 편성(출전·대기)은 앞 실행 그대로, 바뀐 인격 점수로 점수와 순위만 다시
+        decks = [finish(d) for d in decks]
+    else:
+        new = []
+        for d in cands:
+            d = {k: v for k, v in d.items() if k != "aliases"}
+            nc = d["team_core"]
+            pools = [d["_core"]] * nc + ([with_partners(d["_core"], d["_fill"])] * (len(d["team"]) - nc) if len(d["team"]) > nc else [])
+            d["team"], d["bench"] = pick_lineup(d["team"], pools, frozenset(d["_core"]))
+            new.append(finish(d))
+        # 혼합 덱: 소속 조합마다 탐욕 편성을 새 목표값으로 매긴 뒤 상위 mixed_improve 개(+ 직접 요청한 조합)만 같은 소속 안에서 바꿔 보기
+        gids = {g: [r["id"] for r in sorted(assoc[g], key=lambda r: -r["score_overall"])] for g in grp}
+        ranked = sorted(mixed, key=lambda m: -objective(m[4]))
+        top = ranked[:SYN.get("mixed_improve", 24)] + [m for m in ranked[SYN.get("mixed_improve", 24):] if set(m[3]) in forced]
+        mx_, bench_of = [], {}
+        for sc, base, coh, combo, ids, link, cnt, gpos in top:
+            t2, b2 = pick_lineup(ids, [gids[g] for g in gpos], frozenset(x for g in combo for x in gids[g]))
+            bench_of[frozenset(t2)] = b2
+            mx_.append((lineup(t2, b2), base, coh, combo, t2, link, cnt, gpos))
+        mx_.sort(key=lambda m: -m[0])
+        new_mixed = []
+        for d in pick_mixed(mx_, new):
+            d["bench"] = bench_of.get(frozenset(d["team"]), [])
+            new_mixed.append(finish(d))
+        decks = dedup(new + new_mixed)
+    decks.sort(key=lambda d: -d["team_score"])
+    rank_decks(decks)
+    for n, d in enumerate(sorted(decks, key=lambda d: -d["mirror_score"])):
+        d["mirror_rank"], d["mirror_tier"] = n + 1, tier_of(n, len(decks))
+    for d in decks:
+        for k in [k for k in d if k.startswith("_")]:
+            del d[k]
+    if not FEEDBACK:
+        json.dump(decks, open(picks_path, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    # 인격 상세: 잘 맞는 인격 5명, 전투 패시브 조건 발동률 (혼자 / 이 인격이 들어간 덱 평균)
+    in_decks = {}
+    for d in decks:
+        for i, v in d.get("passive_rates", {}).items():
+            in_decks.setdefault(int(i), []).append(v)
+    allids = sorted(byid)
+    for r in id_rows:
+        i = r["id"]
+        r["partners"] = [[j, v, why] for v, j, why in ctx.partners(i, allids)]
+        solo = ctx.passive_rates(i, ctx.team_q([i]))
+        r["passive_rate"] = None if solo is None else {"cond": r.get("passive_cond", ""), "solo": round(solo, 3),
+                                                       "deck": round(sum(in_decks[i]) / len(in_decks[i]), 3) if in_decks.get(i) else None}
+    # 인격 상세: 대기로 뽑힌 덱 수와 그때의 서포트·등장 효과 값, 등장·퇴각 효과 줄 수
+    on_bench = {}
+    for d in decks:
+        for b_ in d.get("bench_items", []):
+            on_bench.setdefault(b_["id"], []).append(b_)
+    for r in id_rows:
+        bl = on_bench.get(r["id"], [])
+        avg = lambda k: round(sum(x[k] for x in bl if x[k] is not None) / max(1, sum(1 for x in bl if x[k] is not None)), 4) if any(x[k] is not None for x in bl) else None
+        r["standby"] = {"decks": len(bl), "first": sum(1 for x in bl if x["pos"] == 1), "sup": avg("sup"), "rate": avg("rate"), "ev": avg("ev"), "key": avg("key"),
+                        "ev_lines": [[k_, round(x_, 3), l_] for k_, x_, _, _, l_ in SB.ev.get(r["id"], [])],
+                        "sup_lines": sum(len(ps) for _, ps in SB.sup.get(r["id"], []))}
+    sbv = [d["standby_score"] for d in decks]
+    print(f"[score] 덱 시너지: K={K_SLOPE:.2f}, 덱 {len(decks)}개, 시너지 평균 {sum(d['synergy_bonus'] for d in decks) / max(1, len(decks)):.2f}"
+          f" (범위 {min(d['synergy_bonus'] for d in decks):.2f} ~ {max(d['synergy_bonus'] for d in decks):.2f})" + (" [편성 고정 재계산]" if FEEDBACK else ""))
+    print(f"[score] 대기 5명: 대기 가치 평균 {sum(sbv) / max(1, len(sbv)):.3f} (범위 {min(sbv):.3f} ~ {max(sbv):.3f}), ±{SB.CAP} 에 잘린 덱 {sum(1 for d in decks if d['standby_clipped'])}개")
+    TYPE_KR = {"keyword": "키워드", "hybrid": "복합 키워드", "assoc": "소속", "mixed": "혼합"}
+    write_csv(os.path.join(D, "rankings", "deck_tiers.csv"),
+              [{"rank": d["rank"], "tier": d["tier"], "type": TYPE_KR[d["type"]], "deck": d["key"] + ("".join(f" (= {x})" for x in d.get("aliases", []))), "team_score": d["team_score"], "base_score": d["base_score"], "cohesion": d["cohesion"], "mirror_rank": d["mirror_rank"], "mirror_tier": d["mirror_tier"], "mirror_score": d["mirror_score"], "gift_score": d["gift_score"],
+                "team_size": d["team_size"], "sinners": d["sinners"], "identities": d["size"], "synergy_mentions": d.get("synergy", ""),
+                "standby_score": d.get("standby_score"),
+                "team": " / ".join(f"{byid[i]['sinner']} {byid[i]['title']}" for i in d["team"]),
+                "bench": " / ".join(f"{n}. {byid[i]['sinner']} {byid[i]['title']}" for n, i in enumerate(d.get("bench", []), 1))} for d in decks])
+
+    write_csv(os.path.join(D, "identities.csv"), id_rows)
+    write_csv(os.path.join(D, "egos.csv"), ego_rows, cols=sorted({k for r in ego_rows for k in r}, key=lambda k: list(ego_rows[0]).index(k) if k in ego_rows[0] else 999))
+    write_csv(os.path.join(D, "skills.csv"), skill_rows)
+    write_csv(os.path.join(D, "passives.csv"), passive_rows)
+
+    R = os.path.join(D, "rankings")
+    id_base = ["sinner", "title", "rarity", "season", "keywords"]
+    for name, p in cfg["presets"].items():
+        cols = [f"rank_{name}", f"tier_{name}", *id_base, f"score_{name}", *p["weights"].keys()]
+        write_csv(os.path.join(R, f"identity_{name}.csv"), sorted(id_rows, key=lambda r: r[f"rank_{name}"]), cols)
+    write_csv(os.path.join(R, "identity_by_sinner.csv"), sorted(id_rows, key=lambda r: (r["id"] // 100, r["rank_in_sinner"])),
+              ["sinner", "rank_in_sinner", "title", "rarity", "score_overall", "rank_overall", "rot_dmg_sp45", "rot_clash_win_sp45", "hp"])
+    for k, kr in MAIN_STATUS.items():
+        sub = [dict(r) for r in id_rows if kr in r["keywords"].split("/")]
+        z1, z2 = zscores(sub, f"st_{kr}"), zscores(sub, "score_overall")
+        for r in sub:
+            r["score_keyword"] = round(0.5 * z1[r["id"]] + 0.5 * z2[r["id"]], 4)
+        sub.sort(key=lambda r: -r["score_keyword"])
+        for n, r in enumerate(sub, 1):
+            r["rank_keyword"] = n
+        write_csv(os.path.join(R, f"identity_keyword_{kr}.csv"), sub, ["rank_keyword", *id_base, "score_keyword", f"st_{kr}", "score_overall", "rot_dmg_sp45", "rot_clash_win_sp45"])
+    for sin in SINS:
+        col = f"sin_{SIN_KR[sin]}"
+        sub = sorted([r for r in id_rows if r[col] > 0], key=lambda r: (-r[col], r["rank_overall"]))
+        write_csv(os.path.join(R, f"identity_sin_{SIN_KR[sin]}.csv"), sub, [*id_base, col, "rank_overall", "score_overall", "rot_dmg_sp45", "rot_clash_win_sp45"])
+    for name, p in cfg["ego_presets"].items():
+        cols = [f"rank_{name}", f"tier_{name}", "sinner", "name", "grade", "sin", "cost", f"score_{name}", *p["weights"].keys()]
+        write_csv(os.path.join(R, f"ego_{name}.csv"), sorted(ego_rows, key=lambda r: r[f"rank_{name}"]), cols)
+
+    json.dump({"assumptions": A, "presets": cfg["presets"], "ego_presets": cfg["ego_presets"],
+               "clash_panel": [{"base": b, "coins": list(c)} for b, c in panel],
+               "identities": id_rows, "egos": ego_rows},
+              open(os.path.join(D, "metrics.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    def slim(s):
+        m = s["metrics"]
+        v = signed(s)
+        return {"slot": s["slot"], "name": s["name_kr"], "sin": s["sin_kr"], "type": s["atk_type_kr"], "def": s["def_type_kr"],
+                "base": s["base_power"], "coins": list(v), "max": m["max_power"], "off": s["offense_correction"], "w": s["atk_weight"],
+                "sp": s["sp_cost"], "dmg": round(m["dmg_sp45"], 1), "dmgc": round(m["dmg_cond"], 1), "maxc": m["max_power_cond"],
+                "cwc": None if m["clash_win_cond"] is None else round(m["clash_win_cond"], 3), "cw": None if m["clash_win_sp45"] is None else round(m["clash_win_sp45"], 3),
+                "desc": s["desc_kr"], "cd": [c["desc_kr"] for c in s["coins"]]}
+
+    def slim_p(p, kind):
+        return {"kind": kind, "name": p["name_kr"], "cond": cond_text(p), "desc": p["desc_kr"]}
+    details = {}
+    for i in identities:
+        details[i["id"]] = {"skills": [slim(s) for s in i["skills"] + i["extra_skills"] + i["defense_skills"]],
+                            "passives": [slim_p(p, "전투") for p in i["passives"]] + [slim_p(p, "서포트") for p in i["support_passives"]]}
+    for e in egos:
+        details[e["id"]] = {"skills": [slim(s) for s in (e["awakening"], e["corrosion"]) if s],
+                            "passives": [slim_p(p, "E.G.O") for p in e["passives"]]}
+    V = os.path.join(ROOT, "viewer")
+    os.makedirs(V, exist_ok=True)
+    src = json.load(open(os.path.join(D, "sources.json"), encoding="utf-8")) if os.path.exists(os.path.join(D, "sources.json")) else {}
+    json.dump({"assumptions": A, "presets": cfg["presets"], "ego_presets": cfg["ego_presets"], "sources": src, "decks": decks, "deck_cfg": cfg.get("deck", {}),
+               "identities": [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in id_rows],
+               "egos": [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in ego_rows]},
+              open(os.path.join(V, "metrics.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(details, open(os.path.join(V, "details.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(ident_all, open(os.path.join(D, "identities.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(egos, open(os.path.join(D, "egos.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"[score] 인격 {len(id_rows)}, E.G.O {len(ego_rows)}, 스킬 {len(skill_rows)}, 패시브 {len(passive_rows)} 행 출력")
+
+
+def cond_text(p):
+    c = p.get("condition")
+    return "" if not c else " ".join(f"{q['sin_kr']}x{q['num']}" for q in c["req"]) + f" {c['kind_kr']}"
+
+
+def skill_row(owner, s, m):
+    v = signed(s)
+    return {**owner, "skill_id": s["id"], "slot": s["slot"], "name": s["name_kr"], "name_en": s["name_en"],
+            "sin": s["sin_kr"], "atk_type": s["atk_type_kr"], "def_type": s["def_type_kr"], "deck_count": s.get("deck_count", 0),
+            "base_power": s["base_power"], "coin_count": s["coin_count"], "coin_powers": "/".join(str(x) for x in v),
+            "unbreakable_coins": sum(1 for c in s["coins"] if c["unbreakable"]),
+            "min_power": m["min_power"], "max_power": m["max_power"], "exp_power_sp45": m["exp_power_sp45"], "exp_power_sp0": m["exp_power_sp0"],
+            "offense_level": m["offense_level"], "atk_weight": s["atk_weight"], "sp_cost": s["sp_cost"], "can_clash": s["can_clash"],
+            "dmg_sp45": m["dmg_sp45"], "dmg_sp0": m["dmg_sp0"], "dmg_total_sp45": m["dmg_total_sp45"],
+            "cond_coin_power": (s.get("cond") or {}).get("coin", 0), "cond_final_power": (s.get("cond") or {}).get("final", 0) + (s.get("cond") or {}).get("base", 0),
+            "cond_clash_power": (s.get("cond") or {}).get("clash", 0), "cond_dmg_pct": (s.get("cond") or {}).get("dmg", 0),
+            "max_power_cond": m["max_power_cond"], "dmg_cond": m["dmg_cond"], "dmg_total_cond": m["dmg_total_cond"],
+            "clash_win_cond": m["clash_win_cond"], "status_dmg": m["status_dmg"],
+            "clash_win_sp45": m["clash_win_sp45"], "clash_win_sp0": m["clash_win_sp0"],
+            "status": " ".join(f"{MAIN_STATUS[k]}{x}" for k, x in m["status"].items()),
+            "keywords": "/".join(s["keywords_kr"]), "desc": s["desc_kr"],
+            "coin_desc": " | ".join(f"{n}: " + "; ".join(c["desc_kr"]) for n, c in enumerate(s["coins"], 1) if c["desc_kr"])}
+
+
+if __name__ == "__main__":
+    main()

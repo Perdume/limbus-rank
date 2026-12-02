@@ -1,0 +1,12 @@
+{
+  "static": {
+    "repo": "https://github.com/LEAGUE-OF-NINE/openlethe",
+    "commit": "281f0bf93e35b6f5f164d39081d21b97928c262a",
+    "commit_date": "2026-11-26T22:56:09-05:00"
+  },
+  "localize_kr": {
+    "repo": "https://github.com/LimbusTraditionalMandarin/story-data",
+    "commit": "5e47052c3d4c494bc1b256a6be8b3358bf47a2b4",
+    "commit_date": "2026-11-26T12:01:41+08:00"
+  }
+}

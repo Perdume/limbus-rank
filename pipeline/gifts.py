@@ -1,0 +1,119 @@
+"""거울 던전 E.G.O 기프트를 정규화한다.
+
+입력: sources/ (openlethe 정적 데이터, story-data 한국어 문구), data/identities.json
+출력: data/gifts.json, data/gifts.csv, viewer/gifts.json
+"""
+import csv
+import glob
+import json
+import os
+import re
+
+import build
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, "data")
+SIN_KR = {"CRIMSON": "분노", "SCARLET": "색욕", "AMBER": "나태", "SHAMROCK": "탐식", "AZURE": "우울", "INDIGO": "오만", "VIOLET": "질투"}
+TIER = {"TIER_1": "1", "TIER_2": "2", "TIER_3": "3", "TIER_4": "4", "TIER_5": "5", "TIER_EX": "EX"}
+
+
+def main():
+    cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
+    src = cfg["sources"]
+    st = os.path.join(ROOT, src["static"]["dir"], src["static"]["static_path"])
+    kr = os.path.join(ROOT, src["localize_kr"]["dir"], src["localize_kr"]["kr_path"])
+    kw = {k: v.get("name", k) for k, v in build.load_loc(kr, "KR_", "BattleKeywords*.json").items()}
+    for k, v in build.load_loc(kr, "KR_", "SkillTag*.json").items():
+        kw.setdefault(k, (v.get("name") or k).strip("[]"))
+    cat = {k: v["name"] for k, v in build.load_loc(kr, "KR_", "EgoGiftCategory.json").items()}
+    loc = build.load_loc(kr, "KR_", "EGOgift_*.json")
+    themes = {k: v["name"] for k, v in build.load_loc(kr, "KR_", "MirrorDungeonTheme*.json").items()}
+
+    raw = {}
+    for f in sorted(glob.glob(os.path.join(st, "ego-gift-mirrordungeon", "*.json"))):
+        if os.path.basename(f).startswith("hidden"):
+            continue
+        for g in build.load_json(f).get("list", []):
+            raw[g["id"]] = g
+    common_files = sorted(glob.glob(os.path.join(st, "mirror-dungeon-common-data", "*.json")))
+    common = build.load_json(common_files[-1])
+    md = common["currentDungeonId"]
+    pool_file = os.path.join(st, "mirrordungeon-egogift-droppool", f"mirrordungeon-egogift-droppool-{md}.json")
+    current = set()
+    for p in build.load_json(pool_file).get("list", []):
+        current |= set(p["egoGifts"])
+    start = {i for p in common.get("startEgoGiftPools", []) for i in p["normalpool"] + p.get("buffpool", [])}
+    fixed = common["egoGiftCombineFixedTable"]
+    hard_only = set(fixed.get("nonAcquireableInEasyIds", []))
+    # 테마 팩 전용 기프트
+    theme_of = {}
+    for f in glob.glob(os.path.join(st, "mirrordungeon-theme-floor", "*.json")):
+        for t in build.load_json(f).get("list", []):
+            for i in t.get("specificEgoGiftPool", []):
+                name = themes.get(t["id"], t.get("desc", str(t["id"])))
+                if name not in theme_of.setdefault(i, []):
+                    theme_of[i].append(name)
+
+    name_of = lambda i: build.clean_text(loc[i]["name"], kw) if i in loc else str(i)
+    recipes, used_in = {}, {}
+    for r in fixed.get("combineFixed", []):
+        req = r["requiredEgoGiftIds"]
+        recipes.setdefault(r["resultEgoGiftId"], [])
+        if req not in recipes[r["resultEgoGiftId"]]:
+            recipes[r["resultEgoGiftId"]].append(req)
+        for i in req:
+            if r["resultEgoGiftId"] not in used_in.setdefault(i, []):
+                used_in[i].append(r["resultEgoGiftId"])
+    mixed = {}
+    for r in fixed.get("combineMixed", []):
+        mixed[r["resultEgoGiftId"]] = (f"다음 중 {r['aEgoGiftRequiredNum']}개: " + ", ".join(name_of(i) for i in r["aEgoGiftIds"])
+                                       + f" / 다음 중 {r['bEgoGiftRequiredNum']}개: " + ", ".join(name_of(i) for i in r["bEgoGiftIds"]))
+        for i in r["aEgoGiftIds"] + r["bEgoGiftIds"]:
+            if r["resultEgoGiftId"] not in used_in.setdefault(i, []):
+                used_in[i].append(r["resultEgoGiftId"])
+
+    identities = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
+    assoc_names = sorted({a for i in identities for a in i["associations_kr"] if "<" not in a and len(a) >= 2}, key=len, reverse=True)
+    titles = {i["title_kr"]: i["id"] for i in identities}
+
+    gifts = []
+    for gid, g in sorted(raw.items()):
+        if gid not in loc:
+            continue
+        tags = g.get("tag", [])
+        tier = next((TIER[t] for t in tags if t in TIER), "")
+        levels = []
+        for u in g.get("upgradeDataList", [{"upgradeLevel": 0, "localizeID": gid}]):
+            item = loc.get(u["localizeID"])
+            if item:
+                levels.append(build.clean_text(item.get("desc", ""), kw))
+        if not levels:
+            levels = [build.clean_text(loc[gid].get("desc", ""), kw)]
+        text = " ".join(levels)
+        key = g.get("keyword") or "None"
+        gifts.append({
+            "id": gid, "name": name_of(gid), "keyword": cat.get(key, key), "tier": tier, "sin": SIN_KR.get(g.get("attributeType"), ""),
+            "price": g.get("price"), "current": gid in current, "start": gid in start, "hard_only": gid in hard_only,
+            "themes": theme_of.get(gid, []), "levels": levels,
+            "recipes": [[name_of(i) for i in req] for req in recipes.get(gid, [])] , "recipe_note": mixed.get(gid, ""),
+            "used_in": [name_of(i) for i in used_in.get(gid, [])],
+            "assoc": [a for a in assoc_names if a in text],
+            "identities": [i for t, i in titles.items() if len(t) >= 4 and t in text],
+        })
+    os.makedirs(D, exist_ok=True)
+    meta = {"mirror_dungeon": md, "combine": common.get("egoGiftCombineTierTable", {}), "upgrade_cost": common.get("egoGiftUpgradeCostTable", {})}
+    out = {"meta": meta, "gifts": gifts}
+    for p in (os.path.join(D, "gifts.json"), os.path.join(ROOT, "viewer", "gifts.json")):
+        json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(D, "gifts.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "name", "keyword", "tier", "sin", "price", "current_md", "start_pool", "hard_only", "themes", "recipe", "used_in", "assoc", "desc", "desc_plus", "desc_plusplus"])
+        for g in gifts:
+            rec = " | ".join(" + ".join(r) for r in g["recipes"]) or g["recipe_note"]
+            w.writerow([g["id"], g["name"], g["keyword"], g["tier"], g["sin"], g["price"], int(g["current"]), int(g["start"]), int(g["hard_only"]),
+                        "/".join(g["themes"]), rec, "/".join(g["used_in"]), "/".join(g["assoc"])] + (g["levels"] + ["", "", ""])[:3])
+    print(f"[gifts] 거울 던전 {md} 기준, 기프트 {len(gifts)}개 (현재 등장 {sum(g['current'] for g in gifts)}개, 조합식 {sum(1 for g in gifts if g['recipes'] or g['recipe_note'])}개)")
+
+
+if __name__ == "__main__":
+    main()

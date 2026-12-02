@@ -1,0 +1,1214 @@
+{
+ "AStrokeOfDeath": {
+  "kr": "절명",
+  "en": "Liferender"
+ },
+ "AccelBullet": {
+  "kr": "가속탄",
+  "en": "Acceleration Round"
+ },
+ "AccumulatedPastSinner": {
+  "kr": "축적된 과거",
+  "en": "Accumulated Past"
+ },
+ "Agility": {
+  "kr": "신속",
+  "en": "Haste"
+ },
+ "AimForTheGoal": {
+  "kr": "목표 조준",
+  "en": "Target Aim"
+ },
+ "AlcoholKimPersonal": {
+  "kr": "추모주",
+  "en": "Drink to the Fallen"
+ },
+ "AlriuneEGOThey": {
+  "kr": "잔향",
+  "en": "Faint Aroma"
+ },
+ "AlriuneEGOWe": {
+  "kr": "꽃잎",
+  "en": "Petals"
+ },
+ "AmberDamageUp": {
+  "kr": "나태 피해량 증가",
+  "en": "Sloth DMG Up"
+ },
+ "AmberResistDown": {
+  "kr": "나태 내성 약화",
+  "en": "Sloth Resist Down"
+ },
+ "AmberResultUp": {
+  "kr": "나태 위력 증가",
+  "en": "Sloth Power Up"
+ },
+ "AmberTakeDamageUp": {
+  "kr": "나태 취약",
+  "en": "Sloth Fragility"
+ },
+ "ArcanaQueenOfHate": {
+  "kr": "매지컬 아르카나",
+  "en": "Magical Arcana"
+ },
+ "ArrowInTheEyeFau": {
+  "kr": "박힌 화살",
+  "en": "Lodged Arrow"
+ },
+ "ArrowShiFau": {
+  "kr": "화살 - 시",
+  "en": "Arrow - Shi"
+ },
+ "AssemblePersonality": {
+  "kr": "광신",
+  "en": "Fanatic"
+ },
+ "AttackDmgDown": {
+  "kr": "피해량 감소",
+  "en": "Damage Down"
+ },
+ "AttackDmgUp": {
+  "kr": "피해량 증가",
+  "en": "Damage Up"
+ },
+ "AttackDown": {
+  "kr": "공격 레벨 감소 ",
+  "en": "Offense Level Down "
+ },
+ "AttackUp": {
+  "kr": "공격 레벨 증가",
+  "en": "Offense Level Up"
+ },
+ "AzureDamageUp": {
+  "kr": "우울 피해량 증가",
+  "en": "Gloom DMG Up"
+ },
+ "AzureResistDown": {
+  "kr": "우울 내성 약화",
+  "en": "Gloom Resist Down"
+ },
+ "AzureTakeDamageUp": {
+  "kr": "우울 취약",
+  "en": "Gloom Fragility"
+ },
+ "BattleFieldKnow": {
+  "kr": "전장 파악",
+  "en": "Field Analysis"
+ },
+ "BattlefieldHorse": {
+  "kr": "호령",
+  "en": "Commanding Cry"
+ },
+ "BearClawWoundAlly": {
+  "kr": "찢긴 색채 [루주]",
+  "en": "Mauled Color [Rouge]"
+ },
+ "Binding": {
+  "kr": "속박",
+  "en": "Bind"
+ },
+ "BirdCage": {
+  "kr": "달궈진 새장",
+  "en": "Searing Birdcage"
+ },
+ "BlackCloudBlade": {
+  "kr": "흑운도",
+  "en": "Dark Cloud Blade"
+ },
+ "BlackTearsAlly": {
+  "kr": "깊은 눈물",
+  "en": "Deep Tears"
+ },
+ "BlackWingHole": {
+  "kr": "검은 날개",
+  "en": "Black Wings"
+ },
+ "BladeResultUpTier1": {
+  "kr": "본국검 - 세법 전수",
+  "en": "Sword of the Homeland - Rending"
+ },
+ "BladeResultUpTier2": {
+  "kr": "본국검 - 자법 전수",
+  "en": "Sword of the Homeland - Penetrating"
+ },
+ "BlessingOfIndexPrescriptAlly": {
+  "kr": "지령의 가호",
+  "en": "Grace of the Prescript"
+ },
+ "BloodArmorMeursault": {
+  "kr": "경혈 갑주",
+  "en": "Hardblood Armor"
+ },
+ "BloodArmorPersonalityFirst": {
+  "kr": "경혈",
+  "en": "Hardblood"
+ },
+ "BloodDinner_Accumulation": {
+  "kr": "누적 소모 혈찬",
+  "en": "Bloodfeast Consumed"
+ },
+ "BloodScissorPersonalityFirst": {
+  "kr": "핏빛 가위날",
+  "en": "Blood-tinged Scissorblades"
+ },
+ "BloodyHandGregFirst": {
+  "kr": "피로 물든 손",
+  "en": "Bloodied Hand"
+ },
+ "BloomingThornsRodionFirst": {
+  "kr": "피어나는 가시",
+  "en": "Blooming Thorn"
+ },
+ "BlueSand": {
+  "kr": "푸른 모래",
+  "en": "Blue Sand"
+ },
+ "BoldBrushstrokesRodion": {
+  "kr": "과감한 터치",
+  "en": "Touche Hardie"
+ },
+ "BoneNailSinclair": {
+  "kr": "라브젝트(l'abject)",
+  "en": "L'Abject"
+ },
+ "BoseProjektil": {
+  "kr": "찢어진 추억",
+  "en": "Torn Memory"
+ },
+ "BreakthroughHorse": {
+  "kr": "적진 주파",
+  "en": "Linebreaker"
+ },
+ "Breath": {
+  "kr": "호흡",
+  "en": "Poise"
+ },
+ "BuffetSinclair": {
+  "kr": "폭주",
+  "en": "Uncontrollable Rampage"
+ },
+ "Bullet": {
+  "kr": "탄환",
+  "en": "Ammo"
+ },
+ "BulletHole": {
+  "kr": "잿빛 탄환",
+  "en": "Ashen Bullet"
+ },
+ "BulletLament": {
+  "kr": "산나비·죽은나비",
+  "en": "The Living & The Departed"
+ },
+ "BulletPropellantAlly": {
+  "kr": "호표탄",
+  "en": "Tigermark Round"
+ },
+ "BulletPropellantSpecialAlly": {
+  "kr": "맹호표탄",
+  "en": "Savage Tigermark Round"
+ },
+ "Burst": {
+  "kr": "파열",
+  "en": "Rupture"
+ },
+ "BurstAgility": {
+  "kr": "주살【신속】",
+  "en": "Deathrite【Haste】"
+ },
+ "BurstPoison": {
+  "kr": "주살【독】",
+  "en": "Deathrite【Venom】"
+ },
+ "BurstProtection": {
+  "kr": "파열 보호",
+  "en": "Rupture Protection"
+ },
+ "BurstZilu": {
+  "kr": "주살【파】",
+  "en": "Deathrite 【Fissure】"
+ },
+ "CaseOverheating": {
+  "kr": "과열된 관",
+  "en": "Overheated Coffin"
+ },
+ "CentipedePoison": {
+  "kr": "지네 독",
+  "en": "Centipede Venom"
+ },
+ "Charge": {
+  "kr": "충전",
+  "en": "Charge"
+ },
+ "ChargeForceField": {
+  "kr": "충전 역장",
+  "en": "Charge Barrier"
+ },
+ "ChargeKhakiAlly": {
+  "kr": "표류 관성",
+  "en": "Inertia of Drifting"
+ },
+ "ChargeLoad": {
+  "kr": "부하",
+  "en": "Load"
+ },
+ "ChargeNoirAlly": {
+  "kr": "보존",
+  "en": "Preservation"
+ },
+ "ChargeRougeAlly": {
+  "kr": "맥동",
+  "en": "Pulsation"
+ },
+ "ChickenFightlust": {
+  "kr": "혈투본능",
+  "en": "Battleblood Instinct"
+ },
+ "ChickenStance": {
+  "kr": "혈염 [血炎]",
+  "en": "Bloodflame [血炎]"
+ },
+ "Cianjing": {
+  "kr": "시엔징",
+  "en": "Thunderer"
+ },
+ "CloudWall": {
+  "kr": "구름 장벽",
+  "en": "Cumulus Wall"
+ },
+ "Coffin": {
+  "kr": "관",
+  "en": "Coffin"
+ },
+ "ComboWedge": {
+  "kr": "승기",
+  "en": "Momentum"
+ },
+ "ComboWedgeDawn": {
+  "kr": "새벽의 유대",
+  "en": "Dawn's Camaraderie"
+ },
+ "Combustion": {
+  "kr": "화상",
+  "en": "Burn"
+ },
+ "ConcussionYisang": {
+  "kr": "뇌진탕",
+  "en": "Concussion"
+ },
+ "ContemptPersonality": {
+  "kr": "시선의 경멸",
+  "en": "Contempt of the Gaze"
+ },
+ "ContemptRyoshu": {
+  "kr": "경멸",
+  "en": "Contempt"
+ },
+ "CriHurtNightStiletto": {
+  "kr": "깊은 상처",
+  "en": "Deep Wound"
+ },
+ "CrimsonDamageUp": {
+  "kr": "분노 피해량 증가",
+  "en": "Wrath DMG Up"
+ },
+ "CrimsonResultUp": {
+  "kr": "분노 위력 증가",
+  "en": "Wrath Power Up"
+ },
+ "CrimsonTakeDamageUp": {
+  "kr": "분노 취약",
+  "en": "Wrath Fragility"
+ },
+ "CriticalDamageUp": {
+  "kr": "크리티컬 피해량 증가",
+  "en": "Crit DMG Up"
+ },
+ "CrushMarks": {
+  "kr": "파쇄흔",
+  "en": "Shattermark"
+ },
+ "CuredFilm": {
+  "kr": "경화막",
+  "en": "Hardened Shell-Barrier"
+ },
+ "Curse": {
+  "kr": "저주",
+  "en": "Curse"
+ },
+ "DarkFlame": {
+  "kr": "흑염",
+  "en": "Dark Flame"
+ },
+ "DawnLight": {
+  "kr": "새벽맞이",
+  "en": "Dawnherald"
+ },
+ "DefenseDown": {
+  "kr": "방어 레벨 감소",
+  "en": "Defense Level Down"
+ },
+ "DefenseUp": {
+  "kr": "방어 레벨 증가",
+  "en": "Defense Level Up"
+ },
+ "DefensiveStance": {
+  "kr": "방어 태세",
+  "en": "Defensive Stance"
+ },
+ "DelusionGregBigBird": {
+  "kr": "현혹",
+  "en": "Dazzle"
+ },
+ "DespairKnightEGOMind": {
+  "kr": "닳아버린 긍지",
+  "en": "Weathered Pride"
+ },
+ "DespairKnightEGOProtect": {
+  "kr": "기사의 수호",
+  "en": "The Knight's Loyal Protection"
+ },
+ "DespairKnightEGOSword": {
+  "kr": "눈물로 벼려낸 검",
+  "en": "Sword Sharpened with Tears"
+ },
+ "DevyatDimensionalSack": {
+  "kr": "딜리버리 캐리어 - 로쟈",
+  "en": "Courier Trunk - Rodion"
+ },
+ "DevyatDimensionalSackSinclair": {
+  "kr": "딜리버리 캐리어 - 싱클레어",
+  "en": "Courier Trunk - Sinclair"
+ },
+ "DianxueDonQuixote": {
+  "kr": "점혈 - 돈키호테",
+  "en": "Nerve Strike - Don Quixote"
+ },
+ "DianxueHongLu": {
+  "kr": "점혈 - 홍루",
+  "en": "Nerve Strike - Hong Lu"
+ },
+ "DimensionRift": {
+  "kr": "차원 균열",
+  "en": "Dimensional Rift"
+ },
+ "Disarming": {
+  "kr": "수비 위력 감소",
+  "en": "Defense Power Down"
+ },
+ "DragonLance": {
+  "kr": "매화첨[埋花櫼]",
+  "en": "Flower-burying Wedge [埋花櫼]"
+ },
+ "DriftingDimensionYisang": {
+  "kr": "차원 표류",
+  "en": "Dimensional Castaway"
+ },
+ "DuelDeclaration_DonQuixote": {
+  "kr": "결투 선포 - 돈키호테",
+  "en": "Declared Duel - Don Quixote"
+ },
+ "DuelDeclaration_Outis": {
+  "kr": "결투 선포 - 오티스",
+  "en": "Declared Duel - Outis"
+ },
+ "DuelDeclaration_Sinclair": {
+  "kr": "결투 선포 - 싱클레어",
+  "en": "Declared Duel - Sinclair"
+ },
+ "DuelEdgeAlly": {
+  "kr": "결투 고조",
+  "en": "The Duel Escalates"
+ },
+ "EagleClawWoundAlly": {
+  "kr": "찢긴 색채 [블뢰]",
+  "en": "Mauled Color [Bleu]"
+ },
+ "EchoOfMansion": {
+  "kr": "저택의 메아리",
+  "en": "Echoes of the Manor"
+ },
+ "EmittedCurrent": {
+  "kr": "방출 전류",
+  "en": "Spark Discharge"
+ },
+ "EmpathicDistressAlly": {
+  "kr": "감각 균열",
+  "en": "Fracturing of the Senses"
+ },
+ "Emptiness": {
+  "kr": "하얗게 태워버렸군",
+  "en": "Only Ashes Remain"
+ },
+ "Endurance": {
+  "kr": "수비 위력 증가",
+  "en": "Defense Power Up"
+ },
+ "EngageToBattle": {
+  "kr": "임전",
+  "en": "Battle Ready"
+ },
+ "EnhanceZilu": {
+  "kr": "천구성도",
+  "en": "Tianjiu Star's Blade"
+ },
+ "Enhancement": {
+  "kr": "공격 위력 증가",
+  "en": "Attack Power Up"
+ },
+ "EntangledCurseTalisman": {
+  "kr": "얽혀버린 저주 부적",
+  "en": "Twisted Curse Talisman"
+ },
+ "EvolvingManual": {
+  "kr": "완성되어가는 교본",
+  "en": "Maturing Textbook"
+ },
+ "FaubismMaskMeursault": {
+  "kr": "야수파 - 마스크 드 시앵",
+  "en": "Le Fauvisme - Masque de Chien"
+ },
+ "FaustFlameMothEmber": {
+  "kr": "잔불",
+  "en": "Embers"
+ },
+ "FestivalFeverRodion": {
+  "kr": "축제의 열기",
+  "en": "Festive Fever"
+ },
+ "FireBulletPropellant": {
+  "kr": "작열 추진탄",
+  "en": "Scorch Propellant Ammo"
+ },
+ "FirePunchFuel": {
+  "kr": "12구산 연료",
+  "en": "District 12 Fuel"
+ },
+ "FirePunchFuelOverheated": {
+  "kr": "과열 연료",
+  "en": "Overheated Fuel"
+ },
+ "Firstlight": {
+  "kr": "전투 감각",
+  "en": "Battle Instinct"
+ },
+ "ForwardToTheBoundKing": {
+  "kr": "묶인 왕의 앞으로",
+  "en": "Before the King in Binds"
+ },
+ "ForwardToTheKing": {
+  "kr": "왕의 앞으로",
+  "en": "Before the King"
+ },
+ "FourDimensionYisang": {
+  "kr": "사색 차원",
+  "en": "Quadricolor Dimensions"
+ },
+ "FreischutzShotCount": {
+  "kr": "마탄",
+  "en": "Magic Bullet"
+ },
+ "FutureEyeOnRodion": {
+  "kr": "예지안",
+  "en": "Eye of Precognition"
+ },
+ "GainSinStockAdder": {
+  "kr": "E.G.O 자원 획득량 +",
+  "en": "E.G.O Resource Amp"
+ },
+ "GazePersonality": {
+  "kr": "경멸의 시선",
+  "en": "Gaze of Contempt"
+ },
+ "GazeRyoshu": {
+  "kr": "시선",
+  "en": "Gaze"
+ },
+ "GlowingLantern": {
+  "kr": "미끼 요정",
+  "en": "Fairy Lure"
+ },
+ "GodokPanicType": {
+  "kr": "고독",
+  "en": "Solitude"
+ },
+ "GrownHorns": {
+  "kr": "발각[發角]",
+  "en": "Burgeoning of Horns [發角]"
+ },
+ "HanafudaCombo": {
+  "kr": "광【光】",
+  "en": "Bright【光】"
+ },
+ "HeishouComboCountHonglu": {
+  "kr": "흑수환염[黑獣丸染]",
+  "en": "Heishou Bolus Contamination [黑獣丸染]"
+ },
+ "HeishouDeathCount": {
+  "kr": "사중구활[死中求活]",
+  "en": "Life from Death [死中求活]"
+ },
+ "HighVoltageExoshell": {
+  "kr": "고전압 외피",
+  "en": "High-voltage Exoskeleton"
+ },
+ "HitDamageUp": {
+  "kr": "타격 피해량 증가",
+  "en": "Blunt DMG Up"
+ },
+ "HitResultUp": {
+  "kr": "타격 위력 증가",
+  "en": "Blunt Power Up"
+ },
+ "HitTakeDamageUp": {
+  "kr": "타격 취약",
+  "en": "Blunt Fragility"
+ },
+ "HoldingBreath": {
+  "kr": "깊은 들숨",
+  "en": "Deep Inhale"
+ },
+ "HorrHurtNightStiletto": {
+  "kr": "치명적인 상처",
+  "en": "Fatal Wound"
+ },
+ "HungrySinclair": {
+  "kr": "끊임없는 허기",
+  "en": "Relentless Hunger"
+ },
+ "HurtNightStiletto": {
+  "kr": "상처",
+  "en": "Open Wound"
+ },
+ "HystericGauge": {
+  "kr": "히스테리",
+  "en": "Hysteria"
+ },
+ "IDMicroChip": {
+  "kr": "주민등록 마이크로칩",
+  "en": "Resident Reg. Microchip"
+ },
+ "IndigoDamageUp": {
+  "kr": "오만 피해량 증가",
+  "en": "Pride DMG Up"
+ },
+ "IndigoTakeDamageUp": {
+  "kr": "오만 취약",
+  "en": "Pride Fragility"
+ },
+ "IntenseColorsRodion": {
+  "kr": "강렬한 색채",
+  "en": "Palette Vibrante"
+ },
+ "KCorpSerum": {
+  "kr": "K사 앰플",
+  "en": "K Corp Ampule"
+ },
+ "KarmaOfIndexAlly": {
+  "kr": "카르마",
+  "en": "Karmic Consequence"
+ },
+ "KnowledgeExplored": {
+  "kr": "탐구한 지식",
+  "en": "Insight"
+ },
+ "KnowledgeTraining": {
+  "kr": "지식 단련",
+  "en": "Erudition"
+ },
+ "Laceration": {
+  "kr": "출혈",
+  "en": "Bleed"
+ },
+ "LanternGregBigBird": {
+  "kr": "램프",
+  "en": "Lamp"
+ },
+ "LegStrength": {
+  "kr": "각력【묘】",
+  "en": "Strider【Mao】"
+ },
+ "LegStrengthHorseYisang": {
+  "kr": "각력【오】",
+  "en": "Strider【Wu】"
+ },
+ "LineCuttingPersonality": {
+  "kr": "재봉 대상",
+  "en": "Sewing Target"
+ },
+ "LittleFingerID": {
+  "kr": "월하청도",
+  "en": "Moonlit Azure Blade"
+ },
+ "LivingSpecimenPersonality": {
+  "kr": "신체관극",
+  "en": "Corpus Theater"
+ },
+ "LogicAtelierAM": {
+  "kr": "집중【저격】",
+  "en": "Concentration【Sniper】"
+ },
+ "MagicalGirlResponse": {
+  "kr": "마법소녀의 영창",
+  "en": "Magical Girl's Chant"
+ },
+ "MarkOfButler": {
+  "kr": "버.표",
+  "en": "B.M."
+ },
+ "MarkOfHeresy": {
+  "kr": "주시",
+  "en": "Gaze"
+ },
+ "MelodyBodyArt": {
+  "kr": "신체가 울리는 선율",
+  "en": "Somatic Frisson-inspiring Melody"
+ },
+ "MeursaultBeeSpore": {
+  "kr": "포자",
+  "en": "Spore"
+ },
+ "MeursaultWorkerBee": {
+  "kr": "충성 페로몬",
+  "en": "Loyalty Pheromone"
+ },
+ "MiddleFatherSwordFourOutis": {
+  "kr": "레바테인",
+  "en": "Lævateinn"
+ },
+ "MiddleFatherSwordThreeOutis": {
+  "kr": "2단계 봉인 해제",
+  "en": "Second Seal Removed"
+ },
+ "MiddleFatherSwordTwoOutis": {
+  "kr": "1단계 봉인 해제",
+  "en": "First Seal Removed"
+ },
+ "MiddleFingerTattooID": {
+  "kr": "원한 문신",
+  "en": "Vengeance Tattoo"
+ },
+ "MlynarWaiting": {
+  "kr": "칼집 속 사람",
+  "en": "Man in Scabbard"
+ },
+ "MoodooJoesu": {
+  "kr": "무두질된 죄수",
+  "en": "Tanned Prisoner"
+ },
+ "Muckworm": {
+  "kr": "구더기",
+  "en": "Maggots"
+ },
+ "NailPersonality": {
+  "kr": "못",
+  "en": "Nails"
+ },
+ "NiddleEGO": {
+  "kr": "바늘",
+  "en": "Needle"
+ },
+ "NiddlePinAlly": {
+  "kr": "바늘못",
+  "en": "Naildle"
+ },
+ "NiddlePinGather": {
+  "kr": "작고 뾰족한 못",
+  "en": "Tiny and Sharp Nails"
+ },
+ "NiddlePinnedAlly": {
+  "kr": "박제 상태",
+  "en": "Taxidermized"
+ },
+ "NightPathfinding": {
+  "kr": "듀라한",
+  "en": "Dullahan"
+ },
+ "NoirBindArmorAlly": {
+  "kr": "르누아르 우스티드 원단 코트",
+  "en": "Le Noir: Worsted Overcoat"
+ },
+ "NoirNailDonQuixote": {
+  "kr": "약속된 못",
+  "en": "Promised Nail"
+ },
+ "NoirScissorAlly": {
+  "kr": "마름질 표식",
+  "en": "Mark of Shearing"
+ },
+ "NoirScissorCut": {
+  "kr": "꽃가위",
+  "en": "Blossom Scissors"
+ },
+ "NoirScissorShield": {
+  "kr": "두 가위",
+  "en": "Second is Welcome-snipping"
+ },
+ "NoirShieldUpDonQuixote": {
+  "kr": "검은 신의 가호",
+  "en": "Blessing of the Obsidian God"
+ },
+ "NoirSuitAlly": {
+  "kr": "르누아르 개버딘 원단 코트",
+  "en": "Le Noir: Gabardine Overcoat"
+ },
+ "OathFieldDonQuixote": {
+  "kr": "보존 신역",
+  "en": "Sanctum of Conservation"
+ },
+ "Operation": {
+  "kr": "시술",
+  "en": "Surgery"
+ },
+ "OutisNoHat": {
+  "kr": "강력 징수 집행",
+  "en": "Violent Collections"
+ },
+ "ParadeConcentration": {
+  "kr": "라만차 퍼레이드",
+  "en": "La Mancha Parade"
+ },
+ "Paralysis": {
+  "kr": "마비",
+  "en": "Paralyze"
+ },
+ "ParryingResultDown": {
+  "kr": "합 위력 감소",
+  "en": "Clash Power Down"
+ },
+ "ParryingResultUp": {
+  "kr": "합 위력 증가",
+  "en": "Clash Power Up"
+ },
+ "PenanceFirst": {
+  "kr": "참회",
+  "en": "Penitence"
+ },
+ "PenetrateDamageUp": {
+  "kr": "관통 피해량 증가",
+  "en": "Pierce DMG Up"
+ },
+ "PenetrateResistDown": {
+  "kr": "관통 내성 약화",
+  "en": "Pierce Resist Down"
+ },
+ "PenetrateResultUp": {
+  "kr": "관통 위력 증가",
+  "en": "Pierce Power Up"
+ },
+ "PenetrateTakeDamageUp": {
+  "kr": "관통 취약",
+  "en": "Pierce Fragility"
+ },
+ "PenetratingSword": {
+  "kr": "꿰뚫는 검",
+  "en": "Piercing Sword"
+ },
+ "PhantomIncisionID": {
+  "kr": "검흔[잔상]",
+  "en": "Bladetrail [Afterimage]"
+ },
+ "PhantomIncisionTotalID": {
+  "kr": "지혜성도",
+  "en": "Dihui Star's Blade"
+ },
+ "PhotoElectricity": {
+  "kr": "광전",
+  "en": "Photoelectricity"
+ },
+ "PlusCoinValueDown": {
+  "kr": "더하기 코인 약화",
+  "en": "Plus Coin Drop"
+ },
+ "PlusCoinValueUp": {
+  "kr": "더하기 코인 강화",
+  "en": "Plus Coin Boost"
+ },
+ "ProtectStanceRyoshu": {
+  "kr": "호위태세",
+  "en": "Protector's Stance"
+ },
+ "Protection": {
+  "kr": "보호",
+  "en": "Protection"
+ },
+ "ProtectiveSword": {
+  "kr": "지키는 검",
+  "en": "Protecting Sword"
+ },
+ "ReadyToListenHonglu": {
+  "kr": "낭독 준비",
+  "en": "Ready to Narrate"
+ },
+ "RealisationAlly": {
+  "kr": "아르뮈르 에비이예",
+  "en": "Armure Éveillée"
+ },
+ "RedApricotBlossom": {
+  "kr": "홍매화",
+  "en": "Red Plum Blossom"
+ },
+ "RedEyeFirst": {
+  "kr": "적안",
+  "en": "Red Eyes"
+ },
+ "Reduction": {
+  "kr": "공격 위력 감소",
+  "en": "Attack Power Down"
+ },
+ "ReinforcedTattooSpiderOutis": {
+  "kr": "중지 - 원한 문신 [<s>큰 누님</s>]",
+  "en": "The Middle - Vengeance Tattoo [<s>Great Sister</s>]"
+ },
+ "ReleaseBreath": {
+  "kr": "가쁜 날숨",
+  "en": "Shallow Exhale"
+ },
+ "ResentmentIshmael": {
+  "kr": "중지 - 원한",
+  "en": "The Middle - Grudge"
+ },
+ "ResentmentSpiderOutis": {
+  "kr": "중지 - 원한",
+  "en": "The Middle - Grudge"
+ },
+ "ResultEnhancement": {
+  "kr": "위력 증가",
+  "en": "Power Up"
+ },
+ "ResultReduction": {
+  "kr": "위력 감소",
+  "en": "Power Down"
+ },
+ "RetaliationBook": {
+  "kr": "앙갚음 대상",
+  "en": "Vengeance Mark"
+ },
+ "RoseWedge": {
+  "kr": "장미 쐐기",
+  "en": "Rose Wedge"
+ },
+ "RougeGregAutoHeal": {
+  "kr": "스티치",
+  "en": "Stitched"
+ },
+ "RougeGregWarmUp": {
+  "kr": "붉은 결속",
+  "en": "Bound in Crimson"
+ },
+ "RougeIshmaelEclose": {
+  "kr": "새단장",
+  "en": "Full Makeover"
+ },
+ "RuleSanction": {
+  "kr": "규칙위반에의하는벌칙",
+  "en": "<size=120%>V</size>IOLENCE<size=120%>F</size>OR<size=120%>R</size>ULES<size=120%>V</size>IOLATED"
+ },
+ "RuleViolation": {
+  "kr": "태너리 규칙 위반",
+  "en": "Tannery Rule Violation"
+ },
+ "RyoshuEGOPF": {
+  "kr": "나생[羅生]",
+  "en": "Entangled Life [羅生]"
+ },
+ "ScarletDamageUp": {
+  "kr": "색욕 피해량 증가",
+  "en": "Lust DMG Up"
+ },
+ "ScarletMothRodion": {
+  "kr": "주홍 나방",
+  "en": "Scarlet Moth"
+ },
+ "ScarletTakeDamageUp": {
+  "kr": "색욕 취약",
+  "en": "Lust Fragility"
+ },
+ "ScratchesHurtID": {
+  "kr": "찢긴 상처",
+  "en": "Avulsion Wound"
+ },
+ "SeniorCianjing": {
+  "kr": "상급 시엔징",
+  "en": "Higher Thunderer"
+ },
+ "ShamrockDamageUp": {
+  "kr": "탐식 피해량 증가",
+  "en": "Gluttony DMG Up"
+ },
+ "ShamrockResultUp": {
+  "kr": "탐식 위력 증가",
+  "en": "Gluttony Power Up"
+ },
+ "ShamrockTakeDamageUp": {
+  "kr": "탐식 취약",
+  "en": "Gluttony Fragility"
+ },
+ "SheutFracture": {
+  "kr": "셰우트의 균열",
+  "en": "Sheut Fracture"
+ },
+ "ShieldManagerCryingToad": {
+  "kr": "울음 방울",
+  "en": "Blubberbubble"
+ },
+ "Sinking": {
+  "kr": "침잠",
+  "en": "Sinking"
+ },
+ "SinkingWhite": {
+  "kr": "나비",
+  "en": "Butterfly"
+ },
+ "SlashDamageUp": {
+  "kr": "참격 피해량 증가",
+  "en": "Slash DMG Up"
+ },
+ "SlashResistDown": {
+  "kr": "참격 내성 약화",
+  "en": "Slash Resist Down"
+ },
+ "SlashResultUp": {
+  "kr": "참격 위력 증가",
+  "en": "Slash Power Up"
+ },
+ "SlashTakeDamageDown": {
+  "kr": "참격 보호",
+  "en": "Slash Protection"
+ },
+ "SlashTakeDamageUp": {
+  "kr": "참격 취약",
+  "en": "Slash Fragility"
+ },
+ "SnakeStance": {
+  "kr": "사완",
+  "en": "Serpent Arm"
+ },
+ "Snare": {
+  "kr": "올가미",
+  "en": "Lasso"
+ },
+ "SnipingArrowMode": {
+  "kr": "저격 자세",
+  "en": "Ready to Loose"
+ },
+ "SojiRyoshuEchoFuture": {
+  "kr": "잔영",
+  "en": "Phantom Trace"
+ },
+ "SojiRyoshuEchoPast": {
+  "kr": "얽힘",
+  "en": "Entanglement"
+ },
+ "SojiRyoshuEntangle": {
+  "kr": "절연[絕緣]",
+  "en": "String Severance [絕緣]"
+ },
+ "SojiRyoshuShin": {
+  "kr": "신(心) - 지혜성[地慧星]",
+  "en": "Shin (心) - Dihui Star [地慧星]"
+ },
+ "StackYisangSpecialSkill": {
+  "kr": "대행 [헤르메스]",
+  "en": "Procuration [Hermes]"
+ },
+ "StartXichun": {
+  "kr": "시[始]",
+  "en": "Launcher [始]"
+ },
+ "StigmaWorkshopCelloCaseOne": {
+  "kr": "불꽃나비의 관",
+  "en": "Fire Butterfly Coffin"
+ },
+ "StigmaWorkshopHandStep1": {
+  "kr": "새벽불",
+  "en": "Light of Daybreak"
+ },
+ "SupportProtect": {
+  "kr": "원호 방어",
+  "en": "Assist Defense"
+ },
+ "SwirlingBloodPersonality": {
+  "kr": "일렁임【혈귀】",
+  "en": "Shimmering【Bloodfiend】"
+ },
+ "SwordCutwithTear": {
+  "kr": "눈물 벼리기",
+  "en": "Tear-sharpened"
+ },
+ "TakeHpHealReduce": {
+  "kr": "체력 회복 감소",
+  "en": "HP Healing Down"
+ },
+ "Talisman": {
+  "kr": "부적",
+  "en": "Talisman"
+ },
+ "TeachersPreyRodion": {
+  "kr": "사냥 표적",
+  "en": "Game Target"
+ },
+ "TestWaitDocentRodion": {
+  "kr": "레플렉시옹",
+  "en": "Réflexion"
+ },
+ "ThatIsRhythm": {
+  "kr": "리듬",
+  "en": "Rhythm"
+ },
+ "ThePowerOfLoveAndHate": {
+  "kr": "사랑/증오",
+  "en": "Love/Hate"
+ },
+ "TheUdjatOutis": {
+  "kr": "우제트의 눈 [선봉]",
+  "en": "The Udjat [Vanguard]"
+ },
+ "Thirst": {
+  "kr": "갈증",
+  "en": "Appetite"
+ },
+ "ThirstyRose": {
+  "kr": "목마른 장미",
+  "en": "Polydipsic Rose"
+ },
+ "ThreeMirrorpartYiSang": {
+  "kr": "깨어진 세계",
+  "en": "Shattered World"
+ },
+ "TiedRopeHonglu": {
+  "kr": "포박 [홍루]",
+  "en": "Trussed [Hong Lu]"
+ },
+ "TimeRentalTwoPersonality": {
+  "kr": "시간 대여",
+  "en": "Borrowed Time"
+ },
+ "TimeSuspend": {
+  "kr": "시간 유예",
+  "en": "Time Moratorium"
+ },
+ "TimeToListenHonglu": {
+  "kr": "경청의 시간",
+  "en": "Time to Listen"
+ },
+ "UninvitedGuestPersonality": {
+  "kr": "초청받지 않은 자",
+  "en": "The Uninvited"
+ },
+ "UnstableFeeling": {
+  "kr": "불안정한 격정",
+  "en": "Volatile Passion"
+ },
+ "VengeanceBookHeathcliff": {
+  "kr": "앙갚음 장부 [히스클리프]",
+  "en": "Book of Vengeance [Heathcliff]"
+ },
+ "VengeanceBookSinclair": {
+  "kr": "앙갚음 장부 [싱클레어]",
+  "en": "Book of Vengeance [Sinclair]"
+ },
+ "Vibration": {
+  "kr": "진동",
+  "en": "Tremor"
+ },
+ "VibrationBleeding": {
+  "kr": "진동 - 과다출혈",
+  "en": "Tremor - Hemorrhage"
+ },
+ "VibrationChain": {
+  "kr": "진동 - 사슬",
+  "en": "Tremor - Chain"
+ },
+ "VibrationChainPersonality": {
+  "kr": "진동 - 사슬",
+  "en": "Tremor - Chain"
+ },
+ "VibrationCollapse": {
+  "kr": "진동 - 붕괴",
+  "en": "Tremor - Decay"
+ },
+ "VibrationContinue": {
+  "kr": "진동 - 영속",
+  "en": "Tremor - Everlasting"
+ },
+ "VibrationCrack": {
+  "kr": "진동 - 균열",
+  "en": "Tremor - Fracture"
+ },
+ "VibrationEcho": {
+  "kr": "진동 - 반향",
+  "en": "Tremor - Reverb"
+ },
+ "VibrationFocusing": {
+  "kr": "진동 - 보존",
+  "en": "Tremor - Conservation"
+ },
+ "VibrationIgnition": {
+  "kr": "진동 - 작열",
+  "en": "Tremor - Scorch"
+ },
+ "VillainMark": {
+  "kr": "악당 표식",
+  "en": "Mark of Villainy"
+ },
+ "VioletDamageUp": {
+  "kr": "질투 피해량 증가",
+  "en": "Envy DMG Up"
+ },
+ "VioletTakeDamageUp": {
+  "kr": "질투 취약",
+  "en": "Envy Fragility"
+ },
+ "Vulnerable": {
+  "kr": "취약",
+  "en": "Fragile"
+ },
+ "WOverCharge": {
+  "kr": "과충전",
+  "en": "Overcharge"
+ },
+ "WaitingXichun": {
+  "kr": "대[待]",
+  "en": "Ready [待]"
+ },
+ "WanderingFootsteps": {
+  "kr": "다가오는 파탄",
+  "en": "Impending Ruin"
+ },
+ "WarinessHonglu": {
+  "kr": "경청 형벌",
+  "en": "Auditive Punishment"
+ },
+ "WeaknessAnalysis": {
+  "kr": "약점 분석",
+  "en": "Weakness Analyzed"
+ },
+ "WedgeMarkGreen": {
+  "kr": "쐐기 - 싱클레어",
+  "en": "Wedge - Sinclair"
+ },
+ "WedgeMarkYellow": {
+  "kr": "쐐기 - 돈키호테",
+  "en": "Wedge - Don Quixote"
+ },
+ "WedgeOffice": {
+  "kr": "쐐기 사무소",
+  "en": "Wedge Office"
+ },
+ "WindBladeIshmael": {
+  "kr": "묵 공방 - 예[銳] 2식 발도 / 추력:도깨비불",
+  "en": "Mook Workshop - Ye [銳] Type II Bladedraw / Thrust Force: Dokkaebi Fire"
+ },
+ "WornHeartGreg": {
+  "kr": "닳아버린 마음",
+  "en": "Ailing Heart"
+ },
+ "YesdragonNodie": {
+  "kr": "불허[不許]",
+  "en": "Denial [不許]"
+ },
+ "YesdragonSelf": {
+  "kr": "매화침[埋花針]",
+  "en": "Flower-burying Pin [埋花針]"
+ }
+}
