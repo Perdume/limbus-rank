@@ -41,6 +41,11 @@
     시작 버프와 "스테이지 첫 등장 시 같은 양"은 한 번만, 바뀐 스킬(섬궁) 전용 슬롯 강화 줄은 기본 스킬에 붙이지 않음.
   - 메커니즘 스크립트 API 추가: USED + cx.spent (스크립트가 '소모한 [X]' 값을 정함), TEXT(ident) (그 인격 하나뿐인 문장을 공통 규칙이 읽는 꼴로),
     REAL (8턴 안에 구조적으로 못 채우는 조건은 절반으로 돌리지 않음).
+5단계 (조건 해석 5차, 2026-12-02 사용자 "나머지도 마저 분석해": 남은 미해석 3명과 한 번도 안 채워진 조건 11개)
+  - 팀원 자기 버프는 평균 대신 팀원마다 턴마다 스킬 하나를 몫대로 뽑아 그 줄의 양을 덩어리째 (ally_chunks, ally_turn). [호흡] 위력·횟수도 공급.
+  - 문장: "[X]이 15, [Y] 횟수가 3 이상이면"은 문턱 둘 (전에는 min(X, Y) >= 3), 머리 줄의 범위·문턱 둘을 '-' 줄이 둘 다 잇는다,
+    주어 없는 적 키워드 "횟수 N 증가"는 대상, "([X] - 1)만큼 합/코인 위력이 증가"는 계산식 위력 규칙 (XPOW, 전에는 말없이 빠짐).
+  - [사용시] 재사용 조건은 [사용시] 효과가 끝난 때의 장부로 (소모하는 줄이면 자기 장부는 소모 전), 스크립트 TEXT 가 재사용 규칙에도 닿게 (text_ident).
 빠진 것: 그 밖의 팀원 간 효과, 적 AI의 표적 선택, E.G.O, 흐트러짐 상태의 피해 배율, 적 처치 조건(보스는 죽지 않음).
 """
 import copy
@@ -459,6 +464,9 @@ def eval_cond(text, me, tg):
 
 # 수치 앞(조건 자리)에 "…면 / …다면 / 경우 / 이상 / 수록" 이 있으면 조건부다 ("받지 않았으면", "새겨졌으면", "소모하였다면", "흐트러진 상태면").
 # 읽지 못한 조건이 무조건으로 새지 않게 절반으로 돌린다. "앞면이 나오면" 은 req=head 가 맡는다.
+# "([탐구한 지식] - 1)만큼 합 위력이 증가 (최대 2)", "자신의 [사완]만큼 합 위력이 증가": 계산식 위력 (5차. 전에는 parse_mods 가 0 이라 말없이 빠졌다)
+XPOW = re.compile(r"(\([^()]{1,80}\)|(?:자신의\s*|대상의\s*)?\[(?:[^\[\]]|\[[^\[\]]*\])+\](?:\s*(?:위력|횟수))?)\s*만큼\s*(?:이 스킬의\s*)?"
+                  r"(합|코인|최종|기본)\s*위력(?:이|을)?\s*증가(?:\s*\(최대\s*(\d+)[^)]*\))?")
 XDMG_A = re.compile(r"\(([^()]{1,80})\)\s*%\s*만큼\s*(?:가하는\s*)?(?:추가로\s*)?피해량이?\s*(?:추가로\s*)?증가(?:함)?(?:\s*\(최대\s*(\d+)\s*%[^)]*\))?")
 XDMG_B = re.compile(r"(?<!크리티컬 )피해량\s*\+\s*\(([^()]{1,80})\)\s*%(?:\s*\(최대\s*(\d+)\s*%[^)]*\))?")
 COND_HEAD = re.compile(r"(?<![앞뒷])면(?=\s|,|$)|다면|경우|당(?=[\s,])|미만|이하|초과|이상|수록")
@@ -489,12 +497,20 @@ def cond_head(line):
     return bool(COND_HEAD.search(l_[:mm.start()] if mm else l_))
 
 
+def text_ident(ident):
+    """메커니즘 스크립트가 공통 규칙이 읽는 문장으로 고쳐 쓴 설명문 (원문 꼴이 그 인격 하나뿐일 때). 한 번만 고친다."""
+    M0 = MX.get(ident.get("id"))
+    if ident.get("_text") or not (M0 and getattr(M0, "TEXT", None)):
+        return ident
+    ident = copy.deepcopy(ident)
+    ident = M0.TEXT(ident) or ident   # 사본을 제자리에서 고치거나 고친 사본을 돌려준다
+    ident["_text"] = True
+    return ident
+
+
 def compile_identity(ident, defs):
     """설명문을 흐름 단계별 이벤트(자원 획득·소모)와 조건부 수치 규칙으로 바꾼다."""
-    M0 = MX.get(ident.get("id"))
-    if M0 and getattr(M0, "TEXT", None):   # 메커니즘 스크립트가 공통 규칙이 읽는 문장으로 고쳐 쓴 설명문 (원문 꼴이 그 인격 하나뿐일 때)
-        ident = copy.deepcopy(ident)
-        ident = M0.TEXT(ident) or ident   # 사본을 제자리에서 고치거나 고친 사본을 돌려준다
+    ident = text_ident(ident)
     skills = {}
     caps = {}
     for name, d in defs.items():
@@ -522,8 +538,9 @@ def compile_identity(ident, defs):
     ammo = {key(n): caps[key(n)] for n in used if "탄환" in defs[n] and key(n) in caps and key(n) not in KW.values()}
     byname = {}   # 같은 이름이면 공격 스킬을 (반격용 사본 'COUNTER' 보다)
     for s_ in allsk:
-        if s_["name_kr"] not in byname or (s_.get("def_type") == "ATTACK" and byname[s_["name_kr"]].get("def_type") != "ATTACK"):
-            byname[s_["name_kr"]] = s_
+        for nm_ in dict.fromkeys([s_["name_kr"], re.sub(r"\s*\[[^\[\]]*\]$", "", s_["name_kr"] or "")]):   # '흑풍마각월참 [黑風馬脚月斬]' 은 '흑풍마각월참' 으로도 (5차)
+            if nm_ and (nm_ not in byname or (s_.get("def_type") == "ATTACK" and byname[nm_].get("def_type") != "ATTACK")):
+                byname[nm_] = s_
     # 조건 해석기 (pipeline/conds.py): 이 인격 설명문의 [자원] 이름을 괄호 없이 쓴 줄도 읽고, 대상에게 부여하는 자원은 주어가 없어도 대상 것으로 본다
     br_names = {n for n in re.findall(CD.BR, alltext)}
     # 주어 없는 "[호흡] 횟수 2 증가" 도 GIVE_RE 에 걸리지만 호흡·충전은 늘 자기 자원이다
@@ -643,8 +660,8 @@ def compile_identity(ident, defs):
                         mine = True
                     elif re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_):
                         mine = False
-                    else:   # 주어 없이 "[X] 횟수 2 증가" 는 자신, "[X] 2 부여" 는 대상
-                        mine = m.group(0).endswith("증가")
+                    else:   # 주어 없이 "[X] 횟수 2 증가" 는 자신, "[X] 2 부여" 는 대상. 적에게 거는 키워드(출혈·파열 등)의 "횟수 N 증가"는 대상 (5차)
+                        mine = m.group(0).endswith("증가") and key(res) not in CD.ENEMY_KW
                     events.append({"ph": ph, "coin": coin, "op": "give", "who": "me" if mine else "tg", "res": key(res), "n": int(m.group(3)),
                                    "cnt": bool(m.group(2)), "req": req, "line": line, "_at": m.start()})
             for m in HALVE_RE.finditer(line):   # "자신의 [호흡] 횟수를 절반 감소하고, …"
@@ -726,6 +743,27 @@ def compile_identity(ident, defs):
                     unparsed += val
                 else:
                     r.update({"xdmg": xm.group(1), "xcap": cap_, "P": P})
+                    if xs_ and xs_["gates"]:
+                        r["xspec"] = xs_
+                rules.append(r)
+                continue
+            pm_ = XPOW.search(line)
+            if pm_ and not any(build.parse_mods([line]).values()):
+                cap_ = int(pm_.group(3)) if pm_.group(3) else None
+                kp_ = {"합": "clash", "코인": "coin", "최종": "final", "기본": "base"}[pm_.group(2)]
+                mod = {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": 0.0}
+                mod[kp_] = float(cap_ or 1)
+                val = float(cap_ or 2)   # 상한이 없으면 2 단계로 본다 (전체 대비 비중용)
+                total += val
+                pre_ = line[:pm_.start()]
+                ex_ = pm_.group(1)[1:-1] if pm_.group(1).startswith("(") else pm_.group(1)
+                r = {"coin": coin, "mod": mod, "line": line, "req": req, "val": val, "pre": False, "sid": s["id"]}
+                xs_ = P.parse(pre_, hdr) if (COND_HEAD.search(pre_) or hdr) else None
+                if P.expr_value(ex_, Unit({}), Unit({}), {}) is None or (COND_HEAD.search(pre_) and not (xs_ and xs_["gates"])):
+                    r["half"] = True
+                    unparsed += val
+                else:
+                    r.update({"xdmg": ex_, "xcap": cap_, "xdiv": 1, "P": P})
                     if xs_ and xs_["gates"]:
                         r["xspec"] = xs_
                 rules.append(r)
@@ -1000,6 +1038,11 @@ def compile_identity(ident, defs):
                 del r["spec"]
                 r["half"] = True
                 C["unparsed"] += r["val"] / C["total"] if C["total"] else 0.0
+            if "xdmg" in r and not r.get("half"):   # 계산식이 읽는 자원도 장부에 들어올 길이 있어야 (5차)
+                ts_ = C["parser"].terms(r["xdmg"]) or []
+                if (ts_ and not usable({"gates": [(ts_, "sum", "ge", 1.0, 0.0)], "per": None})) or (r.get("xspec") and not usable(r["xspec"])):
+                    r["half"] = True
+                    C["unparsed"] += r["val"] / C["total"] if C["total"] else 0.0
         for e in C["events"]:
             if e.get("spec") and not usable(e["spec"]):
                 e["spec"] = None
@@ -1287,7 +1330,7 @@ def frac(r, me, tg, spent=None):
     if "xdmg" in r:   # 계산식 피해량: 식의 값 / 최대 (최대가 없으면 mod 가 1.0 이라 값/100)
         g = CD.value(r["xspec"], me, tg, spent)[0] if r.get("xspec") else 1.0
         v = r["P"].expr_value(r["xdmg"], me, tg, spent) or 0
-        return g * (min(1.0, v / r["xcap"]) if r["xcap"] else v / 100)
+        return g * (min(1.0, v / r["xcap"]) if r["xcap"] else v / r.get("xdiv", 100))
     if "spec" in r:
         g, steps = CD.value(r["spec"], me, tg, spent)
         if steps is None or not g:
@@ -1334,6 +1377,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     """supply: 팀원이 대상에게 쌓아 준다고 볼 키워드(영문 이름) 목록. None 이면 인격의 주 키워드 (키워드 덱 가정).
     never: 앞선 실행에서 한 번도 채워지지 않은 조건 (NEVER 참고). 그 조건은 못 읽은 것으로 보고 반만 친다."""
     rnd = random.Random(seed)
+    ident = text_ident(ident)   # 스크립트 TEXT 가 고친 문장을 재사용 규칙(reuse_for)도 읽게 (5차)
     base_sk = [s for s in ident["skills"] if s.get("deck_count", 0) > 0 and s["coins"] and s["def_type"] == "ATTACK"]
     if not base_sk:
         return None
@@ -1608,11 +1652,13 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 sc_ = max(0, min(int(sc_) + (rnd.random() < sc_ % 1), TEAM_KW_CAP[1] - tg.get(k, True)))
                 if sp_ or sc_:
                     tg.add(k, sp_, sc_)
-            for r_, v_ in ALLY_SUP.get(ident["id"], {}).items():   # 팀원이 주는 자기 버프 (덱 맥락 가정, measure_ally_supply). 소수 몫은 확률로
-                n_ = int(v_) + (rnd.random() < v_ % 1)
+            for r_, v_ in ALLY_SUP.get(ident["id"], {}).items():   # 팀원이 주는 자기 버프 (덱 맥락 가정, measure_ally_supply). 팀원마다 스킬 하나씩 덩어리로
+                n_ = ally_turn(v_, rnd)
                 if n_:
                     if r_ == "Charge":   # [보존] 처럼 자기 [충전] 증감을 대신 받는 자원이 있으면 그쪽으로
                         me.add(next((C_["calias"] for C_ in comp.values() if C_.get("calias")), "Charge"), 0, n_)
+                    elif r_ == "Breath:cnt":
+                        me.add("Breath", 0, n_)
                     else:
                         me.add(r_, n_)
             # 상태 조건 값 (config assumptions.sim_state)
@@ -1725,6 +1771,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             for b in s["buffs"]:   # 데이터의 [사용시] 부여는 스킬 단위 조건 판정 전에 (설명문 [사용시] 이벤트와 같은 때)
                 if b["when"] == "skill" and "OnUse" in b["script"]:
                     give_buff(b, C)
+            # [사용시] 효과가 끝난 때의 장부: 스킬 단위 조건과 같은 때 ([사용시] 재사용 조건이 읽는다, 5차)
+            use_st = ({k_: v_[:] for k_, v_ in me.st.items()}, {k_: v_[:] for k_, v_ in tg.st.items()}, me.sp)
             add = {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": 0.0}
             coin_rules = {}
             sn_ = int(s["slot"][1]) if (s.get("slot") or "")[:1] == "S" and s["slot"][1:].isdigit() else None
@@ -1878,7 +1926,13 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                                 r["spec"] = C["usable"](C["parser"].parse(r["cond_line"], r["cond_header"]) or None)
                             if r["spec"]:
                                 me_, tg_ = me, tg
-                                if "소모" in r["text"] and i in pre_hit:
+                                if r["kind"] == "use":
+                                    # "[사용시] 대상의 [파열]이 15, [파열] 횟수가 3 이상이면, … 마지막 코인을 재사용": 쓸 때의 장부로 판정 (5차)
+                                    me_, tg_ = Unit(me.caps, me.dual), Unit(tg.caps, is_tg=True)
+                                    (me_.st, tg_.st, me_.sp), me_.state, tg_.state = use_st, me.state, tg.state
+                                    if "소모" in r["text"] + (r.get("cond_header") or ""):   # "[X]를 10을 초과하는 만큼 소모하여 / - 소모한 수치가 20이면": 자기 장부는 소모 전
+                                        me_.st, me_.sp = me0.st, me0.sp
+                                elif "소모" in r["text"] and i in pre_hit:
                                     # "[호흡]이 30 이상이면, [호흡] 10 소모하여 코인 1회 재사용": 같은 줄 소모 이벤트가 먼저 돌았으니 소모 전 값으로 판정
                                     me_, tg_ = Unit(me.caps, me.dual), Unit(tg.caps, is_tg=True)
                                     (me_.st, tg_.st), me_.state, tg_.state, me_.sp = pre_hit[i], me.state, tg.state, me.sp
@@ -2128,45 +2182,66 @@ def measure_team_supply(ids, rows, defs, mates, trials=60):
             for k, v in acc.items()}
 
 
-ALLY_RE = re.compile(r"\[?(신속|방어 레벨 증가|충전 역장|충전)\]?\s*(횟수\s*)?(?:을|를)?\s*(\d+)")
+ALLY_RE = re.compile(r"\[?(신속|방어 레벨 증가|충전 역장|충전|호흡)\]?\s*(횟수\s*)?(?:을|를)?\s*(\d+)")
+ALLY_RES = ("신속", "방어 레벨 증가", "Charge", "Breath", "Breath:cnt")   # Breath:cnt = [호흡] 횟수 (5차)
 
 
-def ally_grants(i):
-    """인격 하나가 '나 아닌 아군 한 명'에게 턴마다 주는 자기 버프 기댓값 {자원: 양, ("소속", 소속): {...}}.
-    스킬 줄은 그 스킬을 쓸 몫(편성 수량 비율), 패시브 줄은 턴마다 (전투 시작 시는 매 턴, 사용자가 붙여 준 답).
-    대상: 모든 아군 1, 'N명' N/5, '양 옆' 2/5, 그 밖 한 명 1/5 (팀원 5명 중). 앞에 조건이 붙으면 절반. 적 처치·아군 공격 조건은 뺀다."""
+def ally_chunks(i):
+    """인격 하나가 '나 아닌 아군 한 명'에게 주는 자기 버프를 덩어리로: {소속 키: {자원: {"sk": {스킬 번호: [몫, [(양, 확률)]]}, "ps": [(양, 확률)]}}}.
+    소속 키는 None(누구에게나) 또는 ("소속", 이름)(그 소속 아군에게만). 몫 = 그 스킬을 쓸 비율(편성 수량), 확률 = 받는 아군 비율 x 조건.
+    스킬 줄은 그 스킬을 쓸 몫, 패시브 줄은 턴마다 (전투 시작 시는 매 턴, 사용자가 붙여 준 답).
+    대상: 모든 아군 1, 'N명' N/5, '양 옆' 2/5, 그 밖 한 명 1/5 (팀원 5명 중). 앞에 조건이 붙으면 절반. 적 처치·아군 공격 조건은 뺀다.
+    (2026-12-02 조건 해석 5차) 평균만 주면 '방어 레벨 증가 10 이상' 같은 문턱이 덩어리(한 번에 3)째 들어오는 경우를 못 본다."""
     out = {}
     sk = [s_ for s_ in i["skills"] if (s_.get("deck_count") or 0) > 0 and s_.get("coins")]
     tot = sum(s_["deck_count"] for s_ in sk) or 1
-    lines = [(s_["deck_count"] / tot, l) for s_ in sk for t in [s_["desc_kr"]] + [y for c in s_["coins"] for y in c["desc_kr"]] for l in t.split("\n")]
-    lines += [(1.0, l) for p_ in i.get("passives") or [] for l in (p_.get("desc_kr") or "").split("\n")]
-    for f_, l in lines:
+    lines = [(n_, s_["deck_count"] / tot, l) for n_, s_ in enumerate(sk) for t in [s_["desc_kr"]] + [y for c in s_["coins"] for y in c["desc_kr"]] for l in t.split("\n")]
+    lines += [(None, 1.0, l) for p_ in i.get("passives") or [] for l in (p_.get("desc_kr") or "").split("\n")]
+    for n_, f_, l in lines:
         if "아군" not in l or not re.search(r"부여|증가|얻", l) or re.search(r"적 처치|사망|대상이 아군|아군을 공격", l):
             continue
         at = l.index("아군")
         for m in ALLY_RE.finditer(l):
             if m.start() < at:
                 continue
-            res = {"신속": "신속", "방어 레벨 증가": "방어 레벨 증가", "충전 역장": "Charge", "충전": "Charge"}[m.group(1)]
+            res = {"신속": "신속", "방어 레벨 증가": "방어 레벨 증가", "충전 역장": "Charge", "충전": "Charge", "호흡": "Breath"}[m.group(1)]
+            if res == "Breath" and m.group(2):
+                res = "Breath:cnt"
             if res == "Charge" and m.group(1) == "충전" and not m.group(2):
                 continue   # [충전] 위력은 팀원이 주지 않는다 ("횟수" 만)
             pre = l[:m.start()]
-            n_ = re.search(r"(\d+)\s*명", pre)
-            pr = 1.0 if "모든 아군" in pre else min(1.0, int(n_.group(1)) / 5) if n_ else 0.4 if re.search(r"양\s*옆", pre) else 0.2
+            k_ = re.search(r"(\d+)\s*명", pre)
+            pr = 1.0 if "모든 아군" in pre else min(1.0, int(k_.group(1)) / 5) if k_ else 0.4 if re.search(r"양\s*옆", pre) else 0.2
             cond = 0.5 if re.search(r"(?:이면|있으면|경우|라면|했다면|였다면|았다면),", pre) else 1.0
             am_ = re.search(r"(\S+?)\s*소속 아군|아군\s*(\S+?)\s*인격", pre)
-            sub = out
-            if am_ and (am_.group(1) or am_.group(2)) in ASSOC_N:
-                sub = out.setdefault(("소속", am_.group(1) or am_.group(2)), {})
-            sub[res] = sub.get(res, 0.0) + int(m.group(3)) * pr * cond * f_
+            key_ = ("소속", am_.group(1) or am_.group(2)) if am_ and (am_.group(1) or am_.group(2)) in ASSOC_N else None
+            d_ = out.setdefault(key_, {}).setdefault(res, {"sk": {}, "ps": []})
+            ch = (int(m.group(3)), pr * cond)
+            if n_ is None:
+                d_["ps"].append(ch)
+            else:
+                d_["sk"].setdefault(n_, [f_, []])[1].append(ch)
+    return out
+
+
+def ally_grants(i):
+    """인격 하나가 '나 아닌 아군 한 명'에게 턴마다 주는 자기 버프 기댓값 {자원: 양, ("소속", 소속): {...}} (ally_chunks 의 평균)."""
+    out = {}
+    for key_, rd in ally_chunks(i).items():
+        sub = out if key_ is None else out.setdefault(key_, {})
+        for res, d_ in rd.items():
+            sub[res] = sub.get(res, 0.0) + sum(f_ * sum(a_ * p_ for a_, p_ in ch) for f_, ch in d_["sk"].values()) + sum(a_ * p_ for a_, p_ in d_["ps"])
     return out
 
 
 def measure_ally_supply(ids, mates=4):
-    """인격마다 들어갈 수 있는 덱(주 키워드 덱, 소속 덱)에서 팀원 mates 명이 그 인격에게 턴마다 주는 자기 버프 양.
+    """인격마다 들어갈 수 있는 덱(주 키워드 덱, 소속 덱)에서 팀원 mates 명이 그 인격에게 턴마다 주는 자기 버프.
     덱마다 다른 수감자의 인격 중 그 자원을 가장 많이 주는 인격을 수감자당 하나 골라 위에서 mates 명을 더하고,
-    자원마다 덱 중 가장 큰 값을 쓴다 (덱은 공급이 많은 쪽으로 짠다는 가정, 팀 키워드 공급의 위쪽 절반과 같은 생각)."""
+    자원마다 덱 중 가장 큰 값을 쓴다 (덱은 공급이 많은 쪽으로 짠다는 가정, 팀 키워드 공급의 위쪽 절반과 같은 생각).
+    {인격: {자원: {"e": 턴당 기댓값, "m": [팀원마다 {"sk": [[몫, [[양, 확률]]]], "ps": [[양, 확률]]}]}}}. 시뮬은 팀원마다
+    턴마다 스킬 하나를 몫대로 뽑고 그 스킬 줄을 확률대로 준다 (ally_turn)."""
     g = {i["id"]: ally_grants(i) for i in ids}
+    ch = {i["id"]: ally_chunks(i) for i in ids}
     mk = lambda i: next((KW[k] for k in (i.get("keywords_kr") or []) if k in KW), None)
     out = {}
     for x in ids:
@@ -2175,17 +2250,46 @@ def measure_ally_supply(ids, mates=4):
         best = {}
         for kind, v in ctx:
             pool = [i for i in ids if i["sinner_id"] != x["sinner_id"] and (mk(i) == v if kind == "kw" else v in (i.get("associations_kr") or []))]
-            for res in ("신속", "방어 레벨 증가", "Charge"):
+            for res in ALLY_RES:
                 per = {}
                 for i in pool:
                     a_ = g[i["id"]].get(res, 0.0) + (g[i["id"]].get(("소속", v), {}).get(res, 0.0) if kind == "as" else 0.0)
-                    per[i["sinner_id"]] = max(per.get(i["sinner_id"], 0.0), a_)
-                tot_ = sum(sorted(per.values(), reverse=True)[:mates])
-                if tot_ > best.get(res, 0.0):
-                    best[res] = round(tot_, 2)
+                    if a_ > per.get(i["sinner_id"], (0.0, None))[0]:
+                        per[i["sinner_id"]] = (a_, i["id"])
+                top = sorted(per.values(), key=lambda t_: -t_[0])[:mates]
+                tot_ = sum(a_ for a_, _ in top)
+                if tot_ > best.get(res, {}).get("e", 0.0):
+                    ms = []
+                    for _, iid in top:
+                        sk_, ps_ = {}, []
+                        for key_ in [None] + ([("소속", v)] if kind == "as" else []):
+                            d_ = ch[iid].get(key_, {}).get(res)
+                            if not d_:
+                                continue
+                            for n_, (f_, c_) in d_["sk"].items():
+                                sk_.setdefault(n_, [round(f_, 4), []])[1].extend([a_, round(p_, 4)] for a_, p_ in c_)
+                            ps_ += [[a_, round(p_, 4)] for a_, p_ in d_["ps"]]
+                        ms.append({"sk": list(sk_.values()), "ps": ps_})
+                    best[res] = {"e": round(tot_, 2), "m": ms}
         if best:
             out[x["id"]] = best
     return out
+
+
+def ally_turn(sup, rnd):
+    """measure_ally_supply 의 한 자원 몫을 한 턴 굴린다: 팀원마다 스킬 하나를 몫대로 뽑아 그 줄을 확률대로, 패시브 줄은 늘."""
+    if not isinstance(sup, dict):   # 예전 꼴(평균 하나): 소수 몫은 확률로
+        return int(sup) + (rnd.random() < sup % 1)
+    n_ = 0
+    for m in sup["m"]:
+        r_ = rnd.random()
+        for f_, c_ in m["sk"]:
+            if r_ < f_:
+                n_ += sum(a_ for a_, p_ in c_ if rnd.random() < p_)
+                break
+            r_ -= f_
+        n_ += sum(a_ for a_, p_ in m["ps"] if rnd.random() < p_)
+    return n_
 
 
 def measure_neg_team(ids, mates, draws=4000, seed=1):
@@ -2236,8 +2340,8 @@ def main():
     ALLY_SUP.clear()
     ALLY_SUP.update(measure_ally_supply(ids, _assume().get("team_kw_mates", 4)))
     json.dump({str(k): v for k, v in ALLY_SUP.items()}, open(os.path.join(D, "sim_ally_supply.json"), "w"), ensure_ascii=False)
-    print("[sim] 팀원이 주는 자기 버프 (턴당, 인격 수·평균):", {r_: (sum(1 for v in ALLY_SUP.values() if v.get(r_)), round(sum(v.get(r_, 0) for v in ALLY_SUP.values()) / max(1, sum(1 for v in ALLY_SUP.values() if v.get(r_))), 2))
-                                                  for r_ in ("신속", "방어 레벨 증가", "Charge")})
+    print("[sim] 팀원이 주는 자기 버프 (턴당, 인격 수·평균):", {r_: (sum(1 for v in ALLY_SUP.values() if v.get(r_)), round(sum(v[r_]["e"] for v in ALLY_SUP.values() if v.get(r_)) / max(1, sum(1 for v in ALLY_SUP.values() if v.get(r_))), 2))
+                                                  for r_ in ALLY_RES})
     out = []
     for i in ids:
         r = rows.get(i["id"], {})

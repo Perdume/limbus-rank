@@ -178,3 +178,26 @@ def test_ally_grants_reads_team_buffs():
          "passives": [{"desc_kr": "[적중시] 속도가 가장 느린 아군 2명에게 다음 턴에 신속 2 부여"}]}
     g = sim.ally_grants(i)
     assert g["방어 레벨 증가"] == 3.0 and abs(g["신속"] - 0.8) < 1e-9
+
+
+def test_stage5_pair_threshold_and_ally_chunks():
+    t = CD.PAIR_TH.sub(CD._pair_th, "대상의 [파열]이 15, [파열] 횟수가 3 이상이면, 코인 위력 +1")
+    assert t.startswith("대상의 [파열]이 15 이상이면, 대상의 [파열] 횟수가 3 이상이면")
+    i = {"skills": [{"deck_count": 1, "coins": [{"desc_kr": []}], "desc_kr": "[사용시] 모든 아군에게 방어 레벨 증가 3 부여."},
+                    {"deck_count": 2, "coins": [{"desc_kr": []}], "desc_kr": "공격"}], "passives": []}
+    ch = sim.ally_chunks(i)
+    assert ch[None]["방어 레벨 증가"]["sk"] == {0: [1 / 3, [(3, 1.0)]]}
+    import random
+    sup = {"e": 1.0, "m": [{"sk": [[1 / 3, [[3, 1.0]]]], "ps": []}]}
+    r = random.Random(0)
+    got = [sim.ally_turn(sup, r) for _ in range(3000)]
+    assert set(got) == {0, 3} and abs(sum(got) / len(got) - 1.0) < 0.1   # 덩어리째(0 또는 3), 평균은 기댓값
+
+
+def test_stage5_expr_power_header_ranges_and_subjects():
+    m = sim.XPOW.search("[사용시] ([탐구한 지식] - 1)만큼 합 위력이 증가 (최대 2)")
+    assert m and m.group(2) == "합" and m.group(3) == "2"
+    assert sim.XPOW.search("[사용시] 자신의 [사완]만큼 합 위력이 증가").group(1) == "자신의 [사완]"
+    P = CD.Parser([], [])
+    sp = P.parse("- 최종 위력 +1", "[사용시] 자신의 [충전] 횟수가 7 이상, 15 미만이면, 전부 소모하여 아래 효과")
+    assert [(g[2], g[3]) for g in sp["gates"]] == [("ge", 7.0), ("lt", 15.0)]   # 머리 줄 범위를 둘 다 잇는다
