@@ -20,6 +20,9 @@ SINS = ["CRIMSON", "SCARLET", "AMBER", "SHAMROCK", "AZURE", "INDIGO", "VIOLET"]
 SIN_KR = {"CRIMSON": "분노", "SCARLET": "색욕", "AMBER": "나태", "SHAMROCK": "탐식", "AZURE": "우울", "INDIGO": "오만", "VIOLET": "질투"}
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reuse as RU   # noqa: E402  코인 재사용 규칙
+
 NOHIT = {"DealNoTarget", "ChangeAttackDamageToZero"}
 
 
@@ -27,7 +30,9 @@ def blend_metrics(ms, w):
     """재사용 E.G.O 한 번 쓸 때 평균: 피해·상태이상은 사용 비중 w 로 가중 평균, 위력·합 승률은 단계 중 가장 큰 값."""
     out, tw = {}, sum(w)
     for k in ms[0]:
-        if k == "status":
+        if isinstance(ms[0][k], list):
+            out[k] = ms[0][k]
+        elif k == "status":
             st = {}
             for m, wi in zip(ms, w):
                 for x, v in m["status"].items():
@@ -97,20 +102,36 @@ def clash_win(base_a, coins_a, p_a, base_b, coins_b, p_b):
     return go(0, 0)
 
 
-def skill_metrics(s, A, panel):
+def skill_metrics(s, A, panel, crit=None):
+    """스킬 하나의 위력·피해·합 승률·상태이상. crit 은 주인의 크리티컬 확률 (크리티컬 적중 재사용용, 없으면 crit_rate_other).
+    코인 재사용(pipeline/reuse.py)은 재사용된 코인을 기대 횟수만큼 더 친다. *_nr 은 재사용을 뺀 값 (직접 읽은 보정과 이중 계산 정리용)."""
     v = signed(s)
     base = s["base_power"]
+    n_c = len(s["coins"])
+    ru = RU.parse_reuse(s, A)
+    rb = RU.reuse_bonus(s) if ru else {}
+    crit = A.get("crit_rate_other", 0.15) if crit is None else crit
     m = {"max_power": base + sum(x for x in v if x > 0), "min_power": max(0, base + sum(x for x in v if x < 0)),
          "offense_level": A["level"] + s["offense_correction"]}
+    hit = s["def_type"] in ("ATTACK", "COUNTER")
     for tag, sp in (("sp45", A["sp_high"]), ("sp0", A["sp_low"])):
         p = head_chance(sp)
         m[f"exp_power_{tag}"] = base + p * sum(v)
-        dmg, run = 0.0, 0.0
-        for c, x in zip(s["coins"], v):
+        ex = RU.expected(ru, n_c, p, crit, sp, False, A) if ru else [0.0] * n_c
+        bx = RU.bonus_of(rb, n_c, p, False)
+        dmg, dnr, run = 0.0, 0.0, 0.0
+        for i, (c, x) in enumerate(zip(s["coins"], v)):
             run += p * x
-            dmg += (1 + c["dmg_bonus"]) * max(0.0, base + run)
-        m[f"dmg_{tag}"] = dmg if s["def_type"] in ("ATTACK", "COUNTER") else 0.0
+            pw = max(0.0, base + run)
+            dnr += (1 + c["dmg_bonus"]) * pw
+            dmg += (1 + c["dmg_bonus"]) * pw + ex[i] * (1 + c["dmg_bonus"] + bx[i]) * pw
+        m[f"dmg_{tag}"] = dmg if hit else 0.0
+        m[f"dmg_{tag}_nr"] = dnr if hit else 0.0
         m[f"dmg_total_{tag}"] = m[f"dmg_{tag}"] * max(1, s["atk_weight"] or 1)
+        m[f"dmg_total_{tag}_nr"] = m[f"dmg_{tag}_nr"] * max(1, s["atk_weight"] or 1)
+        m[f"reuse_{tag}"] = round(sum(ex), 3)
+        if tag == "sp45":
+            ex45 = ex
         if panel and s["can_clash"] and s["def_type"] in ("ATTACK", "GUARD", "EVADE"):
             m[f"clash_win_{tag}"] = sum(clash_win(base, v, p, b, cv, A["enemy_head_chance"]) for b, cv in panel) / len(panel)
         else:
@@ -121,12 +142,21 @@ def skill_metrics(s, A, panel):
     cv = tuple((x + cd["coin"] + c.get("cond_power", 0)) if x >= 0 else x for x, c in zip(v, s["coins"]))
     cbase = base + cd["base"] + cd["final"]
     m["max_power_cond"] = cbase + cd["clash"] + sum(x for x in cv if x > 0)
-    dmg, run = 0.0, 0.0
-    for c, x in zip(s["coins"], cv):
+    ex = RU.expected(ru, n_c, p, max(crit, A.get("crit_rate_poise", 0.4)), A["sp_high"], True, A) if ru else [0.0] * n_c
+    bx = RU.bonus_of(rb, n_c, p, True)
+    dmg, dnr, run = 0.0, 0.0, 0.0
+    for i, (c, x) in enumerate(zip(s["coins"], cv)):
         run += p * x
-        dmg += (1 + c.get("cond_dmg", c["dmg_bonus"]) + cd["dmg"]) * max(0.0, cbase + run)
-    m["dmg_cond"] = dmg if s["def_type"] in ("ATTACK", "COUNTER") else 0.0
+        pw = max(0.0, cbase + run)
+        f = 1 + c.get("cond_dmg", c["dmg_bonus"]) + cd["dmg"]
+        dnr += f * pw
+        dmg += f * pw + ex[i] * (f + bx[i]) * pw
+    m["dmg_cond"] = dmg if hit else 0.0
+    m["dmg_cond_nr"] = dnr if hit else 0.0
     m["dmg_total_cond"] = m["dmg_cond"] * max(1, s["atk_weight"] or 1)
+    m["dmg_total_cond_nr"] = m["dmg_cond_nr"] * max(1, s["atk_weight"] or 1)
+    m["reuse_cond"] = round(sum(ex), 3)
+    m["reuse_coins"] = [[i + 1, round(ex45[i], 2), round(ex[i], 2)] for i in range(n_c) if ex[i] or ex45[i]]
     if m["clash_win_sp45"] is not None:
         key = (round(cbase + cd["clash"], 2), tuple(round(x, 2) for x in cv))
         m["clash_win_cond"] = sum(clash_win(key[0], key[1], p, b, c2, A["enemy_head_chance"]) for b, c2 in panel) / len(panel)
@@ -137,15 +167,20 @@ def skill_metrics(s, A, panel):
     if nohit:
         for k in ("dmg_sp45", "dmg_total_sp45", "dmg_sp0", "dmg_total_sp0", "dmg_cond", "dmg_total_cond"):
             m[k] = 0.0
+            m[k + "_nr"] = 0.0
+    # 상태이상: 코인 [적중시] 부여는 재사용마다 한 번 더, [재사용 적중시]에만 붙는 부여는 재사용 횟수만큼 (정신력 높음 기준)
     st, sdmg = {}, 0.0
     coef = A.get("status_damage_coef", {})
     for b in s["buffs"]:
         if nohit and b["side"] == "enemy":
             continue
+        k = int(b["when"][4:]) - 1 if b["when"].startswith("coin") and b["when"][4:].isdigit() else None
+        e_ = ex45[k] if k is not None and k < n_c else 0.0
+        f = e_ if RU.reuse_only_buff(b) else 1 + e_
         if b["keyword"] in MAIN_STATUS:
-            st[b["keyword"]] = st.get(b["keyword"], 0) + b["potency"] + b["count"]
+            st[b["keyword"]] = st.get(b["keyword"], 0) + (b["potency"] + b["count"]) * f
             if b["side"] == "enemy":
-                sdmg += coef.get(b["keyword"], 0) * (b["potency"] + 0.5 * b["count"])
+                sdmg += coef.get(b["keyword"], 0) * (b["potency"] + 0.5 * b["count"]) * f
     m["status"] = st
     m["status_dmg"] = sdmg
     return m
@@ -209,8 +244,9 @@ def main():
     for i in identities:
         owner = {"owner_type": "인격", "owner_id": i["id"], "sinner": i["sinner_kr"], "owner": i["title_kr"]}
         mets = []
+        crit_i = A.get("crit_rate_poise", 0.4) if "호흡" in i["keywords_kr"] else A.get("crit_rate_other", 0.15)   # 크리티컬 적중 시 재사용용
         for s in i["skills"] + i["extra_skills"] + i["defense_skills"]:
-            m = skill_metrics(s, A, panel)
+            m = skill_metrics(s, A, panel, crit_i)
             s["metrics"] = m
             mets.append((s, m))
             skill_rows.append(skill_row(owner, s, m))
@@ -242,10 +278,18 @@ def main():
             r[f"rot_{key}"] = rot(key)
         for key in ("dmg_cond", "dmg_total_cond", "clash_win_cond", "max_power_cond", "status_dmg"):
             r[f"rot_{key}"] = rot(key)
+        # 코인 재사용 (pipeline/reuse.py): 덱 가중 기대 재사용 횟수, 재사용을 뺀 회전·한 방 피해 (직접 읽은 보정과 이중 계산 정리용)
+        r["reuse_rot_sp45"] = round(rot("reuse_sp45") or 0, 3)
+        r["reuse_rot_cond"] = round(rot("reuse_cond") or 0, 3)
+        r["rot_dmg_sp45_nr"] = rot("dmg_sp45_nr")
+        r["rot_dmg_cond_nr"] = rot("dmg_cond_nr")
+        r["reuse_skills"] = "; ".join(f"{s['name_kr']} {m['reuse_sp45']:.2g}~{m['reuse_cond']:.2g}" for s, m in mets if m["reuse_cond"] and s["name_kr"])
         r["extra_dmg_cond"] = max([m["dmg_total_cond"] for s, m in mets if s["slot"] == "추가"] or [0])
         r["burst_dmg_cond"] = max([m["dmg_total_cond"] for s, m in deck] + [r["extra_dmg_cond"]])
+        r["burst_dmg_cond_nr"] = max([m["dmg_total_cond_nr"] for s, m in deck] + [max([m["dmg_total_cond_nr"] for s, m in mets if s["slot"] == "추가"] or [0])])
         # 반격: 맞으면 공짜로 나가는 추가 공격. 가장 강한 반격(강화형 포함) 피해 x 턴당 발동률 가정.
         r["counter_dmg"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond"] or 0 for s, m in mets if s["slot"] != "추가" and s.get("deck_count", 0) == 0 and s["def_type_kr"] == "반격"] or [0])
+        r["counter_dmg_nr"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond_nr"] or 0 for s, m in mets if s["slot"] != "추가" and s.get("deck_count", 0) == 0 and s["def_type_kr"] == "반격"] or [0])
         # ── 설명문에만 있던 효과들 (가정값은 config.json assumptions) ──
         all_lines = [l for x in i["passives"] + i["skills"] + i["extra_skills"] + i["defense_skills"] for l in x["desc_kr"].split("\n")] \
             + [l for x in i["skills"] + i["extra_skills"] for c_ in x["coins"] for d_ in c_["desc_kr"] for l in d_.split("\n")]
@@ -272,16 +316,19 @@ def main():
             r["form_power_gain"] = round(A.get("form_uptime", 0.5) * max(0.0, sum(v * w for v, w in pw_form) / (sum(w for _, w in pw_form) or 1) - (r["rot_max_power_cond"] or 0)), 2)
         else:
             r["form_rot_dmg"], r["form_gain"], r["form_power_gain"] = None, 0.0, 0.0
-        gains = []
-        for s_, m_ in mets:
-            if s_["slot"] != "추가" or not m_["dmg_cond"] or not s_["name_kr"] or s_["name_kr"] in form_names:
-                continue
-            d_ = min(m_["dmg_cond"], 4 * base_rot)
-            n_ = re.escape(s_["name_kr"])
-            swap = re.search(n_ + r"[’'」]?\s*(으로|로) ?(발동|변경|적용)", txt_i)
-            used = re.search(n_ + r"[’'」]?\s*(을|를)? ?(사용|발동)|" + n_ + r"[’'」]?(으로|로) .{0,20}일방 ?공격", txt_i)
-            gains.append(A.get("extra_auto_rate", 0.3) * d_ if used and not swap else A.get("extra_swap_rate", 0.15) * max(0.0, d_ - base_rot))
-        r["extra_rot_dmg"] = round(min(sum(sorted(gains, reverse=True)[:2]), 0.6 * base_rot), 2)
+        def extra_gain(key, base_):
+            gains = []
+            for s_, m_ in mets:
+                if s_["slot"] != "추가" or not m_["dmg_cond"] or not s_["name_kr"] or s_["name_kr"] in form_names:
+                    continue
+                d_ = min(m_[key], 4 * base_)
+                n_ = re.escape(s_["name_kr"])
+                swap = re.search(n_ + r"[’'」]?\s*(으로|로) ?(발동|변경|적용)", txt_i)
+                used = re.search(n_ + r"[’'」]?\s*(을|를)? ?(사용|발동)|" + n_ + r"[’'」]?(으로|로) .{0,20}일방 ?공격", txt_i)
+                gains.append(A.get("extra_auto_rate", 0.3) * d_ if used and not swap else A.get("extra_swap_rate", 0.15) * max(0.0, d_ - base_))
+            return round(min(sum(sorted(gains, reverse=True)[:2]), 0.6 * base_), 2)
+        r["extra_rot_dmg"] = extra_gain("dmg_cond", base_rot)
+        r["extra_rot_dmg_nr"] = extra_gain("dmg_cond_nr", r["rot_dmg_cond_nr"] or 0)   # 코인 재사용을 뺀 값
         # 파괴 불가 코인: 합에서 져도 남는 코인 비율 (덱 가중)
         def ub(s_):
             if not s_["coins"]:
@@ -364,7 +411,8 @@ def main():
                       f"{tag}_dmg_sp45": m["dmg_sp45"], f"{tag}_dmg_total_sp45": m["dmg_total_sp45"],
                       f"{tag}_dmg_total_cond": m["dmg_total_cond"], f"{tag}_clash_win_cond": m["clash_win_cond"],
                       f"{tag}_max_power_cond": m["max_power_cond"], f"{tag}_status_dmg": m["status_dmg"],
-                      f"{tag}_clash_win_sp45": m["clash_win_sp45"], f"{tag}_clash_win_sp0": m["clash_win_sp0"]})
+                      f"{tag}_clash_win_sp45": m["clash_win_sp45"], f"{tag}_clash_win_sp0": m["clash_win_sp0"],
+                      f"{tag}_reuse_sp45": m["reuse_sp45"], f"{tag}_reuse_cond": m["reuse_cond"]})
         a = e["awakening"]
         r["sin"] = a["sin_kr"] if a else ""
         r["keywords"] = "/".join(sorted(set(a["keywords_kr"]) | {k for x in nxt for k in x["keywords_kr"]}, key=lambda k: (k not in a["keywords_kr"], k))[:8]) if a else ""
@@ -799,6 +847,22 @@ def main():
     for r in id_rows:
         r["burst_log"] = math.log1p(r["burst_dmg_psv"])   # 한 방 피해는 극단값이 커서 로그로 눌러 쓴다
     combine("c_damage", {"rot_dmg_psv": 0.6, "burst_log": 0.25, "rot_dmg_sp45": 0.15})
+    # 코인 재사용이 피해 기준(c_damage)에 보탠 몫: 재사용을 뺀 회전·한 방·기본 피해로 같은 가중치를 다시 매긴 차이 (z 단위)
+    sd_ = {}
+    for k in ("rot_dmg_psv", "burst_log", "rot_dmg_sp45"):
+        vals_ = [r[k] for r in id_rows if r.get(k) is not None]
+        mu_ = sum(vals_) / len(vals_)
+        sd_[k] = math.sqrt(sum((x - mu_) ** 2 for x in vals_) / len(vals_)) or 1.0
+    for r in id_rows:
+        full_ = r.get("rot_dmg_full") or 0
+        cut_ = ((r.get("rot_dmg_cond") or 0) - (r.get("rot_dmg_cond_nr") or 0) + (r.get("counter_dmg") or 0) - (r.get("counter_dmg_nr") or 0)
+                + (r.get("extra_rot_dmg") or 0) - (r.get("extra_rot_dmg_nr") or 0))
+        psv_nr = r["rot_dmg_psv"] * max(0.0, full_ - cut_) / full_ if full_ > 0 else r["rot_dmg_psv"]
+        bc_ = r.get("burst_dmg_cond") or 0
+        bl_nr = math.log1p(r["burst_dmg_psv"] * ((r.get("burst_dmg_cond_nr") or 0) / bc_ if bc_ else 1.0))
+        d_ = (0.6 * (r["rot_dmg_psv"] - psv_nr) / sd_["rot_dmg_psv"] + 0.25 * (r["burst_log"] - bl_nr) / sd_["burst_log"]
+              + 0.15 * ((r.get("rot_dmg_sp45") or 0) - (r.get("rot_dmg_sp45_nr") or 0)) / sd_["rot_dmg_sp45"])
+        r["reuse_c_damage"] = round(d_ / COMB_SD["c_damage"], 3)
     combine("c_clash", {"rot_clash_eff_cond": 0.35, "rot_clash_eff_sp45": 0.2, "rot_clash_eff_sp0": 0.15, "rot_max_power_psv": 0.15, "psv_power": 0.15})
     combine("c_keyword", {"kw_main": 0.45, "status_total": 0.25, "rot_status_dmg": 0.15, "kw_use": 0.15})
     combine("c_cohesion", {"coh_best_deck": 0.45, "coh_refs": 0.2, "coh_shared": 0.2, "coh_teams": 0.15})
@@ -816,12 +880,20 @@ def main():
                 o = json.loads(line)
                 review[o["id"]] = o
     ADJ = {"dmg": "c_damage", "clash": "c_clash", "kw": "c_keyword", "sup": "c_support"}
+    # 코인 재사용과 이중 계산 정리: 보정 메모가 코인 재사용을 근거로 들면 ('스킬 재사용' 제외), 계산식이 이제 재사용으로 보탠 피해 몫만큼
+    # 피해 보정을 줄인다. 메모의 다른 근거를 지우지 않게 피해 보정의 reuse_review_cap(가정 0.5) 배까지만.
+    RCAP = A.get("reuse_review_cap", 0.5)
     for r in id_rows:
         o = review.get(r["id"])
         r["adj_reviewed"] = bool(o)
         r["adj_note"] = (o or {}).get("note", "")
+        r["adj_dmg_reuse_cut"] = 0.0
         for k, c in ADJ.items():
             v = float((o or {}).get(k, 0) or 0)
+            if k == "dmg" and v > 0 and r.get("reuse_c_damage", 0) > 0 and re.search(r"(?<!스킬 )재사용", r["adj_note"]):
+                cut = round(min(r["reuse_c_damage"], RCAP * v), 3)
+                r["adj_dmg_reuse_cut"] = cut
+                v = round(v - cut, 3)
             r["adj_" + k] = v
             r[c] = round(r[c] + v, 3)
             if k == "sup":
@@ -1314,7 +1386,8 @@ def main():
                 "base": s["base_power"], "coins": list(v), "max": m["max_power"], "off": s["offense_correction"], "w": s["atk_weight"],
                 "sp": s["sp_cost"], "dmg": round(m["dmg_sp45"], 1), "dmgc": round(m["dmg_cond"], 1), "maxc": m["max_power_cond"],
                 "cwc": None if m["clash_win_cond"] is None else round(m["clash_win_cond"], 3), "cw": None if m["clash_win_sp45"] is None else round(m["clash_win_sp45"], 3),
-                "desc": s["desc_kr"], "cd": [c["desc_kr"] for c in s["coins"]]}
+                "desc": s["desc_kr"], "cd": [c["desc_kr"] for c in s["coins"]],
+                **({"ru": [m["reuse_sp45"], m["reuse_cond"]]} if m.get("reuse_cond") else {})}
 
     def slim_p(p, kind):
         return {"kind": kind, "name": p["name_kr"], "cond": cond_text(p), "desc": p["desc_kr"]}

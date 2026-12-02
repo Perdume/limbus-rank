@@ -31,6 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import flow   # noqa: E402
+import reuse as RU  # noqa: E402
 
 KW = {"출혈": "Laceration", "파열": "Burst", "진동": "Vibration", "화상": "Combustion", "침잠": "Sinking", "호흡": "Breath", "충전": "Charge"}
 COUNT_ONLY = set()
@@ -341,6 +342,16 @@ def frac(r, me, tg):
     return min(1.0, (have // n) * per / mx) if mx else 0.0
 
 
+_A = {}
+
+
+def _assume():
+    """config.json assumptions (코인 재사용 가정값)."""
+    if not _A:
+        _A.update(json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))["assumptions"])
+    return _A
+
+
 def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=None):
     """supply: 팀원이 대상에게 쌓아 준다고 볼 키워드(영문 이름) 목록. None 이면 인격의 주 키워드 (키워드 덱 가정)."""
     rnd = random.Random(seed)
@@ -355,7 +366,15 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     psv_pow = row.get("psv_power") or 0
     E = ENEMIES[enemy]
     tot_dmg = tot_kw = 0.0
-    wins = clashes = transforms = panics = 0
+    wins = clashes = transforms = panics = reuses = 0
+    rc_ = _assume().get("reuse_cond", 0.5)
+    _rcache = {}
+
+    def reuse_for(s_):
+        if s_["id"] not in _rcache:
+            ru_ = RU.parse_reuse(s_, _assume())
+            _rcache[s_["id"]] = (ru_, RU.reuse_bonus(s_) if ru_ else {})
+        return _rcache[s_["id"]]
     unp = sum(comp[s["id"]]["unparsed"] * s["deck_count"] for s in base_sk) / max(1, sum(s["deck_count"] for s in base_sk))
     heads_p = lambda sp: max(0.05, min(0.95, 0.5 + sp / 100))
     ot = one_turn(defs)
@@ -503,10 +522,11 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 lvl = s.get("offense_correction", 0) or 0
                 lvl += db["lvl"]
                 lvlf = 1 + lvl / (abs(lvl) + 25)
-                for i in range(len(coins) - my_n, len(coins)):
-                    head = rnd.random() < p
-                    if head:
-                        power += cpow[i] if not neg else -abs(cpow[i])
+                ru, rbon = reuse_for(s)
+
+                def strike(i, power, head, re_):
+                    """코인 한 번 적중: 피해, [적중시] 부여, 코인 적중 이벤트. re_ 는 재사용된 코인 ([재사용 적중시] 효과도 낸다)."""
+                    nonlocal tot_dmg, tot_kw
                     cadd = 0.0
                     crit = rnd.random() < min(1.0, me.get("Breath") * 0.05)
                     for r in coin_rules.get(i, []):
@@ -514,6 +534,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                             continue
                         f = (1.0 if me.get(r["consume"][0], r["consume"][1]) >= r["consume"][2] else 0.0) if "consume" in r else frac(r, me, tg)
                         cadd += r["mod"]["dmg"] * f + 0 * f
+                    if re_:
+                        cadd += sum(x for x, need_head, only_cond in rbon.get(i, []) if (head or not need_head) and (not only_cond or rnd.random() < rc_))
                     d = max(0, power) * lvlf * (1 + add["dmg"] + psv_dmg + cadd) * (1.2 if crit else 1.0)
                     if crit:
                         me.tick("Breath")
@@ -522,7 +544,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         if b["when"] != f"coin{i + 1}":
                             continue
                         sc = b["script"]
-                        if ("Head" in sc and not head) or ("Critical" in sc and not crit):
+                        if ("Head" in sc and not head) or ("Critical" in sc and not crit) or (RU.reuse_only_buff(b) and not re_):
                             continue
                         if b["keyword"] not in KW.values() and b["keyword"] not in caps:
                             (tg if b["side"] == "enemy" else me).add(b["keyword"], b["potency"], b["count"], b["next_turn"])
@@ -535,6 +557,40 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     if tg.get("Sinking"):
                         tot_kw += tg.get("Sinking")
                         tg.tick("Sinking")
+                    return crit
+
+                for i in range(len(coins) - my_n, len(coins)):
+                    pre = power
+                    head = rnd.random() < p
+                    if head:
+                        power += cpow[i] if not neg else -abs(cpow[i])
+                    crit = strike(i, power, head, False)
+                    # 코인 재사용 (pipeline/reuse.py): 규칙마다 조건을 한 번 따지고, 발동 시점(적중·앞면·크리티컬·확률)이 맞는 동안 상한까지 다시 던진다
+                    rules_i = [r for r in ru if r["coin"] == i]
+                    if not rules_i:
+                        continue
+                    last_h, last_c, any_re = head, crit, False
+                    for r in sorted(rules_i, key=lambda r: r["kind"] == "chain"):
+                        if r["sp_min"] is not None and me.sp < r["sp_min"]:
+                            continue
+                        if r["kind"] == "chain" and not any_re:
+                            continue
+                        if (r["cond"] or r["var"]) and rnd.random() >= rc_:
+                            continue
+                        for _k in range(r["n"]):
+                            kd = r["kind"]
+                            if kd == "head" or (kd in ("crit", "chain") and r["head"]):
+                                if not last_h:
+                                    break
+                            if kd == "crit" and not last_c:
+                                break
+                            if kd == "prob" and rnd.random() >= (r["p0"] or 0) + r["bonus"] * min(5, sum(1 for v_ in tg.st.values() if v_)):
+                                break
+                            h2 = rnd.random() < heads_p(me.sp)
+                            pw2 = pre + ((cpow[i] if not neg else -abs(cpow[i])) if h2 else 0)
+                            last_c = strike(i, pw2, h2, True)
+                            last_h, any_re = h2, True
+                            reuses += 1
                 if any("진동 폭발" in x for c in coins for x in c["desc_kr"]) and tg.get("Vibration"):
                     tot_kw += tg.get("Vibration") * 0.5
                     tg.tick("Vibration")
@@ -557,7 +613,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     n = trials * turns
     return {"sim_dmg": round(tot_dmg / n, 2), "sim_kw": round(tot_kw / n, 2), "sim_total": round((tot_dmg + tot_kw) / n, 2),
             "sim_clash": round(wins / clashes, 3) if clashes else None, "sim_unparsed": round(unp, 3),
-            "sim_transform": round(transforms / n, 3), "sim_panic": round(panics / n, 3), "sim_shared": 1 if shared else 0}
+            "sim_transform": round(transforms / n, 3), "sim_panic": round(panics / n, 3), "sim_shared": 1 if shared else 0,
+            "sim_reuse": round(reuses / n, 3)}
 
 
 def strip_lines(ident, pred):

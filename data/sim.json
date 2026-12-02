@@ -11,6 +11,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.001,
 "rank_holistic": 184,
 "sim_cover": {
@@ -40,6 +41,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.009,
 "rank_holistic": 156,
 "sim_cover": {},
@@ -63,6 +65,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.169,
 "rank_holistic": 107,
 "sim_cover": {
@@ -92,8 +95,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.072,
-"rank_holistic": 112,
+"rank_holistic": 111,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -131,8 +135,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.028,
-"rank_holistic": 155,
+"rank_holistic": 153,
 "sim_cover": {
 "적 약화의 실제 수치": {
 "used": false,
@@ -170,8 +175,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.037,
-"rank_holistic": 104,
+"rank_holistic": 106,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -185,26 +191,22 @@
 "id": 10107,
 "sinner": "이상",
 "title": "피쿼드호 일등 항해사",
-"sim_dmg": 3.54,
-"sim_kw": 3.64,
-"sim_total": 7.19,
-"sim_clash": 0.231,
+"sim_dmg": 4.08,
+"sim_kw": 3.66,
+"sim_total": 7.74,
+"sim_clash": 0.236,
 "sim_unparsed": 0.5,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.013,
-"rank_holistic": 142,
+"sim_reuse": 0.048,
+"sim_clash_strong": 0.016,
+"rank_holistic": 140,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "치명타": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": 0.187,
+"c": 0.033
 }
 },
 "sim_need": {
@@ -227,6 +229,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.005,
 "rank_holistic": 158,
 "sim_cover": {
@@ -263,22 +266,18 @@
 "id": 10109,
 "sinner": "이상",
 "title": "약지 점묘파 스튜던트",
-"sim_dmg": 7.4,
-"sim_kw": 2.83,
-"sim_total": 10.23,
-"sim_clash": 0.346,
+"sim_dmg": 10.16,
+"sim_kw": 3.55,
+"sim_total": 13.72,
+"sim_clash": 0.347,
 "sim_unparsed": 0.126,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.025,
-"rank_holistic": 122,
+"sim_reuse": 0.184,
+"sim_clash_strong": 0.018,
+"rank_holistic": 114,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "자신·아군에게 거는 강화 상태": {
 "used": false,
 "d": 0.0,
@@ -297,10 +296,10 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.0,
-"진동": 0.0,
-"화상": 0.0,
-"침잠": 0.0
+"파열": 0.105,
+"진동": 0.13,
+"화상": 0.131,
+"침잠": 0.105
 }
 },
 {
@@ -315,8 +314,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.326,
-"rank_holistic": 89,
+"rank_holistic": 91,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -369,6 +369,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.202,
 "rank_holistic": 83,
 "sim_cover": {
@@ -428,6 +429,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.018,
 "rank_holistic": 61,
 "sim_cover": {
@@ -462,8 +464,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.039,
-"rank_holistic": 58,
+"rank_holistic": 64,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -526,8 +529,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.101,
-"rank_holistic": 30,
+"rank_holistic": 32,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -595,6 +599,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.211,
 "rank_holistic": 11,
 "sim_cover": {
@@ -656,22 +661,18 @@
 "id": 10116,
 "sinner": "이상",
 "title": "LCE E.G.O:: 차원찢개",
-"sim_dmg": 20.25,
-"sim_kw": 6.45,
-"sim_total": 26.7,
-"sim_clash": 0.719,
+"sim_dmg": 21.95,
+"sim_kw": 6.54,
+"sim_total": 28.49,
+"sim_clash": 0.706,
 "sim_unparsed": 0.764,
-"sim_transform": 0.001,
+"sim_transform": 0.019,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.124,
-"rank_holistic": 55,
+"sim_reuse": 0.126,
+"sim_clash_strong": 0.136,
+"rank_holistic": 46,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "자신·아군에게 거는 강화 상태": {
 "used": false,
 "d": 0.0,
@@ -684,8 +685,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.43,
-"c": 0.261
+"d": 0.497,
+"c": 0.25
 }
 },
 "sim_need": {
@@ -708,6 +709,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.134,
 "rank_holistic": 35,
 "sim_cover": {
@@ -782,6 +784,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.008,
 "rank_holistic": 195,
 "sim_cover": {},
@@ -805,8 +808,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.025,
-"rank_holistic": 153,
+"rank_holistic": 152,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -828,6 +832,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.036,
 "rank_holistic": 149,
 "sim_cover": {},
@@ -851,8 +856,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.001,
-"rank_holistic": 132,
+"rank_holistic": 131,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": false,
@@ -880,6 +886,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.009,
 "rank_holistic": 150,
 "sim_cover": {
@@ -909,6 +916,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.069,
 "rank_holistic": 99,
 "sim_cover": {
@@ -948,8 +956,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.011,
-"rank_holistic": 129,
+"rank_holistic": 130,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -997,8 +1006,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.01,
-"rank_holistic": 144,
+"rank_holistic": 145,
 "sim_cover": {
 "치명타": {
 "used": false,
@@ -1031,6 +1041,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.014,
 "rank_holistic": 126,
 "sim_cover": {
@@ -1065,8 +1076,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.061,
-"rank_holistic": 102,
+"rank_holistic": 104,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -1099,6 +1111,7 @@
 "sim_transform": 0.009,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.21,
 "rank_holistic": 53,
 "sim_cover": {
@@ -1153,8 +1166,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.844,
-"rank_holistic": 21,
+"rank_holistic": 23,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -1207,8 +1221,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.099,
-"rank_holistic": 31,
+"rank_holistic": 38,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -1278,30 +1293,31 @@
 "id": 10216,
 "sinner": "파우스트",
 "title": "새벽 사무소 해결사",
-"sim_dmg": 246.81,
-"sim_kw": 13.31,
-"sim_total": 260.11,
+"sim_dmg": 351.14,
+"sim_kw": 13.89,
+"sim_total": 365.03,
 "sim_clash": 1.0,
 "sim_unparsed": 0.0,
-"sim_transform": 0.15,
+"sim_transform": 0.149,
 "sim_panic": 0.0,
 "sim_shared": 1,
-"sim_clash_strong": 0.988,
-"rank_holistic": 15,
+"sim_reuse": 0.804,
+"sim_clash_strong": 0.985,
+"rank_holistic": 14,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": true,
-"d": 0.006,
+"스킬 재사용": {
+"used": false,
+"d": 0.0,
 "c": 0.0
 },
 "추가 공격 자동 발동": {
 "used": true,
-"d": -0.016,
+"d": -0.017,
 "c": 0.0
 },
 "스킬 변경·형태 전환": {
 "used": true,
-"d": 0.551,
+"d": 0.561,
 "c": 0.0
 },
 "자신·아군에게 거는 강화 상태": {
@@ -1321,7 +1337,7 @@
 },
 "사망·부활·불사 효과": {
 "used": true,
-"d": 0.551,
+"d": 0.561,
 "c": 0.0
 },
 "흐트러짐 관련": {
@@ -1331,19 +1347,19 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.01,
+"d": 0.008,
 "c": 0.0
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.854,
-"c": 0.083
+"d": 0.832,
+"c": 0.1
 }
 },
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
-"진동": 0.008,
+"진동": 0.007,
 "화상": 0.0,
 "침잠": 0.0
 }
@@ -1360,6 +1376,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.008,
 "rank_holistic": 190,
 "sim_cover": {
@@ -1389,8 +1406,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.135,
-"rank_holistic": 109,
+"rank_holistic": 110,
 "sim_cover": {
 "공명 조건 효과": {
 "used": false,
@@ -1423,8 +1441,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.026,
-"rank_holistic": 179,
+"rank_holistic": 178,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -1462,8 +1481,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.011,
-"rank_holistic": 178,
+"rank_holistic": 177,
 "sim_cover": {
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
@@ -1491,6 +1511,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.048,
 "rank_holistic": 168,
 "sim_cover": {
@@ -1530,8 +1551,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.017,
-"rank_holistic": 111,
+"rank_holistic": 112,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -1566,22 +1588,18 @@
 "id": 10307,
 "sinner": "돈키호테",
 "title": "로보토미 E.G.O:: 초롱",
-"sim_dmg": 10.15,
-"sim_kw": 13.04,
-"sim_total": 23.19,
-"sim_clash": 0.5,
+"sim_dmg": 11.76,
+"sim_kw": 14.28,
+"sim_total": 26.04,
+"sim_clash": 0.557,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.026,
-"rank_holistic": 110,
+"sim_reuse": 0.059,
+"sim_clash_strong": 0.038,
+"rank_holistic": 101,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "보호막·체력 회복": {
 "used": false,
 "d": 0.0,
@@ -1590,7 +1608,7 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.199,
+"파열": 0.37,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
@@ -1608,8 +1626,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.006,
-"rank_holistic": 134,
+"rank_holistic": 133,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -1652,8 +1671,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.05,
-"rank_holistic": 88,
+"rank_holistic": 90,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -1706,8 +1726,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 1,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.028,
-"rank_holistic": 27,
+"rank_holistic": 29,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -1765,8 +1786,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.072,
-"rank_holistic": 62,
+"rank_holistic": 67,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -1814,8 +1836,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.136,
-"rank_holistic": 60,
+"rank_holistic": 59,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -1863,8 +1886,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.666,
-"rank_holistic": 22,
+"rank_holistic": 20,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -1922,14 +1946,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.864,
 "rank_holistic": 1,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -1988,22 +2008,18 @@
 "id": 10316,
 "sinner": "돈키호테",
 "title": "쐐기 사무소 해결사",
-"sim_dmg": 47.79,
-"sim_kw": 1.185,
-"sim_total": 48.97,
-"sim_clash": 0.991,
+"sim_dmg": 50.965,
+"sim_kw": 1.145,
+"sim_total": 52.105,
+"sim_clash": 0.9904999999999999,
 "sim_unparsed": 0.067,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0.0,
-"sim_clash_strong": 0.7545,
-"rank_holistic": 18,
+"sim_reuse": 0.22,
+"sim_clash_strong": 0.746,
+"rank_holistic": 16,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "자신·아군에게 거는 강화 상태": {
 "used": true,
 "d": 0.027,
@@ -2020,9 +2036,9 @@
 "c": 0.0
 },
 "공명 조건 효과": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": -0.103,
+"c": 0.002
 },
 "속도·행동 순서": {
 "used": false,
@@ -2031,19 +2047,19 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.029,
+"d": 0.025,
 "c": 0.0
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.18,
-"c": 0.009
+"d": 0.071,
+"c": 0.017
 }
 },
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
-"진동": 0.014,
+"진동": 0.011,
 "화상": 0.0,
 "침잠": 0.0
 },
@@ -2061,6 +2077,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.009,
 "rank_holistic": 181,
 "sim_cover": {},
@@ -2084,6 +2101,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.039,
 "rank_holistic": 165,
 "sim_cover": {},
@@ -2107,6 +2125,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.016,
 "rank_holistic": 160,
 "sim_cover": {
@@ -2136,6 +2155,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.02,
 "rank_holistic": 154,
 "sim_cover": {
@@ -2175,8 +2195,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.199,
-"rank_holistic": 105,
+"rank_holistic": 108,
 "sim_cover": {
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": false,
@@ -2204,6 +2225,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.033,
 "rank_holistic": 170,
 "sim_cover": {
@@ -2248,8 +2270,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.004,
-"rank_holistic": 138,
+"rank_holistic": 139,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -2277,10 +2300,11 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.041,
-"rank_holistic": 95,
+"rank_holistic": 96,
 "sim_cover": {
-"코인·스킬 재사용": {
+"스킬 재사용": {
 "used": false,
 "d": 0.0,
 "c": 0.0
@@ -2341,6 +2365,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.039,
 "rank_holistic": 125,
 "sim_cover": {
@@ -2375,8 +2400,9 @@
 "sim_transform": 0.149,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.125,
-"rank_holistic": 39,
+"rank_holistic": 44,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -2431,22 +2457,18 @@
 "id": 10411,
 "sinner": "료슈",
 "title": "흑수 - 묘",
-"sim_dmg": 16.42,
-"sim_kw": 16.35,
-"sim_total": 32.77,
-"sim_clash": 0.572,
+"sim_dmg": 19.28,
+"sim_kw": 19.34,
+"sim_total": 38.62,
+"sim_clash": 0.571,
 "sim_unparsed": 0.656,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.051,
-"rank_holistic": 70,
+"sim_reuse": 0.181,
+"sim_clash_strong": 0.053,
+"rank_holistic": 50,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "자신·아군에게 거는 강화 상태": {
 "used": false,
 "d": 0.0,
@@ -2454,8 +2476,8 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.274,
-"c": 0.111
+"d": 0.418,
+"c": 0.155
 },
 "고유 자원·전용 효과": {
 "used": false,
@@ -2465,7 +2487,7 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.247,
+"파열": 0.434,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
@@ -2483,8 +2505,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.171,
-"rank_holistic": 47,
+"rank_holistic": 49,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -2567,8 +2590,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.207,
-"rank_holistic": 48,
+"rank_holistic": 54,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -2621,14 +2645,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.143,
-"rank_holistic": 56,
+"rank_holistic": 63,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -2690,6 +2710,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.297,
 "rank_holistic": 2,
 "sim_cover": {
@@ -2774,6 +2795,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.797,
 "rank_holistic": 24,
 "sim_cover": {
@@ -2823,8 +2845,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.007,
-"rank_holistic": 187,
+"rank_holistic": 186,
 "sim_cover": {
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
@@ -2852,8 +2875,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.009,
-"rank_holistic": 137,
+"rank_holistic": 138,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -2881,6 +2905,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.006,
 "rank_holistic": 147,
 "sim_cover": {
@@ -2910,6 +2935,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.009,
 "rank_holistic": 191,
 "sim_cover": {
@@ -2944,6 +2970,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.007,
 "rank_holistic": 148,
 "sim_cover": {
@@ -2988,6 +3015,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.014,
 "rank_holistic": 116,
 "sim_cover": {
@@ -3017,8 +3045,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.006,
-"rank_holistic": 152,
+"rank_holistic": 155,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": false,
@@ -3051,8 +3080,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.174,
-"rank_holistic": 79,
+"rank_holistic": 84,
 "sim_cover": {
 "치명타": {
 "used": false,
@@ -3105,8 +3135,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.138,
-"rank_holistic": 90,
+"rank_holistic": 92,
 "sim_cover": {
 "적 약화의 실제 수치": {
 "used": false,
@@ -3144,8 +3175,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.037,
-"rank_holistic": 103,
+"rank_holistic": 105,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -3183,10 +3215,11 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.087,
-"rank_holistic": 59,
+"rank_holistic": 62,
 "sim_cover": {
-"코인·스킬 재사용": {
+"스킬 재사용": {
 "used": false,
 "d": 0.0,
 "c": 0.0
@@ -3237,6 +3270,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.876,
 "rank_holistic": 19,
 "sim_cover": {
@@ -3301,8 +3335,9 @@
 "sim_transform": 0.103,
 "sim_panic": 0.0,
 "sim_shared": 1,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.011,
-"rank_holistic": 25,
+"rank_holistic": 37,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -3375,8 +3410,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.103,
-"rank_holistic": 45,
+"rank_holistic": 48,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -3439,8 +3475,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.328,
-"rank_holistic": 40,
+"rank_holistic": 45,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -3498,6 +3535,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.008,
 "rank_holistic": 171,
 "sim_cover": {
@@ -3527,6 +3565,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.009,
 "rank_holistic": 161,
 "sim_cover": {
@@ -3548,20 +3587,21 @@
 "id": 10603,
 "sinner": "홍루",
 "title": "콩콩이파 두목",
-"sim_dmg": 10.67,
-"sim_kw": 2.3,
-"sim_total": 12.97,
-"sim_clash": 0.333,
+"sim_dmg": 10.49,
+"sim_kw": 2.27,
+"sim_total": 12.76,
+"sim_clash": 0.285,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.043,
-"rank_holistic": 120,
+"sim_reuse": 0.051,
+"sim_clash_strong": 0.036,
+"rank_holistic": 121,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": true,
-"d": 0.17,
+"스킬 재사용": {
+"used": false,
+"d": 0.0,
 "c": 0.0
 },
 "정신력 회복·소모": {
@@ -3576,7 +3616,7 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.17,
+"d": 0.183,
 "c": 0.0
 }
 },
@@ -3600,6 +3640,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.006,
 "rank_holistic": 173,
 "sim_cover": {
@@ -3634,8 +3675,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.054,
-"rank_holistic": 128,
+"rank_holistic": 129,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -3663,8 +3705,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.051,
-"rank_holistic": 118,
+"rank_holistic": 117,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": true,
@@ -3697,8 +3740,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.004,
-"rank_holistic": 145,
+"rank_holistic": 146,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": false,
@@ -3723,22 +3767,18 @@
 "id": 10608,
 "sinner": "홍루",
 "title": "남부 디에치 협회 4과",
-"sim_dmg": 8.64,
-"sim_kw": 6.33,
-"sim_total": 14.98,
-"sim_clash": 0.343,
+"sim_dmg": 8.3,
+"sim_kw": 5.55,
+"sim_total": 13.85,
+"sim_clash": 0.309,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.036,
 "sim_clash_strong": 0.006,
-"rank_holistic": 139,
+"rank_holistic": 135,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "자신·아군에게 거는 강화 상태": {
 "used": false,
 "d": 0.0,
@@ -3760,9 +3800,9 @@
 "c": 0.0
 },
 "고유 자원·전용 효과": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": -0.109,
+"c": -0.015
 }
 },
 "sim_need": {
@@ -3770,7 +3810,7 @@
 "파열": 0.0,
 "진동": 0.0,
 "화상": 0.0,
-"침잠": 0.052
+"침잠": 0.035
 }
 },
 {
@@ -3785,8 +3825,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.028,
-"rank_holistic": 96,
+"rank_holistic": 95,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -3816,22 +3857,18 @@
 "id": 10610,
 "sinner": "홍루",
 "title": "송곳니 사냥 사무소 해결사",
-"sim_dmg": 7.85,
-"sim_kw": 8.86,
-"sim_total": 16.71,
-"sim_clash": 0.326,
+"sim_dmg": 8.77,
+"sim_kw": 9.14,
+"sim_total": 17.91,
+"sim_clash": 0.335,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.021,
-"rank_holistic": 106,
+"sim_reuse": 0.051,
+"sim_clash_strong": 0.023,
+"rank_holistic": 103,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "보호막·체력 회복": {
 "used": false,
 "d": 0.0,
@@ -3855,7 +3892,7 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.495,
+"파열": 0.356,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
@@ -3873,8 +3910,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.079,
-"rank_holistic": 69,
+"rank_holistic": 75,
 "sim_cover": {
 "적 약화의 실제 수치": {
 "used": true,
@@ -3937,8 +3975,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.029,
-"rank_holistic": 78,
+"rank_holistic": 80,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -3976,6 +4015,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.2,
 "rank_holistic": 3,
 "sim_cover": {
@@ -4055,14 +4095,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.184,
 "rank_holistic": 12,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "스킬 변경·형태 전환": {
 "used": false,
 "d": 0.0,
@@ -4131,26 +4167,22 @@
 "id": 10615,
 "sinner": "홍루",
 "title": "S사 추노꾼",
-"sim_dmg": 34.1,
-"sim_kw": 14.55,
-"sim_total": 48.65,
-"sim_clash": 0.765,
+"sim_dmg": 35.38,
+"sim_kw": 13.99,
+"sim_total": 49.37,
+"sim_clash": 0.736,
 "sim_unparsed": 0.278,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.251,
+"sim_reuse": 0.119,
+"sim_clash_strong": 0.31,
 "rank_holistic": 41,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "스킬 변경·형태 전환": {
 "used": true,
-"d": 0.079,
-"c": 0.052
+"d": -0.018,
+"c": -0.021
 },
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -4159,17 +4191,17 @@
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.131,
-"c": 0.077
+"d": 0.03,
+"c": 0.021
 },
 "파괴 불가 코인": {
 "used": true,
-"d": 0.079,
-"c": 0.052
+"d": -0.018,
+"c": -0.021
 },
 "치명타": {
 "used": true,
-"d": 0.005,
+"d": 0.008,
 "c": 0.0
 },
 "속도·행동 순서": {
@@ -4184,8 +4216,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.169,
-"c": 0.077
+"d": 0.18,
+"c": 0.062
 }
 },
 "sim_need": {
@@ -4200,22 +4232,18 @@
 "id": 10616,
 "sinner": "홍루",
 "title": "동부 섕크 협회 3과",
-"sim_dmg": 25.76,
-"sim_kw": 13.58,
-"sim_total": 39.34,
-"sim_clash": 0.831,
+"sim_dmg": 35.85,
+"sim_kw": 13.63,
+"sim_total": 49.47,
+"sim_clash": 0.851,
 "sim_unparsed": 0.625,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.241,
-"rank_holistic": 49,
+"sim_reuse": 0.457,
+"sim_clash_strong": 0.262,
+"rank_holistic": 40,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "자신·아군에게 거는 강화 상태": {
 "used": false,
 "d": 0.0,
@@ -4238,13 +4266,13 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": -0.028,
-"c": -0.062
+"d": 0.046,
+"c": -0.002
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.011,
-"c": 0.004
+"d": 0.24,
+"c": 0.031
 }
 },
 "sim_need": {
@@ -4259,22 +4287,18 @@
 "id": 10617,
 "sinner": "홍루",
 "title": "오트쿠튀르:: 르누아르 3F 방송실",
-"sim_dmg": 14.92,
-"sim_kw": 0.97,
-"sim_total": 15.89,
-"sim_clash": 0.567,
+"sim_dmg": 18.21,
+"sim_kw": 0.99,
+"sim_total": 19.2,
+"sim_clash": 0.571,
 "sim_unparsed": 0.417,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.028,
-"rank_holistic": 46,
+"sim_reuse": 0.203,
+"sim_clash_strong": 0.024,
+"rank_holistic": 30,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "받는 피해 감소·보호": {
 "used": false,
 "d": 0.0,
@@ -4287,19 +4311,19 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.066,
+"d": 0.054,
 "c": 0.0
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.305,
-"c": 0.054
+"d": 0.39,
+"c": 0.037
 }
 },
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
-"진동": 0.04,
+"진동": 0.034,
 "화상": 0.0,
 "침잠": 0.0
 }
@@ -4316,6 +4340,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.014,
 "rank_holistic": 189,
 "sim_cover": {
@@ -4345,6 +4370,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.036,
 "rank_holistic": 164,
 "sim_cover": {
@@ -4374,6 +4400,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.013,
 "rank_holistic": 123,
 "sim_cover": {
@@ -4408,8 +4435,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.158,
-"rank_holistic": 141,
+"rank_holistic": 142,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": true,
@@ -4452,6 +4480,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.226,
 "rank_holistic": 188,
 "sim_cover": {
@@ -4491,8 +4520,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.014,
-"rank_holistic": 133,
+"rank_holistic": 134,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -4514,6 +4544,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.059,
 "rank_holistic": 100,
 "sim_cover": {
@@ -4553,8 +4584,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.041,
-"rank_holistic": 114,
+"rank_holistic": 115,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -4592,6 +4624,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.009,
 "rank_holistic": 124,
 "sim_cover": {
@@ -4641,8 +4674,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.066,
-"rank_holistic": 32,
+"rank_holistic": 39,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -4700,8 +4734,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.634,
-"rank_holistic": 50,
+"rank_holistic": 52,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -4749,10 +4784,11 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.037,
-"rank_holistic": 68,
+"rank_holistic": 71,
 "sim_cover": {
-"코인·스킬 재사용": {
+"스킬 재사용": {
 "used": false,
 "d": 0.0,
 "c": 0.0
@@ -4808,8 +4844,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.003,
-"rank_holistic": 85,
+"rank_holistic": 86,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -4849,22 +4886,18 @@
 "id": 10714,
 "sinner": "히스클리프",
 "title": "흑수 - 유 필두",
-"sim_dmg": 22.74,
-"sim_kw": 17.0,
-"sim_total": 39.74,
-"sim_clash": 0.704,
+"sim_dmg": 26.89,
+"sim_kw": 16.57,
+"sim_total": 43.46,
+"sim_clash": 0.748,
 "sim_unparsed": 0.382,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.141,
-"rank_holistic": 16,
+"sim_reuse": 0.124,
+"sim_clash_strong": 0.13,
+"rank_holistic": 15,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -4906,9 +4939,9 @@
 "c": 0.0
 },
 "고유 자원·전용 효과": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": 0.03,
+"c": 0.031
 }
 },
 "sim_need": {
@@ -4931,14 +4964,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.188,
 "rank_holistic": 4,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -5020,6 +5049,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.609,
 "rank_holistic": 13,
 "sim_cover": {
@@ -5089,8 +5119,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.036,
-"rank_holistic": 14,
+"rank_holistic": 17,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -5153,6 +5184,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.048,
 "rank_holistic": 185,
 "sim_cover": {
@@ -5182,8 +5214,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.091,
-"rank_holistic": 101,
+"rank_holistic": 102,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -5221,6 +5254,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.021,
 "rank_holistic": 159,
 "sim_cover": {
@@ -5255,8 +5289,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.003,
-"rank_holistic": 140,
+"rank_holistic": 141,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -5289,8 +5324,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.019,
-"rank_holistic": 167,
+"rank_holistic": 166,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -5328,8 +5364,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.071,
-"rank_holistic": 87,
+"rank_holistic": 89,
 "sim_cover": {
 "사망·부활·불사 효과": {
 "used": false,
@@ -5367,8 +5404,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.054,
-"rank_holistic": 121,
+"rank_holistic": 122,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -5390,8 +5428,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.013,
-"rank_holistic": 81,
+"rank_holistic": 82,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": false,
@@ -5439,8 +5478,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.009,
-"rank_holistic": 119,
+"rank_holistic": 120,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -5488,8 +5528,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.021,
-"rank_holistic": 92,
+"rank_holistic": 87,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -5532,8 +5573,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.028,
-"rank_holistic": 65,
+"rank_holistic": 70,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -5586,8 +5628,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.064,
-"rank_holistic": 71,
+"rank_holistic": 72,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -5650,14 +5693,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.266,
-"rank_holistic": 64,
+"rank_holistic": 66,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -5714,8 +5753,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.112,
-"rank_holistic": 28,
+"rank_holistic": 26,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -5760,22 +5800,18 @@
 "id": 10815,
 "sinner": "이스마엘",
 "title": "LCD 현장추리팀",
-"sim_dmg": 14.86,
-"sim_kw": 3.25,
-"sim_total": 18.11,
-"sim_clash": 0.434,
+"sim_dmg": 16.7,
+"sim_kw": 3.55,
+"sim_total": 20.26,
+"sim_clash": 0.436,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.044,
-"rank_holistic": 29,
+"sim_reuse": 0.131,
+"sim_clash_strong": 0.049,
+"rank_holistic": 28,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -5788,8 +5824,8 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.039,
-"c": 0.014
+"d": 0.141,
+"c": 0.018
 },
 "적 약화의 실제 수치": {
 "used": false,
@@ -5803,8 +5839,8 @@
 },
 "치명타": {
 "used": true,
-"d": 0.039,
-"c": 0.014
+"d": -0.036,
+"c": -0.03
 },
 "정신력 회복·소모": {
 "used": false,
@@ -5828,13 +5864,13 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.039,
-"c": 0.014
+"d": 0.141,
+"c": 0.018
 },
 "고유 자원·전용 효과": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": 0.105,
+"c": 0.004
 }
 },
 "sim_need": {
@@ -5849,36 +5885,32 @@
 "id": 10816,
 "sinner": "이스마엘",
 "title": "오트쿠튀르:: 르루주 부티크",
-"sim_dmg": 19.17,
-"sim_kw": 9.04,
-"sim_total": 28.22,
-"sim_clash": 0.789,
+"sim_dmg": 24.01,
+"sim_kw": 10.69,
+"sim_total": 34.7,
+"sim_clash": 0.806,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.083,
-"rank_holistic": 37,
+"sim_reuse": 0.251,
+"sim_clash_strong": 0.087,
+"rank_holistic": 25,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "스킬 변경·형태 전환": {
 "used": false,
 "d": 0.0,
 "c": 0.0
 },
 "보호막·체력 회복": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": -0.032,
+"c": -0.01
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.025,
-"c": 0.034
+"d": -0.002,
+"c": 0.01
 },
 "파괴 불가 코인": {
 "used": false,
@@ -5897,8 +5929,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.161,
-"c": 0.077
+"d": 0.281,
+"c": 0.06
 }
 },
 "sim_need": {
@@ -5921,6 +5953,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.001,
 "rank_holistic": 174,
 "sim_cover": {},
@@ -5944,8 +5977,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.024,
-"rank_holistic": 115,
+"rank_holistic": 118,
 "sim_cover": {
 "치명타": {
 "used": false,
@@ -5978,6 +6012,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.013,
 "rank_holistic": 196,
 "sim_cover": {},
@@ -6001,8 +6036,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.0,
-"rank_holistic": 186,
+"rank_holistic": 187,
 "sim_cover": {
 "사망·부활·불사 효과": {
 "used": false,
@@ -6027,22 +6063,18 @@
 "id": 10905,
 "sinner": "로쟈",
 "title": "장미스패너 공방 대표",
-"sim_dmg": 7.52,
-"sim_kw": 1.42,
-"sim_total": 8.94,
-"sim_clash": 0.359,
+"sim_dmg": 7.47,
+"sim_kw": 1.25,
+"sim_total": 8.72,
+"sim_clash": 0.315,
 "sim_unparsed": 0.333,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.022,
-"rank_holistic": 146,
+"sim_reuse": 0.08,
+"sim_clash_strong": 0.023,
+"rank_holistic": 143,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "흐트러짐 관련": {
 "used": false,
 "d": 0.0,
@@ -6055,14 +6087,14 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.176,
+"d": 0.135,
 "c": 0.0
 }
 },
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
-"진동": 0.156,
+"진동": 0.118,
 "화상": 0.0,
 "침잠": 0.0
 }
@@ -6079,6 +6111,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.007,
 "rank_holistic": 175,
 "sim_cover": {
@@ -6113,8 +6146,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.011,
-"rank_holistic": 117,
+"rank_holistic": 119,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -6152,8 +6186,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.009,
-"rank_holistic": 86,
+"rank_holistic": 88,
 "sim_cover": {
 "공명 조건 효과": {
 "used": false,
@@ -6186,6 +6221,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.039,
 "rank_holistic": 93,
 "sim_cover": {
@@ -6232,22 +6268,18 @@
 "id": 10910,
 "sinner": "로쟈",
 "title": "북부 제뱌찌 협회 3과",
-"sim_dmg": 17.13,
-"sim_kw": 4.27,
-"sim_total": 21.4,
-"sim_clash": 0.488,
+"sim_dmg": 17.89,
+"sim_kw": 4.69,
+"sim_total": 22.57,
+"sim_clash": 0.48,
 "sim_unparsed": 0.362,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.034,
-"rank_holistic": 80,
+"sim_reuse": 0.062,
+"sim_clash_strong": 0.044,
+"rank_holistic": 79,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "보호막·체력 회복": {
 "used": false,
 "d": 0.0,
@@ -6280,13 +6312,13 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.365,
-"c": 0.1
+"d": 0.196,
+"c": -0.005
 }
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.247,
+"파열": 0.003,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
@@ -6304,8 +6336,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 1,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.007,
-"rank_holistic": 38,
+"rank_holistic": 42,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -6353,14 +6386,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.639,
-"rank_holistic": 34,
+"rank_holistic": 36,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "스킬 변경·형태 전환": {
 "used": false,
 "d": 0.0,
@@ -6412,8 +6441,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.101,
-"rank_holistic": 51,
+"rank_holistic": 55,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -6448,22 +6478,18 @@
 "id": 10915,
 "sinner": "로쟈",
 "title": "약지 야수파 도슨트",
-"sim_dmg": 41.18,
-"sim_kw": 17.94,
-"sim_total": 59.11,
-"sim_clash": 0.861,
+"sim_dmg": 44.87,
+"sim_kw": 19.66,
+"sim_total": 64.53,
+"sim_clash": 0.864,
 "sim_unparsed": 0.044,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.233,
-"rank_holistic": 36,
+"sim_reuse": 0.161,
+"sim_clash_strong": 0.23,
+"rank_holistic": 31,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -6510,8 +6536,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.946,
-"rank_holistic": 7,
+"rank_holistic": 9,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -6584,14 +6611,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.772,
-"rank_holistic": 10,
+"rank_holistic": 7,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -6648,6 +6671,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.001,
 "rank_holistic": 192,
 "sim_cover": {
@@ -6677,8 +6701,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.024,
-"rank_holistic": 135,
+"rank_holistic": 136,
 "sim_cover": {
 "치명타": {
 "used": false,
@@ -6711,6 +6736,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.006,
 "rank_holistic": 193,
 "sim_cover": {
@@ -6740,6 +6766,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.016,
 "rank_holistic": 172,
 "sim_cover": {
@@ -6784,6 +6811,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.083,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.518,
 "rank_holistic": 113,
 "sim_cover": {
@@ -6823,6 +6851,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.005,
 "rank_holistic": 180,
 "sim_cover": {
@@ -6852,6 +6881,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.025,
 "rank_holistic": 183,
 "sim_cover": {
@@ -6881,8 +6911,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.072,
-"rank_holistic": 97,
+"rank_holistic": 98,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -6922,22 +6953,18 @@
 "id": 11009,
 "sinner": "싱클레어",
 "title": "새벽 사무소 해결사",
-"sim_dmg": 19.66,
-"sim_kw": 11.55,
-"sim_total": 31.21,
-"sim_clash": 0.853,
+"sim_dmg": 21.15,
+"sim_kw": 12.1,
+"sim_total": 33.25,
+"sim_clash": 0.849,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.326,
-"rank_holistic": 82,
+"sim_reuse": 0.123,
+"sim_clash_strong": 0.339,
+"rank_holistic": 74,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -6950,8 +6977,8 @@
 },
 "정신력 회복·소모": {
 "used": true,
-"d": 0.001,
-"c": 0.041
+"d": 0.031,
+"c": 0.012
 },
 "공명 조건 효과": {
 "used": false,
@@ -6969,9 +6996,9 @@
 "c": 0.0
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": 0.092,
+"c": -0.008
 },
 "고유 자원·전용 효과": {
 "used": false,
@@ -6999,6 +7026,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.014,
 "rank_holistic": 127,
 "sim_cover": {
@@ -7043,6 +7071,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.041,
 "rank_holistic": 57,
 "sim_cover": {
@@ -7092,8 +7121,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.033,
-"rank_holistic": 54,
+"rank_holistic": 58,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -7136,8 +7166,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.172,
-"rank_holistic": 63,
+"rank_holistic": 60,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -7177,22 +7208,18 @@
 "id": 11014,
 "sinner": "싱클레어",
 "title": "흑수 - 유",
-"sim_dmg": 24.64,
-"sim_kw": 17.5,
-"sim_total": 42.14,
-"sim_clash": 0.709,
+"sim_dmg": 26.23,
+"sim_kw": 17.65,
+"sim_total": 43.88,
+"sim_clash": 0.713,
 "sim_unparsed": 1.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.133,
+"sim_reuse": 0.112,
+"sim_clash_strong": 0.122,
 "rank_holistic": 33,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "스킬 변경·형태 전환": {
 "used": false,
 "d": 0.0,
@@ -7235,8 +7262,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.012,
-"c": -0.019
+"d": 0.049,
+"c": -0.004
 }
 },
 "sim_need": {
@@ -7251,22 +7278,18 @@
 "id": 11015,
 "sinner": "싱클레어",
 "title": "거미집 소지 제자",
-"sim_dmg": 17.21,
-"sim_kw": 3.96,
-"sim_total": 21.17,
-"sim_clash": 0.608,
+"sim_dmg": 23.15,
+"sim_kw": 4.53,
+"sim_total": 27.68,
+"sim_clash": 0.641,
 "sim_unparsed": 0.056,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.077,
-"rank_holistic": 75,
+"sim_reuse": 0.232,
+"sim_clash_strong": 0.091,
+"rank_holistic": 69,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "스킬 변경·형태 전환": {
 "used": false,
 "d": 0.0,
@@ -7274,7 +7297,7 @@
 },
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.04,
+"d": 0.028,
 "c": 0.0
 },
 "보호막·체력 회복": {
@@ -7293,9 +7316,9 @@
 "c": 0.0
 },
 "치명타": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": 0.216,
+"c": 0.023
 },
 "정신력 회복·소모": {
 "used": false,
@@ -7313,9 +7336,9 @@
 "c": 0.0
 },
 "고유 자원·전용 효과": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": 0.216,
+"c": 0.023
 }
 },
 "sim_need": {
@@ -7338,6 +7361,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 1,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.041,
 "rank_holistic": 5,
 "sim_cover": {
@@ -7427,8 +7451,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.019,
-"rank_holistic": 177,
+"rank_holistic": 179,
 "sim_cover": {
 "속도·행동 순서": {
 "used": true,
@@ -7456,6 +7481,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.013,
 "rank_holistic": 176,
 "sim_cover": {
@@ -7490,6 +7516,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.024,
 "rank_holistic": 151,
 "sim_cover": {
@@ -7519,6 +7546,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.014,
 "rank_holistic": 162,
 "sim_cover": {
@@ -7548,8 +7576,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.099,
-"rank_holistic": 108,
+"rank_holistic": 109,
 "sim_cover": {
 "흐트러짐 관련": {
 "used": false,
@@ -7582,8 +7611,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.024,
-"rank_holistic": 136,
+"rank_holistic": 137,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -7636,8 +7666,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.13,
-"rank_holistic": 143,
+"rank_holistic": 144,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -7675,8 +7706,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.084,
-"rank_holistic": 74,
+"rank_holistic": 76,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -7706,22 +7738,18 @@
 "id": 11109,
 "sinner": "오티스",
 "title": "약지 점묘파 스튜던트",
-"sim_dmg": 3.85,
-"sim_kw": 2.51,
-"sim_total": 6.36,
-"sim_clash": 0.231,
+"sim_dmg": 4.44,
+"sim_kw": 2.35,
+"sim_total": 6.79,
+"sim_clash": 0.223,
 "sim_unparsed": 0.139,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.004,
-"rank_holistic": 130,
+"sim_reuse": 0.069,
+"sim_clash_strong": 0.009,
+"rank_holistic": 128,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "자신·아군에게 거는 강화 상태": {
 "used": false,
 "d": 0.0,
@@ -7754,11 +7782,11 @@
 }
 },
 "sim_need": {
-"출혈": 0.0,
-"파열": 0.0,
-"진동": 0.0,
-"화상": 0.0,
-"침잠": 0.0
+"출혈": 0.11,
+"파열": 0.17,
+"진동": 0.134,
+"화상": 0.147,
+"침잠": 0.17
 }
 },
 {
@@ -7773,8 +7801,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.033,
-"rank_holistic": 84,
+"rank_holistic": 85,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -7822,8 +7851,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 1,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.051,
-"rank_holistic": 52,
+"rank_holistic": 56,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -7863,22 +7893,18 @@
 "id": 11112,
 "sinner": "오티스",
 "title": "흑수 - 묘",
-"sim_dmg": 15.09,
-"sim_kw": 8.07,
-"sim_total": 23.16,
-"sim_clash": 0.519,
+"sim_dmg": 18.0,
+"sim_kw": 8.7,
+"sim_total": 26.7,
+"sim_clash": 0.537,
 "sim_unparsed": 0.628,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.043,
-"rank_holistic": 91,
+"sim_reuse": 0.161,
+"sim_clash_strong": 0.044,
+"rank_holistic": 81,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -7891,8 +7917,8 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.391,
-"c": 0.202
+"d": 0.403,
+"c": 0.165
 },
 "고유 자원·전용 효과": {
 "used": false,
@@ -7902,7 +7928,7 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.426,
+"파열": 0.44,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
@@ -7920,8 +7946,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.096,
-"rank_holistic": 72,
+"rank_holistic": 73,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -7974,14 +8001,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.342,
-"rank_holistic": 6,
+"rank_holistic": 8,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -8063,8 +8086,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.149,
-"rank_holistic": 8,
+"rank_holistic": 10,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -8147,6 +8171,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.013,
 "rank_holistic": 182,
 "sim_cover": {
@@ -8176,8 +8201,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.001,
-"rank_holistic": 166,
+"rank_holistic": 167,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -8205,6 +8231,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.007,
 "rank_holistic": 157,
 "sim_cover": {
@@ -8234,6 +8261,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.02,
 "rank_holistic": 194,
 "sim_cover": {
@@ -8273,6 +8301,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.014,
 "rank_holistic": 169,
 "sim_cover": {
@@ -8307,8 +8336,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.029,
-"rank_holistic": 131,
+"rank_holistic": 132,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -8336,6 +8366,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.041,
 "rank_holistic": 94,
 "sim_cover": {
@@ -8370,6 +8401,7 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.006,
 "rank_holistic": 163,
 "sim_cover": {
@@ -8399,8 +8431,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.043,
-"rank_holistic": 98,
+"rank_holistic": 97,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -8450,22 +8483,18 @@
 "id": 11210,
 "sinner": "그레고르",
 "title": "라만차랜드 신부",
-"sim_dmg": 8.33,
-"sim_kw": 8.78,
-"sim_total": 17.11,
-"sim_clash": 0.307,
+"sim_dmg": 8.65,
+"sim_kw": 8.15,
+"sim_total": 16.79,
+"sim_clash": 0.263,
 "sim_unparsed": 0.152,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 1,
-"sim_clash_strong": 0.033,
-"rank_holistic": 44,
+"sim_reuse": 0.056,
+"sim_clash_strong": 0.031,
+"rank_holistic": 43,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "보호막·체력 회복": {
 "used": false,
 "d": 0.0,
@@ -8473,8 +8502,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.051,
-"c": 0.019
+"d": -0.19,
+"c": -0.081
 }
 },
 "sim_need": {
@@ -8497,8 +8526,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.049,
-"rank_holistic": 66,
+"rank_holistic": 68,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -8546,14 +8576,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.152,
-"rank_holistic": 77,
+"rank_holistic": 78,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -8620,8 +8646,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.179,
-"rank_holistic": 26,
+"rank_holistic": 27,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -8689,8 +8716,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.101,
-"rank_holistic": 23,
+"rank_holistic": 21,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -8758,8 +8786,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 1,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.284,
-"rank_holistic": 9,
+"rank_holistic": 6,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -8832,14 +8861,10 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.073,
-"rank_holistic": 17,
+"rank_holistic": 18,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "보호막·체력 회복": {
 "used": false,
 "d": 0.0,
@@ -8883,22 +8908,18 @@
 "id": 11212,
 "sinner": "그레고르",
 "title": "흑수 - 사",
-"sim_dmg": 21.2,
-"sim_kw": 15.57,
-"sim_total": 36.77,
-"sim_clash": 0.586,
+"sim_dmg": 23.67,
+"sim_kw": 15.86,
+"sim_total": 39.53,
+"sim_clash": 0.575,
 "sim_unparsed": 1.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.071,
-"rank_holistic": 67,
+"sim_reuse": 0.146,
+"sim_clash_strong": 0.058,
+"rank_holistic": 51,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": true,
-"d": -0.002,
-"c": 0.0
-},
 "자신·아군에게 거는 강화 상태": {
 "used": false,
 "d": 0.0,
@@ -8922,7 +8943,7 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.013,
+"파열": 0.012,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
@@ -8932,31 +8953,27 @@
 "id": 10912,
 "sinner": "로쟈",
 "title": "흑수 - 사",
-"sim_dmg": 21.19,
-"sim_kw": 16.13,
-"sim_total": 37.32,
-"sim_clash": 0.636,
+"sim_dmg": 24.3,
+"sim_kw": 15.14,
+"sim_total": 39.45,
+"sim_clash": 0.618,
 "sim_unparsed": 1.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.089,
-"rank_holistic": 73,
+"sim_reuse": 0.191,
+"sim_clash_strong": 0.068,
+"rank_holistic": 65,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "적 약화의 실제 수치": {
 "used": false,
 "d": 0.0,
 "c": 0.0
 },
 "치명타": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": 0.218,
+"c": 0.086
 },
 "속도·행동 순서": {
 "used": false,
@@ -8981,22 +8998,18 @@
 "id": 10212,
 "sinner": "파우스트",
 "title": "흑수 - 묘 필두",
-"sim_dmg": 18.61,
-"sim_kw": 17.43,
-"sim_total": 36.04,
-"sim_clash": 0.621,
+"sim_dmg": 20.23,
+"sim_kw": 18.83,
+"sim_total": 39.06,
+"sim_clash": 0.579,
 "sim_unparsed": 0.675,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_clash_strong": 0.058,
-"rank_holistic": 43,
+"sim_reuse": 0.176,
+"sim_clash_strong": 0.049,
+"rank_holistic": 34,
 "sim_cover": {
-"코인·스킬 재사용": {
-"used": false,
-"d": 0.0,
-"c": 0.0
-},
 "추가 공격 자동 발동": {
 "used": false,
 "d": 0.0,
@@ -9009,18 +9022,18 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.487,
-"c": 0.273
+"d": 0.448,
+"c": 0.155
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.027,
+"d": 0.019,
 "c": 0.0
 }
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.415,
+"파열": 0.333,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
@@ -9038,8 +9051,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.244,
-"rank_holistic": 42,
+"rank_holistic": 47,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -9092,8 +9106,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.138,
-"rank_holistic": 76,
+"rank_holistic": 77,
 "sim_cover": {
 "받는 피해 감소·보호": {
 "used": false,
@@ -9136,8 +9151,9 @@
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
+"sim_reuse": 0.0,
 "sim_clash_strong": 0.291,
-"rank_holistic": 20,
+"rank_holistic": 22,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,

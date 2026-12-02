@@ -142,7 +142,7 @@ def build_skill(raw, loc_kr, loc_en, upto, kw):
             if m:
                 dmg_bonus += int(m.group(1)) / 100
         descs = [clean_text(x.get("desc"), kw) for x in (kr_coins[i].get("coindescs") or [])] if i < len(kr_coins) else []
-        cm = parse_mods(descs)
+        cm = parse_mods([x for x in descs if not re.match(r"\s*\[재사용", x)])   # [재사용 적중시] 피해 증가는 재사용 코인에만 (pipeline/reuse.py)
         coins.append({"op": c.get("operatorType", "ADD"), "power": c.get("scale", 0),
                       "cond_power": cm["coin"] + cm["final"] + cm["base"], "cond_dmg": max(cm["dmg"], dmg_bonus),
                       "unbreakable": "SuperCoin" in scripts, "dmg_bonus": dmg_bonus,
