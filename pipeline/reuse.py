@@ -42,6 +42,10 @@ def _ease(text):
     return text, sp_min
 
 
+# 발동 시점 문구는 _kind 가 읽는다: 조건 해석기에 넘기는 조건 줄에서는 뗀다 ("앞면이 나올 때마다 이 코인 재사용" 이 '당' 조건으로 읽히지 않게)
+TRIG_RE = re.compile(r"(?:앞면이 나올|(?:앞면\s*|크리티컬\s*)?적중할)\s*때마다,?\s*(?:이\s+)?")
+
+
 def _kind(tag, line):
     t = (tag or "").replace(" ", "")
     head = "앞면" in t
@@ -98,7 +102,7 @@ def _rules_in(lines, coin, last, A, inherit=True):
             out.append({"coin": last if (coin is None or last_) else coin, "kind": kind, "head": head, "n": max(1, n),
                         "var": var, "cond": cond, "sp_min": sp_min,
                         "p0": int(p0.group(1)) / 100 if p0 else None, "bonus": int(b.group(1)) / 100 if b else 0.0,
-                        "text": line.strip(), "cond_line": line[:m.start()], "cond_header": header if dash else None})
+                        "text": line.strip(), "cond_line": TRIG_RE.sub("", line[:m.start()]), "cond_header": header if dash else None})
         if not dash:
             header = line
     return out

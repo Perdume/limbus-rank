@@ -745,7 +745,7 @@ def main():
         for l in pl:
             if any(w in l for w in ("아군", "받는", "흐트러짐", "감소")):
                 continue
-            if "피해량" in l and "+" in l:
+            if "피해량" in l and "+" in l and "크리티컬" not in l:   # 크리티컬 피해량은 crit_bonus 가 따로 센다
                 m_ = re.search(r"최대 (\d+(?:\.\d+)?)%", l) or re.search(r"피해량이? \+(\d+(?:\.\d+)?)%", l)
                 if m_:
                     v = float(m_.group(1)) * (0.5 if "체력" in l else 1)   # 체력 조건(빈사 등)은 절반만
@@ -774,7 +774,9 @@ def main():
             return None, set()
         f = cnt.most_common(1)[0][0]
         dl = set(hit[f])
-        res = {b for l in dl if "얻" in l for b in SY_._BRACKET_RE.findall(l) if not any(w in b for w in SY_._STD)}
+        # 시점 태그([사용시]·[공격 종료시]·[코인 시작 시] …)는 자원이 아니다
+        res = {b for l in dl if "얻" in l for b in SY_._BRACKET_RE.findall(l)
+               if not any(w in b for w in SY_._STD) and not re.search(r"(?:시|시작 전|후)\s*$", b.strip())}
         dl |= {l for l in own if any(f"[{b}]" in l for b in res)}
         return f, dl
     for r in id_rows:

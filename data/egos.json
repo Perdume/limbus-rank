@@ -3294,7 +3294,7 @@
     "final": 0.0,
     "clash": 0.0,
     "base": 0.0,
-    "dmg": 0.0
+    "dmg": 0.3
    },
    "buffs": [
     {
@@ -3336,10 +3336,10 @@
     "reuse_sp0": 0.0,
     "clash_win_sp0": 0.9291866987179488,
     "max_power_cond": 24.0,
-    "dmg_cond": 12.600000000000001,
-    "dmg_cond_nr": 12.600000000000001,
-    "dmg_total_cond": 37.800000000000004,
-    "dmg_total_cond_nr": 37.800000000000004,
+    "dmg_cond": 16.380000000000003,
+    "dmg_cond_nr": 16.380000000000003,
+    "dmg_total_cond": 49.14000000000001,
+    "dmg_total_cond_nr": 49.14000000000001,
     "reuse_cond": 0.0,
     "reuse_coins": [],
     "clash_win_cond": 0.8628922684061489,
@@ -8793,7 +8793,7 @@
     "final": 0.0,
     "clash": 0.0,
     "base": 0.0,
-    "dmg": 0.0
+    "dmg": 0.45
    },
    "buffs": [
     {
@@ -8857,10 +8857,10 @@
     "reuse_sp0": 0.0,
     "clash_win_sp0": 1.0,
     "max_power_cond": 32.0,
-    "dmg_cond": 24.4,
-    "dmg_cond_nr": 24.4,
-    "dmg_total_cond": 122.0,
-    "dmg_total_cond_nr": 122.0,
+    "dmg_cond": 35.379999999999995,
+    "dmg_cond_nr": 35.379999999999995,
+    "dmg_total_cond": 176.89999999999998,
+    "dmg_total_cond_nr": 176.89999999999998,
     "reuse_cond": 0.0,
     "reuse_coins": [],
     "clash_win_cond": 1.0,
