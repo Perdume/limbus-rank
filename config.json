@@ -231,6 +231,8 @@
     "cohesion_weight": 0.7,
     "min_core_sinners": 4,
     "gift_weight": 0.4,
+    "gift": {"budget": 15, "upgrades": 5, "start_max": 1, "tier_cap": {"5": 1, "4": 4}, "fusion_extra": 0.5,
+             "_note": "거울 던전 기프트 묶음 (pipeline/giftval.py): 한 판 15칸, 5개 ++, 시작 기프트 1개, 5등급 1개·4등급 4개까지(조합 결과 제외), 조합 결과는 1 + 재료당 0.5 칸"},
     "mixed_keep": 8,
     "mixed_max_group": 12,
     "alias_min_members": 3,

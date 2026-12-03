@@ -1,0 +1,302 @@
+"""거울 던전 기프트 묶음: 덱마다 한 판에 모을 기프트를 골라, 그 묶음의 값으로 덱의 기프트 지원 점수를 낸다.
+
+기프트 값·조건·공급·짝은 사람이 기프트 설명을 직접 읽고 매긴 data/gift_review.jsonl 을 쓴다
+(키워드별 평가 문서: https://claude.ai/artifact/4ZDGtSVPfEDavdwuheTnXB).
+한 줄의 형식:
+  tiers  [{if, when{덱 속성: 최소}, v[기본, +, ++], scale "속성/분모", nocov}]  덱이 맞는 단계 중 가장 높은 값
+  needs  {state, min, who}   상태 조건(적 출혈, 충전 보유 등). 덱 스스로 또는 묶음 안 공급 기프트로 채운 만큼만 값이 남음
+  gives  [{state, avg, when}] 그 상태를 공급
+  pairs  [{id, add}]         함께 들면 더하는 값
+
+묶음 고르기 (config deck.gift):
+  budget 칸(한 판에 모으는 기프트 수, 조합 결과는 1 + 재료당 fusion_extra 칸), upgrades 개는 ++, 나머지는 기본,
+  시작 기프트 start_max 개까지, 등급별 개수 상한 tier_cap(조합 결과는 빼고 셈), 조합 결과와 그 재료는 같이 들지 않음.
+  탐욕 채우기(칸당 늘어나는 값) 뒤 한 개씩 넣고 넘치는 것을 빼 보는 바꿔 보기를 더 나아지지 않을 때까지.
+"""
+import collections
+import json
+import os
+import re
+
+CH = {"Charge", "ChargeNoir", "ChargeNoirAlly", "ChargeRouge", "ChargeRougeAlly", "ChargeKhaki", "ChargeKhakiAlly", "ChargeBodyArt",
+      "ThePowerOfLoveAndHate", "BlackTearsAlly", "RedEyeFirst", "RedEyeSecond", "RedEyeThird", "PenanceFirst", "PenanceSecond", "PenanceThird",
+      "HumanBoneTheRings", "HumanBloodTheRings", "HumanFleshTheRings"}
+BL = {"Laceration", "NailPersonality", "RedApricotBlossom", "NiddlePinAlly", "NiddlePinnedAlly"}
+CHRE = r"(충전|보존|맥동|표류 관성|생체 재료|사랑/증오|깊은 눈물|적안|참회)[^\n.]{0,25}소모"
+STATES = (("화상", "Combustion"), ("진동", "Vibration"), ("파열", "Burst"), ("침잠", "Sinking"))
+
+
+def sdesc(s):
+    return (s.get("desc_kr") or "") + " " + " ".join(sum([c.get("desc_kr", []) for c in s.get("coins", [])], []))
+
+
+def ident_attr(x):
+    """인격 하나의 덱 속성 (공격 스킬 기준): 키워드 부여·획득, 공격 유형, 죄악, 소속, 특수 자원."""
+    a = collections.Counter()
+    atk = [s for s in x["skills"] if s["skill_type"] == "SKILL" and s["def_type"] == "ATTACK"]
+    for s in atk:
+        d, kw = sdesc(s), set(s.get("keywords") or [])
+        gain = any(b["keyword"] in CH and b["side"] in ("self", "ally") for b in s.get("buffs", []))
+        cons = bool(re.search(CHRE, d))
+        if gain: a["충전획득"] = 1
+        if cons: a["충전소모"] = 1
+        if s["slot"] == "S1" and (gain or cons): a["충전S1"] = 1
+        if s["slot"] == "S1" and gain: a["충전S1획득"] = 1
+        if "Burst" in kw: a["파열"] = 1
+        a["죄악:" + s["sin_kr"]] = 1
+    for s in atk:
+        d, kk = sdesc(s), set(s.get("keywords_kr") or [])
+        bk = [(b["keyword"], b["side"]) for b in s.get("buffs", [])]
+        if any(k in BL and sd == "enemy" for k, sd in bk) or "출혈" in kk and re.search(r"출혈[^\n]{0,12}부여", d): a["출혈부여"] = 1
+        if re.search(r"혈찬[^\n.]{0,20}소모", d): a["혈찬소모"] = 1
+        if ("Laceration", "self") in bk: a["자해출혈"] = 1
+        if "탄환" in d: a["탄환"] = 1
+        if "주살" in d: a["주살"] = 1
+        if "[연]" in d: a["연"] = 1
+        if re.search(r"(스킬[^\n.]{0,15}버림|\[버림\])", d): a["버림"] = 1
+        if s.get("coin_count") == 1: a["단일코인"] = 1
+        if "화상" in kk: a["화상"] = 1
+        if any(k == "Breath" for k, _ in bk) or re.search(r"호흡[^\n.]{0,20}(얻|증가|부여)", d): a["호흡획득"] = 1
+        if any(c.get("op") == "SUB" for c in s.get("coins", [])): a["빼기코인"] = 1
+        if any(k == "Sinking" and sd in ("enemy", "other") for k, sd in bk) or "침잠" in kk: a["침잠부여"] = 1   # 침잠은 키워드만 있어도 셈
+        for kr, pref in STATES:
+            if any(k.startswith(pref) and sd in ("enemy", "other") for k, sd in bk) or (kr in kk and re.search(kr + r"\W{0,3}[^\n.]{0,12}(부여|증가)", d)):
+                a[kr + "부여" if kr != "침잠" else "침잠부여2"] = 1
+            if re.search(kr + r"\W{0,2}\s?횟수", d): a[kr + "횟수"] = 1
+        if ("Combustion", "self") in bk: a["자해화상"] = 1
+        if re.search(r"진동\W{0,2}\s?폭발", d): a["진동폭발"] = 1
+        if re.search(r"침잠\W{0,2}\s?쇄도", d): a["침잠쇄도"] = 1
+        if any(k == "VibrationIgnition" for k, _ in bk) or "진동 - 작열" in kk: a["진동작열"] = 1
+        if any(k == "VibrationCollapse" for k, _ in bk) or "진동 - 붕괴" in kk: a["진동붕괴"] = 1
+        if re.search(r"진폭\W{0,2}\s?(변환|얽힘)", d): a["진폭변환"] = 1
+        if re.search(r"진동\W{0,2}\s?횟수[^\n.]{0,15}소모", d): a["진동소모"] = 1
+        if s.get("atk_type_kr") in ("참격", "타격", "관통"): a["_" + s["atk_type_kr"]] += 1
+    for t in ("참격", "타격", "관통"):   # 공격 스킬 2개 이상이 그 유형
+        a[t] = int(a.pop("_" + t, 0) >= 2)
+    if "BLOODFIEND" in (x.get("unit_keywords") or []): a["혈귀"] = 1
+    if "FIXER" in (x.get("unit_keywords") or []): a["해결사"] = 1
+    a["아군출혈원"] = int(bool(a["혈귀"] or a["자해출혈"]))
+    a["출혈파열"] = int(bool(a["출혈부여"] or a["파열"]))
+    a["색욕탐식"] = int(bool(a["죄악:색욕"] or a["죄악:탐식"]))
+    a["충전인격"] = int(bool(a["충전획득"] or a["충전소모"]))
+    a["파열충전"] = int(bool(a["파열"] or a["충전획득"]))
+    t = " ".join(sdesc(s) for s in x["skills"]) + json.dumps(x.get("passives", []), ensure_ascii=False)
+    a["보호막인격"] = int(bool(re.search(r"보호막[^\n]{0,8}(얻|부여)", t)))
+    for z in x.get("associations_kr") or []:
+        a["소속:" + z] = 1
+    return +a
+
+
+def ego_attr(e):
+    """E.G.O 각성 스킬이 거는·얻는 키워드."""
+    a = collections.Counter()
+    if not e:
+        return a
+    s = e["awakening"]
+    d, bk = sdesc(s), [(b["keyword"], b["side"]) for b in s.get("buffs", [])]
+    a["출혈EGO"] = int(any(k in BL and sd == "enemy" for k, sd in bk) or bool(re.search(r"출혈[^\n]{0,12}부여", d)))
+    a["충전EGO"] = int(any(k in CH for k, _ in bk) or bool(re.search(CHRE, d)))
+    a["호흡EGO"] = int(any(k == "Breath" for k, _ in bk) or bool(re.search(r"호흡[^\n.]{0,20}(얻|증가|부여)", d)))
+    for kr, pref in STATES:
+        a[kr + "EGO"] = int(any(k.startswith(pref) and sd in ("enemy", "other") for k, sd in bk) or bool(re.search(kr + r"\W{0,3}[^\n.]{0,12}(부여|증가)", d)))
+    return a
+
+
+def when_ok(w, A):
+    return all(A.get(k, 0) >= v for k, v in (w or {}).items())
+
+
+# 상태 조건을 덱 스스로 채우는 정도: (덱 속성, 몇 명이면 다 채우나)
+OWN = {"적출혈": ("출혈부여", 3), "적출혈횟수": ("출혈부여", 5), "모든적출혈": ("출혈부여", 7), "진동폭발": ("진동폭발", 4)}
+for _kr, _ in STATES:
+    OWN.update({"적" + _kr: (_kr + "부여", 3), "적" + _kr + "횟수": (_kr + "부여", 5), "모든적" + _kr: (_kr + "부여", 7)})
+OWNQ = {"충전": (8, "충전획득"), "호흡": (20, "호흡획득")}   # 자원형: 그 자원을 얻는 인격이 스스로 쌓는 평균량
+
+
+def supply(S, A, state):
+    """묶음 S [(행, 단계)] 가 그 상태를 얼마나 주는지. 충전·호흡은 평균 보유량(더함), 나머지는 덮는 정도(가장 큰 것)."""
+    tot = 0.0
+    for r, lv in S:
+        xs = [g["avg"][min(lv, len(g["avg"]) - 1)] for g in r.get("gives", []) if g["state"] == state and when_ok(g.get("when"), A)]
+        if xs:
+            tot = tot + max(xs) if state in OWNQ else max(tot, max(xs))
+    return tot
+
+
+def coverage(r, A, S, k):
+    n = r.get("needs")
+    if not n:
+        return 1.0
+    st = n["state"]
+    if st in OWNQ:
+        own, at = OWNQ[st]
+        need = n["min"][min(k, len(n["min"]) - 1)]
+        L = supply(S, A, st)
+        ng = min(7, A.get(at, 0))
+        if n["who"] == "1명":
+            return min(1, max(own + L if ng else 0, L) / need)
+        return (ng * min(1, (own + L) / need) + (7 - ng) * min(1, L / need)) / 7
+    if st in OWN:
+        at, den = OWN[st]
+        return max(min(1, A.get(at, 0) / den), supply(S, A, st))
+    if st == "아군출혈":
+        return max(min(1, 0.2 + A.get("아군출혈원", 0) / 2), supply(S, A, st))
+    if st == "보호막":
+        return max(min(1, A.get("보호막인격", 0) / 2), supply(S, A, st))
+    return 1.0
+
+
+def value(r, A, S=(), k=None):
+    """기프트 한 줄의 값: 덱이 맞는 단계 중 가장 높은 값 x 비례(scale) x 상태 조건을 채운 정도."""
+    k = len(r["v"]) - 1 if k is None else k
+    S2 = list(S) + ([(r, k)] if r.get("gives") and all(x[0]["id"] != r["id"] for x in S) else [])
+    cov = coverage(r, A, S2, k)
+    best = 0.0
+    for t in r["tiers"]:
+        if not when_ok(t.get("when"), A):
+            continue
+        v = t["v"][min(k, len(t["v"]) - 1)]
+        if t.get("scale"):
+            attr, den = t["scale"].split("/")
+            v *= min(1, A.get(attr, 0) / float(den))
+        if not t.get("nocov"):
+            v *= cov
+        best = max(best, v)
+    return round(best, 3)
+
+
+class Bundler:
+    def __init__(self, D, cfg=None):
+        cfg = cfg or {}
+        self.budget, self.ups, self.start_max = cfg.get("budget", 15), cfg.get("upgrades", 5), cfg.get("start_max", 1)
+        self.tcap = cfg.get("tier_cap", {"5": 1, "4": 4})
+        fx = cfg.get("fusion_extra", 0.5)
+        self.rows = [json.loads(l) for l in open(os.path.join(D, "gift_review.jsonl"), encoding="utf-8") if l.strip()]
+        G = {g["name"]: g for g in json.load(open(os.path.join(D, "gifts.json"), encoding="utf-8"))["gifts"] if g["current"]}
+        self.IA = {x["id"]: ident_attr(x) for x in json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))}
+        self.assoc = {x["id"]: x.get("associations_kr") or [] for x in json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))}
+        self.EA = {e["id"]: ego_attr(e) for e in json.load(open(os.path.join(D, "egos.json"), encoding="utf-8"))}
+        g_of = lambda r: G.get(r["name"], {})
+        self.recipe = {r["id"]: [set(rc) for rc in g_of(r)["recipes"]] for r in self.rows if g_of(r).get("recipes")}
+        self.cost = {r["id"]: 1 + fx * (min(len(rc) for rc in self.recipe[r["id"]]) - 1) if r["id"] in self.recipe else 1 for r in self.rows}
+        self.start = {r["id"] for r in self.rows if g_of(r).get("start")}
+        self.tier = {r["id"]: "F" if r["id"] in self.recipe else r["tier"] for r in self.rows}
+        self.pair = collections.defaultdict(dict)
+        for r in self.rows:
+            for p in r.get("pairs") or []:
+                a, b = sorted((r["id"], p["id"]))
+                self.pair[a][b] = max(self.pair[a].get(b, 0), p["add"])
+        self.dep = {r["id"] for r in self.rows if r.get("needs")}
+        self.givers = [(r, 2) for r in self.rows if r.get("gives")]
+        self.cache = {}
+        self.floor = self.bundle(collections.Counter())[0]   # 어느 덱이나 쓰는 기프트만으로 찬 묶음
+
+    def deck_attr(self, team, loadout=()):
+        A = collections.Counter()
+        for i in team:
+            A.update(self.IA.get(i, {}))
+        for _, _, ps in loadout or ():
+            for p in ps:
+                A.update(self.EA.get(p[1], {}))
+        sc = collections.Counter(z for i in team for z in self.assoc.get(i, []))
+        A["소속최다"] = max(sc.values()) if sc else 0
+        fx = collections.Counter(z for i in team if self.IA.get(i, {}).get("해결사") for z in self.assoc.get(i, []))
+        A["해결사같은소속"] = max(fx.values()) if fx else 0
+        return A
+
+    def ok(self, S):
+        if sum(self.cost[r["id"]] for r, _ in S) > self.budget + 1e-9 or sum(r["id"] in self.start for r, _ in S) > self.start_max:
+            return False
+        names = {r["name"] for r, _ in S}
+        if any(all(rc & names for rc in self.recipe[r["id"]]) for r, _ in S if r["id"] in self.recipe):
+            return False   # 조합 결과와 그 재료를 같이 들 수 없음 (재료는 조합에 쓰여 사라짐)
+        c = collections.Counter(self.tier[r["id"]] for r, _ in S)
+        return all(c[t] <= n for t, n in self.tcap.items())
+
+    def bundle(self, A):
+        """덱 속성 A 로 묶음을 고름 -> (묶음 값, [{id, name, lv, cost, own, drop}]). drop = 묶음에서 뺐을 때 떨어지는 값."""
+        key = frozenset((k, v) for k, v in A.items() if v)
+        if key in self.cache:
+            return self.cache[key]
+        vc = {}
+
+        def val(r, k, S):
+            if r["id"] in self.dep:
+                return value(r, A, S, k)
+            if (r["id"], k) not in vc:
+                vc[(r["id"], k)] = value(r, A, (), k)
+            return vc[(r["id"], k)]
+
+        memo = {}
+
+        def obj(S):
+            mk = frozenset((r["id"], k) for r, k in S)
+            if mk not in memo:
+                ids = {r["id"] for r, _ in S}
+                memo[mk] = sum(val(r, k, S) for r, k in S) + sum(add for a in ids for b, add in self.pair.get(a, {}).items() if b in ids)
+            return memo[mk]
+
+        top = {r["id"]: value(r, A, self.givers) for r in self.rows}
+        cand = [r for r in self.rows if top[r["id"]] > 0 or self.pair.get(r["id"])]
+        has = lambda S, c: any(c["id"] == r["id"] for r, _ in S)
+
+        def fill(S):
+            while True:
+                base, best = obj(S), None
+                for c in cand:
+                    if has(S, c) or not self.ok(S + [(c, 0)]):
+                        continue
+                    g = (obj(S + [(c, 0)]) - base) / self.cost[c["id"]]
+                    if g > 1e-9 and (best is None or g > best[0]):
+                        best = (g, c)
+                if not best:
+                    return S
+                S = S + [(best[1], 0)]
+
+        def upgrade(S):
+            S = [(r, 0) for r, _ in S]
+            for _ in range(self.ups):
+                base, best = obj(S), None
+                for i, (r, k) in enumerate(S):
+                    if k == 2:
+                        continue
+                    g = obj(S[:i] + [(r, 2)] + S[i + 1:]) - base
+                    if g > 1e-9 and (best is None or g > best[0]):
+                        best = (g, i)
+                if not best:
+                    break
+                S[best[1]] = (S[best[1]][0], 2)
+            return S
+
+        def repair(T):
+            """마지막에 넣은 것은 두고, 조건을 넘으면 빼서 가장 덜 잃는 것부터 뺌."""
+            for _ in range(4):
+                if self.ok(T):
+                    return T
+                T = max((T[:j] + T[j + 1:] for j in range(len(T) - 1)), key=obj)
+            return T if self.ok(T) else None
+
+        S = upgrade(fill([]))
+        for _ in range(6):
+            cur, best = obj(S), None
+            floor = min([cur - obj(S[:i] + S[i + 1:]) for i in range(len(S))] or [0])
+            for c in cand:
+                if has(S, c) or top[c["id"]] + 0.2 < floor:
+                    continue
+                for k in (0, 2):
+                    T = repair(S + [(c, k)])
+                    if T is None:
+                        continue
+                    T = upgrade(fill(T))
+                    v = obj(T)
+                    if v > cur + 1e-6 and (best is None or v > best[0]):
+                        best = (v, T)
+            if not best:
+                break
+            S = best[1]
+        tot = obj(S)
+        items = sorted(({"id": r["id"], "name": r["name"], "keyword": r["keyword"], "lv": k, "cost": self.cost[r["id"]],
+                         "own": round(val(r, k, S), 3), "drop": round(tot - obj(S[:i] + S[i + 1:]), 3)} for i, (r, k) in enumerate(S)),
+                       key=lambda x: (-x["drop"], x["id"]))
+        self.cache[key] = (round(tot, 3), items)
+        return self.cache[key]
