@@ -1351,11 +1351,18 @@ def main():
     egv = [d["ego_score"] for d in decks]
     print(f"[score] 덱 E.G.O: 평균 {sum(egv) / max(1, len(egv)):.3f} (범위 {min(egv):.3f} ~ {max(egv):.3f}), 인격과 이어진 E.G.O {sum(len(v) for v in EG.link_of.values())}쌍")
     print(f"[score] 대기 5명: 대기 가치 평균 {sum(sbv) / max(1, len(sbv)):.3f} (범위 {min(sbv):.3f} ~ {max(sbv):.3f}), ±{SB.CAP} 에 잘린 덱 {sum(1 for d in decks if d['standby_clipped'])}개")
-    # 제목에 '= 이름'으로 붙이지 않을 합친 덱 이름 (config deck.alias_hide). 점수 계산(assoc_q)은 위에서 이미 끝남
+    # 제목의 '= 합친 덱 이름'은 그 이름(소속·키워드)이 출전 7명 중 deck.alias_min_members(3)명 이상일 때만 붙인다.
+    # 편성이 5명 넘게 겹쳐 합쳐졌어도 출전 팀에서 그 소속이 둘뿐이면 메인이 아니다 (거미집 = 엄지 는 엄지 2명뿐,
+    # 시지프 = 르루주(4), 르누아르(3) 는 메인. 2026-12-03 사용자 "거미집이 메인인데 =엄지 붙으면 안돼").
+    # 점수 계산(assoc_q)은 위에서 합친 이름을 다 쓰고 끝났다. 표시만 거른다.
+    a_min = cfg.get("deck", {}).get("alias_min_members", 3)
+
+    def in_group(r, name):
+        tags = [a for a in (r.get("associations") or "").split("/") if a] + [k for k in (r.get("keywords") or "").split("/") if k]
+        return all(any(t == p or t.startswith(p + " - ") for t in tags) for p in (x.strip() for x in name.split("+")))
     for d in decks:
-        hide_ = set(cfg.get("deck", {}).get("alias_hide", {}).get(d["key"], []))
-        if hide_ and d.get("aliases"):
-            d["aliases"] = [x for x in d["aliases"] if x not in hide_]
+        if d.get("aliases"):
+            d["aliases"] = [x for x in d["aliases"] if sum(1 for i in d["team"] if in_group(byid[i], x)) >= a_min]
             if not d["aliases"]:
                 del d["aliases"]
     ego_name = {e["id"]: e["name_kr"] for e in egos}
