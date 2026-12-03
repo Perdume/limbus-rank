@@ -22,6 +22,7 @@ SIN_KR = {"CRIMSON": "분노", "SCARLET": "색욕", "AMBER": "나태", "SHAMROCK
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reuse as RU   # noqa: E402  코인 재사용 규칙
+import giftval as GVAL   # noqa: E402  거울 던전 기프트 묶음
 
 NOHIT = {"DealNoTarget", "ChangeAttackDamageToZero"}
 
@@ -686,17 +687,36 @@ def main():
     rank_decks(decks)
     byid = {r["id"]: r for r in id_rows}
     # 거울 던전 기준 덱 점수: 팀의 거울 던전 점수 평균 + 결속도 + 기프트 지원.
-    # 기프트 지원 = 0.6 x 주력 키워드 기프트 풀의 두께(등급 합, 가장 두꺼운 키워드 = 1) + 0.4 x 전용 기프트 수(4개면 만점).
+    # 기프트 지원 = 덱마다 한 판에 모을 기프트 묶음(giftval.py, 사람이 읽고 매긴 data/gift_review.jsonl)의 값을 0~1 로:
+    #   0 = 어느 덱이나 쓰는 기프트만으로 찬 묶음, 1 = 가장 높은 덱. (2026-12-03 사용자 "거울던전 덱 티어 넣어봐")
+    # gift_review.jsonl 이 없으면 예전 식: 0.6 x 주력 키워드 기프트 풀의 두께 + 0.4 x 전용 기프트 수(4개면 만점).
     gpath = os.path.join(D, "gifts.json")
     gifts = [g for g in json.load(open(gpath, encoding="utf-8"))["gifts"] if g["current"]] if os.path.exists(gpath) else []
     tw = lambda g: {"EX": 5}.get(g["tier"], int(g["tier"] or 0))
     depth = {k: sum(tw(g) for g in gifts if g["keyword"] == k) for k in kws}
     dmax = max(depth.values() or [0]) or 1
     W_GIFT = DC.get("gift_weight", 0.4)
+    GV = GVAL.Bundler(D, DC.get("gift", {})) if os.path.exists(os.path.join(D, "gift_review.jsonl")) else None
+
+    def gift_fields(d):
+        if GV:
+            raw, items = GV.bundle(GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout")))
+            d["gift_raw"], d["gift_bundle"] = raw, [[x["id"], x["lv"], x["drop"]] for x in items]
+
+    def mirror_rank(ds):
+        """기프트 지원을 0~1 로 맞추고 거울 던전 점수·순위·티어를 매김 (_mpre = 기프트 지원 뺀 거울 던전 점수)."""
+        if GV:
+            hi = max([d["gift_raw"] for d in ds] + [GV.floor + 1e-6])
+            for d in ds:
+                d["gift_score"] = round(max(0.0, (d["gift_raw"] - GV.floor) / (hi - GV.floor)), 3)
+        for d in ds:
+            d["mirror_score"] = round(d["_mpre"] + W_GIFT * d["gift_score"], 3)
+        for n, d in enumerate(sorted(ds, key=lambda d: -d["mirror_score"])):
+            d["mirror_rank"], d["mirror_tier"] = n + 1, tier_of(n, len(ds))
 
     dep_hold = [lambda i, team: 0.0]   # 소속 의존 할인 (덱 점수 계산에서 채움)
 
-    def mirror_fields(d):
+    def mirror_fields(d, gift=True):
         ac = Counter(a for i in d["team"] for a in assoc_of[i])
         ded = [g for g in gifts if any(ac[a] >= 3 for a in g["assoc"]) or set(g["identities"]) & set(d["team"])]
         kd = max([depth[k] / dmax for k in d.get("keys", [])] or [0])
@@ -704,12 +724,12 @@ def main():
         mbase = sum((byid[i]["score_mirror"] - dep_hold[0](i, d["team"])) * slots_of[i] for i in d["team"]) / 7
         top = sorted((g for g in gifts if g["keyword"] in d.get("keys", []) and tw(g) >= 4 and g not in ded), key=lambda g: (-tw(g), g["id"]))
         d.update({"mirror_base": round(mbase, 3), "gift_score": round(gs, 2), "gift_dedicated": [g["id"] for g in ded], "gift_top": [g["id"] for g in top[:8]],
-                  "mirror_score": round(mbase + W_COH * d.get("cohesion", 0) + W_GIFT * gs, 3)})
+                  "_mpre": mbase + W_COH * d.get("cohesion", 0)})
+        if gift:
+            gift_fields(d)
     for d in decks:
         mirror_fields(d)
-    for n, d in enumerate(sorted(decks, key=lambda d: -d["mirror_score"])):
-        d["mirror_rank"] = n + 1
-        d["mirror_tier"] = tier_of(n, len(decks))
+    mirror_rank(decks)
     # ── 종합 판단: 7개 기준 점수 (각각 표준화, 0 = 평균) ──
     #  1 피해  2 합  3 키워드 기여  4 덱 결속  5 패시브·지원  6 범용성  7 운용 난이도(쉬울수록 높음)
     idmap = {i["id"]: i for i in identities}
@@ -1274,7 +1294,7 @@ def main():
         lk = {x for ab in pp for x in ab} | set(xp)
         d["linked"] = [i for i in d["team"] if i in lk]
         d["cohesion"] = round(sum(slots_of[i] for i in d["linked"]) / 7, 2)
-        mirror_fields(d)
+        mirror_fields(d, gift=False)
         sb = SB.value(d["team"], d["bench"], base, mbase=d["mirror_base"], detail=True)
         d["dep_items"] = [[i, byid[i]["dep_fam"], sum(slots_of[j] for j in d["team"] if j != i and byid[i]["dep_fam"] in fam_of[j]), DEP_NEED, round(-dep_pen(i, d["team"]), 3)]
                           for i in d["team"] if dep_pen(i, d["team"]) >= 5e-4]
@@ -1284,7 +1304,9 @@ def main():
                   "bench": sb["bench"], "bench_items": sb["rows"], "standby_score": sb["total"], "standby_raw": sb["raw"], "standby_clipped": sb["clipped"],
                   "standby_items": sb["items"], "standby_ev_team": sb["ev_team"],
                   "team_score": round(base + bonus + sb["total"] + eg["score"], 3), "passive_rates": {str(i): round(v, 3) for i, v in rates.items()}})
-        d["mirror_score"] = round(d["mirror_base"] + bonus + sb["total_m"] + eg["score_m"] + W_GIFT * d["gift_score"], 3)
+        gift_fields(d)   # E.G.O 편성이 정해진 뒤 (기프트 조건에 E.G.O 가 거는 키워드도 셈)
+        d["_mpre"] = d["mirror_base"] + bonus + sb["total_m"] + eg["score_m"]
+        d["mirror_score"] = round(d["_mpre"] + W_GIFT * d["gift_score"], 3)   # 기프트 지원은 덱이 다 정해진 뒤 mirror_rank 에서 다시
         return d
 
     if FEEDBACK and os.path.exists(picks_path):
@@ -1315,8 +1337,7 @@ def main():
         decks = dedup(new + new_mixed)
     decks.sort(key=lambda d: -d["team_score"])
     rank_decks(decks)
-    for n, d in enumerate(sorted(decks, key=lambda d: -d["mirror_score"])):
-        d["mirror_rank"], d["mirror_tier"] = n + 1, tier_of(n, len(decks))
+    mirror_rank(decks)
     for d in decks:
         for k in [k for k in d if k.startswith("_")]:
             del d[k]
@@ -1368,7 +1389,7 @@ def main():
     ego_name = {e["id"]: e["name_kr"] for e in egos}
     TYPE_KR = {"keyword": "키워드", "hybrid": "복합 키워드", "assoc": "소속", "mixed": "혼합"}
     write_csv(os.path.join(D, "rankings", "deck_tiers.csv"),
-              [{"rank": d["rank"], "tier": d["tier"], "type": TYPE_KR[d["type"]], "deck": d["key"] + ("".join(f" (= {x})" for x in d.get("aliases", []))), "team_score": d["team_score"], "base_score": d["base_score"], "cohesion": d["cohesion"], "mirror_rank": d["mirror_rank"], "mirror_tier": d["mirror_tier"], "mirror_score": d["mirror_score"], "gift_score": d["gift_score"],
+              [{"rank": d["rank"], "tier": d["tier"], "type": TYPE_KR[d["type"]], "deck": d["key"] + ("".join(f" (= {x})" for x in d.get("aliases", []))), "team_score": d["team_score"], "base_score": d["base_score"], "cohesion": d["cohesion"], "mirror_rank": d["mirror_rank"], "mirror_tier": d["mirror_tier"], "mirror_score": d["mirror_score"], "gift_score": d["gift_score"], "gift_raw": d.get("gift_raw"),
                 "team_size": d["team_size"], "sinners": d["sinners"], "identities": d["size"], "synergy_mentions": d.get("synergy", ""),
                 "standby_score": d.get("standby_score"), "ego_score": d.get("ego_score"),
                 "ego": " / ".join(f"{s_} " + ",".join(f"{g_[0]} {ego_name[g_[1]]}" for g_ in ps_) for s_, _, ps_ in d.get("ego", {}).get("loadout", [])),

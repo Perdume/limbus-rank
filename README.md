@@ -76,7 +76,13 @@ Python 3.9 이상과 git만 있으면 된다. 추가 패키지는 필요 없다.
 - 원본: openlethe `ego-gift-mirrordungeon/*.json`(hidden 파일 제외), `mirrordungeon-egogift-droppool`(현재 시즌 등장 풀), `mirror-dungeon-common-data`(조합식 `egoGiftCombineFixedTable`, 등급 조합표, 강화 비용, 시작 기프트), `mirrordungeon-theme-floor`(테마 팩 전용 기프트). 한국어 문구: story-data `KR_EGOgift_*.json`.
 - 항목: 이름, 키워드(범용·7대 상태이상·참격/관통/타격), 등급(1~5, EX), 죄악 속성, 가격, 강화 단계별 설명(기본, +, ++), 조합식, 재료로 쓰이는 곳, 현재 시즌 등장 여부, 시작 기프트, 하드 전용, 테마 팩, 설명에 나오는 소속·인격.
 - 덱의 거울 던전 점수(`mirror_score`) = 팀의 `score_mirror` 평균 + 결속도 x 0.7 + 기프트 지원 x `deck.gift_weight`(0.4).
-  기프트 지원 = 0.6 x 주력 키워드 기프트 등급 합(가장 두꺼운 키워드 = 1) + 0.4 x 전용 기프트 수/4. 기프트 효과 자체는 수치화하지 않았다.
+- 기프트 지원(2026-12-03, `pipeline/giftval.py`): 459개 기프트를 직접 읽고 매긴 평가 `data/gift_review.jsonl`
+  (키워드별 평가 문서 https://claude.ai/artifact/4ZDGtSVPfEDavdwuheTnXB) 로 덱마다 한 판에 모을 묶음을 고른다.
+  - 기프트 한 줄: 덱 구성 조건별 단계 값(기본/+/++), 상태 조건(적 출혈, 충전 보유 등)을 덱 스스로(부여 인격 3·5·7명) 또는 묶음 안 공급 기프트로 채운 만큼, 함께 들면 더하는 짝.
+  - 묶음(`deck.gift`): 15칸, 5개 ++ 나머지 기본, 시작 기프트 1개, 등급별 개수 제한 없음(`tier_cap` 로 걸 수 있음, 조합 결과 제외), 조합 결과는 1 + 재료당 0.5 칸이고 재료와 같이 들지 않음.
+    탐욕 채우기 뒤 하나씩 넣고 넘치는 것을 빼 보는 바꿔 보기. 덱 속성에는 출전 7명과 E.G.O 편성이 거는 키워드를 셈.
+  - `gift_raw` = 묶음 값, `gift_score` = (묶음 값 − 어느 덱이나 쓰는 기프트만의 묶음) / (가장 높은 덱 − 그 값), `gift_bundle` = [기프트 id, 단계(2 = ++), 뺐을 때 떨어지는 값].
+  - `gift_review.jsonl` 이 없으면 예전 식: 0.6 x 주력 키워드 기프트 등급 합(가장 두꺼운 키워드 = 1) + 0.4 x 전용 기프트 수/4.
 
 ## 종합 판단 (2026-11-28 6차)
 
