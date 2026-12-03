@@ -653,7 +653,7 @@ function render() {
       const egoHtml = d.ego?.loadout?.length ? fold("E.G.O 편성", sgn2(mir ? (d.ego_score_m ?? d.ego_score) : d.ego_score), egoBox(d)) : "";
       const gb = d.gift_bundle?.length && S.gifts ? `<div><div class="lbl">추천 기프트 묶음 (숫자 = 묶음에서 뺐을 때 떨어지는 값)</div><div class="glist">${d.gift_bundle.map(([i, lv, dr]) => `<span>${esc(GN[i] || i)}${lv === 2 ? " ++" : ""} <small>${dr.toFixed(2)}</small></span>`).join("")}</div></div>` : "";
       const giftHtml = mir ? fold("기프트 지원", `${(d.gift_score * 100).toFixed(0)}% × ${gw}`, d.gift_bundle?.length
-        ? `<p class="note">묶음 값 ${d.gift_raw.toFixed(2)}. 0% 는 어느 덱이나 쓰는 기프트만으로 찬 묶음, 100% 는 가장 높은 덱. 한 판 15칸(조합 결과는 재료 수에 따라 1.5~2.5칸), 5개 ++, 5등급 1개·4등급 4개까지, 시작 기프트 1개.</p>${gb}${gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated)}`
+        ? `<p class="note">묶음 값 ${d.gift_raw.toFixed(2)}. 0% 는 어느 덱이나 쓰는 기프트만으로 찬 묶음, 100% 는 가장 높은 덱. 한 판 15칸(조합 결과는 재료 수에 따라 1.5~2.5칸), 5개 ++, 등급별 개수 제한 없음, 시작 기프트 1개.</p>${gb}${gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated)}`
         : `<p class="note">주력 키워드 기프트 풀의 두께(60%)와 편성의 소속·인격을 직접 지목하는 전용 기프트 수(40%, 4개면 만점)</p>${gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated)}${gl("주력 키워드 4등급 이상 기프트", d.gift_top)}`)
         : (d.gift_dedicated?.length || d.gift_top?.length) && S.gifts ? fold("기프트", `전용 ${d.gift_dedicated?.length || 0} · 주력 ${d.gift_top?.length || 0}`, gl("전용 기프트 (소속·인격 지목)", d.gift_dedicated) + gl("주력 키워드 4등급 이상 기프트", d.gift_top)) : "";
       const dep = (d.dep_items || []).filter(x => x[4] < 0 && byId[x[0]]);

@@ -10,7 +10,7 @@
 
 묶음 고르기 (config deck.gift):
   budget 칸(한 판에 모으는 기프트 수, 조합 결과는 1 + 재료당 fusion_extra 칸), upgrades 개는 ++, 나머지는 기본,
-  시작 기프트 start_max 개까지, 등급별 개수 상한 tier_cap(조합 결과는 빼고 셈), 조합 결과와 그 재료는 같이 들지 않음.
+  시작 기프트 start_max 개까지, 등급별 개수 상한 tier_cap(기본 없음, 조합 결과는 빼고 셈), 조합 결과와 그 재료는 같이 들지 않음.
   탐욕 채우기(칸당 늘어나는 값) 뒤 한 개씩 넣고 넘치는 것을 빼 보는 바꿔 보기를 더 나아지지 않을 때까지.
 """
 import collections
@@ -169,7 +169,7 @@ class Bundler:
     def __init__(self, D, cfg=None):
         cfg = cfg or {}
         self.budget, self.ups, self.start_max = cfg.get("budget", 15), cfg.get("upgrades", 5), cfg.get("start_max", 1)
-        self.tcap = cfg.get("tier_cap", {"5": 1, "4": 4})
+        self.tcap = cfg.get("tier_cap", {})
         fx = cfg.get("fusion_extra", 0.5)
         self.rows = [json.loads(l) for l in open(os.path.join(D, "gift_review.jsonl"), encoding="utf-8") if l.strip()]
         G = {g["name"]: g for g in json.load(open(os.path.join(D, "gifts.json"), encoding="utf-8"))["gifts"] if g["current"]}
