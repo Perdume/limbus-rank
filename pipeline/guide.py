@@ -116,7 +116,7 @@ def guide(i, defs, note, decks_of, ident_name):
             txt += f". 효과: {eff}"
         lines.append(txt)
         shown += 1
-    shared = [r for r in set(gain) | set(use) | set(cond) if "공유" in defs.get(r, "")]
+    shared = sorted(r for r in set(gain) | set(use) | set(cond) if "공유" in defs.get(r, ""))
     if shared:
         lines.append(f"[{'], ['.join(shared)}]는 아군 전체가 함께 쌓는 공용 자원이다. 같은 계열 덱에서 써야 제 성능이 난다.")
     # 강화 전환

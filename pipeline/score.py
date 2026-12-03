@@ -760,7 +760,7 @@ def main():
         return pd, pw
 
     import synergy as SY_
-    FAMS = sorted({a.split(" - ")[0] for v in assoc_of.values() for a in v if len(a.split(" - ")[0]) >= 2}, key=len, reverse=True)
+    FAMS = sorted({a.split(" - ")[0] for v in assoc_of.values() for a in v if len(a.split(" - ")[0]) >= 2}, key=lambda a: (-len(a), a))   # 길이가 같으면 이름 순 (실행마다 집합 순서가 달라 동률 계열이 바뀌던 것)
     fam_of = {k: {a.split(" - ")[0] for a in v} for k, v in assoc_of.items()}
 
     def dep_of(i):
@@ -1351,6 +1351,13 @@ def main():
     egv = [d["ego_score"] for d in decks]
     print(f"[score] 덱 E.G.O: 평균 {sum(egv) / max(1, len(egv)):.3f} (범위 {min(egv):.3f} ~ {max(egv):.3f}), 인격과 이어진 E.G.O {sum(len(v) for v in EG.link_of.values())}쌍")
     print(f"[score] 대기 5명: 대기 가치 평균 {sum(sbv) / max(1, len(sbv)):.3f} (범위 {min(sbv):.3f} ~ {max(sbv):.3f}), ±{SB.CAP} 에 잘린 덱 {sum(1 for d in decks if d['standby_clipped'])}개")
+    # 제목에 '= 이름'으로 붙이지 않을 합친 덱 이름 (config deck.alias_hide). 점수 계산(assoc_q)은 위에서 이미 끝남
+    for d in decks:
+        hide_ = set(cfg.get("deck", {}).get("alias_hide", {}).get(d["key"], []))
+        if hide_ and d.get("aliases"):
+            d["aliases"] = [x for x in d["aliases"] if x not in hide_]
+            if not d["aliases"]:
+                del d["aliases"]
     ego_name = {e["id"]: e["name_kr"] for e in egos}
     TYPE_KR = {"keyword": "키워드", "hybrid": "복합 키워드", "assoc": "소속", "mixed": "혼합"}
     write_csv(os.path.join(D, "rankings", "deck_tiers.csv"),

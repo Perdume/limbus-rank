@@ -1816,7 +1816,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.305,
-"rank_holistic": 20,
+"rank_holistic": 21,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -2119,7 +2119,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.7315,
-"rank_holistic": 21,
+"rank_holistic": 22,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -2387,7 +2387,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.142,
-"rank_holistic": 107,
+"rank_holistic": 106,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -3291,7 +3291,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.229,
-"rank_holistic": 106,
+"rank_holistic": 107,
 "sim_cover": {
 "적 약화의 실제 수치": {
 "used": true,
@@ -3432,7 +3432,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.942,
-"rank_holistic": 22,
+"rank_holistic": 20,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -4293,7 +4293,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.353,
-"rank_holistic": 5,
+"rank_holistic": 6,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -5135,7 +5135,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.452,
-"rank_holistic": 15,
+"rank_holistic": 14,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -5366,7 +5366,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.544,
-"rank_holistic": 14,
+"rank_holistic": 15,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -6028,7 +6028,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.461,
-"rank_holistic": 25,
+"rank_holistic": 24,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -6805,7 +6805,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.525,
-"rank_holistic": 28,
+"rank_holistic": 29,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -8230,7 +8230,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.525,
-"rank_holistic": 48,
+"rank_holistic": 47,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": true,
@@ -8389,7 +8389,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.623,
-"rank_holistic": 6,
+"rank_holistic": 5,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -9136,7 +9136,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.217,
-"rank_holistic": 29,
+"rank_holistic": 28,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -9344,7 +9344,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.319,
-"rank_holistic": 68,
+"rank_holistic": 69,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -9491,7 +9491,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.683,
-"rank_holistic": 47,
+"rank_holistic": 48,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -9548,7 +9548,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.729,
-"rank_holistic": 69,
+"rank_holistic": 68,
 "sim_cover": {
 "받는 피해 감소·보호": {
 "used": true,
@@ -9595,7 +9595,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.703,
-"rank_holistic": 24,
+"rank_holistic": 25,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,

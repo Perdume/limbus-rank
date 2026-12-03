@@ -73,7 +73,7 @@ def main():
                     cnt[n] += 1
                     hit = True
             hit_lines += hit
-        own = sorted({t for i in ids for t in re.findall(r"\[([^\]]+)\]", texts[i]) if tcount[t] <= 10}, key=lambda t: tcount[t])
+        own = sorted({t for i in ids for t in re.findall(r"\[([^\]]+)\]", texts[i]) if tcount[t] <= 10}, key=lambda t: (tcount[t], t))
         if own:
             cnt["고유 자원·전용 효과"] = len(own)
         # 세 번째 값: 시뮬레이터가 그 효과를 실행하면 턴당 피해 중 그 효과의 몫(sim.py coverage), 실행하지 않으면 None
