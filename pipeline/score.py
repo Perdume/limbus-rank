@@ -764,7 +764,7 @@ def main():
                 d["gift_pts"] = round(W_GIFT * KS[0] * (g["mean_lg"] - (g["mean_lg_floor"] if g.get("mean_lg_floor") is not None else c0)), 3)
                 d["gift_sim"] = {k: g.get(k) for k in ("team_base_avg", "team_gift_avg", "team_base_last", "team_gift_last", "team_base_8", "team_gift_8", "gain",
                                                        "mean_lg", "team_floor_avg", "team_floor_8", "team_floor_last", "mean_lg_floor", "fams", "bundle",
-                                                       "order", "order_gain")}
+                                                       "order", "order_gain", "aura")}
                 # 출전 인원은 고른 편성 순서대로 (giftsim.best_order). 마지막 값 = 편성 번호 (짝 인격은 [번호, 번호])
                 slot0 = lambda m: min(m["slot"]) if isinstance(m.get("slot"), list) else (m.get("slot") or 99)
                 d["gift_sim"]["members"] = [[m["id"], m["base_avg"], m["gift_avg"], m["gain"], m.get("floor_avg"), m.get("slot")]

@@ -125,6 +125,7 @@ class GiftRun:
         if self.L(9211) is not None:
             self.on[9211] = max(T.get("침잠부여", 0), T.get("침잠부여2", 0))
         self.notes = []
+        self.fired = defaultdict(int)   # 팀원에게 주는 효과가 일어난 횟수 (기프트 id -> 시행 전체 합, giftsim 이 팀원 시뮬에 넘김)
         # ── 장부 2 (giftreg) ──
         self.info = info or {}
         txt = " ".join(sdesc(s) for s in ident["skills"]) + json.dumps(ident.get("passives", []), ensure_ascii=False)
@@ -255,6 +256,10 @@ class GiftRun:
 
     def tag(self, s, t):
         return t in self.tags.get(s["id"], ())
+
+    def owns(self, g):
+        """기프트가 이름으로 짚는 인격인가 ("가주 후보 소속이면" 등, gifts.json identities)."""
+        return self.ident.get("id") in GR.owners(g)
 
     def in_assoc(self, a):
         return a in self.assoc

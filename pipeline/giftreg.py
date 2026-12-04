@@ -29,6 +29,17 @@ from giftval import sdesc
 
 REG = {}
 SKIP = {}
+OWNERS = {}   # 기프트 id -> 그 기프트가 이름으로 짚는 인격 id (data/gifts.json identities)
+
+
+def owners(g):
+    if not OWNERS:
+        import json
+        import os
+        f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gifts.json")
+        OWNERS.update({x["id"]: set(x.get("identities") or []) for x in json.load(open(f, encoding="utf-8"))["gifts"]})
+        OWNERS.setdefault(0, set())
+    return OWNERS.get(g, set())
 
 
 def reg(*gids):
@@ -1996,12 +2007,26 @@ def g9803(R, lv, g):   # 거울 속의 꽃: 매 턴 [파열] 3, 횟수 1. 편성
 
 @reg(9823, 9825)
 def g9823(R, lv, g):   # 덕목 - 용·절차탁마 (편성 6번): 파열 공격 스킬 합 승리 다음 턴 [공격 레벨 증가] 2/3
+    # "가주 후보 소속이면" (기프트가 짚는 인격, gifts.json identities): 용은 자기 [공격 레벨 증가] 3 더,
+    # 절차탁마는 자신을 포함한 모든 아군 다음 턴 [신속] 1, [공격 레벨 증가] 3 ([보호] 는 방어라 뺌).
+    # 팀원 쪽은 R.info["aura"][g] = 편성 6번 가주 후보가 턴마다 이 효과를 일으키는 비율 (giftsim 이 그 인격 시뮬에서 잼)
     if R.slot != 6:
-        return {}
+        p = (R.info.get("aura") or {}).get(g)
+        if not p:
+            return {}
+
+        def end(turn):   # 기대값으로 (시뮬 난수를 건드리지 않게)
+            R.me.add("공격 레벨 증가", 3 * p, nxt=True)
+            R.me.add("신속", p, nxt=True)
+        return {"end": end}
+    own = R.owns(g)
 
     def clash(won, rounds):
         if won and rounds and R.cur is not None and R.tag(R.cur, "파열") and R.q(g, 1):
-            R.me.add("공격 레벨 증가", 2 if g == 9823 else 3, nxt=True)
+            R.me.add("공격 레벨 증가", (2 if g == 9823 else 3) + (3 if own else 0), nxt=True)
+            if own and g == 9825:
+                R.me.add("신속", 1, nxt=True)
+                R.fired[g] += 1
     return {"clash": clash}
 
 

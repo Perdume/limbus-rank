@@ -36,6 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sim as S  # noqa: E402
 import giftval as GVAL  # noqa: E402
 import giftfx as GF  # noqa: E402
+import giftreg as GR  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -43,6 +44,10 @@ S5 = ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")
 ATTR = {"Laceration": ("출혈부여",), "Burst": ("파열부여", "파열"), "Vibration": ("진동부여",), "Combustion": ("화상부여",), "Sinking": ("침잠부여", "침잠부여2")}
 TRIALS = 200
 SEARCH_TRIALS = 60   # 편성 순서 찾기용 시행 수 (자리마다 같은 난수 씨앗이라 자리끼리 비교는 덜 흔들림)
+# 편성 자리 인격이 팀원에게 주는 효과: 기프트 id -> 편성 번호. 그 기프트가 짚는 인격(gifts.json identities)이 그 번호에 서면
+# 팀원 피해가 달라지므로 순서 찾기에서 따로 잰다 (2026-12-04 사용자 "가주 후보 … 6번에 있어야 특별 에고기프트를 받을텐데":
+# 절차탁마는 6번 가주 후보가 파열 스킬로 합 승리하면 모든 아군 다음 턴 [공격 레벨 증가] 3, [신속] 1)
+AURA = {9825: 6}
 W = {}
 # 키워드 기프트 묶음 -> 그 키워드를 거는 인격 속성 (giftval.ident_attr). 덱 keys 에 없어도 출전 인원 3명 이상이 걸면 덱에 맞는 것으로
 FAM = {"출혈": ("출혈부여",), "화상": ("화상부여",), "진동": ("진동부여",), "파열": ("파열부여", "파열"), "침잠": ("침잠부여", "침잠부여2"),
@@ -153,10 +158,11 @@ def entry_slots(seat_slot):
     return out
 
 
-def best_order(team, f):
+def best_order(team, f, fa=None, hold=None):
     """편성 순서 고르기 (2026-12-04 사용자 "최적의 출전 순서를 정해야돼 / 에고 기프트에서는 출전 순서에 따른 영향도 줄테니까").
     f[(자리, 번호, 가장 느린 해결사인가)] = 그 자리 인격의 8턴 피해. 자리마다 효과는 자기 번호와 '편성 순서가 가장 느린 해결사'(롤모델)만
-    따지므로 팀 피해 = 자리별 피해의 합이고, 7자리 순열 5040개를 모두 보고 합이 가장 큰 순서를 고른다 (같으면 원래 순서)."""
+    따지므로 팀 피해 = 자리별 피해의 합이고, 7자리 순열 5040개를 모두 보고 합이 가장 큰 순서를 고른다 (같으면 원래 순서).
+    hold = (자리, 번호): 그 자리 인격이 그 번호에 서면 팀원에게 효과(AURA)를 주고, 그때 팀원 피해는 fa (같은 열쇠)."""
     import itertools
     st = seats(team)
     fx = [i for i in team if is_fixer(i)]
@@ -168,7 +174,8 @@ def best_order(team, f):
         if multi:
             es = entry_slots(sl)
             last = max(fx, key=lambda i: max(es[i]) if isinstance(es[i], list) else es[i])
-        v = sum(f.get((x, sl[x], multi and entry(x) == last), 0.0) for x in st)
+        on = hold is not None and sl.get(hold[0]) == hold[1]
+        v = sum((fa if on and x != hold[0] else f).get((x, sl[x], multi and entry(x) == last), 0.0) for x in st)
         if best is None or v > best + 1e-9:
             best, arg = v, sl
     return arg
@@ -194,7 +201,7 @@ def job(args):
     trials = args[7] if len(args) > 7 else TRIALS
     rid = entry(i)
     ps = [parts(rid)[i[1]]] if isinstance(i, tuple) else parts(rid)
-    outs = []
+    outs, fired = [], collections.Counter()
     for k, p in enumerate(ps):
         x = W["idx"][p]
         sl = slot[k] if isinstance(slot, (list, tuple)) else slot
@@ -205,12 +212,14 @@ def job(args):
         r = S.run_identity(x, W["rows"].get(rid, {}), "boss", W["defs"], seed=p, trials=trials, supply=dict(sup), gifts=G)
         if r:
             outs.append((r, G.hp_frac))
+            fired.update({g: v / (trials * len(r["sim_curve"])) for g, v in G.fired.items()})
     if not outs:
         return None
     n = len(outs)
     curve = [sum(o[0]["sim_curve"][t] for o in outs) / n for t in range(len(outs[0][0]["sim_curve"]))]
     return {"avg": sum(o[0]["sim_total"] for o in outs) / n, "kw": sum(o[0]["sim_kw"] for o in outs) / n,
-            "curve": curve, "hp_frac": outs[0][1], "clash": sum((o[0]["sim_clash"] or 0) for o in outs) / n}
+            "curve": curve, "hp_frac": outs[0][1], "clash": sum((o[0]["sim_clash"] or 0) for o in outs) / n,
+            "fired": {g: v / n for g, v in fired.items()}}   # 턴마다 팀원 효과가 일어난 비율
 
 
 def key_of(a):
@@ -282,7 +291,35 @@ def main():
 
     def v8(r):
         return sum(r["curve"]) * (1 + r["hp_frac"] / 0.9) if r else 0.0
-    slots = {cg: entry_slots(best_order(ctx[cg[0]][0], {sf: v8(sres[k]) for sf, k in m.items()})) for cg, m in sidx.items()}
+    # 팀원에게 효과를 주는 자리(AURA): 그 인격이 그 번호일 때 일으키는 비율을 위 찾기 시뮬에서 재고, 팀원을 그 효과를 받는 채로 다시 잰다
+    hold, ajobs, aidx = {}, {}, collections.defaultdict(dict)
+    for c, (team, b, T, _, ta, fm) in ctx.items():
+        bid = {g for g, _ in b}
+        for g, n6 in AURA.items():
+            hs = [st for st in seats(team) if g in bid and not isinstance(st, tuple) and st in GR.owners(g)]
+            r = sres.get(sidx[(c, "deck")].get((hs[0], n6, False))) if hs else None
+            p = round(r["fired"].get(g, 0.0), 3) if r else 0.0
+            if p <= 0 or (c, "deck") in hold:
+                continue
+            hold[(c, "deck")] = (hs[0], n6, {g: p})
+            fx = [j for j in team if is_fixer(j)]
+            st_ = seats(team)
+            for st in st_:
+                if st == hs[0]:
+                    continue
+                for n in range(1, len(st_) + 1):
+                    for fl in ((False, True) if len(fx) >= 2 and entry(st) in fx else (False,)):
+                        a = (st, b, T, n, ta, supply_for(entry(st), team), {"fixer_last": fl, "aura": {g: p}}, SEARCH_TRIALS)
+                        k = key_of(a)
+                        ajobs[k] = a
+                        aidx[(c, "deck")][(st, n, fl)] = k
+    if ajobs:
+        ak = list(ajobs)
+        print(f"[giftsim] 팀원에게 효과를 주는 자리 {len(hold)}개 맥락: 팀원 다시 재기 {len(ak)}건")
+        sres.update(zip(ak, pool.map(job, [ajobs[k] for k in ak], chunksize=8)))
+    slots = {cg: entry_slots(best_order(ctx[cg[0]][0], {sf: v8(sres[k]) for sf, k in m.items()},
+                                        {sf: v8(sres[k]) for sf, k in aidx[cg].items()}, hold[cg][:2] if cg in hold else None))
+             for cg, m in sidx.items()}
     gain_ord = {}   # 정한 순서가 원래(편성 목록) 순서보다 나은 몫 (전부 묶음, 찾기 시행 기준)
     for c, (team, *_r) in ctx.items():
         if c.startswith("deck:"):
@@ -293,7 +330,9 @@ def main():
             def tot(sl):
                 last = fixer_last(team, sl)
                 es = {x: (sl[entry(x)][x[1]] if isinstance(x, tuple) else sl[x]) for x in st_}
-                return sum(v8(sres[m[(x, es[x], len(fx) >= 2 and entry(x) == last)]]) for x in st_)
+                h = hold.get((c, "deck"))
+                on = h is not None and es.get(h[0]) == h[1]
+                return sum(v8(sres[(aidx[(c, "deck")] if on and x != h[0] else m)[(x, es[x], len(fx) >= 2 and entry(x) == last)]]) for x in st_)
             gain_ord[c] = tot(slots[(c, "deck")]) / max(1e-9, tot(o_sl)) - 1
     go = list(gain_ord.values())
     print(f"[giftsim] 정한 편성 순서가 목록 순서보다 덱 8턴 피해 평균 +{100 * sum(go) / max(1, len(go)):.1f}% (최대 +{100 * max(go or [0]):.1f}%)")
@@ -304,6 +343,9 @@ def main():
         sl = slots[(c, "floor" if gift == "floor" else "deck")]
         sup = supply_for(i, team)
         info = {"fixer_last": fixer_last(team, sl) == i}
+        h = hold.get((c, "deck")) if gift == "deck" else None
+        if h and sl.get(h[0]) == h[1] and i != h[0]:
+            info["aura"] = h[2]
         a = (i, b if gift == "deck" else floor if gift == "floor" else None, T, sl.get(i), ta, sup, info)   # sl: 위에서 고른 순서
         k = key_of(a)
         jobs[k] = a
@@ -358,6 +400,9 @@ def main():
         order = [e for _, e in sorted((n, e) for e, v in sl.items() for n in (v if isinstance(v, list) else [v]))]
         out_d[c[5:]] = {"team": team, "bundle": [g for g, _ in b], "fams": fm, "members": ms,
                         "order": order, "order_gain": round(gain_ord.get(c, 0.0), 4),
+                        "aura": ({"id": hold[(c, "deck")][0], "slot": hold[(c, "deck")][1], "gift": next(iter(hold[(c, "deck")][2])),
+                                  "rate": next(iter(hold[(c, "deck")][2].values())),
+                                  "on": sl.get(hold[(c, "deck")][0]) == hold[(c, "deck")][1]} if (c, "deck") in hold else None),
                         "team_base_avg": round(sum(m["base_avg"] for m in ms), 1), "team_gift_avg": round(sum(m["gift_avg"] for m in ms), 1),
                         "team_base_last": round(sum(m["base_last"] for m in ms), 1), "team_gift_last": round(sum(m["gift_last"] for m in ms), 1),
                         "team_base_8": round(tb, 1), "team_gift_8": round(tg_, 1), "gain": round(tg_ / tb - 1, 3),

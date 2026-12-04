@@ -137,3 +137,33 @@ def test_applier_teammates_are_already_in_net_supply():
     """팀 공급이 시뮬에 들어 있고 팀원 6명 모두 그 상태를 걸면, 그 소모는 순공급에 들어 있어 더 줄이지 않는다."""
     tg = _shared_run({"파열부여": 6, "침잠부여": 6}, {"Burst", "Sinking"})
     assert tg.st["Burst"] == [6, 3] and tg.st["Sinking"] == [4, 3]
+
+
+def _virtue(slot, own, info=None):
+    """절차탁마 (9825): 편성 6번이 파열 스킬로 합 승리 -> 다음 턴 공격 레벨. own = 기프트가 짚는 인격(가주 후보)인가."""
+    import giftreg as GR
+    x = ident(desc="[파열] 2 부여")
+    x["skills"][0]["keywords_kr"] = ["파열"]
+    x["id"] = 10812 if own else 1
+    GR.owners(9825)
+    GR.OWNERS[9825] = {10812}
+    g = GF.GiftRun(x, [(9825, 2)], collections.Counter(), slot=slot, info=info)
+    me, tg = sim.Unit({}), sim.Unit({}, is_tg=True)
+    g.begin(me, tg, random.Random(0))
+    g.turn_start(0)
+    g.skill_use(x["skills"][0])
+    g.after_clash(True, 2)
+    g.turn_end(0)
+    return me.next.get("공격 레벨 증가", [0, 0])[0], me.next.get("신속", [0, 0])[0], g.fired.get(9825, 0)
+
+
+def test_hierarch_candidate_virtue_needs_slot_six():
+    """2026-12-04 사용자 "가주 후보 … 6번에 있어야 특별 에고기프트를 받을텐데": 가주 후보 소속이면 자기 3 + 모든 아군 3, [신속] 1."""
+    assert _virtue(6, own=False)[:2] == (3, 0)
+    assert _virtue(6, own=True) == (6, 1, 1)
+    assert _virtue(4, own=True) == (0, 0, 0)
+
+
+def test_hierarch_virtue_reaches_teammates_by_rate():
+    lvl, spd, _ = _virtue(3, own=False, info={"aura": {9825: 0.5}})
+    assert abs(lvl - 1.5) < 1e-9 and abs(spd - 0.5) < 1e-9

@@ -41,3 +41,15 @@ def test_pair_identity_takes_two_seats():
     f[(1, 2, False)] = 3.0
     es = GS.entry_slots(GS.best_order(team, f))
     assert es[1] == 2 and sorted(es[9]) == [1, 3]
+
+
+def test_team_buff_holder_takes_its_slot():
+    """편성 자리 인격이 팀원에게 주는 효과 (AURA): 그 인격이 그 번호일 때 팀원 피해는 fa."""
+    _w()
+    team = [1, 2, 3]
+    f = {(i, n, False): 1.0 for i in team for n in (1, 2, 3)}
+    f[(2, 2, False)] = 1.2   # 2 는 2번 자리를 조금 더 좋아함
+    fa = {(i, n, False): 1.3 for i in team for n in (1, 2, 3)}   # 1 이 2번이면 팀원 각각 +0.3
+    sl = GS.best_order(team, f, fa, (1, 2))
+    assert sl[1] == 2
+    assert GS.best_order(team, f)[2] == 2
