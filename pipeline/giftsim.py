@@ -4,8 +4,10 @@
 덱: deck_picks.json 의 덱마다 출전 7명을 그 덱의 기프트 묶음을 들고 / 없이 돌린다 (같은 난수 씨앗).
     묶음 (2026-12-04 사용자 "편성으로 덱을 구성했을때 이 덱이 얼마나 강할지 보여주는 척도", "거울던전 기준으로 했을때 기프트 점수랑 개수, 티어에
     제한을 두지말아봐"): 칸 수·개수·등급·시작 기프트 제한 없이, 시뮬에 효과가 있는 현재 기프트 중 덱에 맞는 것 전부를 ++ 로 (all_in).
-    덱에 맞는 것 = 범용·참격·관통·타격 기프트 전부 + 덱 키워드(deck_picks keys, 또는 그 키워드를 거는 출전 인원 3명 이상)의 키워드 기프트.
-    다른 키워드 기프트는 넣지 않는다 (그 키워드를 쓰지 않는 덱이 기프트만으로 대상에 상태를 쌓는 경우는 덱의 강함이 아니므로).
+    2026-12-04 사용자 "거울던전에서 상태가 99가 되어도 그 대미지는 주된 대미지가 아니야 / 오히려 기프트를 이용해서 딜을 넣는게 더 유용할테지":
+    덱 키워드가 아닌 키워드 기프트도 전부 넣는다 (예전에는 뺐음). 빼던 까닭(그 키워드를 거는 인원이 없는 덱도 기프트만으로 대상 상태가 99)은
+    인격 시뮬이 대상 [파열]·[침잠]·[출혈] 횟수를 자기 타격으로만 줄인 탓이라 giftfx.SHARED 로 고쳤다 (다른 팀원도 같이 줄임).
+    fams(덱 키워드 = deck_picks keys + 그 키워드를 거는 출전 인원 3명 이상)는 덱 카드에 보이는 정보로만 남긴다.
     조합 결과와 그 재료는 같이 들 수 없어 (게임 규칙) 결과를 들고 재료를 뺀다 (재료가 가장 적게 겹치는 조합법 하나).
     기프트 효과는 giftfx.GiftRun: 인격의 스킬·소속, 덱의 팀원 속성·소속 인원, 편성 1·2번 전용 효과를 따진다.
     팀 키워드 공급도 덱 맥락으로: 자기 키워드는 같은 키워드 팀원 수 / 4 배, 적중마다 터지는 [파열]·[침잠]은 팀원이 걸면 자기 키워드가 아니어도 (진동은 진동 폭발을 쓰는 인격만).
@@ -93,9 +95,9 @@ def resolve(ids):
     return sorted(held)
 
 
-def all_in(fams):
-    """제한 없는 묶음 [[id, 2], ...]: 범용·공격 유형 기프트 + fams 키워드 기프트 전부 ++."""
-    ok = set(ALWAYS) | set(fams)
+def all_in(fams=None):
+    """제한 없는 묶음 [[id, 2], ...]: 시뮬에 효과가 있는 현재 기프트 전부 ++ (키워드 가리지 않음, fams 는 쓰지 않음)."""
+    ok = set(ALWAYS) | set(FAM)
     return [[g, 2] for g in resolve(g for g in W["eff"] if W["kw"][g] in ok)]
 
 
@@ -149,6 +151,7 @@ def job(args):
         # 기프트 없음도 빈 묶음 GiftRun 으로 돌린다: 정적 배율·화상 몫 셈이 기프트 있음과 같게
         G = GF.GiftRun(x, bundle or [], collections.Counter(T), slot=slot, team_assoc=ta, info=info)
         G.burn_w = 1 / (1 + 4 * sup.get("Combustion", 0)) if "Combustion" in sup else 1.0
+        G.sup = set(sup)
         r = S.run_identity(x, W["rows"].get(i, {}), "boss", W["defs"], seed=p, trials=TRIALS, supply=dict(sup), gifts=G)
         if r:
             outs.append((r, G.hp_frac))
@@ -265,7 +268,7 @@ def main():
                         "team_base_last": round(sum(m["base_last"] for m in ms), 1), "team_gift_last": round(sum(m["gift_last"] for m in ms), 1),
                         "team_base_8": round(tb, 1), "team_gift_8": round(tg_, 1), "gain": round(tg_ / tb - 1, 3),
                         "mean_lg": round(sum(m["lg"] for m in ms) / len(ms), 4),
-                        # 범용 기프트만 든 경우 (덱 키워드 기프트가 더하는 몫을 보이려고)
+                        # 범용 기프트만 든 경우 (키워드·공격 유형 기프트가 더하는 몫을 보이려고)
                         "team_floor_avg": round(sum(m["floor_avg"] for m in ms), 1), "team_floor_8": round(sum(m["floor_8"] for m in ms), 1),
                         "team_floor_last": round(sum(m["floor_last"] for m in ms), 1),
                         "mean_lg_floor": round(sum(m["floor_lg"] for m in ms) / len(ms), 4)}

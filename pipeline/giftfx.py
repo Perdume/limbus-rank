@@ -31,6 +31,17 @@ from giftval import BL, CH, CHRE, ident_attr, sdesc
 
 ST = {"화상": "Combustion", "진동": "Vibration", "파열": "Burst", "침잠": "Sinking", "출혈": "Laceration"}
 TEAM_N = 7
+# 2026-12-04 사용자 "거울던전에서 상태가 99가 되어도 그 대미지는 주된 대미지가 아니야 / 오히려 기프트를 이용해서 딜을 넣는게 더 유용할테지":
+# 대상은 하나라, 맞을 때 줄어드는 [파열]·[침잠] 횟수와 적 코인마다 줄어드는 [출혈] 횟수는 출전 7명이 같이 줄인다.
+# 인격 시뮬은 자기 타격만 세서, 기프트가 대상에 한 번 건 상태(턴 시작 쾌감 파열 등)를 7명이 각자 다 쓰는 셈이 되어
+# 그 키워드를 거는 인원이 없는 덱도 기프트만으로 상태가 99까지 쌓였다. 그래서 다른 팀원의 소모를 이 인격 시뮬에서도 줄인다:
+# 그 상태의 팀 공급이 이 시뮬에 들어 있으면(giftsim supply) 거는 팀원의 소모는 순공급에 이미 들어 있으니 거지 않는 팀원 몫만,
+# 공급이 없으면 팀원 6명 몫 전부. 팀원 한 명이 턴마다 줄이는 양: 적중 코인 MATE_HITS (기프트 없음 시뮬 평균 2.3),
+# 적 코인 출혈 발동 MATE_BLEED (보스 한 슬롯 코인 3, 가정). 이 인격이 팀원 중 몇 번째로 치는지는 턴마다 무작위
+# (앞 팀원 몫은 이 인격 스킬 사용 전, 나머지는 턴 종료 효과 전).
+MATE_HITS = 2.3
+MATE_BLEED = 3
+SHARED = {"Burst": (("파열부여", "파열"), MATE_HITS), "Sinking": (("침잠부여", "침잠부여2"), MATE_HITS), "Laceration": (("출혈부여",), MATE_BLEED)}
 # 효과를 넣은 기프트 (묶음에 이 밖의 기프트가 들면 giftsim 이 이름을 알린다)
 ENCODED = {9083, 9800, 9256, 9228, 9257, 9258, 9259, 9055, 9060, 9230, 9082, 9036, 9251, 9050, 9042, 9045, 9075, 9267, 9065, 9033, 9120, 9070,
            9009, 9828, 9829, 9296, 9171, 9731, 9211, 9740, 9704, 9084, 9728, 9253, 9827, 9059, 9069, 9024, 9778, 9067, 9741, 9048, 9204, 9283,
@@ -86,6 +97,9 @@ class GiftRun:
         self.share = 1.0 / team_n
         # 턴 종료 [화상] 발동은 대상 하나에 한 번이라, 화상을 같이 거는 팀원이 있으면 그 수로 나눈 몫만 이 인격 피해로 (giftsim 이 정함)
         self.burn_w = 1.0
+        self.sup = None       # 이 시뮬에 들어간 팀 키워드 공급 (giftsim): SHARED 소모를 누구 몫까지 셀지
+        self.mate_cut = {}
+        self.mate_pre = False
         self.tags = {s["id"]: skill_tags(s) for s in ident["skills"] + ident.get("extra_skills", [])}
         self.has_add = any(c["op"] == "ADD" for s in ident["skills"] for c in s.get("coins", []))
         self.sins = {s.get("sin_kr") for s in ident["skills"] if s.get("def_type") == "ATTACK"}
@@ -424,9 +438,30 @@ class GiftRun:
             p = max(6, 12 - tg.state.get("속도", 6))
             self.raw("Vibration", p, math.ceil(p / 2))
         kw += self._sum("start", turn)
+        self._mates_plan()
         return kw
 
+    def _mates_plan(self):
+        """이번 턴 다른 팀원이 대상 [파열]·[침잠]·[출혈] 횟수를 줄이는 양 (SHARED): (이 인격 공격 전, 후)."""
+        self.mate_cut, self.mate_pre = {}, False
+        u = self.rnd.random()
+        for k, (attrs, per) in SHARED.items():
+            on = max(self.T.get(a, 0) for a in attrs) - (1 if any(self.ia.get(a) for a in attrs) else 0)
+            n = TEAM_N - 1 - (max(0, on) if self.sup is None or k in self.sup else 0)
+            if n > 0:
+                self.mate_cut[k] = (n * per * u, n * per * (1 - u))
+
+    def _mates_cut(self, part):
+        for k, v in self.mate_cut.items():
+            x = v[part]
+            n = int(x) + (1 if self.rnd.random() < x - int(x) else 0)
+            if n and self.tg.get(k):
+                self.tg.tick(k, n)
+
     def skill_use(self, s):
+        if not self.mate_pre:
+            self.mate_pre = True
+            self._mates_cut(0)
         self.cur = s
         self.burst_skill = 0
         self.prev_add = s["coins"][0]["op"] == "ADD"
@@ -784,6 +819,9 @@ class GiftRun:
     def turn_end(self, turn):
         tg = self.tg
         kw = 0.0
+        if not self.mate_pre:
+            self._mates_cut(0)
+        self._mates_cut(1)
         self._needle = False
         self._slacks = 0
         if self.L(9055) is not None:   # 폭우: 턴 종료 [진동 폭발] (++ 2회): 덱 전체에 한 번 -> 출전 인원 몫

@@ -110,3 +110,30 @@ def test_shared_state_keys_are_per_gift():
     tg.add("Sinking", 10, 6)
     tg.tick("Sinking", 1)
     assert g.t[("sk_used", 9096)] == 1 and g.t[("sk_used", 9174)] == 1
+
+
+# ── 대상 상태는 팀 7명이 같이 소모 (2026-12-04 사용자 "상태가 99가 되어도 그 대미지는 주된 대미지가 아니야") ──
+def _shared_run(T, sup):
+    x = ident()
+    g = GF.GiftRun(x, [], collections.Counter(T))
+    g.sup = sup
+    me, tg = sim.Unit({}), sim.Unit({}, is_tg=True)
+    g.begin(me, tg, random.Random(0))
+    g.turn_start(0)
+    tg.add("Burst", 6, 3)
+    tg.add("Sinking", 4, 3)
+    g.skill_use(x["skills"][0])
+    g.turn_end(0)
+    return tg
+
+
+def test_gift_status_is_consumed_by_teammates():
+    """거는 팀원이 없으면 팀원 6명 x 적중 2.3 코인이 대상 [파열]·[침잠] 횟수를 줄인다: 기프트가 건 횟수 3 은 한 턴에 사라진다."""
+    tg = _shared_run({}, set())
+    assert "Burst" not in tg.st and "Sinking" not in tg.st
+
+
+def test_applier_teammates_are_already_in_net_supply():
+    """팀 공급이 시뮬에 들어 있고 팀원 6명 모두 그 상태를 걸면, 그 소모는 순공급에 들어 있어 더 줄이지 않는다."""
+    tg = _shared_run({"파열부여": 6, "침잠부여": 6}, {"Burst", "Sinking"})
+    assert tg.st["Burst"] == [6, 3] and tg.st["Sinking"] == [4, 3]
