@@ -23,6 +23,7 @@ SIN_KR = {"CRIMSON": "분노", "SCARLET": "색욕", "AMBER": "나태", "SHAMROCK
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reuse as RU   # noqa: E402  코인 재사용 규칙
 import giftval as GVAL   # noqa: E402  거울 던전 기프트 묶음
+import egosup as ESUP   # noqa: E402  E.G.O 서포트 효과 (아군 회복·버프, 적 디버프)
 
 NOHIT = {"DealNoTarget", "ChangeAttackDamageToZero"}
 
@@ -214,9 +215,15 @@ def apply_presets(rows, presets):
     keys = {k for p in presets.values() for k in p["weights"]}
     z = {k: zscores(rows, k) for k in keys}
     for name, p in presets.items():
-        tot = sum(p["weights"].values())
+        # bonus 기준(E.G.O 서포트)은 평균보다 높은 몫만 더하는 가산점: z 를 0 아래로 내리지 않고 나누는 합에도 넣지 않는다.
+        # 서포트가 없는 딜 E.G.O 는 그대로, 서포트가 뚜렷한 E.G.O 만 오른다 (2026-12-04)
+        bonus = set(p.get("bonus", []))
+        tot = sum(w for k, w in p["weights"].items() if k not in bonus)
+        if not tot:
+            bonus, tot = set(), sum(p["weights"].values())
+        zz = lambda k, i: max(0.0, z[k].get(i, 0.0)) if k in bonus else z[k].get(i, 0.0)
         for r in rows:
-            r[f"score_{name}"] = round(sum(w * z[k].get(r["id"], 0.0) for k, w in p["weights"].items()) / tot, 4)
+            r[f"score_{name}"] = round(sum(w * zz(k, r["id"]) for k, w in p["weights"].items()) / tot, 4)
         for rank, r in enumerate(sorted(rows, key=lambda r: -r[f"score_{name}"]), 1):
             r[f"rank_{name}"] = rank
     return z
@@ -428,6 +435,12 @@ def main():
         r["status_total"] = sum(e.get("awk_blend", a["metrics"])["status"].values()) if a else 0
         r["cost_efficiency"] = r.get("awk_dmg_total_cond", 0) / max(1, r["cost_use_total"])
         r["sp_cost_inv"] = -(r.get("awk_sp_cost") or 0)
+        # 서포트 효과 (2026-12-04 사용자 "딜적인 부분뿐만 아니라 서포트부분도 고려해야할거같애, 특이 에고쪽"):
+        # 아군 회복·보호막·버프와 적 디버프를 서포트 점수로 (pipeline/egosup.py). 계산식에는 log(1 + 점수)
+        sup_, why_ = ESUP.ego_support(e, cfg.get("ego_support"), (1.0, RN - 1.0))
+        r["support_pts"] = sup_
+        r["ego_support"] = round(math.log1p(max(0.0, sup_)), 4)
+        r["support_lines"] = [[t_, v_] for t_, v_, _ in sorted(why_, key=lambda x: -abs(x[1]))[:8]]
         for sin in SINS:
             r[f"res_{SIN_KR[sin]}"] = e["resist"].get(sin, 1)
         ego_rows.append(r)

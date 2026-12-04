@@ -181,8 +181,12 @@
         "awk_max_power_cond": 0.1,
         "cost_efficiency": 0.2,
         "awk_status_dmg": 0.05,
-        "status_total": 0.1
-      }
+        "status_total": 0.1,
+        "ego_support": 0.2
+      },
+      "bonus": [
+        "ego_support"
+      ]
     },
     "mirror": {
       "label": "거울 던전",
@@ -191,8 +195,12 @@
         "cost_efficiency": 0.25,
         "awk_clash_win_cond": 0.1,
         "status_total": 0.15,
-        "sp_cost_inv": 0.05
-      }
+        "sp_cost_inv": 0.05,
+        "ego_support": 0.2
+      },
+      "bonus": [
+        "ego_support"
+      ]
     },
     "base": {
       "label": "종합 (기본 수치만)",
@@ -224,7 +232,24 @@
         "cost_efficiency": 0.7,
         "sp_cost_inv": 0.3
       }
+    },
+    "support": {
+      "label": "서포트",
+      "weights": {
+        "ego_support": 1.0
+      }
     }
+  },
+  "ego_support": {
+    "_note": "E.G.O 서포트 점수 (pipeline/egosup.py, 2026-12-04 사용자 \"딜적인 부분뿐만 아니라 서포트부분도 고려해야할거같애, 특이 에고쪽\"). 1점 = 아군 1명에게 한 턴 [피해량 증가] 1 / 정신력 10 회복 / 최대 체력 10% 회복과 비슷한 값(가정). 종합·거울 던전 E.G.O 점수에 log(1 + 점수)의 z 를 0.2 비중 가산점으로 넣음(평균보다 높은 몫만, 서포트 없는 딜 E.G.O 는 깎지 않음, preset bonus)",
+    "sp_per10": 1.0,
+    "hp_per10": 1.0,
+    "shield_per10": 0.8,
+    "ally_specific": 0.6,
+    "enemy_specific": 0.6,
+    "enemy_share": 3,
+    "team_others": 6,
+    "passive_mult": 2
   },
   "deck_min_sinners": 5,
   "deck": {
