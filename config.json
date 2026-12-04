@@ -316,6 +316,16 @@
     }
   },
   "craft": {
-    "link_weight": 0.1
+    "link_weight": 0.1,
+    "run": {
+      "_note": "도상구축 한 판 모의 실행 가정 (사용자 요청 2026-12-04 \"도상구축 계산하도록 해봐\"). 원본 데이터에 없는 진행만 여기서 정한다. normal_battles/elite_battles = 도상 1~5 마다 일반·정예 전투 수, temptation_chance = 도상마다 유혹 방을 만날 확률, standby_w = 대기 인원 가치(출격 1 대비), target_bonus = 목표 편성(덱 12명) 인격을 고를 때 얹는 가산, runs = 덱·키워드마다 모의 판 수 (덱 판은 모두 같은 seed 로 돌리고, 목표 없이 고른 기준 판과 비교). 모두 가정값.",
+      "normal_battles": [4, 4, 4, 4, 4],
+      "elite_battles": [0, 1, 1, 1, 1],
+      "temptation_chance": [0, 0, 0.5, 0.25, 0.25],
+      "standby_w": 0.25,
+      "target_bonus": 0.6,
+      "runs": 150,
+      "seed": 7
+    }
   }
 }
