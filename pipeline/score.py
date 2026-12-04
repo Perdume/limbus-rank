@@ -763,8 +763,12 @@ def main():
                 # 덱 기프트 지원 = 비중 x K x 출전 평균 ln(덱 묶음 배율 / 범용만 배율): 덱에 맞는 기프트(키워드·공격 유형)가 범용 기프트 위에 더하는 몫
                 d["gift_pts"] = round(W_GIFT * KS[0] * (g["mean_lg"] - (g["mean_lg_floor"] if g.get("mean_lg_floor") is not None else c0)), 3)
                 d["gift_sim"] = {k: g.get(k) for k in ("team_base_avg", "team_gift_avg", "team_base_last", "team_gift_last", "team_base_8", "team_gift_8", "gain",
-                                                       "mean_lg", "team_floor_avg", "team_floor_8", "team_floor_last", "mean_lg_floor", "fams", "bundle")}
-                d["gift_sim"]["members"] = [[m["id"], m["base_avg"], m["gift_avg"], m["gain"], m.get("floor_avg")] for m in g["members"]]
+                                                       "mean_lg", "team_floor_avg", "team_floor_8", "team_floor_last", "mean_lg_floor", "fams", "bundle",
+                                                       "order", "order_gain")}
+                # 출전 인원은 고른 편성 순서대로 (giftsim.best_order). 마지막 값 = 편성 번호 (짝 인격은 [번호, 번호])
+                slot0 = lambda m: min(m["slot"]) if isinstance(m.get("slot"), list) else (m.get("slot") or 99)
+                d["gift_sim"]["members"] = [[m["id"], m["base_avg"], m["gift_avg"], m["gain"], m.get("floor_avg"), m.get("slot")]
+                                            for m in sorted(g["members"], key=slot0)]
             # 거울 던전 딜 순위: 기프트 전부 ++ 를 든 출전 7명의 8턴 피해 합 (2026-12-04 사용자 "이 덱이 얼마나 강할지 보여주는 척도")
             for n, d in enumerate(sorted(ds, key=lambda d: -d["gift_sim"]["team_gift_8"]), 1):
                 d["gift_sim"]["dmg_rank"] = n
@@ -1201,13 +1205,29 @@ def main():
             ds += sup_
         r["dep_score"] = round(max(0.0, ds), 3)
 
+    fam_sin = {}   # 소속 계열 -> 그 계열 인격이 있는 수감자
+    for j in byid:
+        for f_ in fam_of[j]:
+            fam_sin.setdefault(f_, set()).update(sinners_map[j])
+
+    def dep_have(i, team):
+        """같은 계열 소속 팀원 자리 수 (자신 제외). 짝 인격(쐐기 사무소 해결사 돈키호테·싱클레어)은 서로가 팀원이라 자기 자리 − 1 도 센다."""
+        f_ = byid[i]["dep_fam"]
+        return (slots_of[i] - 1 if f_ in fam_of[i] else 0) + sum(slots_of[j] for j in team if j != i and f_ in fam_of[j])
+
+    def dep_need(i):
+        """필요한 같은 계열 팀원 수 = DEP_NEED, 단 그 계열 인격이 있는 다른 수감자가 더 적으면 그 수 (2026-12-04 사용자 지적:
+        쐐기 사무소는 대표(오티스)와 해결사(돈키호테·싱클레어) 셋뿐이라 3자리를 채울 수 없는데 대표 2/3, 해결사 1/3 으로 깎였음)."""
+        f_ = byid[i]["dep_fam"]
+        other = len(fam_sin.get(f_, set()) - sinners_map[i]) + (slots_of[i] - 1 if f_ in fam_of[i] else 0)
+        return max(1, min(DEP_NEED, other))
+
     def dep_pen(i, team):
-        """소속 의존 할인 (인격 점수 단위): 같은 계열 소속 팀원(자신 제외, 자리 수)이 need 명보다 적은 만큼."""
+        """소속 의존 할인 (인격 점수 단위): 같은 계열 소속 팀원(자신 제외, 자리 수)이 필요한 수(dep_need)보다 적은 만큼."""
         r = byid[i]
         if not r.get("dep_score"):
             return 0.0
-        m = sum(slots_of[j] for j in team if j != i and r["dep_fam"] in fam_of[j])
-        return r["dep_score"] * (1 - min(1.0, m / DEP_NEED))
+        return r["dep_score"] * (1 - min(1.0, dep_have(i, team) / dep_need(i)))
     dep_hold[0] = dep_pen
     # ── 12명 편성: 출전 7 + 대기 5 (설계 "12명 편성 덱 점수 설계", 2026-12-02 사용자 수정 반영) ──
     # 대기 인원은 서포트 패시브로 쓰이다가 출전 인원이 쓰러지거나 퇴각하면 편성 순서대로 나온다.
@@ -1377,7 +1397,7 @@ def main():
         d["cohesion"] = round(sum(slots_of[i] for i in d["linked"]) / 7, 2)
         mirror_fields(d, gift=False)
         sb = SB.value(d["team"], d["bench"], base, mbase=d["mirror_base"], detail=True)
-        d["dep_items"] = [[i, byid[i]["dep_fam"], sum(slots_of[j] for j in d["team"] if j != i and byid[i]["dep_fam"] in fam_of[j]), DEP_NEED, round(-dep_pen(i, d["team"]), 3)]
+        d["dep_items"] = [[i, byid[i]["dep_fam"], dep_have(i, d["team"]), dep_need(i), round(-dep_pen(i, d["team"]), 3)]
                           for i in d["team"] if dep_pen(i, d["team"]) >= 5e-4]
         eg = EG.value(d["team"], detail=True)
         d["ego_score"], d["ego_score_m"], d["ego"] = eg["score"], eg["score_m"], {k: eg[k] for k in ("raw", "keys", "supply", "wild", "loadout")}

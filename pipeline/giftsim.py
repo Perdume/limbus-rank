@@ -12,6 +12,10 @@
     기프트 효과는 giftfx.GiftRun: 인격의 스킬·소속, 덱의 팀원 속성·소속 인원, 편성 1·2번 전용 효과를 따진다.
     팀 키워드 공급도 덱 맥락으로: 자기 키워드는 같은 키워드 팀원 수 / 4 배, 적중마다 터지는 [파열]·[침잠]은 팀원이 걸면 자기 키워드가 아니어도 (진동은 진동 폭발을 쓰는 인격만).
     턴 종료 [화상] 발동은 대상에 한 번이라 (자신 + 화상 팀원) 수로 나눈 몫만 (기본 시뮬 sim.json 은 인격마다 전부 셈).
+편성 순서 (2026-12-04 사용자 "최적의 출전 순서를 정해야돼 / 에고 기프트에서는 출전 순서에 따른 영향도 줄테니까"): 편성 N번 전용 기프트
+    (1번 백자연적·피안개, 1·2번 톱니바퀴 태엽, 5·6번 바이올린, 7번 불 꺼진 랜턴 …)와 롤모델(편성 순서가 가장 느린 해결사)이 있으므로,
+    맥락·묶음마다 출전 자리 x 편성 번호 1~7 (x 가장 느린 해결사인가) 8턴 피해를 SEARCH_TRIALS 회로 재고, 7자리 순열 전부 중
+    합이 가장 큰 순서를 고른다 (best_order). 범용만 묶음도 따로 고른다. 그 순서로 TRIALS 회 다시 돌린 값이 결과.
 인격: 그 인격이 출전하는 덱 중 거울 던전 점수가 가장 높은 덱. 출전하는 덱이 없으면 키워드나 소속이 맞는 덱(없으면 거울 1위 덱)에서
     같은 수감자(없으면 거울 점수가 가장 낮은 인원)와 바꿔 넣고 그 편성으로 묶음을 다시 고른다.
 범용 기프트만 (현재 범용 기프트 중 시뮬에 효과가 있는 것 전부 ++) 든 경우도 같은 맥락으로 돌려 기준값 c0 를 잡는다.
@@ -38,6 +42,7 @@ D = os.path.join(ROOT, "data")
 S5 = ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")
 ATTR = {"Laceration": ("출혈부여",), "Burst": ("파열부여", "파열"), "Vibration": ("진동부여",), "Combustion": ("화상부여",), "Sinking": ("침잠부여", "침잠부여2")}
 TRIALS = 200
+SEARCH_TRIALS = 60   # 편성 순서 찾기용 시행 수 (자리마다 같은 난수 씨앗이라 자리끼리 비교는 덜 흔들림)
 W = {}
 # 키워드 기프트 묶음 -> 그 키워드를 거는 인격 속성 (giftval.ident_attr). 덱 keys 에 없어도 출전 인원 3명 이상이 걸면 덱에 맞는 것으로
 FAM = {"출혈": ("출혈부여",), "화상": ("화상부여",), "진동": ("진동부여",), "파열": ("파열부여", "파열"), "침잠": ("침잠부여", "침잠부여2"),
@@ -120,39 +125,84 @@ def supply_for(i, team):
     return out
 
 
-def slots_for(team, bundle):
-    """편성 1·2번 전용 기프트를 받을 인원: 카포를 위하여는 [탄환] 인격, 죽음바라기는 파열 인격, 그 밖은 편성 앞자리 (가정)."""
-    IA = W["GV"].IA
-    g = {b[0] for b in bundle}
-    order = list(team)
-    if 9828 in g:
-        order = sorted(order, key=lambda j: not IA.get(j, {}).get("탄환"))
-    elif 9120 in g:
-        order = sorted(order, key=lambda j: not (IA.get(j, {}).get("파열부여") or IA.get(j, {}).get("파열")))
-    return {j: n + 1 for n, j in enumerate(order)}
+def seats(team):
+    """출전 자리: 인격 하나가 한 자리, 짝 인격(두 수감자)은 두 자리 (i, 0), (i, 1)."""
+    out = []
+    for i in team:
+        n = len(parts(i))
+        out += [i] if n == 1 else [(i, k) for k in range(n)]
+    return out
+
+
+def entry(seat):
+    return seat[0] if isinstance(seat, tuple) else seat
+
+
+def is_fixer(i):
+    return bool(W["GV"].IA.get(i, {}).get("해결사"))
+
+
+def entry_slots(seat_slot):
+    """{자리: 편성 번호} -> {출전 인격: 번호 (짝 인격은 [번호, 번호])}."""
+    out = {}
+    for st, n in seat_slot.items():
+        if isinstance(st, tuple):
+            out.setdefault(st[0], [None] * len(parts(st[0])))[st[1]] = n
+        else:
+            out[st] = n
+    return out
+
+
+def best_order(team, f):
+    """편성 순서 고르기 (2026-12-04 사용자 "최적의 출전 순서를 정해야돼 / 에고 기프트에서는 출전 순서에 따른 영향도 줄테니까").
+    f[(자리, 번호, 가장 느린 해결사인가)] = 그 자리 인격의 8턴 피해. 자리마다 효과는 자기 번호와 '편성 순서가 가장 느린 해결사'(롤모델)만
+    따지므로 팀 피해 = 자리별 피해의 합이고, 7자리 순열 5040개를 모두 보고 합이 가장 큰 순서를 고른다 (같으면 원래 순서)."""
+    import itertools
+    st = seats(team)
+    fx = [i for i in team if is_fixer(i)]
+    multi = len(fx) >= 2
+    best, arg = None, None
+    for perm in itertools.permutations(range(1, len(st) + 1)):
+        sl = dict(zip(st, perm))
+        last = None
+        if multi:
+            es = entry_slots(sl)
+            last = max(fx, key=lambda i: max(es[i]) if isinstance(es[i], list) else es[i])
+        v = sum(f.get((x, sl[x], multi and entry(x) == last), 0.0) for x in st)
+        if best is None or v > best + 1e-9:
+            best, arg = v, sl
+    return arg
+
+
+def fixer_last(team, slots):
+    """편성 순서가 가장 느린 해결사 (롤모델). slots: {출전 인격: 번호 (짝 인격은 [번호, ...])}."""
+    fx = [j for j in team if is_fixer(j)]
+    key = lambda j: max(slots[j]) if isinstance(slots.get(j), list) else slots.get(j, 0)
+    return max(fx, key=key) if len(fx) >= 2 else None
 
 
 def team_assoc(team):
     return dict(collections.Counter(a for j in team for a in (W["idx"][j].get("associations_kr") or [])))
 
 
-def fixer_last(team, slots):
-    """편성 순서가 가장 느린 해결사 (롤모델)."""
-    fx = [j for j in team if W["GV"].IA.get(j, {}).get("해결사")]
-    return max(fx, key=lambda j: slots.get(j, 0)) if len(fx) >= 2 else None
 
 
 def job(args):
-    """(인격 id, 묶음 또는 None, T, 자리, 소속 인원, 공급, 맥락 사실) -> 시뮬 결과 (짝 인격은 평균)."""
-    i, bundle, T, slot, ta, sup, info = args
+    """(자리, 묶음 또는 None, T, 편성 번호, 소속 인원, 공급, 맥락 사실[, 시행 수]) -> 시뮬 결과 (짝 인격은 평균).
+    자리는 인격 id 또는 (짝 인격 id, 몇 번째) 하나, 짝 인격 id 에 번호가 [번호, 번호] 면 수감자마다 자기 번호."""
+    i, bundle, T, slot, ta, sup, info = args[:7]
+    trials = args[7] if len(args) > 7 else TRIALS
+    rid = entry(i)
+    ps = [parts(rid)[i[1]]] if isinstance(i, tuple) else parts(rid)
     outs = []
-    for p in parts(i):
+    for k, p in enumerate(ps):
         x = W["idx"][p]
+        sl = slot[k] if isinstance(slot, (list, tuple)) else slot
         # 기프트 없음도 빈 묶음 GiftRun 으로 돌린다: 정적 배율·화상 몫 셈이 기프트 있음과 같게
-        G = GF.GiftRun(x, bundle or [], collections.Counter(T), slot=slot, team_assoc=ta, info=info)
+        G = GF.GiftRun(x, bundle or [], collections.Counter(T), slot=sl, team_assoc=ta, info=info)
         G.burn_w = 1 / (1 + 4 * sup.get("Combustion", 0)) if "Combustion" in sup else 1.0
         G.sup = set(sup)
-        r = S.run_identity(x, W["rows"].get(i, {}), "boss", W["defs"], seed=p, trials=TRIALS, supply=dict(sup), gifts=G)
+        r = S.run_identity(x, W["rows"].get(rid, {}), "boss", W["defs"], seed=p, trials=trials, supply=dict(sup), gifts=G)
         if r:
             outs.append((r, G.hp_frac))
     if not outs:
@@ -164,8 +214,8 @@ def job(args):
 
 
 def key_of(a):
-    i, bundle, T, slot, ta, sup, info = a
-    return json.dumps([i, bundle, sorted(T.items()) if bundle is not None else None, slot if bundle is not None else None,
+    i, bundle, T, slot, ta, sup, info = a[:7]
+    return json.dumps([i, a[7] if len(a) > 7 else TRIALS, bundle, sorted(T.items()) if bundle is not None else None, slot if bundle is not None else None,
                        sorted(ta.items()) if bundle is not None else None, sorted(sup.items()), sorted(info.items()) if bundle is not None else None],
                       ensure_ascii=False)
 
@@ -177,12 +227,12 @@ def main():
     if miss:
         print("[giftsim] 장부에 없는 현재 기프트 (효과도 시뮬 밖 사유도 없음):", miss)
     floor = [[g, 2] for g in resolve(g for g in W["eff"] if W["kw"][g] == "범용")]
-    ctx = {}    # 맥락 이름 -> (team, bundle, T, slots, ta, fams)
+    ctx = {}    # 맥락 이름 -> (team, bundle, T, None, ta, fams); 편성 순서는 아래 best_order 로 정해 slots 에
     for d in decks:
         T = dict(GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout")))
         fm = families(d.get("keys"), T)
         b = all_in(fm)
-        ctx["deck:" + d["key"]] = (d["team"], b, T, slots_for(d["team"], b), team_assoc(d["team"]), fm)
+        ctx["deck:" + d["key"]] = (d["team"], b, T, None, team_assoc(d["team"]), fm)
     # 인격의 맥락: 출전하는 덱 중 거울 점수가 가장 높은 덱, 없으면 키워드·소속이 맞는 덱에 바꿔 넣기
     by_m = sorted(decks, key=lambda d: -d.get("mirror_score", 0))
     home = {}
@@ -207,15 +257,54 @@ def main():
         fm = families(d.get("keys"), A)
         b = all_in(fm)
         nm = f"swap:{d['key']}:{i}"
-        ctx[nm] = (team, b, dict(A), slots_for(team, b), team_assoc(team), fm)
+        ctx[nm] = (team, b, dict(A), None, team_assoc(team), fm)
         home[i] = (nm, "바꿔 넣음 (" + d["key"] + " 덱, " + W["idx"][out_]["title_kr"] + " " + W["idx"][out_]["sinner_kr"] + " 대신)")
+    # 편성 순서: 맥락마다 묶음(전부, 범용만)별로 자리 x 번호(x 가장 느린 해결사인가) 8턴 피해를 SEARCH_TRIALS 로 재고 합이 가장 큰 순서
+    pool = multiprocessing.Pool(max(1, min(8, (os.cpu_count() or 2))))
+    sjobs, sidx = {}, collections.defaultdict(dict)
+    for c, (team, b, T, _, ta, fm) in ctx.items():
+        fx = [j for j in team if is_fixer(j)]
+        multi = len(fx) >= 2
+        st_ = seats(team)
+        for gift, bun in (("deck", b), ("floor", floor)):
+            for st in st_:
+                e = entry(st)
+                sup = supply_for(e, team)
+                for n in range(1, len(st_) + 1):
+                    for fl in ((False, True) if multi and e in fx else (False,)):
+                        a = (st, bun, T, n, ta, sup, {"fixer_last": fl}, SEARCH_TRIALS)
+                        k = key_of(a)
+                        sjobs[k] = a
+                        sidx[(c, gift)][(st, n, fl)] = k
+    sk = list(sjobs)
+    print(f"[giftsim] 편성 순서 찾기 {len(sk)}건 (맥락 {len(ctx)}개 x 묶음 2 x 자리 x 번호, 시행 {SEARCH_TRIALS}회)")
+    sres = dict(zip(sk, pool.map(job, [sjobs[k] for k in sk], chunksize=8)))
+
+    def v8(r):
+        return sum(r["curve"]) * (1 + r["hp_frac"] / 0.9) if r else 0.0
+    slots = {cg: entry_slots(best_order(ctx[cg[0]][0], {sf: v8(sres[k]) for sf, k in m.items()})) for cg, m in sidx.items()}
+    gain_ord = {}   # 정한 순서가 원래(편성 목록) 순서보다 나은 몫 (전부 묶음, 찾기 시행 기준)
+    for c, (team, *_r) in ctx.items():
+        if c.startswith("deck:"):
+            st_ = seats(team)
+            m = sidx[(c, "deck")]
+            fx = [j for j in team if is_fixer(j)]
+            o_sl = entry_slots(dict(zip(st_, range(1, len(st_) + 1))))
+            def tot(sl):
+                last = fixer_last(team, sl)
+                es = {x: (sl[entry(x)][x[1]] if isinstance(x, tuple) else sl[x]) for x in st_}
+                return sum(v8(sres[m[(x, es[x], len(fx) >= 2 and entry(x) == last)]]) for x in st_)
+            gain_ord[c] = tot(slots[(c, "deck")]) / max(1e-9, tot(o_sl)) - 1
+    go = list(gain_ord.values())
+    print(f"[giftsim] 정한 편성 순서가 목록 순서보다 덱 8턴 피해 평균 +{100 * sum(go) / max(1, len(go)):.1f}% (최대 +{100 * max(go or [0]):.1f}%)")
     jobs = {}
 
     def need(i, c, gift):
-        team, b, T, sl, ta, _ = ctx[c]
+        team, b, T, _, ta, _f = ctx[c]
+        sl = slots[(c, "floor" if gift == "floor" else "deck")]
         sup = supply_for(i, team)
         info = {"fixer_last": fixer_last(team, sl) == i}
-        a = (i, b if gift == "deck" else floor if gift == "floor" else None, T, sl.get(i), ta, sup, info)
+        a = (i, b if gift == "deck" else floor if gift == "floor" else None, T, sl.get(i), ta, sup, info)   # sl: 위에서 고른 순서
         k = key_of(a)
         jobs[k] = a
         return k
@@ -223,8 +312,8 @@ def main():
     plan_i = {i: (need(i, c, None), need(i, c, "deck"), need(i, c, "floor")) for i, (c, _) in home.items()}
     ks = list(jobs)
     print(f"[giftsim] 시뮬 {len(ks)}건 (덱 {len(plan_d)}개, 인격 {len(plan_i)}명, 시행 {TRIALS}회 x 8턴)")
-    with multiprocessing.Pool(max(1, min(8, (os.cpu_count() or 2)))) as pool:
-        res = dict(zip(ks, pool.map(job, [jobs[k] for k in ks], chunksize=4)))
+    res = dict(zip(ks, pool.map(job, [jobs[k] for k in ks], chunksize=4)))
+    pool.close()
 
     def pack(kb, kg):
         b, g = res[kb], res[kg]
@@ -248,6 +337,7 @@ def main():
         p["floor_lg"] = f["lg"] if f else None
         p["ctx"], p["ctx_note"] = home[i][0].split(":")[1], home[i][1]
         p["fams"] = ctx[home[i][0]][5]
+        p["slot"] = slots[(home[i][0], "deck")].get(i)
         out_i[i] = p
     c0 = sum(v["floor_lg"] for v in out_i.values() if v.get("floor_lg") is not None) / max(1, sum(1 for v in out_i.values() if v.get("floor_lg") is not None))
     out_d = {}
@@ -258,12 +348,16 @@ def main():
             f = pack(kb, kf)
             if p and f:
                 ms.append({"id": i, **{k: p[k] for k in ("base_avg", "gift_avg", "base_8", "gift_8", "gain", "lg", "base_last", "gift_last")},
-                           "floor_avg": f["gift_avg"], "floor_8": f["gift_8"], "floor_last": f["gift_last"], "floor_lg": f["lg"]})
+                           "floor_avg": f["gift_avg"], "floor_8": f["gift_8"], "floor_last": f["gift_last"], "floor_lg": f["lg"],
+                           "slot": slots[(c, "deck")].get(i)})
         if not ms:
             continue
         team, b, *_, fm = ctx[c]
         tb, tg_ = sum(m["base_8"] for m in ms), sum(m["gift_8"] for m in ms)
+        sl = slots[(c, "deck")]
+        order = [e for _, e in sorted((n, e) for e, v in sl.items() for n in (v if isinstance(v, list) else [v]))]
         out_d[c[5:]] = {"team": team, "bundle": [g for g, _ in b], "fams": fm, "members": ms,
+                        "order": order, "order_gain": round(gain_ord.get(c, 0.0), 4),
                         "team_base_avg": round(sum(m["base_avg"] for m in ms), 1), "team_gift_avg": round(sum(m["gift_avg"] for m in ms), 1),
                         "team_base_last": round(sum(m["base_last"] for m in ms), 1), "team_gift_last": round(sum(m["gift_last"] for m in ms), 1),
                         "team_base_8": round(tb, 1), "team_gift_8": round(tg_, 1), "gain": round(tg_ / tb - 1, 3),
