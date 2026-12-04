@@ -248,7 +248,8 @@
   "deck": {
     "cohesion_weight": 0.7,
     "min_core_sinners": 4,
-    "gift_weight": 0.4,
+    "gift_weight": 1.0,
+    "_gift_weight_note": "거울 던전 기프트 지원 점수 = gift_weight x (묶음 값 − 범용만 묶음) / 덱 사이 묶음 값 표준편차 x 덱 사이 출전 점수(거울) 표준편차 (2026-12-04 사용자 \"거울던전용 덱에서 에고 기프트 계산이 낮게 나오는거같은데\"). 1 = 기프트 묶음 차이가 출전 인격 차이만큼 덱을 가른다는 가정. 전에는 0~1 로 맞춘 값 x 0.4",
     "gift": {"budget": 15, "upgrades": 5, "start_max": 1, "tier_cap": {}, "fusion_extra": 0.5,
              "_note": "거울 던전 기프트 묶음 (pipeline/giftval.py): 한 판 15칸, 5개 ++, 시작 기프트 1개, 등급별 개수 제한 없음(2026-12-03 사용자 \"개수 제한은 없음\"), 조합 결과는 1 + 재료당 0.5 칸"},
     "mixed_keep": 8,
