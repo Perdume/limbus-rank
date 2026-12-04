@@ -324,7 +324,8 @@ table.egot td:first-child { white-space: nowrap; }
       </div>
     </details>
     <details class="adv" id="adv">
-      <summary>가중치 직접 조정</summary>
+      <summary>고급 설정</summary>
+      <div class="row frow"><label class="f">세부 기준<select id="preset-adv"></select></label></div>
       <div class="weights" id="weights"></div>
     </details>
   </div>
@@ -340,7 +341,7 @@ table.egot td:first-child { white-space: nowrap; }
 <script>
 const SINS = ["분노","색욕","나태","탐식","우울","오만","질투"];
 const LABEL = {
-  c_damage:"① 피해", c_clash:"② 합", c_keyword:"③ 키워드 기여", c_cohesion:"④ 덱 결속", c_support:"⑤ 패시브·지원", c_versatile:"⑥ 범용성", c_ease:"⑦ 쉬운 운용",
+  score_mirror_gift:"거울 던전 + 기프트 점수", c_damage:"① 피해", c_clash:"② 합", c_keyword:"③ 키워드 기여", c_cohesion:"④ 덱 결속", c_support:"⑤ 패시브·지원", c_versatile:"⑥ 범용성", c_ease:"⑦ 쉬운 운용",
   rot_dmg_sp45:"회전 평균 피해 (정신력 45)", rot_dmg_sp0:"회전 평균 피해 (정신력 0)", rot_dmg_total_sp45:"회전 평균 광역 피해",
   rot_clash_win_sp45:"합 승률 (정신력 45)", rot_clash_win_sp0:"합 승률 (정신력 0)", rot_max_power:"최대 위력", rot_min_power:"최소 위력",
   rot_exp_power_sp45:"기대 위력", burst_dmg_sp45:"최고 스킬 피해", hp:"체력", resist_score:"내성", stagger_score:"흐트러짐 내구",
@@ -405,7 +406,17 @@ const esc = s => rt(s);
 const plain = s => String(s ?? "").replace(RT_RE, (m, c, name) => /^br$/i.test(name) ? " " : "");   // 검색·정렬용 글자만
 const attr = s => esc0(plain(s));   // HTML 속성(title, class)과 <option> 안에 넣을 글자
 const rows = () => S.tab === "ego" ? S.data.egos : S.data.identities;
-const presets = () => S.tab === "ego" ? S.data.ego_presets : S.data.presets;
+// 순위 기준은 기존 전투·거울 전투 둘만 보이고, 나머지 기준과 가중치는 고급 설정에 둔다 (2026-12-04 사용자 "순위 기준을 기존 전투와 거울 전투로
+// 나누는것만 표기하고 고급설정은 지금은 설정으로써 냅둬"). 인격의 거울 전투 = 거울 던전 점수 + 기프트 시뮬 몫 (score_mirror_gift, rank_mirror_gift 와 같은 순서)
+const MAIN = { id: [["holistic", "기존 전투"], ["mirror_gift", "거울 전투"]], ego: [["overall", "기존 전투"], ["mirror", "거울 전투"]] };
+const presets = () => S.tab === "ego" ? S.data.ego_presets
+  : { ...S.data.presets, mirror_gift: { label: "거울 던전 + 기프트 시뮬", weights: { score_mirror_gift: 1 } } };
+const mainOf = () => MAIN[S.tab === "ego" ? "ego" : "id"];
+function syncPreset(name) {   // 고급 설정에서 고른 기준이 두 기준 중 하나가 아니면 순위 기준 칸은 "고급 설정"
+  const hit = mainOf().find(([k]) => k === name);
+  $("preset").value = hit ? name : "custom";
+  $("preset-adv").value = name || "";
+}
 
 function zmap(key) {
   const v = rows().map(r => r[key]).filter(x => x != null);
@@ -434,7 +445,8 @@ function setupTab() {
   for (const t of ["id","ego","deck","gift","craft"]) $("tab-" + t).setAttribute("aria-pressed", S.tab === t);
   $("f-sort").innerHTML = COLS[isId ? "id" : "ego"].filter(c => ["n","pct","bar","x"].includes(c[2])).map(c => `<option value="${c[0]}">${attr(c[1])}</option>`).join("");
   $("f-sort").value = "score";
-  $("preset").innerHTML = Object.entries(presets()).map(([k,p]) => `<option value="${k}">${attr(p.label)}</option>`).join("");
+  $("preset").innerHTML = mainOf().map(([k, l]) => `<option value="${k}">${attr(l)}</option>`).join("") + `<option value="custom" disabled>고급 설정</option>`;
+  $("preset-adv").innerHTML = `<option value="" disabled>직접 조정</option>` + Object.entries(presets()).map(([k,p]) => `<option value="${k}">${attr(p.label)}</option>`).join("");
   const seen = []; R.forEach(r => r.sinner.split("·").forEach(x => { if (!seen.includes(x)) seen.push(x); }));
   fillSelect($("f-sinner"), seen, "전체");
   fillSelect($("f-grade"), isId ? ["000","00","0"] : ["ZAYIN","TETH","HE","WAW","ALEPH"].filter(g => R.some(r => r.grade === g)), "전체");
@@ -442,7 +454,7 @@ function setupTab() {
   $("l-kw").hidden = !isId;
   fillSelect($("f-sin"), SINS, "전체");
   S.sort = "score"; S.dir = -1; S.open = null;
-  setPreset($("preset").value); render();
+  setPreset($("preset").value); syncPreset($("preset").value); render();
 }
 // 긴 수치는 줄여 보인다 (2026-12-04 사용자 "인격에서 너무 길어진 수치들을 좀 간략하게 줄여봐"): 1만 이상은 만·억 단위 유효숫자 3자리,
 // 100 이상은 정수, 1 이상은 소수 한 자리, 1 미만은 두 자리 (끝의 0 은 뺌). 표 칸에 마우스를 올리면 원래 값.
@@ -749,8 +761,8 @@ function render() {
   fit();
 }
 document.addEventListener("input", e => {
-  if (e.target.dataset.k) { S.weights[e.target.dataset.k] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; render(); }
-  else if (e.target.id === "preset") { setPreset(e.target.value); render(); }
+  if (e.target.dataset.k) { S.weights[e.target.dataset.k] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; syncPreset(""); render(); }
+  else if (e.target.id === "preset" || e.target.id === "preset-adv") { setPreset(e.target.value); syncPreset(e.target.value); render(); }
   else if (e.target.id === "f-sort") { S.sort = e.target.value; S.dir = -1; render(); }
   else if (e.target.id.startsWith("f-") || e.target.id.startsWith("g-")) render();
 });
@@ -780,7 +792,7 @@ Promise.all([fetch("metrics.json").then(r => r.json()), fetch("details.json").th
   fillSelect($("g-kw"), ["범용","화상","출혈","진동","파열","침잠","호흡","충전","참격","관통","타격"], "전체"); fillSelect($("g-tier"), ["1","2","3","4","5","EX"], "전체");
   const a = m.assumptions, date = (m.sources.static?.commit_date || "").slice(0, 10);
   $("meta").textContent = `인격 ${m.identities.length}개 · E.G.O ${m.egos.length}개 · 기프트 ${gf?.gifts.length ?? 0}개 · 게임 데이터 ${date} 기준`;
-  $("note").textContent = `계산 기준: 레벨 ${a.level}, 동기화 ${a.uptie}단계, 정신력 ${a.sp_high}와 ${a.sp_low}. 점수는 선택한 지표를 표준화해 가중 평균한 값이라 0이 평균입니다. 티어는 점수 순으로 상위 10%가 S, 30%까지 A, 60%까지 B, 85%까지 C, 나머지가 D입니다. "종합 판단"은 피해, 합, 키워드 기여, 덱 결속, 패시브·지원 5개 기준을 합친 순위이고 가중치 직접 조정에서 비중을 바꿀 수 있습니다. 패시브·지원은 설명문에서 효과 수를 센 근사치입니다. 거울 던전 기준은 피해와 광역, 상태이상 부여에 무게를 둔 계산식이고 커뮤니티 티어표가 아닙니다. 덱은 키워드, 복합 키워드, 소속을 하나의 순위로 비교합니다. "조건 충족" 지표는 스킬 설명에 적힌 조건부 위력과 피해량 증가를 최대치로 적용한 값이고, "기본" 지표는 기본 위력과 코인만 쓴 값입니다. 상태이상 피해는 부여량에 계수를 곱한 추정치입니다. 전투 패시브에 적힌 자기 강화(피해량 %, 위력 증가)는 조건을 채운 최대치로 종합 판단의 피해와 합에 반영했고, 자동으로 나가는 추가 공격(턴당 30% 발동 가정), 광역 피해(추가 대상 피해의 30%), 치명타(호흡 인격 40%, 그 외 15% 발동 가정), 파괴 불가 코인도 가정값으로 반영했습니다. 보호막·회복, 속도, 사망·부활 효과는 수치로 넣지 않았고 인격 상세의 "반영되지 않은 효과"에 표시합니다. 덱 결속과 패시브·지원은 가산 기준이라 평균보다 낮아도 감점하지 않습니다. 행을 누르면 스킬과 패시브 원문을 볼 수 있습니다.`;
+  $("note").textContent = `계산 기준: 레벨 ${a.level}, 동기화 ${a.uptie}단계, 정신력 ${a.sp_high}와 ${a.sp_low}. 점수는 선택한 지표를 표준화해 가중 평균한 값이라 0이 평균입니다. 티어는 점수 순으로 상위 10%가 S, 30%까지 A, 60%까지 B, 85%까지 C, 나머지가 D입니다. 기존 전투("종합 판단")는 피해, 합, 키워드 기여, 덱 결속, 패시브·지원 5개 기준을 합친 순위이고 고급 설정에서 세부 기준을 고르거나 비중을 바꿀 수 있습니다. 패시브·지원은 설명문에서 효과 수를 센 근사치입니다. 순위 기준의 거울 전투는 거울 던전 계산식(피해와 광역, 상태이상 부여에 무게)에 기프트를 전부 든 전투 시뮬 몫을 더한 점수이고 커뮤니티 티어표가 아닙니다. 덱은 키워드, 복합 키워드, 소속을 하나의 순위로 비교합니다. "조건 충족" 지표는 스킬 설명에 적힌 조건부 위력과 피해량 증가를 최대치로 적용한 값이고, "기본" 지표는 기본 위력과 코인만 쓴 값입니다. 상태이상 피해는 부여량에 계수를 곱한 추정치입니다. 전투 패시브에 적힌 자기 강화(피해량 %, 위력 증가)는 조건을 채운 최대치로 종합 판단의 피해와 합에 반영했고, 자동으로 나가는 추가 공격(턴당 30% 발동 가정), 광역 피해(추가 대상 피해의 30%), 치명타(호흡 인격 40%, 그 외 15% 발동 가정), 파괴 불가 코인도 가정값으로 반영했습니다. 보호막·회복, 속도, 사망·부활 효과는 수치로 넣지 않았고 인격 상세의 "반영되지 않은 효과"에 표시합니다. 덱 결속과 패시브·지원은 가산 기준이라 평균보다 낮아도 감점하지 않습니다. 행을 누르면 스킬과 패시브 원문을 볼 수 있습니다.`;
   $("flt").open = !narrow.matches;
   setupTab();
 }).catch(() => { $("meta").textContent = "데이터 파일을 불러오지 못했습니다. metrics.json과 details.json이 같은 폴더에 있어야 합니다."; });
