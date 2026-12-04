@@ -176,31 +176,23 @@
     "overall": {
       "label": "종합 (조건 충족)",
       "weights": {
-        "awk_dmg_total_cond": 0.35,
+        "awk_value_cond": 0.35,
         "awk_clash_win_cond": 0.2,
         "awk_max_power_cond": 0.1,
-        "cost_efficiency": 0.2,
+        "value_efficiency": 0.2,
         "awk_status_dmg": 0.05,
-        "status_total": 0.1,
-        "ego_support": 0.2
-      },
-      "bonus": [
-        "ego_support"
-      ]
+        "status_total": 0.1
+      }
     },
     "mirror": {
       "label": "거울 던전",
       "weights": {
-        "awk_dmg_total_cond": 0.45,
-        "cost_efficiency": 0.25,
+        "awk_value_cond": 0.45,
+        "value_efficiency": 0.25,
         "awk_clash_win_cond": 0.1,
         "status_total": 0.15,
-        "sp_cost_inv": 0.05,
-        "ego_support": 0.2
-      },
-      "bonus": [
-        "ego_support"
-      ]
+        "sp_cost_inv": 0.05
+      }
     },
     "base": {
       "label": "종합 (기본 수치만)",
@@ -241,10 +233,11 @@
     }
   },
   "ego_support": {
-    "_note": "E.G.O 서포트 점수 (pipeline/egosup.py, 2026-12-04 사용자 \"딜적인 부분뿐만 아니라 서포트부분도 고려해야할거같애, 특이 에고쪽\"). 1점 = 아군 1명에게 한 턴 [피해량 증가] 1 / 정신력 10 회복 / 최대 체력 10% 회복과 비슷한 값(가정). 종합·거울 던전 E.G.O 점수에 log(1 + 점수)의 z 를 0.2 비중 가산점으로 넣음(평균보다 높은 몫만, 서포트 없는 딜 E.G.O 는 깎지 않음, preset bonus)",
-    "sp_per10": 1.0,
-    "hp_per10": 1.0,
-    "shield_per10": 0.8,
+    "_note": "E.G.O 서포트 점수 (pipeline/egosup.py). 1차 2026-12-04 사용자 \"딜적인 부분뿐만 아니라 서포트부분도 고려해야할거같애, 특이 에고쪽\". 2차 같은 날 사용자 \"파우스트 물주머니가 S급이라고 다들 입을 모아서 얘기하던데\": 단위를 피해에 맞춤. 1점 = 아군 1명의 스킬 1번에 [피해량 증가] 1 = 인격 회전 피해 중앙값의 10%. 정신력 값은 인격 데이터의 정신력 0과 45 차이(위력, 합 승률)와 자연 회복에 따라잡힐 때까지의 턴 수로, 체력·보호막은 체력 1 = 피해 1(hp_rate) x 넘치지 않는 몫(hp_eff), [보호] 1 은 아군이 한 턴에 받는 피해(sim_state hp_turn, hp_clash)의 10%. 계산된 값은 metrics.json assumptions.ego_support_unit. 종합·거울 던전 E.G.O 점수는 총 피해 대신 총 효과(피해 + 서포트 점수 x 1점 피해), 자원당 피해 대신 자원당 효과.",
+    "hp_rate": 1.0,
+    "_hp_rate_note": "체력 1 회복을 피해 1과 같게 봄 (가정: 서로 체력을 깎는 싸움)",
+    "hp_eff": 0.5,
+    "_hp_eff_note": "체력 회복·보호막 중 실제로 쓰이는 몫 (가정: 절반은 이미 찬 체력에 넘침)",
     "ally_specific": 0.6,
     "enemy_specific": 0.6,
     "enemy_share": 3,

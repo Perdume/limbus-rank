@@ -14,6 +14,15 @@ E.G.O 점수는 피해·합·위력·자원 효율·상태이상만 셌다. 아�
   디버프는 그 적을 상대하는 아군 몫으로 `enemy_share`(3명) 배.
 - E.G.O 패시브(장착 효과)는 여러 턴 켜지므로 `passive_mult` 배. 침식 스킬은 고르지 않는 스킬이라 뺀다.
 점수 계산식에는 log(1 + 점수)로 넣는다 (많을수록 덜 늘게).
+
+2차 (2026-12-04 사용자 "파우스트 물주머니가 S급이라고 다들 입을 모아서 얘기하던데"): 1차는 정신력 10·체력 10%·[피해량 증가] 1 을
+같은 1점으로 두고 log 가산점으로 넣어, 아군 전체 정신력 25·체력 15% 회복인 물주머니가 34위였다. 단위를 피해에 맞춘다(`derive`).
+- 1점 = 아군 1명의 스킬 1번에 [피해량 증가] 1 = 인격 회전 피해(조건 충족 + 상태이상, 중앙값)의 10% (`pt_dmg`).
+- 정신력: 인격 데이터의 정신력 0 → 45 차이(위력 + 합 승률, 합에서 지면 피해 0)로 정신력 1의 한 턴 값을 재고,
+  회복한 정신력이 자연 회복(시뮬 가정: 합 승리 10 x 승률 + 팀 회복)에 따라잡힐 때까지 남는 턴 수(`sp_turns`)를 곱한다.
+- 체력·보호막: 체력 1 = 피해 1 (`hp_rate`, 서로 체력을 깎는 싸움이라는 가정), 회복의 절반은 넘쳐 버림(`hp_eff`).
+- [보호] 1 = 아군이 한 턴에 받는 피해(시뮬 가정: 체력의 4% + 진 합 6%)의 10% 를 막음.
+종합·거울 던전 점수는 '총 효과' = 피해 + 서포트 점수 x pt_dmg 와 그 자원당 값으로 본다 (score.py).
 """
 import re
 
@@ -29,9 +38,59 @@ DEFAULT = {
               "공격 레벨 감소": 0.2, "방어 레벨 감소": 0.3, "속박": 0.4, "마비": 0.5, "내성 약화": 0.6, "침묵": 0.3, "무장 해제": 0.5},
     "enemy_specific": 0.6,
     "enemy_share": 3, "team_others": 6, "passive_mult": 2,
+    "hp_eff": 0.5, "hp_rate": 1.0, "sp_gain": None, "pt_dmg": 1.0,
 }
 
 _N = r"(\d+)"
+
+
+def sp_turns(h, gain, cap=45):
+    """정신력 h 회복이 평균 몇 턴 동안 h 만큼 남는가. 회복 전 정신력을 0..cap 에서 고르게 두고, 매 턴 gain 씩 자연 회복해
+    최댓값(cap)에서 따라잡히면 끝. gain 이 없으면 1턴."""
+    if not gain:
+        return 1.0
+    tot = 0.0
+    for s in range(cap + 1):
+        t = 0
+        while True:
+            a, b = min(cap, s + h + gain * t), min(cap, s + gain * t)
+            if a - b <= 1e-9:
+                break
+            tot += a - b
+            t += 1
+    return tot / (cap + 1) / h
+
+
+def derive(id_rows, cfg=None, sim_state=None):
+    """서포트 점수의 단위를 인격 데이터에서 잰다 (2차). 돌려주는 dict 는 ego_support 의 cfg 로 그대로 쓴다."""
+    C = dict(DEFAULT)
+    for k, v in (cfg or {}).items():
+        C[k] = {**C[k], **v} if isinstance(v, dict) and isinstance(C.get(k), dict) else v
+    st = sim_state or {}
+
+    def med(key):
+        v = sorted(r[key] for r in id_rows if r.get(key) is not None)
+        return v[len(v) // 2] if v else 0.0
+
+    def mean(key):
+        v = [r[key] for r in id_rows if r.get(key) is not None]
+        return sum(v) / len(v) if v else 0.0
+    C["ally_dmg"] = round(med("rot_dmg_full"), 2)
+    C["pt_dmg"] = round(0.1 * C["ally_dmg"], 3)
+    d0, d45, w0, w45 = (mean(k) for k in ("rot_dmg_sp0", "rot_dmg_sp45", "rot_clash_win_sp0", "rot_clash_win_sp45"))
+    if d45 and w45:
+        slope = (d45 * w45 - d0 * w0) / 45                      # 정신력 1당 스킬 1번 기대 피해 (합에서 지면 0)
+        dup1 = 0.1 * (d0 + d45) / 2 * (w0 + w45) / 2             # 중간 정신력에서 [피해량 증가] 1
+        C["sp_per10"] = round(10 * slope / dup1, 3)
+        C["sp_gain"] = round(10 * (w0 + w45) / 2 + st.get("sp_team", 5), 2)
+    C["ally_hp"] = med("hp")
+    C["ally_taken"] = round(C["ally_hp"] * (st.get("hp_turn", 0.04) + st.get("hp_clash", 0.06) * (1 - (w0 + w45) / 2)), 2)
+    if C["pt_dmg"] and C["ally_hp"]:
+        hp10 = 0.1 * C["ally_hp"] * C["hp_rate"] / C["pt_dmg"]   # 최대 체력 10% 의 피해 환산 점수
+        C["hp_per10"] = round(hp10 * C["hp_eff"], 3)
+        C["shield_per10"] = round(hp10 * C["hp_eff"], 3)
+        C["ally"] = {**C["ally"], "보호": round(0.1 * C["ally_taken"] * C["hp_rate"] / C["pt_dmg"], 3)}
+    return C
 
 
 def recipients(line, team_others=6):
@@ -81,7 +140,8 @@ def line_points(line, C):
     if n_ally:
         m = re.search(r"정신력\s*(?:을\s*)?(\d+)\s*(?:만큼\s*)?회복", line)
         if m and not re.search(r"자신의 정신력\s*\d+\s*회복", line):
-            items.append((f"정신력 {m.group(1)} 회복 x {n_ally}명", int(m.group(1)) / 10 * C["sp_per10"] * n_ally))
+            h = int(m.group(1))
+            items.append((f"정신력 {h} 회복 x {n_ally}명", h / 10 * C["sp_per10"] * sp_turns(h, C.get("sp_gain")) * n_ally))
         m = re.search(r"최대 체력(?:의)?\s*(\d+)\s*%\s*(?:만큼)?\s*(?:대상의\s*)?(?:체력\s*)?회복", line) or re.search(r"체력을 최대 체력의\s*(\d+)\s*%", line)
         if m:
             items.append((f"체력 {m.group(1)}% 회복 x {n_ally}명", int(m.group(1)) / 10 * C["hp_per10"] * n_ally))

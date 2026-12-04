@@ -390,6 +390,11 @@ def main():
             for p in lst:
                 passive_rows.append({**owner, "kind": kind, "passive_id": p["id"], "name": p["name_kr"], "condition": cond_text(p), "min_uptie": p["min_uptie"], "desc": p["desc_kr"]})
 
+    # E.G.O 서포트를 피해와 같은 단위로 (2026-12-04 사용자 "파우스트 물주머니가 S급이라고 다들 입을 모아서 얘기하던데"):
+    # 서포트 1점 = 아군 1명의 스킬 1번에 [피해량 증가] 1 = 인격 회전 피해(중앙값)의 10%. 정신력·체력·보호 값은 인격 데이터와 시뮬 가정에서 잰다.
+    ESC = ESUP.derive(id_rows, cfg.get("ego_support"), A.get("sim_state", {}))
+    A["ego_support_unit"] = {k: ESC[k] for k in ("pt_dmg", "sp_per10", "sp_gain", "hp_per10", "shield_per10", "hp_eff", "hp_rate", "ally_dmg", "ally_hp", "ally_taken")}
+    A["ego_support_unit"]["protect1"] = ESC["ally"]["보호"]
     ego_rows = []
     for e in egos:
         owner = {"owner_type": "E.G.O", "owner_id": e["id"], "sinner": e["sinner_kr"], "owner": e["name_kr"]}
@@ -437,9 +442,13 @@ def main():
         r["sp_cost_inv"] = -(r.get("awk_sp_cost") or 0)
         # 서포트 효과 (2026-12-04 사용자 "딜적인 부분뿐만 아니라 서포트부분도 고려해야할거같애, 특이 에고쪽"):
         # 아군 회복·보호막·버프와 적 디버프를 서포트 점수로 (pipeline/egosup.py). 계산식에는 log(1 + 점수)
-        sup_, why_ = ESUP.ego_support(e, cfg.get("ego_support"), (1.0, RN - 1.0))
+        sup_, why_ = ESUP.ego_support(e, ESC, (1.0, RN - 1.0))
         r["support_pts"] = sup_
         r["ego_support"] = round(math.log1p(max(0.0, sup_)), 4)
+        # 종합·거울 던전은 피해 + 서포트 환산 피해(총 효과)와 자원당 효과로 본다
+        r["support_dmg"] = round(sup_ * ESC["pt_dmg"], 2)
+        r["awk_value_cond"] = round((r.get("awk_dmg_total_cond") or 0) + r["support_dmg"], 2)
+        r["value_efficiency"] = r["awk_value_cond"] / max(1, r["cost_use_total"])
         r["support_lines"] = [[t_, v_] for t_, v_, _ in sorted(why_, key=lambda x: -abs(x[1]))[:8]]
         for sin in SINS:
             r[f"res_{SIN_KR[sin]}"] = e["resist"].get(sin, 1)
