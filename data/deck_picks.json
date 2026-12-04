@@ -121,8 +121,8 @@
 "ego": {
 "raw": 0.364,
 "keys": {
-"충전": 1.0,
 "진동": 0.43,
+"충전": 1.0,
 "출혈": 0.57
 },
 "supply": {
@@ -593,7 +593,7 @@
 0.7
 ]
 ],
-"mirror_score": 1.862,
+"mirror_score": 2.206,
 "aliases": [
 "르루주",
 "르누아르",
@@ -602,8 +602,9 @@
 "rank": 1,
 "tier": "S",
 "core_in_team": 0,
-"mirror_rank": 7,
-"mirror_tier": "A"
+"gift_pts": 0.434,
+"mirror_rank": 16,
+"mirror_tier": "B"
 },
 {
 "type": "assoc",
@@ -1225,14 +1226,15 @@
 0.7
 ]
 ],
-"mirror_score": 2.155,
+"mirror_score": 3.187,
 "aliases": [
 "엄지"
 ],
 "rank": 2,
 "tier": "S",
 "core_in_team": 5,
-"mirror_rank": 1,
+"gift_pts": 1.303,
+"mirror_rank": 3,
 "mirror_tier": "S"
 },
 {
@@ -1835,11 +1837,12 @@
 0.6
 ]
 ],
-"mirror_score": 1.852,
+"mirror_score": 2.628,
 "rank": 3,
 "tier": "S",
 "core_in_team": 0,
-"mirror_rank": 8,
+"gift_pts": 0.98,
+"mirror_rank": 7,
 "mirror_tier": "A"
 },
 {
@@ -2503,11 +2506,12 @@
 0.7
 ]
 ],
-"mirror_score": 2.06,
+"mirror_score": 3.584,
 "rank": 4,
 "tier": "S",
 "core_in_team": 0,
-"mirror_rank": 3,
+"gift_pts": 1.924,
+"mirror_rank": 1,
 "mirror_tier": "S"
 },
 {
@@ -2618,8 +2622,8 @@
 "keys": {
 "호흡": 0.43,
 "침잠": 0.43,
-"충전": 0.57,
-"출혈": 0.57
+"출혈": 0.57,
+"충전": 0.57
 },
 "supply": {
 "색욕": 1.67,
@@ -3094,12 +3098,13 @@
 0.55
 ]
 ],
-"mirror_score": 1.887,
+"mirror_score": 2.398,
 "rank": 5,
 "tier": "S",
 "core_in_team": 0,
-"mirror_rank": 5,
-"mirror_tier": "S"
+"gift_pts": 0.645,
+"mirror_rank": 11,
+"mirror_tier": "A"
 },
 {
 "type": "keyword",
@@ -3327,8 +3332,8 @@
 "ego": {
 "raw": 0.187,
 "keys": {
-"충전": 0.71,
-"출혈": 1.0
+"출혈": 1.0,
+"충전": 0.71
 },
 "supply": {
 "색욕": 2.0,
@@ -3801,13 +3806,14 @@
 0.6
 ]
 ],
-"mirror_score": 1.683,
+"mirror_score": 2.273,
 "aliases": [
 "출혈 + 충전"
 ],
 "rank": 6,
 "tier": "A",
 "core_in_team": 0,
+"gift_pts": 0.745,
 "mirror_rank": 12,
 "mirror_tier": "A"
 },
@@ -4411,12 +4417,13 @@
 0.7
 ]
 ],
-"mirror_score": 1.961,
+"mirror_score": 2.207,
 "rank": 7,
 "tier": "A",
 "core_in_team": 0,
-"mirror_rank": 4,
-"mirror_tier": "S"
+"gift_pts": 0.31,
+"mirror_rank": 15,
+"mirror_tier": "B"
 },
 {
 "type": "mixed",
@@ -5073,11 +5080,12 @@
 0.7
 ]
 ],
-"mirror_score": 2.09,
+"mirror_score": 3.024,
 "rank": 8,
 "tier": "A",
 "core_in_team": 0,
-"mirror_rank": 2,
+"gift_pts": 1.179,
+"mirror_rank": 5,
 "mirror_tier": "S"
 },
 {
@@ -5237,8 +5245,8 @@
 "raw": 0.192,
 "keys": {
 "파열": 0.57,
-"충전": 0.43,
-"출혈": 0.43
+"출혈": 0.43,
+"충전": 0.43
 },
 "supply": {
 "탐식": 2.17,
@@ -5715,12 +5723,13 @@
 0.55
 ]
 ],
-"mirror_score": 1.69,
+"mirror_score": 2.034,
 "rank": 9,
 "tier": "A",
 "core_in_team": 0,
-"mirror_rank": 11,
-"mirror_tier": "A"
+"gift_pts": 0.434,
+"mirror_rank": 18,
+"mirror_tier": "B"
 },
 {
 "type": "mixed",
@@ -5855,8 +5864,8 @@
 "ego": {
 "raw": 0.278,
 "keys": {
-"충전": 0.43,
 "진동": 0.43,
+"충전": 0.43,
 "출혈": 0.57,
 "화상": 0.43
 },
@@ -6330,11 +6339,12 @@
 0.7
 ]
 ],
-"mirror_score": 1.631,
+"mirror_score": 2.614,
 "rank": 10,
 "tier": "A",
 "core_in_team": 0,
-"mirror_rank": 14,
+"gift_pts": 1.241,
+"mirror_rank": 8,
 "mirror_tier": "A"
 },
 {
@@ -6912,12 +6922,13 @@
 0.7
 ]
 ],
-"mirror_score": 1.884,
+"mirror_score": 3.261,
 "rank": 11,
 "tier": "A",
 "core_in_team": 0,
-"mirror_rank": 6,
-"mirror_tier": "A"
+"gift_pts": 1.738,
+"mirror_rank": 2,
+"mirror_tier": "S"
 },
 {
 "type": "mixed",
@@ -7024,8 +7035,8 @@
 "ego": {
 "raw": 0.148,
 "keys": {
-"충전": 0.57,
 "진동": 0.86,
+"충전": 0.57,
 "화상": 0.43
 },
 "supply": {
@@ -7495,12 +7506,13 @@
 0.7
 ]
 ],
-"mirror_score": 1.784,
+"mirror_score": 2.177,
 "rank": 12,
 "tier": "A",
 "core_in_team": 0,
-"mirror_rank": 9,
-"mirror_tier": "A"
+"gift_pts": 0.496,
+"mirror_rank": 17,
+"mirror_tier": "B"
 },
 {
 "type": "mixed",
@@ -8100,12 +8112,13 @@
 0.7
 ]
 ],
-"mirror_score": 1.562,
+"mirror_score": 2.496,
 "rank": 13,
 "tier": "A",
 "core_in_team": 0,
-"mirror_rank": 15,
-"mirror_tier": "B"
+"gift_pts": 1.179,
+"mirror_rank": 10,
+"mirror_tier": "A"
 },
 {
 "type": "assoc",
@@ -8691,11 +8704,12 @@
 0.7
 ]
 ],
-"mirror_score": 1.712,
+"mirror_score": 2.842,
 "rank": 14,
 "tier": "A",
 "core_in_team": 2,
-"mirror_rank": 10,
+"gift_pts": 1.427,
+"mirror_rank": 6,
 "mirror_tier": "A"
 },
 {
@@ -9308,12 +9322,13 @@
 0.7
 ]
 ],
-"mirror_score": 1.668,
+"mirror_score": 3.045,
 "rank": 15,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 13,
-"mirror_tier": "A"
+"gift_pts": 1.738,
+"mirror_rank": 4,
+"mirror_tier": "S"
 },
 {
 "type": "keyword",
@@ -9972,12 +9987,13 @@
 0.55
 ]
 ],
-"mirror_score": 1.536,
+"mirror_score": 2.224,
 "rank": 16,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 16,
-"mirror_tier": "B"
+"gift_pts": 0.869,
+"mirror_rank": 14,
+"mirror_tier": "A"
 },
 {
 "type": "assoc",
@@ -10573,12 +10589,13 @@
 0.7
 ]
 ],
-"mirror_score": 1.397,
+"mirror_score": 2.498,
 "rank": 17,
 "tier": "B",
 "core_in_team": 5,
-"mirror_rank": 17,
-"mirror_tier": "B"
+"gift_pts": 1.39,
+"mirror_rank": 9,
+"mirror_tier": "A"
 },
 {
 "type": "keyword",
@@ -10759,8 +10776,8 @@
 "ego": {
 "raw": 0.129,
 "keys": {
-"충전": 0.57,
-"진동": 1.0
+"진동": 1.0,
+"충전": 0.57
 },
 "supply": {
 "오만": 1.5,
@@ -11230,12 +11247,13 @@
 0.7
 ]
 ],
-"mirror_score": 1.169,
+"mirror_score": 1.463,
 "rank": 18,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 21,
-"mirror_tier": "B"
+"gift_pts": 0.372,
+"mirror_rank": 28,
+"mirror_tier": "C"
 },
 {
 "type": "hybrid",
@@ -11339,8 +11357,8 @@
 "ego": {
 "raw": 0.229,
 "keys": {
-"충전": 1.0,
-"진동": 1.0
+"진동": 1.0,
+"충전": 1.0
 },
 "supply": {
 "질투": 1.83,
@@ -11808,11 +11826,12 @@
 0.7
 ]
 ],
-"mirror_score": 1.168,
+"mirror_score": 1.66,
 "rank": 19,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 22,
+"gift_pts": 0.621,
+"mirror_rank": 24,
 "mirror_tier": "B"
 },
 {
@@ -12406,10 +12425,11 @@
 0.55
 ]
 ],
-"mirror_score": 1.34,
+"mirror_score": 1.93,
 "rank": 20,
 "tier": "B",
 "core_in_team": 5,
+"gift_pts": 0.745,
 "mirror_rank": 19,
 "mirror_tier": "B"
 },
@@ -12988,11 +13008,12 @@
 0.7
 ]
 ],
-"mirror_score": 1.361,
+"mirror_score": 1.607,
 "rank": 21,
 "tier": "B",
 "core_in_team": 5,
-"mirror_rank": 18,
+"gift_pts": 0.31,
+"mirror_rank": 25,
 "mirror_tier": "B"
 },
 {
@@ -13567,11 +13588,12 @@
 0.55
 ]
 ],
-"mirror_score": 1.157,
+"mirror_score": 1.902,
 "rank": 22,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 23,
+"gift_pts": 0.94,
+"mirror_rank": 20,
 "mirror_tier": "B"
 },
 {
@@ -14198,12 +14220,13 @@
 0.7
 ]
 ],
-"mirror_score": 1.097,
+"mirror_score": 2.227,
 "rank": 23,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 25,
-"mirror_tier": "B"
+"gift_pts": 1.427,
+"mirror_rank": 13,
+"mirror_tier": "A"
 },
 {
 "type": "keyword",
@@ -14822,11 +14845,12 @@
 0.65
 ]
 ],
-"mirror_score": 1.186,
+"mirror_score": 1.874,
 "rank": 24,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 20,
+"gift_pts": 0.869,
+"mirror_rank": 21,
 "mirror_tier": "B"
 },
 {
@@ -15407,11 +15431,12 @@
 0.6
 ]
 ],
-"mirror_score": 1.108,
+"mirror_score": 1.845,
 "rank": 25,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 24,
+"gift_pts": 0.931,
+"mirror_rank": 23,
 "mirror_tier": "B"
 },
 {
@@ -15552,8 +15577,8 @@
 "ego": {
 "raw": 0.142,
 "keys": {
-"호흡": 1.0,
-"출혈": 1.0
+"출혈": 1.0,
+"호흡": 1.0
 },
 "supply": {
 "오만": 1.83,
@@ -16017,12 +16042,13 @@
 0.6
 ]
 ],
-"mirror_score": 0.883,
+"mirror_score": 1.571,
 "rank": 26,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 28,
-"mirror_tier": "C"
+"gift_pts": 0.869,
+"mirror_rank": 26,
+"mirror_tier": "B"
 },
 {
 "type": "keyword",
@@ -16679,12 +16705,13 @@
 0.7
 ]
 ],
-"mirror_score": 0.884,
+"mirror_score": 1.13,
 "rank": 27,
 "tier": "B",
 "core_in_team": 0,
-"mirror_rank": 27,
-"mirror_tier": "B"
+"gift_pts": 0.31,
+"mirror_rank": 33,
+"mirror_tier": "C"
 },
 {
 "type": "assoc",
@@ -16792,8 +16819,8 @@
 "ego": {
 "raw": 0.043,
 "keys": {
-"호흡": 1.0,
-"화상": 0.43
+"화상": 0.43,
+"호흡": 1.0
 },
 "supply": {
 "오만": 2.33,
@@ -17261,11 +17288,12 @@
 0.7
 ]
 ],
-"mirror_score": 1.016,
+"mirror_score": 1.852,
 "rank": 28,
 "tier": "C",
 "core_in_team": 2,
-"mirror_rank": 26,
+"gift_pts": 1.055,
+"mirror_rank": 22,
 "mirror_tier": "B"
 },
 {
@@ -17833,10 +17861,11 @@
 0.6
 ]
 ],
-"mirror_score": 0.754,
+"mirror_score": 1.393,
 "rank": 29,
 "tier": "C",
 "core_in_team": 0,
+"gift_pts": 0.807,
 "mirror_rank": 29,
 "mirror_tier": "C"
 },
@@ -18428,10 +18457,11 @@
 0.6
 ]
 ],
-"mirror_score": 0.715,
+"mirror_score": 1.354,
 "rank": 30,
 "tier": "C",
 "core_in_team": 0,
+"gift_pts": 0.807,
 "mirror_rank": 30,
 "mirror_tier": "C"
 },
@@ -18990,11 +19020,12 @@
 0.7
 ]
 ],
-"mirror_score": 0.595,
+"mirror_score": 0.889,
 "rank": 31,
 "tier": "C",
 "core_in_team": 0,
-"mirror_rank": 32,
+"gift_pts": 0.372,
+"mirror_rank": 36,
 "mirror_tier": "C"
 },
 {
@@ -19558,11 +19589,12 @@
 0.8
 ]
 ],
-"mirror_score": 0.403,
+"mirror_score": 0.747,
 "rank": 32,
 "tier": "C",
 "core_in_team": 2,
-"mirror_rank": 33,
+"gift_pts": 0.434,
+"mirror_rank": 38,
 "mirror_tier": "C"
 },
 {
@@ -20122,11 +20154,12 @@
 0.55
 ]
 ],
-"mirror_score": 0.343,
+"mirror_score": 0.933,
 "rank": 33,
 "tier": "C",
 "core_in_team": 0,
-"mirror_rank": 36,
+"gift_pts": 0.745,
+"mirror_rank": 35,
 "mirror_tier": "C"
 },
 {
@@ -20219,8 +20252,8 @@
 "ego": {
 "raw": 0.056,
 "keys": {
-"호흡": 1.0,
-"출혈": 0.43
+"출혈": 0.43,
+"호흡": 1.0
 },
 "supply": {
 "분노": 1.83,
@@ -20684,11 +20717,12 @@
 0.7
 ]
 ],
-"mirror_score": 0.705,
+"mirror_score": 1.148,
 "rank": 34,
 "tier": "C",
 "core_in_team": 0,
-"mirror_rank": 31,
+"gift_pts": 0.559,
+"mirror_rank": 32,
 "mirror_tier": "C"
 },
 {
@@ -21251,11 +21285,12 @@
 0.6
 ]
 ],
-"mirror_score": 0.383,
+"mirror_score": 0.826,
 "rank": 35,
 "tier": "C",
 "core_in_team": 0,
-"mirror_rank": 34,
+"gift_pts": 0.559,
+"mirror_rank": 37,
 "mirror_tier": "C"
 },
 {
@@ -21810,11 +21845,12 @@
 0.55
 ]
 ],
-"mirror_score": 0.217,
+"mirror_score": 0.266,
 "rank": 36,
 "tier": "C",
 "core_in_team": 0,
-"mirror_rank": 42,
+"gift_pts": 0.062,
+"mirror_rank": 43,
 "mirror_tier": "D"
 },
 {
@@ -22452,11 +22488,12 @@
 0.6
 ]
 ],
-"mirror_score": 0.312,
+"mirror_score": 0.656,
 "rank": 37,
 "tier": "C",
 "core_in_team": 0,
-"mirror_rank": 39,
+"gift_pts": 0.434,
+"mirror_rank": 40,
 "mirror_tier": "D"
 },
 {
@@ -23035,15 +23072,16 @@
 0.8
 ]
 ],
-"mirror_score": 0.361,
+"mirror_score": 0.705,
 "aliases": [
 "N사 광신도"
 ],
 "rank": 38,
 "tier": "C",
 "core_in_team": 6,
-"mirror_rank": 35,
-"mirror_tier": "C"
+"gift_pts": 0.434,
+"mirror_rank": 39,
+"mirror_tier": "D"
 },
 {
 "type": "assoc",
@@ -23610,11 +23648,12 @@
 0.7
 ]
 ],
-"mirror_score": 0.184,
+"mirror_score": 0.43,
 "rank": 39,
 "tier": "D",
 "core_in_team": 2,
-"mirror_rank": 43,
+"gift_pts": 0.31,
+"mirror_rank": 42,
 "mirror_tier": "D"
 },
 {
@@ -24189,10 +24228,11 @@
 0.55
 ]
 ],
-"mirror_score": 0.229,
+"mirror_score": 0.523,
 "rank": 40,
 "tier": "D",
 "core_in_team": 1,
+"gift_pts": 0.372,
 "mirror_rank": 41,
 "mirror_tier": "D"
 },
@@ -24767,11 +24807,12 @@
 0.6
 ]
 ],
-"mirror_score": 0.328,
+"mirror_score": 0.967,
 "rank": 41,
 "tier": "D",
 "core_in_team": 1,
-"mirror_rank": 37,
+"gift_pts": 0.807,
+"mirror_rank": 34,
 "mirror_tier": "C"
 },
 {
@@ -24882,8 +24923,8 @@
 "ego": {
 "raw": 0.019,
 "keys": {
-"호흡": 1.0,
-"출혈": 0.43
+"출혈": 0.43,
+"호흡": 1.0
 },
 "supply": {
 "오만": 2.67,
@@ -25348,12 +25389,13 @@
 0.7
 ]
 ],
-"mirror_score": 0.318,
+"mirror_score": 1.547,
 "rank": 42,
 "tier": "D",
 "core_in_team": 3,
-"mirror_rank": 38,
-"mirror_tier": "C"
+"gift_pts": 1.551,
+"mirror_rank": 27,
+"mirror_tier": "B"
 },
 {
 "type": "assoc",
@@ -25916,12 +25958,13 @@
 0.7
 ]
 ],
-"mirror_score": 0.304,
+"mirror_score": 1.336,
 "rank": 43,
 "tier": "D",
 "core_in_team": 1,
-"mirror_rank": 40,
-"mirror_tier": "D"
+"gift_pts": 1.303,
+"mirror_rank": 31,
+"mirror_tier": "C"
 },
 {
 "type": "assoc",
@@ -26490,10 +26533,11 @@
 0.55
 ]
 ],
-"mirror_score": -0.641,
+"mirror_score": -0.248,
 "rank": 44,
 "tier": "D",
 "core_in_team": 0,
+"gift_pts": 0.496,
 "mirror_rank": 44,
 "mirror_tier": "D"
 }

@@ -726,13 +726,26 @@ def main():
             d["gift_raw"], d["gift_bundle"] = raw, [[x["id"], x["lv"], x["drop"]] for x in items]
 
     def mirror_rank(ds):
-        """기프트 지원을 0~1 로 맞추고 거울 던전 점수·순위·티어를 매김 (_mpre = 기프트 지원 뺀 거울 던전 점수)."""
+        """기프트 지원 점수를 매기고 거울 던전 점수·순위·티어를 매김 (_mpre = 기프트 지원 뺀 거울 던전 점수).
+        기프트 지원 점수(2026-12-04 사용자 "거울던전용 덱에서 에고 기프트 계산이 낮게 나오는거같은데"): 전에는 0~1 로 맞춘 값 x 0.4 라
+        덱 순위를 평균 1.6칸밖에 못 움직였다. 이제 출전 점수(거울)와 같은 단위로: (묶음 값 − 범용만 묶음) / 덱 사이 묶음 값 표준편차
+        x 덱 사이 출전 점수(거울) 표준편차 x gift_weight. gift_weight 1 = 기프트 묶음 차이가 출전 인격 차이만큼 덱을 가른다는 가정."""
         if GV:
-            hi = max([d["gift_raw"] for d in ds] + [GV.floor + 1e-6])
+            raws = [d["gift_raw"] for d in ds]
+            hi = max(raws + [GV.floor + 1e-6])
+            mu = sum(raws) / len(raws)
+            sd_g = math.sqrt(sum((x - mu) ** 2 for x in raws) / len(raws)) or 1.0
+            mb = [d["mirror_base"] for d in ds]
+            sd_b = math.sqrt(sum((x - sum(mb) / len(mb)) ** 2 for x in mb) / len(mb)) or 1.0
+            A["gift_unit"] = {"sd_gift_raw": round(sd_g, 3), "sd_mirror_base": round(sd_b, 3), "floor": GV.floor, "weight": W_GIFT}
             for d in ds:
                 d["gift_score"] = round(max(0.0, (d["gift_raw"] - GV.floor) / (hi - GV.floor)), 3)
+                d["gift_pts"] = round(W_GIFT * max(0.0, d["gift_raw"] - GV.floor) / sd_g * sd_b, 3)
+        else:
+            for d in ds:
+                d["gift_pts"] = round(W_GIFT * d["gift_score"], 3)
         for d in ds:
-            d["mirror_score"] = round(d["_mpre"] + W_GIFT * d["gift_score"], 3)
+            d["mirror_score"] = round(d["_mpre"] + d["gift_pts"], 3)
         for n, d in enumerate(sorted(ds, key=lambda d: -d["mirror_score"])):
             d["mirror_rank"], d["mirror_tier"] = n + 1, tier_of(n, len(ds))
 
@@ -1411,7 +1424,7 @@ def main():
     ego_name = {e["id"]: e["name_kr"] for e in egos}
     TYPE_KR = {"keyword": "키워드", "hybrid": "복합 키워드", "assoc": "소속", "mixed": "혼합"}
     write_csv(os.path.join(D, "rankings", "deck_tiers.csv"),
-              [{"rank": d["rank"], "tier": d["tier"], "type": TYPE_KR[d["type"]], "deck": d["key"] + ("".join(f" (= {x})" for x in d.get("aliases", []))), "team_score": d["team_score"], "base_score": d["base_score"], "cohesion": d["cohesion"], "mirror_rank": d["mirror_rank"], "mirror_tier": d["mirror_tier"], "mirror_score": d["mirror_score"], "gift_score": d["gift_score"], "gift_raw": d.get("gift_raw"),
+              [{"rank": d["rank"], "tier": d["tier"], "type": TYPE_KR[d["type"]], "deck": d["key"] + ("".join(f" (= {x})" for x in d.get("aliases", []))), "team_score": d["team_score"], "base_score": d["base_score"], "cohesion": d["cohesion"], "mirror_rank": d["mirror_rank"], "mirror_tier": d["mirror_tier"], "mirror_score": d["mirror_score"], "gift_score": d["gift_score"], "gift_pts": d.get("gift_pts"), "gift_raw": d.get("gift_raw"),
                 "team_size": d["team_size"], "sinners": d["sinners"], "identities": d["size"], "synergy_mentions": d.get("synergy", ""),
                 "standby_score": d.get("standby_score"), "ego_score": d.get("ego_score"),
                 "ego": " / ".join(f"{s_} " + ",".join(f"{g_[0]} {ego_name[g_[1]]}" for g_ in ps_) for s_, _, ps_ in d.get("ego", {}).get("loadout", [])),
@@ -1419,7 +1432,7 @@ def main():
                 "bench": " / ".join(f"{n}. {byid[i]['sinner']} {byid[i]['title']}" for n, i in enumerate(d.get("bench", []), 1))} for d in decks])
 
     write_csv(os.path.join(D, "identities.csv"), id_rows)
-    write_csv(os.path.join(D, "egos.csv"), ego_rows, cols=sorted({k for r in ego_rows for k in r}, key=lambda k: list(ego_rows[0]).index(k) if k in ego_rows[0] else 999))
+    write_csv(os.path.join(D, "egos.csv"), ego_rows, cols=sorted({k for r in ego_rows for k in r}, key=lambda k: (list(ego_rows[0]).index(k) if k in ego_rows[0] else 999, k)))
     write_csv(os.path.join(D, "skills.csv"), skill_rows)
     write_csv(os.path.join(D, "passives.csv"), passive_rows)
 
