@@ -1373,9 +1373,12 @@ def _assume():
     return _A
 
 
-def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=None, never=None):
+def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=None, never=None, gifts=None):
     """supply: 팀원이 대상에게 쌓아 준다고 볼 키워드(영문 이름) 목록. None 이면 인격의 주 키워드 (키워드 덱 가정).
-    never: 앞선 실행에서 한 번도 채워지지 않은 조건 (NEVER 참고). 그 조건은 못 읽은 것으로 보고 반만 친다."""
+    dict {키워드: 배율} 이면 그 키워드 팀 공급을 배율만큼 (덱의 같은 키워드 팀원 수 / 4).
+    never: 앞선 실행에서 한 번도 채워지지 않은 조건 (NEVER 참고). 그 조건은 못 읽은 것으로 보고 반만 친다.
+    gifts: 거울 던전 기프트 효과 (giftfx.GiftRun). None 이면 기프트 없이 (난수 흐름도 예전과 같다)."""
+    G = gifts
     rnd = random.Random(seed)
     ident = text_ident(ident)   # 스크립트 TEXT 가 고친 문장을 재사용 규칙(reuse_for)도 읽게 (5차)
     base_sk = [s for s in ident["skills"] if s.get("deck_count", 0) > 0 and s["coins"] and s["def_type"] == "ATTACK"]
@@ -1556,6 +1559,9 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 for _ in range(e["n"]):
                     if tg.get("Vibration"):
                         tot_kw += tg.get("Vibration") * 0.5
+                        if G:
+                            G.on_tburst()
+                            tot_kw += G.tburst_dmg()
                 if e["dec"] and tg.get("Vibration"):
                     tg.tick("Vibration", e["dec"])
             elif e["op"] == "expr":
@@ -1623,17 +1629,24 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     cum[res] -= e["n"]
                     me.add(e["to"], e["k"])
 
+    curve = [0.0] * turns
     for t_ in range(trials):
         me, tg = Unit(caps, dual), Unit({k_: v_ for k_, v_ in caps.items() if k_ not in KW.values()}, is_tg=True)
         cx = MX.Ctx(me, tg, rnd)
         cx.spent = spent   # 이번 스킬 소모 장부: skill_use 훅이 "소모한 [X]" 값을 넣는다
+        if G:
+            G.begin(me, tg, rnd)
         hook("setup")
+        mark_ = tot_dmg + tot_kw
         cum.clear()
         lim_used.clear()   # "(전투당 N회)" 는 시행마다 새로
         lost, hurt = 0, False
         panic = False
         deck, hand = [], []
         for turn in range(turns):
+            if turn:   # 턴별 피해 (마지막 턴 피해 = 최종 턴 딜)
+                curve[turn - 1] += tot_dmg + tot_kw - mark_
+                mark_ = tot_dmg + tot_kw
             for u in (me, tg):
                 for k, (p, c) in u.next.items():
                     if k in KW.values() or k in u.dual:
@@ -1645,13 +1658,21 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             life_tick(life, tg, "start")
             for k in shared:
                 inc_ = SS.get("pool_income") or TEAM_POOL_INCOME
-                me.add(k, inc_[min(turn, len(inc_) - 1)])
+                me.add(k, inc_[min(turn, len(inc_) - 1)] + (G.pool_income(inc_[min(turn, len(inc_) - 1)]) if G else 0))
+                if G and turn == 0 and G.L(9253) is not None and k == "혈찬":
+                    me.add(k, 300)   # 회전 목마 모형: 첫 턴 [혈찬] 300
             for k in team_kw:   # 팀원 공급: 소수 몫은 확률로 (2.87 -> 87% 로 3, 아니면 2), 팀 몫은 TEAM_KW_CAP 까지만
                 sp_, sc_ = TEAM_KW_SUPPLY_BY.get(k, TEAM_KW_SUPPLY)
+                if isinstance(supply, dict):
+                    sp_, sc_ = sp_ * supply[k], sc_ * supply[k]
                 sp_ = max(0, min(int(sp_) + (rnd.random() < sp_ % 1), TEAM_KW_CAP[0] - tg.get(k)))
                 sc_ = max(0, min(int(sc_) + (rnd.random() < sc_ % 1), TEAM_KW_CAP[1] - tg.get(k, True)))
                 if sp_ or sc_:
+                    if G:   # 기프트의 부여 가로채기: 팀원 공급은 같은 키워드 팀원이 한 번씩 건 것
+                        G.src, G.apps = "team", max(1, round(4 * (supply[k] if isinstance(supply, dict) else 1)))
                     tg.add(k, sp_, sc_)
+                    if G:
+                        G.src, G.apps = None, 1
             for r_, v_ in ALLY_SUP.get(ident["id"], {}).items():   # 팀원이 주는 자기 버프 (덱 맥락 가정, measure_ally_supply). 팀원마다 스킬 하나씩 덩어리로
                 n_ = ally_turn(v_, rnd)
                 if n_:
@@ -1693,6 +1714,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             me.sp = min(45, me.sp + SS.get("sp_team", 0))   # 팀의 정신력 회복 (서포트 패시브·E.G.O 등, 가정)
             cx.turn, cx.won = turn, False
             hook("turn_start")
+            if G:
+                tot_kw += G.turn_start(turn)
             fire(pev, "턴 시작", me, tg)
             fire(pev, "전투 시작", me, tg)
             if panic:   # 패닉: 정신력이 -45에 닿은 다음 턴은 행동하지 못하고, 턴이 끝나면 정신력 0으로 돌아온다
@@ -1703,7 +1726,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         tot_kw += tg.get("Laceration")
                         tg.tick("Laceration")
                 if tg.get("Combustion"):
-                    tot_kw += tg.get("Combustion")
+                    tot_kw += (tg.get("Combustion") * G.burn_w + G.on_burn(tg.get("Combustion")) * G.burn_w) if G else tg.get("Combustion")
                     tg.tick("Combustion")
                 continue
             while len(hand) < 2:
@@ -1729,6 +1752,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     C = comp[s["id"]]
                     transforms += 1
             rules, evs = C["rules"], C["events"]
+            if G:
+                G.skill_use(s)
             spent.clear()
             for lk in [lk for lk in lim_used if lk[1] == "스킬"]:
                 del lim_used[lk]
@@ -1799,6 +1824,11 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             db["lvl"] += sb["lvl"]
             for k in ("coin", "final", "base", "clash", "dmg"):
                 add[k] += db[k]
+            if G:
+                gm_ = G.mods(s, turn, spent)
+                for k in ("coin", "final", "base", "clash", "dmg"):
+                    add[k] += gm_[k]
+                db["lvl"] += gm_["lvl"]
             coins = s["coins"]
             base = s["base_power"] + add["base"] + add["final"]
             cpow = [c["power"] + add["coin"] for c in coins]
@@ -1823,6 +1853,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         my_n -= 1
                 won = my_n > 0
                 cx.won = won
+                if G:
+                    tot_kw += G.after_clash(won, guard)
                 # 출혈은 합을 한 번 진행할 때마다 발동하고, 합에서 이긴 적 코인은 남은 수만큼 공격하며 또 발동한다.
                 # 적이 합에서 지면 코인이 모두 깨져 공격하지 못한다 (2026-12-02 사용자 답)
                 bleed_n = guard + (en_n if not won else 0)
@@ -1863,6 +1895,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     nonlocal tot_dmg, tot_kw
                     cadd = 0.0
                     crit = rnd.random() < min(1.0, me.get("Breath") * 0.05)
+                    if G and not crit and G.crit_force(s):
+                        crit = True
                     fire(evs, "코인 적중", me, tg, coin=i, head=head, crit=crit, reuse=re_, prehit=True)
                     me.state["스킬 위력"] = power   # "피해량 +(이 스킬의 위력 x 5)%"
                     for r in coin_rules.get(i, []):
@@ -1876,7 +1910,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     sb2 = std_bonus(me, tg, s.get("atk_type_kr"), s.get("sin_kr"))
                     lvl2 = lvl + sb2["lvl"] - sb["lvl"]
                     lvlf2 = 1 + lvl2 / (abs(lvl2) + 25)
-                    d = max(0, power) * lvlf2 * (1 + add["dmg"] + sb2["dmg"] - sb["dmg"] + psv_dmg + cadd) * (1.2 if crit else 1.0)
+                    if G:
+                        cadd += G.coin_dmg(s, i)
+                    # 기프트가 있으면 정적 배율 = 1 + 내성 몫 + 치명타 몫 (더하기, 위키 Damage Formula). 없으면 예전 그대로 치명타 1.2
+                    d = max(0, power) * lvlf2 * (1 + add["dmg"] + sb2["dmg"] - sb["dmg"] + psv_dmg + cadd) * (G.static(s, crit) if G else (1.2 if crit else 1.0))
                     if C.get("ally_only"):
                         d = 0.0
                     if me.get("Laceration"):   # 자신의 출혈: 코인으로 공격할 때마다 횟수 1 감소
@@ -1895,6 +1932,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     fire(evs, "코인 적중", me, tg, coin=i, head=head, crit=crit, reuse=re_)
                     fire(pev, "코인 적중", me, tg, head=head, crit=crit)
                     hook("coin_hit", s, i, head, crit)
+                    if G:
+                        x_, k_ = G.coin_hit(s, i, head, crit, d)
+                        tot_dmg += x_
+                        tot_kw += k_
                     if tg.get("Burst"):
                         tot_kw += tg.get("Burst")
                         tg.tick("Burst")
@@ -1963,6 +2004,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 fire(evs, "공격 종료", me, tg)
                 fire(pev, "공격 종료", me, tg)
                 hook("attack_end", s)
+                if G:
+                    tot_kw += G.attack_end(s)
                 life_tick(life, me, "after", shared)
             for _ in range(bleed_n):
                 if tg.get("Laceration"):
@@ -1972,6 +2015,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             fire(evs, "턴 종료", me, tg)
             fire(pev, "턴 종료", me, tg)
             hook("turn_end")
+            if G:
+                tot_kw += G.turn_end(turn)
             life_tick(life, me, "end", shared)
             life_tick(life, tg, "end")
             for k in [k for k in me.st if k in decay and (k in me.dual or k == "Charge")]:
@@ -1979,8 +2024,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 v[1] = max(0, v[1] - 1)
                 if v[0] <= 0 and v[1] <= 0:
                     me.st.pop(k)
-            if tg.get("Combustion"):
-                tot_kw += tg.get("Combustion")
+            if tg.get("Combustion"):   # 기프트 시뮬(giftsim)은 턴 종료 [화상] 발동을 화상을 거는 팀원 수로 나눈 몫만 센다 (burn_w)
+                tot_kw += (tg.get("Combustion") * G.burn_w + G.on_burn(tg.get("Combustion")) * G.burn_w) if G else tg.get("Combustion")
                 tg.tick("Combustion")
             if me.get("Combustion"):   # 자신에게 쌓인 화상도 턴 종료에 발동하고 횟수 1 감소 (자기 피해는 세지 않는다)
                 me.tick("Combustion")
@@ -2003,11 +2048,12 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             for u in (me, tg):
                 for k in [k for k in u.st if k in ot]:
                     del u.st[k]
+        curve[turns - 1] += tot_dmg + tot_kw - mark_
     n = trials * turns
     return {"sim_dmg": round(tot_dmg / n, 2), "sim_kw": round(tot_kw / n, 2), "sim_total": round((tot_dmg + tot_kw) / n, 2),
             "sim_clash": round(wins / clashes, 3) if clashes else None, "sim_unparsed": round(unp, 3),
             "sim_transform": round(transforms / n, 3), "sim_panic": round(panics / n, 3), "sim_shared": 1 if shared else 0,
-            "sim_reuse": round(reuses / n, 3),
+            "sim_reuse": round(reuses / n, 3), "sim_curve": [round(c_ / trials, 2) for c_ in curve],
             "sim_reuse_rate": {k: round(v[1] / v[0], 3) for k, v in rrate.items() if v[0] >= 20},
             # 메커니즘 스크립트의 REAL: 모형이 그 자원을 다 넣어도 8턴 안에 못 채우는 조건 (절반으로 돌리지 않고 실제 값 0 그대로)
             "sim_never": sorted(k for k in [k for k, v in seen.items() if v[0] >= NEVER_MIN and v[1] == 0]

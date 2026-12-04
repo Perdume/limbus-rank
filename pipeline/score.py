@@ -719,6 +719,10 @@ def main():
     dmax = max(depth.values() or [0]) or 1
     W_GIFT = DC.get("gift_weight", 0.4)
     GV = GVAL.Bundler(D, DC.get("gift", {})) if os.path.exists(os.path.join(D, "gift_review.jsonl")) else None
+    # 시뮬레이터로 잰 기프트 효과 (giftsim.py, 2026-12-04 사용자 "인격, 조합별로 기프트 영향을 판정해서 점수, 평균딜, 최종딜")
+    gsp = os.path.join(D, "gift_sim.json")
+    GSIM = json.load(open(gsp, encoding="utf-8")) if os.path.exists(gsp) else None
+    KS = [None]   # 시뮬 피해(log) -> 인격 점수 기울기 K (덱 시너지 계산에서 채움)
 
     def gift_fields(d):
         if GV:
@@ -744,6 +748,18 @@ def main():
         else:
             for d in ds:
                 d["gift_pts"] = round(W_GIFT * d["gift_score"], 3)
+        # 시뮬 기프트 지원 (giftsim.py): 덱 기프트 묶음을 든 출전 7명의 8턴 피해 배율 (기프트 없음 대비) 의 로그 평균을 인격 점수 단위로.
+        # gift_pts = gift_weight x K x (출전 평균 ln 배율 − c0), c0 = 모든 인격이 범용 기프트만 든 경우의 ln 배율 평균.
+        # 모든 덱의 편성이 시뮬 때와 같을 때만 쓴다 (편성이 바뀌는 첫 덱 계산에서는 앞의 묶음 값 점수 그대로).
+        sims = [GSIM["decks"].get(d["key"]) for d in ds] if GSIM and KS[0] is not None else []
+        if sims and all(g and g["team"] == d["team"] for g, d in zip(sims, ds)):
+            c0 = GSIM["c0"]
+            A["gift_sim_unit"] = {"k": round(KS[0], 3), "c0": c0, "c0_x": round(math.exp(c0), 2), "weight": W_GIFT, "trials": GSIM.get("trials"), "floor": GSIM.get("floor")}
+            for g, d in zip(sims, ds):
+                d["gift_pts_review"] = d["gift_pts"]
+                d["gift_pts"] = round(W_GIFT * KS[0] * (g["mean_lg"] - c0), 3)
+                d["gift_sim"] = {k: g[k] for k in ("team_base_avg", "team_gift_avg", "team_base_last", "team_gift_last", "team_base_8", "team_gift_8", "gain", "mean_lg")}
+                d["gift_sim"]["members"] = [[m["id"], m["base_avg"], m["gift_avg"], m["gain"]] for m in g["members"]]
         for d in ds:
             d["mirror_score"] = round(d["_mpre"] + d["gift_pts"], 3)
         for n, d in enumerate(sorted(ds, key=lambda d: -d["mirror_score"])):
@@ -1120,6 +1136,24 @@ def main():
         K_SLOPE = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (sum((x - mx) ** 2 for x in xs) or 1)
     else:
         K_SLOPE = 0.7
+    KS[0] = K_SLOPE
+    if GSIM:
+        # 인격별 기프트 효과: 그 인격이 출전하는 거울 던전 최고 덱(없으면 맞는 덱에 바꿔 넣은 편성)의 기프트 묶음으로 잰 평균딜·최종딜.
+        # 기프트 포함 점수 = 거울 던전 점수 + K x (ln 8턴 피해 배율 − c0)
+        c0_ = GSIM["c0"]
+        for r in id_rows:
+            v = GSIM["identities"].get(str(r["id"]))
+            if not v:
+                continue
+            r.update({"gift_base_avg": v["base_avg"], "gift_avg": v["gift_avg"], "gift_base_last": v["base_last"], "gift_last": v["gift_last"],
+                      "gift_base_8": v["base_8"], "gift_8": v["gift_8"], "gift_x": round(1 + v["gain"], 2),
+                      "gift_floor_x": round(1 + v["floor_gain"], 2) if v.get("floor_gain") is not None else None,
+                      "gift_ctx": v["ctx"], "gift_ctx_note": v["ctx_note"], "gift_curve": [v["curve_base"], v["curve_gift"]],
+                      "gift_kw": [v["kw_share_base"], v["kw_share_gift"]], "gift_hp": v["hp_share"],
+                      "gift_pts_id": round(K_SLOPE * (v["lg"] - c0_), 3), "score_mirror_gift": round(r["score_mirror"] + K_SLOPE * (v["lg"] - c0_), 3)})
+        rg_ = sorted((r for r in id_rows if "score_mirror_gift" in r), key=lambda r: -r["score_mirror_gift"])
+        for n, r in enumerate(rg_):
+            r["rank_mirror_gift"], r["tier_mirror_gift"] = n + 1, tier_of(n, len(rg_))
     ctx = SY.Context(
         rows=byid, slots=slots_of, assoc_of=assoc_of, text_of=text_of, title_of={r["id"]: r["title"] for r in id_rows}, excl=excl, links=links,
         skills_of={i: [raw_by_id[p_]["skills"] for p_ in parts(i)] for i in byid},
@@ -1424,7 +1458,9 @@ def main():
     ego_name = {e["id"]: e["name_kr"] for e in egos}
     TYPE_KR = {"keyword": "키워드", "hybrid": "복합 키워드", "assoc": "소속", "mixed": "혼합"}
     write_csv(os.path.join(D, "rankings", "deck_tiers.csv"),
-              [{"rank": d["rank"], "tier": d["tier"], "type": TYPE_KR[d["type"]], "deck": d["key"] + ("".join(f" (= {x})" for x in d.get("aliases", []))), "team_score": d["team_score"], "base_score": d["base_score"], "cohesion": d["cohesion"], "mirror_rank": d["mirror_rank"], "mirror_tier": d["mirror_tier"], "mirror_score": d["mirror_score"], "gift_score": d["gift_score"], "gift_pts": d.get("gift_pts"), "gift_raw": d.get("gift_raw"),
+              [{"rank": d["rank"], "tier": d["tier"], "type": TYPE_KR[d["type"]], "deck": d["key"] + ("".join(f" (= {x})" for x in d.get("aliases", []))), "team_score": d["team_score"], "base_score": d["base_score"], "cohesion": d["cohesion"], "mirror_rank": d["mirror_rank"], "mirror_tier": d["mirror_tier"], "mirror_score": d["mirror_score"], "gift_score": d["gift_score"], "gift_pts": d.get("gift_pts"), "gift_pts_review": d.get("gift_pts_review"), "gift_raw": d.get("gift_raw"),
+                "gift_sim_x": round(1 + d["gift_sim"]["gain"], 2) if d.get("gift_sim") else None,
+                "team_avg_no_gift": (d.get("gift_sim") or {}).get("team_base_avg"), "team_avg_gift": (d.get("gift_sim") or {}).get("team_gift_avg"),
                 "team_size": d["team_size"], "sinners": d["sinners"], "identities": d["size"], "synergy_mentions": d.get("synergy", ""),
                 "standby_score": d.get("standby_score"), "ego_score": d.get("ego_score"),
                 "ego": " / ".join(f"{s_} " + ",".join(f"{g_[0]} {ego_name[g_[1]]}" for g_ in ps_) for s_, _, ps_ in d.get("ego", {}).get("loadout", [])),
@@ -1441,6 +1477,11 @@ def main():
     for name, p in cfg["presets"].items():
         cols = [f"rank_{name}", f"tier_{name}", *id_base, f"score_{name}", *p["weights"].keys()]
         write_csv(os.path.join(R, f"identity_{name}.csv"), sorted(id_rows, key=lambda r: r[f"rank_{name}"]), cols)
+    gr_ = sorted((r for r in id_rows if "rank_mirror_gift" in r), key=lambda r: r["rank_mirror_gift"])
+    if gr_:   # 거울 던전 기프트 포함 (giftsim.py): 기프트 없음/있음 턴당 피해, 마지막 턴 피해, 8턴 총 피해, 배율
+        write_csv(os.path.join(R, "identity_mirror_gift.csv"), gr_,
+                  ["rank_mirror_gift", "tier_mirror_gift", *id_base, "score_mirror_gift", "score_mirror", "rank_mirror", "gift_pts_id", "gift_x", "gift_floor_x",
+                   "gift_base_avg", "gift_avg", "gift_base_last", "gift_last", "gift_base_8", "gift_8", "gift_ctx", "gift_ctx_note"])
     write_csv(os.path.join(R, "identity_by_sinner.csv"), sorted(id_rows, key=lambda r: (r["id"] // 100, r["rank_in_sinner"])),
               ["sinner", "rank_in_sinner", "title", "rarity", "score_overall", "rank_overall", "rot_dmg_sp45", "rot_clash_win_sp45", "hp"])
     for k, kr in MAIN_STATUS.items():

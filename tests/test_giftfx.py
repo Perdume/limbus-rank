@@ -1,0 +1,59 @@
+"""거울 던전 기프트 효과 (pipeline/giftfx.py): 위력 몫, 정적 배율, 부여 가로채기."""
+import collections
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pipeline"))
+import giftfx as GF  # noqa: E402
+import sim  # noqa: E402
+
+
+def ident(coins=3, op="ADD", atk="참격", sin="분노", assoc=("림버스 컴퍼니",), desc=""):
+    sk = {"id": 1, "slot": "S1", "skill_type": "SKILL", "def_type": "ATTACK", "deck_count": 3, "atk_type_kr": atk, "sin_kr": sin,
+          "coins": [{"op": op, "power": 3, "unbreakable": False, "desc_kr": []} for _ in range(coins)], "buffs": [], "keywords_kr": [], "desc_kr": desc}
+    return {"id": 1, "title_kr": "시험", "sinner_kr": "이상", "skills": [sk], "extra_skills": [], "passives": [], "associations_kr": list(assoc)}
+
+
+def test_power_per_coin_and_sub_coins():
+    x = ident(coins=3)
+    g = GF.GiftRun(x, [(9256, 0), (9257, 0)], collections.Counter())
+    me, tg = sim.Unit({}), sim.Unit({}, is_tg=True)
+    g.begin(me, tg, random.Random(0))
+    m = g.mods(x["skills"][0], 0, {})
+    assert m["coin"] == 2 * (8 // 3) and m["final"] == 0
+    y = ident(coins=3, op="SUB")
+    g2 = GF.GiftRun(y, [(9256, 0)], collections.Counter())
+    g2.begin(sim.Unit({}), sim.Unit({}, is_tg=True), random.Random(0))
+    m2 = g2.mods(y["skills"][0], 0, {})
+    assert m2["coin"] == 0 and m2["final"] == 8 // 3   # 빼기 코인은 최종 위력
+
+
+def test_static_multiplier_is_additive():
+    x = ident()
+    g = GF.GiftRun(x, [(9083, 0), (9070, 2)], collections.Counter())
+    # 달의 기억: 물리·속성 취약 +0.5 +0.5, 명경지수 ++: 치명타 2.5배 -> 몫 1.5. 더하기라 1 + 1 + 1.5
+    assert g.static(x["skills"][0], False) == 2.0
+    assert abs(g.static(x["skills"][0], True) - 3.5) < 1e-9
+
+
+def test_bleed_amplifier_and_team_reps():
+    x = ident()
+    g = GF.GiftRun(x, [(9042, 2), (9048, 1)], collections.Counter())
+    me, tg = sim.Unit({}), sim.Unit({}, is_tg=True)
+    g.begin(me, tg, random.Random(0))
+    tg.add("Laceration", 4, 2)    # 철조망 ++: 위력 2.5배 -> 10, 커터 나이프 +: 위력 2, 횟수 1
+    assert tg.st["Laceration"] == [12, 3]
+    g.src, g.apps = "team", 3     # 팀원 3명이 한 번씩
+    tg.add("Laceration", 2, 0)
+    g.src, g.apps = None, 1
+    assert tg.st["Laceration"] == [12 + 5 + 6, 6]
+
+
+def test_team_threshold_gifts_need_five():
+    x = ident()
+    on = GF.GiftRun(x, [(9731, 0)], collections.Counter({"진동부여": 5}))
+    off = GF.GiftRun(x, [(9731, 0)], collections.Counter({"진동부여": 4}))
+    assert on.on[9731] and not off.on[9731]
+    assoc = GF.GiftRun(x, [(9719, 0)], collections.Counter(), team_assoc={"검계": 3})
+    assert assoc.on[9719]

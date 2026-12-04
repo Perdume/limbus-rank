@@ -10,7 +10,8 @@ import os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 # score.py 를 sim.py 뒤에 한 번 더: 시뮬레이션 값을 점수에 섞고, 덱 시너지로 편성을 고른다(data/deck_picks.json).
 # 그다음 --feedback 으로 한 번 더: 그 편성의 순위로 인격의 결속·소속 가중을 다시 계산한다 (편성은 그대로, 순위만 다시).
-steps = [["fetch.py"], ["build.py"], ["gifts.py"], ["score.py"], ["sim.py"], ["score.py"], ["score.py", "--feedback"],
+# giftsim.py 는 두 번째 score.py 가 고른 편성과 기프트 묶음으로 기프트 있음/없음을 시뮬하고, --feedback 이 그 값을 거울 던전 점수에 넣는다.
+steps = [["fetch.py"], ["build.py"], ["gifts.py"], ["score.py"], ["sim.py"], ["score.py"], ["giftsim.py"], ["score.py", "--feedback"],
          ["audit.py"], ["craft.py"], ["flow.py"], ["guide.py"]]
 if "--no-fetch" in sys.argv:
     steps.remove(["fetch.py"])
