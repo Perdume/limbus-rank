@@ -137,6 +137,7 @@ tr.detail td { white-space: normal; background: var(--wash); padding: 0; }
   border: 1px solid var(--rule); border-radius: 4px; padding: 4px 8px; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
 .tchip:hover { border-color: var(--graphite); }
 .tchip small { color: var(--graphite); margin-right: 5px; }
+.tchip .sno { font-variant-numeric: tabular-nums; margin-right: 6px; }
 .tchip[aria-pressed=true] { border-color: var(--ink); background-color: var(--sheet); box-shadow: inset 0 0 0 1px var(--ink); }
 .tcount { font-size: 12px; color: var(--graphite); align-self: center; }
 
@@ -556,8 +557,8 @@ function supUnit() {
   if (!u) return "";
   return `1점은 아군 1명의 스킬 1번에 [피해량 증가] 1 = 피해 ${u.pt_dmg.toFixed(1)} · 정신력 10 회복 한 턴 ${u.sp_per10.toFixed(1)}점, 자연 회복에 따라잡힐 때까지 이어짐 · 최대 체력 10% 회복 ${u.hp_per10.toFixed(1)}점 (체력 1 = 피해 ${u.hp_rate}, 절반은 넘친다고 봄) · [보호] 1 ${u.protect1.toFixed(2)}점 · 적 디버프는 그 적을 상대하는 아군 3명 몫 · 패시브는 2배`;
 }
-function chip(r, extra) {
-  return `<button class="tchip" data-id="${r.id}" aria-pressed="${S.open === r.id}"><small>${esc(r.sinner)}</small>${esc(nameOf(r))}${extra || ""}</button>`;
+function chip(r, extra, no) {
+  return `<button class="tchip" data-id="${r.id}" aria-pressed="${S.open === r.id}">${no ? `<b class="sno">${no}</b>` : ""}<small>${esc(r.sinner)}</small>${esc(nameOf(r))}${extra || ""}</button>`;
 }
 function board(groups) {
   return TIERS.filter(t => groups[t] && groups[t].length).map(t => `<div class="trow"><div class="tl t-${t}">${t}</div><div class="tc">${groups[t].join("")}</div></div>`).join("");
@@ -678,6 +679,10 @@ function render() {
     $("decks").innerHTML = `<details class="dnote how"><summary>${mir ? "거울 던전 기준 덱 점수를 매기는 방법과 표시 기호" : "덱 점수를 매기는 방법과 표시 기호"}</summary><p class="note">${note}</p>${legend}</details>` + list.map(d => {
       const link = new Set(d.linked || []), fillers = new Set(d.team.slice(d.team_core));
       const mark = i => (link.has(i) ? ` <span class="core" title="효과로 이어짐">●</span>` : "") + (fillers.has(i) ? ` <span class="fill">보조</span>` : "");
+      // 편성 순서 (2026-12-04 사용자 "덱에 편성 순서 어디갔어"): 거울 던전 기프트 시뮬이 고른 순서대로, 짝 인격은 번호 둘
+      const ord = d.gift_sim?.order?.length ? d.gift_sim.order : null;
+      const seq = ord ? [...new Set(ord)].filter(i => byId[i]) : d.team;
+      const slotNo = i => ord ? ord.map((e, k) => e === i ? k + 1 : 0).filter(Boolean).join("·") : "";
       const g = {}; d.members.forEach(m => (g[m.tier] ||= []).push(chip(byId[m.id])));
       const kn = k => k.split(" + ").map(kwSpan).join(" + ");
       const name = kn(d.key) + (d.aliases ? ` <span class="aka">= ${d.aliases.map(kn).join(", ")}</span>` : "");
@@ -706,7 +711,7 @@ function render() {
           <div><span>마지막 턴 딜</span><b>${n0(gs.team_gift_last)}</b><small>없음 ${n0(gs.team_base_last)}${gs.team_floor_last != null ? ` · 범용만 ${n0(gs.team_floor_last)}` : ""}</small></div>
           <div><span>기프트 배율</span><b>×${short((1 + gs.gain))}</b><small>출전 평균(기하) ×${short(Math.exp(gs.mean_lg))}${gs.mean_lg_floor != null ? ` · 범용만 ×${short(Math.exp(gs.mean_lg_floor))}` : ""}</small></div></div>
         <div class="btabw"><table class="btab"><thead><tr><th>편성 순서 · 출전</th><th>평균딜 없음</th><th>범용만</th><th>전부</th><th>배율</th></tr></thead><tbody>${gs.members.filter(m => byId[m[0]]).map(([i, b, g, x, f, sl]) => `<tr><td>${sl != null ? `<b>${Array.isArray(sl) ? sl.join("·") : sl}</b> ` : ""}${esc(nameOf(byId[i]))}</td><td>${n0(b)}</td><td>${n0(f)}</td><td>${n0(g)}</td><td>×${short((1 + x))}</td></tr>`).join("")}</tbody></table></div>
-        <p class="note">편성 순서: 편성 N번 전용 기프트(1번 백자연적, 1·2번 톱니바퀴 태엽, 5·6번 바이올린 등)와 롤모델(편성 순서가 가장 느린 해결사)을 따져, 출전 7명의 8턴 피해 합이 가장 큰 순서를 7자리 순열 전부에서 고릅니다${gs.order_gain != null ? ` (출전 목록 순서보다 ${(gs.order_gain * 100).toFixed(1)}% 높음)` : ""}. 범용 기프트만 든 경우는 따로 고릅니다.</p>
+        <p class="note">편성 순서: 편성 N번 전용 기프트(1번 백자연적, 1·2번 톱니바퀴 태엽, 5·6번 바이올린 등)와 롤모델(편성 순서가 가장 느린 해결사)을 따져, 출전 7명의 8턴 피해 합이 가장 큰 순서를 7자리 순열 전부에서 고릅니다${gs.order_gain != null ? ` (출전 목록 순서보다 ${(gs.order_gain * 100).toFixed(1)}% 높음)` : ""}. 범용 기프트만 든 경우는 따로 고릅니다.${gs.aura ? ` ${esc(GN[gs.aura.gift] || gs.aura.gift)} 효과로, 편성 ${gs.aura.slot}번 자리에 ${esc(byId[gs.aura.id] ? nameOf(byId[gs.aura.id]) + " " + byId[gs.aura.id].sinner : gs.aura.id)} 인격이 서면 모든 아군이 다음 턴 공격 레벨 +3, 신속 1을 얻습니다(시뮬에서 턴의 ${Math.round(gs.aura.rate * 100)}%). 이 몫도 팀원 피해에 넣어 순서를 고르며, 이 덱에서는 ${gs.aura.on ? `${gs.aura.slot}번에 둡니다` : `다른 자리가 더 나아 ${gs.aura.slot}번에 두지 않습니다`}.` : ""}</p>
         <p class="note">묶음: 칸 수·개수·등급·시작 기프트·키워드 제한 없이, 시뮬에 효과를 넣은 현재 기프트 전부를 ++ 로 (덱 키워드: ${esc((gs.fams || []).join(", ") || "없음")}). 조합 결과와 재료는 같이 들 수 없어 결과를 듭니다. 대상의 [파열]·[침잠]·[출혈] 횟수는 출전 7명이 같이 줄이므로, 그 키워드를 거는 팀원이 없으면 기프트가 건 상태는 오래 남지 않습니다. 현재 기프트 ${gsu?.n_current ?? "-"}개 중 ${gsu?.n_effect ?? "-"}개가 시뮬에 효과가 있고 ${gsu?.n_skip ?? "-"}개(회복·보호막·재화·E.G.O 자원·적 처치 조건 등)는 시뮬 밖입니다.
         기프트 지원 = 비중 ${gsu?.weight ?? gw} × K ${gsu?.k ?? "-"} × 출전 평균 ln(전부 들었을 때 8턴 피해 ÷ 범용만 들었을 때 8턴 피해)${gs.mean_lg_floor != null ? ` = 키워드·공격 유형 기프트가 범용 기프트 위에 더하는 배율 ×${short(Math.exp(gs.mean_lg - gs.mean_lg_floor))}` : ""}. 범용 기프트는 어느 덱이나 들므로 덱을 가르는 것은 키워드·공격 유형 기프트가 더하는 몫으로 봅니다. K 는 시뮬 피해(로그)를 인격 점수로 바꾸는 기울기. 묶음 값으로 매긴 예전 점수는 ${d.gift_pts_review != null ? sgn2(d.gift_pts_review) : "-"}.</p>${gfam}` : "";
       const giftHtml = mir ? fold("기프트 지원", d.gift_pts != null ? sgn2(d.gift_pts) : `${(d.gift_score * 100).toFixed(0)}% × ${gw}`, d.gift_bundle?.length
@@ -719,7 +724,7 @@ function render() {
       const base = mir ? ["거울 던전 점수 평균", d.mirror_base] : ["출전 점수 평균", d.base_score];
       return `<article class="deck"><h3><span class="tb t-${tier}">${tier}</span>${mir ? d.mirror_rank : d.rank}위 · ${name} 덱<small>${meta}</small></h3>
         <p class="dscore"><b>${(mir ? d.mirror_score : d.team_score).toFixed(2)}</b><span>편성 점수 = ${base[0]} ${base[1].toFixed(2)} + 아래 항목</span></p>
-        <div><div class="lbl">출전 7명</div><div class="team">${d.team.map(i => chip(byId[i], mark(i))).join("")}</div></div>
+        <div><div class="lbl">출전 7명${ord ? " (편성 순서)" : ""}</div><div class="team">${seq.map(i => chip(byId[i], mark(i), slotNo(i))).join("")}</div></div>
         ${d.bench_items?.length ? `<div><div class="lbl">대기 5명 (쓰러지거나 퇴각하면 1번부터 나옴)</div><div class="team bench">${d.bench_items.filter(b => byId[b.id]).map(b => `<span class="bitem"><span class="bpos">${b.pos}</span>${chip(byId[b.id], b.rate != null ? ` <span class="bn">서포트 ${pct(b.rate)}</span>` : "")}</span>`).join("")}</div></div>` : ""}
         <div class="dfolds">${synHtml}${sbHtml}${egoHtml}${giftHtml}${depHtml}${fold("핵심 후보 전체 티어", `${d.size}명`, `<div class="tiers">${board(g)}</div>`)}</div></article>`;
     }).join("");
