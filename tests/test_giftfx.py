@@ -57,3 +57,56 @@ def test_team_threshold_gifts_need_five():
     assert on.on[9731] and not off.on[9731]
     assoc = GF.GiftRun(x, [(9719, 0)], collections.Counter(), team_assoc={"검계": 3})
     assert assoc.on[9719]
+
+
+# ── 장부 2 (giftreg.py), 2026-12-04 "아직 전체를 조사한건 아닐텐데" ──
+def test_every_current_gift_is_effect_or_skip():
+    import json
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gifts.json")
+    if not os.path.exists(p):
+        return
+    cur = [g["id"] for g in json.load(open(p, encoding="utf-8"))["gifts"] if g["current"]]
+    assert GF.coverage(cur) == []
+    assert not (GF.COVERED & set(GF.SKIP))
+
+
+def test_registry_hooks_run_in_sim():
+    """장부의 모든 기프트를 ++ 로 한꺼번에 들고 시뮬이 끝까지 돈다 (훅 이름·인자 확인)."""
+    import json
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "identities.json")
+    if not os.path.exists(p):
+        return
+    xs = json.load(open(p, encoding="utf-8"))
+    allg = sorted(GF.COVERED)
+    for x in (xs[0], xs[len(xs) // 2]):
+        _all_in_once(x, allg)
+
+
+def _all_in_once(x, allg):
+    T = collections.Counter({k: 7 for k in ("출혈부여", "화상부여", "진동부여", "파열부여", "침잠부여", "충전획득", "호흡획득", "혈찬소모", "해결사")})
+    for slot in (1, 7):
+        g = GF.GiftRun(x, [(i, 2) for i in allg], T, slot=slot, team_assoc={"림버스 컴퍼니": 7}, info={"fixer_last": True})
+        r = sim.run_identity(x, {}, "boss", {}, seed=1, trials=3, gifts=g)
+        assert r and r["sim_total"] > 0
+
+
+def test_bleed_amplifier_counts_bleeds():
+    x = ident()
+    g = GF.GiftRun(x, [], collections.Counter())
+    me, tg = sim.Unit({}), sim.Unit({}, is_tg=True)
+    g.begin(me, tg, random.Random(0))
+    g.bleed_m = 0.2
+    tg.add("Laceration", 10, 3)
+    assert abs(g.bleed_once() - 12.0) < 1e-9 and g.t["bleeds"] == 1 and tg.st["Laceration"] == [10, 2]
+
+
+def test_shared_state_keys_are_per_gift():
+    """두 기프트가 같은 장부 함수를 쓰면 상태 키가 겹치지 않아야 한다 (침잠 횟수 회복은 기프트마다)."""
+    x = ident()
+    g = GF.GiftRun(x, [(9096, 2), (9174, 2)], collections.Counter({"침잠부여": 5}))
+    me, tg = sim.Unit({}), sim.Unit({}, is_tg=True)
+    g.begin(me, tg, random.Random(0))
+    g.turn_start(0)
+    tg.add("Sinking", 10, 6)
+    tg.tick("Sinking", 1)
+    assert g.t[("sk_used", 9096)] == 1 and g.t[("sk_used", 9174)] == 1

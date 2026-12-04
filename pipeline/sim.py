@@ -1691,6 +1691,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 s_ = rnd.randint(*rnd.choice(TEAM_SPD))
                 fast_ += s_ > me.state["속도"] or (s_ == me.state["속도"] and rnd.random() < 0.5)
             tg.state["이번 턴 피격"] = 1 if fast_ else 0
+            if G:   # 기프트의 "가장 빠른 아군", "가장 느린 아군" 조건 (giftfx)
+                me.state["빠른 팀원"], me.state["느린 팀원"] = fast_, TEAM_N - fast_
             # 조작 패널의 다음 스킬: 팀 편성 스킬의 공격 유형 분포에서 뽑는다 (가정)
             nx_ = rnd.choices(TEAM_ATK[0], weights=TEAM_ATK[1])[0]
             me.state.update({f"다음 스킬 {t_}": int(t_ == nx_) for t_ in ("참격", "관통", "타격")})
@@ -1723,7 +1725,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 panics += 1
                 for _ in range(E["n"]):   # 적은 그대로 일방 공격한다
                     if tg.get("Laceration"):
-                        tot_kw += tg.get("Laceration")
+                        tot_kw += tg.get("Laceration") + (G.on_bleed(tg.get("Laceration")) if G else 0)
                         tg.tick("Laceration")
                 if tg.get("Combustion"):
                     tot_kw += (tg.get("Combustion") * G.burn_w + G.on_burn(tg.get("Combustion")) * G.burn_w) if G else tg.get("Combustion")
@@ -1854,6 +1856,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 won = my_n > 0
                 cx.won = won
                 if G:
+                    G.left = my_n
                     tot_kw += G.after_clash(won, guard)
                 # 출혈은 합을 한 번 진행할 때마다 발동하고, 합에서 이긴 적 코인은 남은 수만큼 공격하며 또 발동한다.
                 # 적이 합에서 지면 코인이 모두 깨져 공격하지 못한다 (2026-12-02 사용자 답)
@@ -1886,6 +1889,11 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 power = base
                 lvl = s.get("offense_correction", 0) or 0
                 lvl += db["lvl"]
+                if G:   # 기프트의 "합 승리 시 / 일방 공격 시" 피해량·공격 레벨 (합 횟수와 남은 코인 수로)
+                    G.left = my_n
+                    pd_, pl_ = G.post_clash(s, guard, my_n)
+                    add["dmg"] += pd_
+                    lvl += pl_
                 lvlf = 1 + lvl / (abs(lvl) + 25)
                 ru, rbon = reuse_for(s)
                 pre_hit = {}   # 코인 i 적중 이벤트 직전 장부 (재사용 조건 판정용)
@@ -2009,7 +2017,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 life_tick(life, me, "after", shared)
             for _ in range(bleed_n):
                 if tg.get("Laceration"):
-                    tot_kw += tg.get("Laceration")
+                    tot_kw += tg.get("Laceration") + (G.on_bleed(tg.get("Laceration")) if G else 0)
                     tg.tick("Laceration")
                     fire(pev, "출혈 발동", me, tg)
             fire(evs, "턴 종료", me, tg)

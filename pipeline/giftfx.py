@@ -18,10 +18,15 @@ sim.run_identity(..., gifts=GiftRun) 가 아래 자리에서 부른다:
 턴 종료 [화상] 발동(과 달궈진 놋쇠 추가 피해)은 화상을 거는 사람 수(자신 + 화상 팀원)로 나눈 몫만 센다 (burn_w, 기프트 없음 비교에도 같게).
 보스 체력 비율 고정 피해(카르밀라, 특별 계약)는 시뮬 밖에서 hp_frac 로 (giftsim.py).
 방어·회복·보호막·코스트·E.G.O 자원 효과는 넣지 않는다 (notes).
+2026-12-04 사용자 "아직 전체를 조사한건 아닐텐데": 나머지 기프트는 giftreg.py 장부 (REG 훅, SKIP 사유). 여기 ENCODED 에 없는 기프트는
+GiftRun 이 장부의 훅을 같은 자리에서 부른다 (self.H). 현재 등장 기프트는 모두 ENCODED, REG, SKIP 중 하나 (coverage()).
 """
+import json
 import math
 import re
+from collections import defaultdict
 
+import giftreg as GR
 from giftval import BL, CH, CHRE, ident_attr, sdesc
 
 ST = {"화상": "Combustion", "진동": "Vibration", "파열": "Burst", "침잠": "Sinking", "출혈": "Laceration"}
@@ -30,6 +35,13 @@ TEAM_N = 7
 ENCODED = {9083, 9800, 9256, 9228, 9257, 9258, 9259, 9055, 9060, 9230, 9082, 9036, 9251, 9050, 9042, 9045, 9075, 9267, 9065, 9033, 9120, 9070,
            9009, 9828, 9829, 9296, 9171, 9731, 9211, 9740, 9704, 9084, 9728, 9253, 9827, 9059, 9069, 9024, 9778, 9067, 9741, 9048, 9204, 9283,
            9286, 9023, 9200, 9729, 9783, 9717, 9785, 9098, 9199, 9081, 9246, 9252, 9416, 9196, 9719, 9720, 9711}
+COVERED = ENCODED | set(GR.REG)   # 시뮬에 효과가 있는 기프트
+SKIP = GR.SKIP                    # 시뮬 밖 (사유)
+
+
+def coverage(ids):
+    """ids 중 ENCODED·REG·SKIP 어디에도 없는 기프트 (빠짐)."""
+    return sorted(set(ids) - COVERED - set(SKIP))
 
 
 def skill_tags(s):
@@ -60,9 +72,9 @@ def per_coin(n, coins):
 
 
 class GiftRun:
-    def __init__(self, ident, bundle, T, slot=None, team_n=TEAM_N, team_assoc=None):
+    def __init__(self, ident, bundle, T, slot=None, team_n=TEAM_N, team_assoc=None, info=None):
         """bundle: [(기프트 id, 단계 0/1/2)], T: 덱 속성 합 (giftval.Bundler.deck_attr), slot: 편성 순서 (1부터, 1·2번 전용 효과).
-        team_assoc: 출전 인원의 소속 -> 인원 수."""
+        team_assoc: 출전 인원의 소속 -> 인원 수. info: 덱 맥락 사실 (fixer_last: 편성 순서가 가장 느린 해결사)."""
         self.ident = ident
         self.ia = ident_attr(ident)
         self.assoc = set(ident.get("associations_kr") or [])
@@ -99,6 +111,130 @@ class GiftRun:
         if self.L(9211) is not None:
             self.on[9211] = max(T.get("침잠부여", 0), T.get("침잠부여2", 0))
         self.notes = []
+        # ── 장부 2 (giftreg) ──
+        self.info = info or {}
+        txt = " ".join(sdesc(s) for s in ident["skills"]) + json.dumps(ident.get("passives", []), ensure_ascii=False)
+        self.heal = bool(re.search(r"체력[^\n.]{0,15}회복", txt))
+        self.me = self.tg = self.rnd = self.cur = None
+        self.guard = False
+        self.v, self.t, self.k, self.qc, self.qb = {}, {}, {}, {}, {}
+        self.turn, self.left, self.spent, self.bleed_m, self.in_skill = 0, 0, {}, 0.0, False
+        self.H = defaultdict(list)
+        for g, l in bundle:
+            if g in GR.REG and g not in ENCODED:
+                for nm, f in (GR.REG[g](self, l, g) or {}).items():
+                    self.H[nm].append(f)
+
+    # ── 장부 2 훅 부르기: 훅 안에서 거는 상태는 가로채기를 거치지 않는다 (guard) ──
+    def _each(self, nm, *a):
+        fs = self.H.get(nm)
+        if not fs:
+            return ()
+        g0, self.guard = self.guard, True
+        try:
+            return [f(*a) for f in fs]
+        finally:
+            self.guard = g0
+
+    def _sum(self, nm, *a):
+        return sum(r or 0.0 for r in self._each(nm, *a))
+
+    # ── 장부 2 도우미 ──
+    def q(self, key, n):
+        """턴당 n 회까지 (부를 때마다 하나 씀)."""
+        c = self.qc.get(key, 0)
+        if c < n:
+            self.qc[key] = c + 1
+            return True
+        return False
+
+    def qs(self, key, frac):
+        """팀 전체 턴당 횟수 중 이 인격 몫(frac 회, 소수는 확률)."""
+        b = self.qb.setdefault(key, frac)
+        if b >= 1:
+            self.qb[key] = b - 1
+            return True
+        if b > 0:
+            self.qb[key] = 0
+            return self.rnd.random() < b
+        return False
+
+    def resp(self, sin):
+        """그 죄악 (완전) 공명이 이번 턴 일어날 확률: 그 죄악 공격 스킬을 가진 출전 인원 비율 x 0.8 (가정)."""
+        return min(0.8, self.T.get("죄악:" + sin, 0) / TEAM_N * 0.8)
+
+    def n5(self, *attrs):
+        """"…을 보유한 인격이 5인 이상" (덱 출전 인원 기준)."""
+        return max(self.T.get(a, 0) for a in attrs) >= 5
+
+    def form(self, attr):
+        """편성 12명(출전 7 + 대기 5) 기준 그 속성 인원: 출전 비율로 늘린 값."""
+        return self.T.get(attr, 0) * 12 / TEAM_N
+
+    def next_cap(self, k, v, cap):
+        x = self.me.next.setdefault(k, [0, 0])
+        x[0] = max(x[0], min(cap, x[0] + v))
+
+    def spd_diff(self):
+        return self.me.state.get("속도", 0) - self.tg.state.get("속도", 0)
+
+    def speed_rank(self):
+        return self.me.state.get("빠른 팀원", 0) + 1
+
+    def slowest(self):
+        return self.me.state.get("느린 팀원", 1) == 0
+
+    def tsp(self):
+        """대상 정신력 (시뮬에 없음): 10 에서 턴마다 5, 대상 [침잠] 위력마다 1.5 내려간다고 (가정)."""
+        return max(-45, 10 - 5 * self.turn - 1.5 * self.tg.get("Sinking"))
+
+    def burn_once(self, w):
+        p = self.tg.get("Combustion")
+        if not p:
+            return 0.0
+        kw = (p + self.on_burn(p)) * w
+        self.tg.tick("Combustion")
+        return kw
+
+    def bleed_once(self):
+        p = self.tg.get("Laceration")
+        if not p:
+            return 0.0
+        self.tg.tick("Laceration")
+        return p + self.on_bleed(p)
+
+    def burst_ev(self):
+        """진동 폭발 한 번의 기프트 몫 (진동 피해 자체는 부른 쪽이 센다)."""
+        self.on_tburst()
+        return self.tburst_dmg()
+
+    def keep_count(self, k, n, key, cost):
+        """"[X] 횟수가 다하면 위력 cost 를 소모해 횟수를 유지": 처리했으면 True."""
+        if k != key:
+            return False
+        v = self.tg.st.get(key)
+        if v and v[1] - n <= 0 and v[0] > cost:
+            v[0] -= cost
+            return True
+        return False
+
+    def used_charge(self):
+        x = self.spent.get("Charge", 0)
+        return x if isinstance(x, (int, float)) else 0
+
+    def on_bleed(self, pot):
+        """대상 [출혈] 발동 한 번: 추가 피해 (적이 받는 출혈 피해 증가)."""
+        self.t["bleeds"] = self.t.get("bleeds", 0) + 1
+        return pot * self.bleed_m
+
+    def post_clash(self, s, rounds, left):
+        """합이 끝나고 공격하기 전 (피해량, 공격 레벨). rounds 0 = 일방 공격."""
+        d = lv = 0.0
+        for r in self._each("post", s, rounds, left):
+            if r:
+                d += r[0]
+                lv += r[1]
+        return d, lv
 
     def L(self, g):
         return self.lv.get(g)
@@ -113,6 +249,9 @@ class GiftRun:
     def begin(self, me, tg, rnd):
         self.me, self.tg, self.rnd = me, tg, rnd
         self.cur = None
+        self.v = {"focus": rnd.random() < 0.5} if self.H else {"focus": False}   # 집중 전투 (거울 던전 전투의 절반, 가정)
+        self.t, self.k, self.qc, self.qb = {}, {}, {}, {}
+        self.turn, self.left, self.spent, self.bleed_m, self.in_skill = 0, 0, {}, 0.0, False
         self.src = None       # "team": 팀원 공급 (부여 가로채기에서 팀원 스킬로 셈)
         self.apps = 1
         self.guard = False
@@ -156,6 +295,35 @@ class GiftRun:
                 self.guard = False
         tg.add = add
         self.raw = raw
+        if self.H.get("madd"):   # 스킬 효과로 자신이 얻는 자원
+            mraw = me.add
+
+            def madd(k, pot=0, cnt=0, nxt=False):
+                if not self.guard and self.in_skill:
+                    self.guard = True
+                    try:
+                        for f in self.H["madd"]:
+                            r = f(k, pot, cnt)
+                            if r:
+                                pot, cnt = r
+                    finally:
+                        self.guard = False
+                return mraw(k, pot, cnt, nxt)
+            me.add = madd
+        if self.H.get("tick"):   # 대상 상태 횟수 감소
+            traw = tg.tick
+
+            def tick(k, n=1):
+                if not self.guard:
+                    self.guard = True
+                    try:
+                        done = [f(k, n) for f in self.H["tick"]]
+                    finally:
+                        self.guard = False
+                    if any(done):
+                        return None
+                return traw(k, n)
+            tg.tick = tick
         if self.L(9075) is not None:   # 충전식 장갑: 스테이지 시작 시 [충전] 횟수
             me.add("Charge", 0, (5, 6, 8)[self.L(9075)])
         if self.L(9253) is not None:   # 회전 목마: 라만차랜드 인격별 자원 15
@@ -163,12 +331,17 @@ class GiftRun:
                                ("이발사 오티스", "핏빛 가위날", 15), ("왕자 뫼르소", "경혈 갑주", 3)):
                 if nm in self.name and "라만차랜드" in self.name:
                     me.add(res, n)
+        self._each("begin")
 
     def on_add(self, raw, k, pot, cnt, nxt):
         """스킬 효과로 대상에게 거는 상태에 붙는 기프트. 팀원 공급(src team)은 팀원 apps 명이 한 번씩 건 것으로 센다."""
         s = self.cur if self.src is None else None
         reps = self.apps if self.src == "team" else 1
         tg = self.tg
+        for f in self.H.get("add", ()):
+            r = f(k, pot, cnt, s, reps)
+            if r:
+                pot, cnt = r
         if self.L(9259) is not None and "약지" in self.assoc and s is not None and k in ST.values() and tg.get("@부정 효과") >= 6:
             pot, cnt = pot + (1 if pot else 0), cnt + (1 if cnt else 0)
         if k == "Laceration" and pot > 0:
@@ -200,6 +373,7 @@ class GiftRun:
         me, tg, rnd = self.me, self.tg, self.rnd
         kw = 0.0
         self.cur = None
+        self.turn, self.t, self.qc, self.qb, self.in_skill = turn, {}, {}, {}, False
         self.lvl_now, self.lvl_next = self.lvl_next, 0.0
         self.def_now, self.def_next = self.def_next, 0.0
         self.dmg_now, self.dmg_next = self.dmg_next, 0.0
@@ -249,16 +423,21 @@ class GiftRun:
         if turn == 0 and self.on.get(9729):
             p = max(6, 12 - tg.state.get("속도", 6))
             self.raw("Vibration", p, math.ceil(p / 2))
+        kw += self._sum("start", turn)
         return kw
 
     def skill_use(self, s):
         self.cur = s
         self.burst_skill = 0
         self.prev_add = s["coins"][0]["op"] == "ADD"
+        self.k = {"dealt": 0.0, "rounds": 0}
+        self.in_skill = True
+        self._each("use", s)
 
     def mods(self, s, turn, spent):
         """이 스킬에 붙는 기프트 위력·레벨·피해량."""
         me, tg = self.me, self.tg
+        self.spent = spent
         o = {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": 0.0, "lvl": 0.0}
         n = len(s["coins"])
         addc = s["coins"][0]["op"] == "ADD"
@@ -460,20 +639,23 @@ class GiftRun:
                 o["clash"] += 1 if lv == 2 else 0
         if L(9084) is not None and me.state.get("속도", 0) >= 10:
             o["lvl"] += min(5, max(0, me.state.get("속도", 0) - tg.state.get("속도", 0)) // 2)
+        if addc and me.get("더하기 코인 강화"):   # 기프트가 주는 공용 버프 중 시뮬 본체가 읽지 않는 것
+            o["coin"] += me.get("더하기 코인 강화")
+        self._each("mods", s, o, turn)
         return o
 
     def after_clash(self, won, rounds):
         """합 뒤: 예지안 1번 (매 합 진동·화상 2, 승리 시 진동 폭발), 불타는 운명 (승리 시 [화상] 1회 발동), 과충전 (승리 +3 / 패배 -6)."""
         tg, me = self.tg, self.me
         kw = 0.0
+        self.k["rounds"] = rounds
         if self.L(9256) is not None and self.slot == 1 and rounds:
             for _ in range(min(10, rounds)):
                 self.raw("Vibration", 2, 0)
                 self.raw("Combustion", 2, 0)
             if won and tg.get("Vibration"):
-                kw += tg.get("Vibration") * 0.5
+                kw += tg.get("Vibration") * 0.5 + self.burst_ev()
                 tg.tick("Vibration")
-                self.on_tburst()
         if won and self.L(9251) is not None and tg.get("Combustion") and not self.burn_win:
             self.burn_win = True
             kw += tg.get("Combustion") + self.on_burn(tg.get("Combustion"))
@@ -489,6 +671,7 @@ class GiftRun:
             self.raw("질투 취약", 1)
         if self.L(9252) is not None and "N사 광신도" in self.assoc and rounds:
             self.raw("Laceration", 3, 0)
+        kw += self._sum("clash", won, rounds)
         return kw
 
     # ── 코인 적중 ──
@@ -499,8 +682,8 @@ class GiftRun:
             m = 1.2 if self.L(9070) is None else (1.7, 2.0, 2.5)[self.L(9070)]
             if self.on.get(9719) and "검계" in self.assoc:
                 m *= 1.5
-            c = m - 1
-        return 1 + self.res + c
+            c = m - 1 + self._sum("crit", s)
+        return 1 + self.res + self._sum("static", s) + c
 
     def crit_force(self, s):
         return bool(self.on.get(9719) and "검계" in self.assoc and self.me.get("Breath"))
@@ -514,6 +697,7 @@ class GiftRun:
                 o += 0.25
             if self.on.get(9785) and s.get("skill_type", "SKILL") == "SKILL":
                 o += (0.8 if "흑운회" in self.assoc else 0.4) / n
+        o += self._sum("coin", s, i)
         return o
 
     def coin_hit(self, s, i, head, crit, d):
@@ -521,6 +705,8 @@ class GiftRun:
         me, tg = self.me, self.tg
         dd = kw = 0.0
         self.dealt += d
+        self.k["dealt"] = self.k.get("dealt", 0.0) + d
+        self.t["dealt_turn"] = self.t.get("dealt_turn", 0.0) + d
         if crit and not self.crit_turn:
             self.crit_turn = True
             if self.L(9070) is not None:
@@ -539,16 +725,14 @@ class GiftRun:
         if self.on.get(9729) and self.ia.get("진동부여") and me.state.get("속도", 0) - tg.state.get("속도", 0) >= 2 and tg.get("방어 레벨 감소") < 6:
             self.raw("방어 레벨 감소", 2)
         if self.L(9256) is not None and self.slot == 1 and crit and self.burst_skill < 2 and tg.get("Vibration"):
-            kw += tg.get("Vibration") * 0.5
+            kw += tg.get("Vibration") * 0.5 + self.burst_ev()
             tg.tick("Vibration")
             self.burst_skill += 1
-            self.on_tburst()
         if self.L(9828) is not None and self.slot == 1 and self.tag(s, "탄환") and self.capo < 2:
             self.capo += 1
             if tg.get("Vibration"):
-                kw += tg.get("Vibration") * 0.5
+                kw += tg.get("Vibration") * 0.5 + self.burst_ev()
                 tg.tick("Vibration")
-                self.on_tburst()
             if tg.get("Combustion") and tg.get("Vibration"):
                 dd += (tg.get("Combustion") + tg.get("Vibration")) * self.mult
             if me.state.get("공명", 1) >= 4:
@@ -557,6 +741,10 @@ class GiftRun:
         if self.L(9296) is not None and self.cur is not None and getattr(self, "_grief", None) != id(self.cur) and self.rnd.random() < 0.5:
             self._grief = id(self.cur)   # 대상 정신력 -20 이하 (절반, 가정)
             kw += tg.get("Sinking") + (tg.get("Sinking", True) / 2 if s.get("atk_type_kr") == "관통" else 0)
+        for r in self._each("hit", s, i, head, crit, d):
+            if r:
+                dd += r[0]
+                kw += r[1]
         return dd, kw
 
     def attack_end(self, s):
@@ -568,7 +756,9 @@ class GiftRun:
             if not getattr(self, "_needle", False):
                 self._needle = True
                 self.raw("Laceration", int(self.dealt / 3 / max(1.0, self.mult)), 0)
+        kw += self._sum("aend", s)
         self.dealt = 0.0
+        self.in_skill = False
         return kw
 
     def on_tburst(self):
@@ -582,13 +772,14 @@ class GiftRun:
     def tburst_dmg(self):
         """진동 폭발 때 기프트가 더 주는 직접 피해 (르누아르 메종 슬랙스)."""
         me = self.me
+        x = self._sum("tburst")
         if self.L(9286) is not None and me.get("Charge") >= 2 and self.cur is not None:
             n_ = getattr(self, "_slacks", 0)
             if n_ < 2:
                 self._slacks = n_ + 1
                 self.lvl_next += min(5, me.get("Charge") // 3)
-                return min(100, me.get("Charge") * me.get("Charge", True))
-        return 0.0
+                x += min(100, me.get("Charge") * me.get("Charge", True))
+        return x
 
     def turn_end(self, turn):
         tg = self.tg
@@ -598,8 +789,7 @@ class GiftRun:
         if self.L(9055) is not None:   # 폭우: 턴 종료 [진동 폭발] (++ 2회): 덱 전체에 한 번 -> 출전 인원 몫
             for _ in range(2 if self.L(9055) == 2 else 1):
                 if tg.get("Vibration"):
-                    kw += tg.get("Vibration") * 0.5 * self.share
-                    self.on_tburst()
+                    kw += (tg.get("Vibration") * 0.5 + self.burst_ev()) * self.share
         if self.L(9060) is not None and tg.get("Burst"):   # 쾌감: (파열 위력 x 횟수(최대 5/7/10)) 탐식 피해
             kw += tg.get("Burst") * min(tg.get("Burst", True), (5, 7, 10)[self.L(9060)]) * self.share
         if self.L(9045) is not None and tg.get("Combustion"):   # 불꽃의 편린
@@ -616,13 +806,16 @@ class GiftRun:
         if self.L(9067) is not None and not self.stg_seen and tg.state.get("흐트러짐"):
             self.stg_seen = True
             self.vuln_next = 0.2
+        kw += self._sum("end", turn)
+        self.in_skill = False
         return kw
 
     def on_burn(self, pot):
         """대상 [화상] 발동: 달궈진 놋쇠 ([화상] 위력 x 1/1/1.5 분노 피해)."""
+        x = self._sum("burn", pot) if pot else 0.0
         if self.L(9267) is not None and pot:
-            return pot * (1.5 if self.L(9267) == 2 else 1.0)
-        return 0.0
+            x += pot * (1.5 if self.L(9267) == 2 else 1.0)
+        return x
 
     def pool_income(self, inc):
         """[혈찬] 생산 배율: 회전 목마, 가족의 원망 각 2배."""
