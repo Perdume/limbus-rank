@@ -1618,6 +1618,8 @@ def g9407(R, lv, g):   # 오더메이드 (편성 3번)·귀신 들린 신발 (�
     def start(turn):
         R.me.add("피해량 증가", 1)
         R.me.add("공격 위력 증가", 1)
+        if g == 9408 and turn == 0:   # 귀신 들린 신발: 스테이지 시작 시 자신 [침잠] 횟수 3 (자신 [침잠]은 시뮬이 셈)
+            R.me.add("Sinking", 0, 3)
     return {"start": start}
 
 
@@ -2049,13 +2051,17 @@ def g9049(R, lv, g):   # 가시밭길·덮칠 파도 (침잠 5인): 침잠 스�
     if g == 9176 and not R.n5("침잠부여", "침잠부여2"):
         return {}
     p = max(R.resp("우울"), R.resp("색욕")) * (1.3 if (lv and g == 9049) else 1)
+    # 가시밭길은 "[침잠] 위력 또는 특수 침잠을 부여하는 스킬" (횟수만 거는 스킬 빠짐), 덮칠 파도는 횟수 포함 (2026-12-07 침잠 기프트 점검)
+    tag = "침잠위력" if g == 9049 else "침잠"
+    # "동일한 적에게는 턴 당 1회": 대상 하나에 팀 누구의 적중이든 한 번. 침잠 스킬을 가진 팀원이 있으면 매 턴 그 팀원이 친다고 본다
+    mates = max(R.T.get("침잠부여", 0), R.T.get("침잠부여2", 0)) - (1 if (R.ia.get("침잠부여") or R.ia.get("침잠부여2")) else 0) >= 1
 
     def hit(s, i, head, crit, d):
-        if R.tag(s, "침잠") and d > 0:
+        if R.tag(s, tag) and d > 0:
             R.t[g] = 1
 
     def end(turn):
-        if R.t.get(g):
+        if R.t.get(g) or mates:
             R.raw("Sinking", 4 if g == 9176 else (3, 3, 4)[lv], 3 if g == 9176 else (2, 2, 3)[lv])
 
     def start(turn):
@@ -2076,7 +2082,75 @@ def g9049(R, lv, g):   # 가시밭길·덮칠 파도 (침잠 5인): 침잠 스�
             if R.tsp() <= -45:
                 o["lvl"] += 1
         out.update(aend=aend, mods=mods)
+        # 재료 머나먼 별의 효과 (정신력 5 / 횟수 3) 와 [역류] (2026-12-07 침잠 기프트 점검: 둘 다 빠져 있었음)
+        out = _merge(out, _farstar(R, g, 5, 3), _wave(R, g))
     return out
+
+
+def _merge(*hs):
+    """같은 기프트의 훅 묶음 여럿을 하나로: hit 은 (직접, 키워드) 를 더하고, 나머지는 돌려준 값(키워드 피해)을 더한다."""
+    out = {}
+    for h in hs:
+        for k, f in h.items():
+            out.setdefault(k, []).append(f)
+
+    def comb(k, fs):
+        if len(fs) == 1:
+            return fs[0]
+        if k == "hit":
+            return lambda *a: _pair_sum(*(f(*a) for f in fs))
+        return lambda *a: sum((f(*a) or 0.0) for f in fs)
+    return {k: comb(k, fs) for k, fs in out.items()}
+
+
+def _farstar(R, g, sp, cnt):
+    """머나먼 별 (덮칠 파도에도 같은 문장, 수치만 다름).
+    턴 시작 정신력이 45 가 아니면: [침잠]을 부여하거나 얻는 기본 공격 스킬 적중이 대상 [침잠]을 발동시킬 때마다 턴 종료 시 정신력 sp (인격 턴 2회).
+    45 면 효과가 바뀌어: 기본 공격 스킬(침잠 스킬이 아니어도) 적중이 [침잠]을 발동시킬 때마다 대상 [침잠] 횟수 cnt (인격 턴 2회).
+    (전에는 정신력을 적중 때 바로 올리고, 45 쪽도 침잠 스킬만 셌다)"""
+    def start(turn):
+        R.t[(g, "full")] = R.me.sp >= 45
+
+    def hit(s, i, head, crit, d):
+        if not (basic(s) and R.tg.get("Sinking")):
+            return None
+        if R.t.get((g, "full")):
+            if R.q((g, "cnt"), 2):
+                R.raw("Sinking", 0, cnt)
+        elif R.tag(s, "침잠") and R.q((g, "sp"), 2):
+            R.t[(g, "spv")] = R.t.get((g, "spv"), 0) + sp
+        return None
+
+    def end(turn):
+        v = R.t.pop((g, "spv"), 0)
+        if v:
+            R.me.sp = min(45, R.me.sp + v)
+        return 0.0
+    return {"start": start, "hit": hit, "end": end}
+
+
+def _wave(R, g):
+    """[역류] (덮칠 파도: 턴 시작 무작위 적 하나에게 1, 보스 하나라 그 적에게). 정의: 최댓값 3, 피격 시 수치만큼 [침잠] 위력을 얻음,
+    턴 종료 시 정신력 -30 이하면 (침잠 위력 x 수치) 우울 피해 (다른 대상 둘에게 옮기는 몫은 보스 하나라 없음).
+    피격은 자기 적중과 팀원 적중 (팀원 6명이 턴마다 giftfx.MATE_HITS 번, 턴 종료에 한꺼번에) 모두. 턴 종료 피해는 대상에 한 번이라 출전 몫."""
+    import giftfx as GF
+
+    def start(turn):
+        R.v["wave"] = min(3, R.v.get("wave", 0) + 1)
+
+    def hit(s, i, head, crit, d):
+        w = R.v.get("wave", 0)
+        if w:
+            R.raw("Sinking", w, 0)
+        return None
+
+    def end(turn):
+        w = R.v.get("wave", 0)
+        if not w:
+            return 0.0
+        R.raw("Sinking", int(round(w * GF.MATE_HITS * (round(1 / R.share) - 1))), 0)
+        return R.tg.get("Sinking") * w * R.share if R.tsp() <= -30 else 0.0
+    return {"start": start, "hit": hit, "end": end}
 
 
 @reg(9061)
@@ -2115,7 +2189,9 @@ def g9096(R, lv, g):   # 검은 악보·뒤엉킨 뼛조각 (침잠 5인): 턴 �
         return {}
 
     def tick(k, n):
-        if k == "Sinking" and R.tg.get("Sinking"):
+        # 팀 전체 적중이 소모한 몫 = 자기 적중 소모 x 7 (end). 팀원 몫 감소(_mates_cut)는 그 x 7 에 이미 들어 있어 빼고 센다
+        # (전에는 팀원 몫 감소까지 세고 x 7 해서 두 번 셌다, 2026-12-07 침잠 기프트 점검)
+        if k == "Sinking" and R.tg.get("Sinking") and not R.in_mcut:
             R.t[("sk_used", g)] = R.t.get(("sk_used", g), 0) + n
         return False
 
@@ -2125,12 +2201,13 @@ def g9096(R, lv, g):   # 검은 악보·뒤엉킨 뼛조각 (침잠 5인): 턴 �
             R.raw("Sinking", 0, u // (2 if g == 9096 else 3))
 
     def end(turn):
-        R.v[("sk_used", g)] = R.t.get(("sk_used", g), 0) * 7   # 팀 전체 적중이 소모한 몫 (내 소모 x 7)
+        R.v[("sk_used", g)] = R.t.get(("sk_used", g), 0) * round(1 / R.share)   # 팀 전체 적중이 소모한 몫 (내 소모 x 출전 인원)
         return 0.0
 
     def hit(s, i, head, crit, d):
         kw = 0.0
-        if basic(s) and R.tg.get("Sinking") and (g == 9096 or R.tsp() < 0):
+        # 뼛조각은 "해당 효과는 턴 당 10회": 팀 전체 10회 중 이 인격 몫 (R.qs)
+        if basic(s) and R.tg.get("Sinking") and (g == 9096 or (R.tsp() < 0 and R.qs((g, "bone"), 10 * R.share))):
             kw = max(1, R.tg.get("Sinking") // 10)
         if g == 9096:
             R.raw("Sinking", 5, 0)
@@ -2181,25 +2258,21 @@ def g9124(R, lv, g):   # 장엄 (편성 1·2 / 1~3): 침잠 위력+횟수 10/8/5
     if R.slot not in ((1, 2), (1, 2, 3), (1, 2, 3))[lv]:
         return {}
 
+    def hit(s, i, head, crit, d):   # "피해를 입힐 경우": 이 스킬이 대상에게 피해를 줬는가
+        if d > 0 and R.tg.get("Sinking") + R.tg.get("Sinking", True) >= (10, 8, 5)[lv]:
+            R.k[g] = 1
+
     def aend(s):
-        if R.tag(s, "침잠") and R.tg.get("Sinking") + R.tg.get("Sinking", True) >= (10, 8, 5)[lv] and R.q(g, 2):
-            R.raw("Sinking", (2, 3, 3)[lv], (2, 2, 3)[lv])
+        # 집중 전투는 효과가 바뀜: [침잠] 4/5/5, 횟수 2/2/3, 인격 턴 1회 (2026-12-07 침잠 기프트 점검: 빠져 있었음)
+        if R.tag(s, "침잠") and R.k.get(g) and R.q(g, 1 if R.v["focus"] else 2):
+            R.raw("Sinking", ((4, 5, 5) if R.v["focus"] else (2, 3, 3))[lv], (2, 2, 3)[lv])
         return 0.0
-    return {"aend": aend}
+    return {"hit": hit, "aend": aend}
 
 
 @reg(9125)
-def g9125(R, lv, g):   # 머나먼 별: 침잠 기본 스킬 적중이 침잠을 발동하면 턴 종료 정신력 3 (턴 2회). 턴 시작 정신력 45 면 대신 [침잠] 횟수 2 (턴 2회)
-    def start(turn):
-        R.t["full"] = R.me.sp >= 45
-
-    def hit(s, i, head, crit, d):
-        if basic(s) and R.tag(s, "침잠") and R.tg.get("Sinking") and R.q(g, 2):
-            if R.t.get("full"):
-                R.raw("Sinking", 0, 2)
-            else:
-                R.me.sp = min(45, R.me.sp + 3)
-    return {"start": start, "hit": hit}
+def g9125(R, lv, g):   # 머나먼 별: 침잠 기본 스킬 적중이 침잠을 발동하면 턴 종료 정신력 3 (턴 2회). 턴 시작 정신력 45 면 대신 기본 공격 스킬 적중이 침잠을 발동할 때 [침잠] 횟수 2 (턴 2회)
+    return _farstar(R, g, 3, 2)
 
 
 @reg(9172, 9175)
@@ -2232,8 +2305,9 @@ def g9238(R, lv, g):   # 분홍 꽃잎·꽃잎다발: 침잠 스킬 적중 [분�
     def hit(s, i, head, crit, d):
         if R.tag(s, "침잠"):
             R.v["petal"] = min(30, R.v.get("petal", 0) + (1 if g == 9238 else 2) + min(4, R.tg.get("Sinking") // 5))
-            if R.v["petal"] >= 10 and R.q(g, 2):
-                R.raw("Sinking", 0, 1)
+        if R.v.get("petal", 0) >= 10 and R.q(g, 2):   # [분홍 꽃잎] 정의: 수치 10당 피격 시 [침잠] 횟수 1 (턴당 2회, 어느 스킬로 맞든)
+            R.raw("Sinking", 0, R.v["petal"] // 10)
+        if R.tag(s, "침잠"):
             if g == 9239 and R.v["petal"] >= 10 and R.q((g, 1), 3):
                 R.raw("Vibration", 2, 0)
         if g == 9239 and at(s) == "관통" and R.q((g, 2), 2):
@@ -2242,6 +2316,10 @@ def g9238(R, lv, g):   # 분홍 꽃잎·꽃잎다발: 침잠 스킬 적중 [분�
 
     def coin(s, i):
         return min(0.15, R.v.get("petal", 0) / 100) if sin(s) == "우울" else 0.0
+
+    def tburst():   # [분홍 꽃잎] 정의: 진동 폭발 시 ([침잠] 위력 + 꽃잎 수치)/5 우울 피해
+        v = R.v.get("petal", 0)
+        return (R.tg.get("Sinking") + v) / 5 if v else 0.0
 
     def end(turn):
         R.v["petal"] = max(0, R.v.get("petal", 0) - 1)
@@ -2254,7 +2332,7 @@ def g9238(R, lv, g):   # 분홍 꽃잎·꽃잎다발: 침잠 스킬 적중 [분�
                     R.raw("마비", 1, nxt=True)
             if R.v.get("petal"):
                 R.me.add("공격 위력 증가", 1, nxt=True)
-    return {"hit": hit, "coin": coin, "end": end}
+    return {"hit": hit, "coin": coin, "end": end, "tburst": tburst}
 
 
 @reg(9261)
@@ -2282,7 +2360,68 @@ def g9301(R, lv, g):   # 폭풍이 치는 언덕·굴절 유리관: 정신력 -4
             else:
                 kw += R.tg.get("Sinking") / 2
         return 0.0, kw
-    return {"hit": hit}
+    out = {"hit": hit}
+    if g != 9301:
+        return out
+    # ── 폭풍이 치는 언덕 [와일드헌트 히스클리프 전용 효과] (2026-12-07 침잠 기프트 점검: 전부 빠져 있었음) ──
+    # [우레] (정의: 최댓값 3, 수치 1당 코인 위력 +1, 적에게 가하는 기본 스킬 피해량 +15%): 히스클리프가 턴 시작에 [듀라한]을 새로 얻을 때마다
+    # 워더링하이츠·에드가 가문 소속 인격(히스클리프 자신 포함)에게 1 (전투 중 인격당 3회). 히스클리프 시뮬은 실제로 얻은 횟수,
+    # 팀원 시뮬은 히스클리프가 출전하면 (와일드헌트 소속 1명 이상) 첫 턴 1, 그 뒤 턴마다 0.25 (가정: 히스클리프 단독 시뮬에서
+    # [듀라한]이 사라졌다가 다시 얻는 빈도. 정신력 -25 이하이거나 '비탄하고, 애탄하며, 파탄하라'를 쓴 턴 종료에 사라진다)
+    hc = R.owns(g)
+    storm = bool(R.assoc & {"워더링하이츠", "에드가 가문"}) and (hc or R.ta.get("와일드헌트", 0) >= 1)
+    if not (hc or storm):
+        return out
+    WAIL = "비탄하고, 애탄하며, 파탄하라"
+
+    def thunder():
+        return min(3, R.v.get("storm", 0)) if hc else min(3.0, 1 + 0.25 * R.turn)
+
+    def start(turn):
+        if hc and not R.me.get("듀라한"):   # 턴 시작 [듀라한]이 없으면 1 ([관] 5 이상 2, 10 이상 3)
+            c = R.me.get("관")
+            R.me.add("듀라한", 3 if c >= 10 else 2 if c >= 5 else 1)
+            R.v["storm"] = R.v.get("storm", 0) + 1
+
+    def madd(k, pot, cnt):
+        if hc and k == "관":   # [관]을 획득할 때 2배
+            return pot * 2, cnt * 2
+        return None
+
+    def mods(s, o, turn):
+        u = thunder() if storm else 0
+        if u:
+            if addc(s):
+                o["coin"] += u
+            if basic(s):
+                o["dmg"] += 0.15 * u
+        if hc and s.get("name_kr") == WAIL and not R.k.get((g, "sp")):
+            # 사용시 정신력 감소 15 -> 30, 이 스킬과 기프트로는 -40 미만으로 내려가지 않음
+            R.k[(g, "sp")] = 1
+            R.t[(g, "wail")] = 1
+            R.me.sp = max(min(R.me.sp, -40), R.me.sp - 15)
+
+    def end(turn):
+        # [듀라한]이 사라지는 때 (시뮬이 읽지 못함): '비탄하고, 애탄하며, 파탄하라'의 "[턴 종료 시] [듀라한] 제거",
+        # 정의문 "턴 종료 시 … 자신의 정신력이 -25 이하면 제거". 사라지면 다음 턴 시작에 이 기프트로 다시 얻고 [우레]를 준다
+        if R.t.get((g, "wail")) or R.me.sp <= -25:
+            R.me.st.pop("듀라한", None)
+        return 0.0
+
+    def hit2(s, i, head, crit, d):
+        if hc and s.get("name_kr") == WAIL and i == nc(s) - 1 and R.tg.get("Sinking") >= 20:   # 마지막 코인 적중, 적 [침잠] 20 이상: 그 코인 피해 100% 우울 피해
+            return 0.0, d
+        return None
+    out["mods"] = mods
+    if hc:
+        out.update(start=start, madd=madd, end=end, hit=lambda *a: _pair_sum(hit(*a), hit2(*a)))
+    return out
+
+
+def _pair_sum(*rs):
+    """hit 훅 결과 (직접 피해, 키워드 피해) 여럿을 더한다 (None 은 없음)."""
+    rs = [r for r in rs if r]
+    return (sum(r[0] for r in rs), sum(r[1] for r in rs)) if rs else None
 
 
 @reg(9409)
@@ -2298,6 +2437,7 @@ def g9410(R, lv, g):   # 서릿발 발자국: 첫 턴 적 [침잠] 4, 횟수 8. 
     def start(turn):
         if turn == 0:
             R.raw("Sinking", 4, 8)
+            R.me.add("Sinking", 0, 3)   # 아군 전체가 [침잠] 횟수 3 (자신 [침잠]은 시뮬이 셈)
 
     def mods(s, o, turn):
         if R.tg.get("Sinking"):
@@ -2326,9 +2466,11 @@ def g9746(R, lv, g):   # 정신 오염 가속 가스: 침잠 공격 스킬로 �
 @reg(9747)
 def g9747(R, lv, g):   # 흘러내린 엔케팔린: 적 침잠 횟수 감소 시 (침잠 위력 + 공명 x 2 (최대 12))% 확률로 횟수 1 증가 (우울·질투 공명이면 +1 더), 턴 3회
     def tick(k, n):
-        if k == "Sinking" and R.tg.get("Sinking") and R.q(g, 3):
+        # 턴 당 3회는 발동(성공) 횟수, 최대 공명이 우울·질투 공명이면 횟수 +1 (2026-12-07 침잠 기프트 점검: 시도마다 횟수를 썼고 +1 이 없었음)
+        if k == "Sinking" and R.tg.get("Sinking") and R.qc.get(g, 0) < 3:
             if R.rnd.random() < min(1.0, (R.tg.get("Sinking") + min(12, 2 * R.me.state.get("공명", 1))) / 100):
-                R.raw("Sinking", 0, 1)
+                R.q(g, 3)
+                R.raw("Sinking", 0, 1 + (1 if R.rnd.random() < max(R.resp("우울"), R.resp("질투")) else 0))
         return False
     return {"tick": tick}
 
