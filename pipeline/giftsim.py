@@ -4,11 +4,15 @@
 덱: deck_picks.json 의 덱마다 출전 7명을 그 덱의 기프트 묶음을 들고 / 없이 돌린다 (같은 난수 씨앗).
     묶음 (2026-12-04 사용자 "편성으로 덱을 구성했을때 이 덱이 얼마나 강할지 보여주는 척도", "거울던전 기준으로 했을때 기프트 점수랑 개수, 티어에
     제한을 두지말아봐"): 칸 수·개수·등급·시작 기프트 제한 없이, 시뮬에 효과가 있는 현재 기프트 중 덱에 맞는 것 전부를 ++ 로 (all_in).
+    2026-12-07 사용자 결정 "스킬 교체 + 덱 키워드 묶음": 덱에 맞는 것 = 덱 키워드(fams) 기프트 + 범용·참격·관통·타격 (ALWAYS).
+    그 전(12-04~12-07)에는 키워드를 가리지 않아 43개 덱이 모두 같은 266개를 들었고, 덱 기프트 몫의 3분의 1(중앙)이 그 덱이 쓰지 않는 키워드에서 왔다.
+    인격은 거울 던전 상점 스킬 교체를 한 번 한 스킬 덱으로 돈다 (sim.py 가 고른 교체, data/md_swap.json, sim.md_ident).
     2026-12-04 사용자 "거울던전에서 상태가 99가 되어도 그 대미지는 주된 대미지가 아니야 / 오히려 기프트를 이용해서 딜을 넣는게 더 유용할테지":
     덱 키워드가 아닌 키워드 기프트도 전부 넣는다 (예전에는 뺐음). 빼던 까닭(그 키워드를 거는 인원이 없는 덱도 기프트만으로 대상 상태가 99)은
     인격 시뮬이 대상 [파열]·[침잠]·[출혈] 횟수를 자기 타격으로만 줄인 탓이라 giftfx.SHARED 로 고쳤다 (다른 팀원도 같이 줄임).
-    fams(덱 키워드 = deck_picks keys + 그 키워드를 거는 출전 인원 3명 이상)는 덱 카드에 보이는 정보로만 남긴다.
-    조합 결과와 그 재료는 같이 들 수 없어 (게임 규칙) 결과를 들고 재료를 뺀다 (재료가 가장 적게 겹치는 조합법 하나).
+    fams = 덱 키워드 = deck_picks keys + 그 키워드를 거는 출전 인원 3명 이상.
+    조합 결과와 그 재료는 같이 들 수 없어 (게임 규칙) 결과를 들고 재료를 뺀다 (재료가 가장 적게 겹치는 조합법 하나, "다음 중 N개" 조합도).
+    이 덱에서 효과가 꺼지는 조합 결과(화상 5인 조건 등, 출전 인원 누구에게도 장부 효과가 안 걸림)는 들지 않고 재료를 그대로 든다 (2026-12-07).
     기프트 효과는 giftfx.GiftRun: 인격의 스킬·소속, 덱의 팀원 속성·소속 인원, 편성 1·2번 전용 효과를 따진다.
     팀 키워드 공급도 덱 맥락으로: 자기 키워드는 같은 키워드 팀원 수 / 4 배, 적중마다 터지는 [파열]·[침잠]은 팀원이 걸면 자기 키워드가 아니어도 (진동은 진동 폭발을 쓰는 인격만).
     턴 종료 [화상] 발동은 대상에 한 번이라 (자신 + 화상 팀원) 수로 나눈 몫만 (기본 시뮬 sim.json 은 인격마다 전부 셈).
@@ -77,6 +81,11 @@ def load():
     W["kw"] = {r["id"]: r["keyword"] for r in GV.rows}
     W["name"] = {r["id"]: r["name"] for r in GV.rows}
     W["eff"] = sorted(GF.COVERED & set(W["kw"]))   # 시뮬에 효과가 있는 현재 기프트
+    gj = {g["id"]: g for g in json.load(open(os.path.join(D, "gifts.json"), encoding="utf-8"))["gifts"] if g["current"]}
+    W["mix"] = {g: [(n, set(nms)) for n, nms in x["recipe_mixed"]] for g, x in gj.items() if x.get("recipe_mixed")}   # "다음 중 N개" 조합
+    W["mds"] = S.load_md_swap(D)   # 거울 던전 스킬 교체 (인격 id -> 스킬 덱 장수)
+    W["dead"] = {}
+    W["sup_ctx"] = {}   # 맥락 -> 팀 키워드 공급 (단독 맥락만)
 
 
 def families(keys, T):
@@ -84,12 +93,43 @@ def families(keys, T):
     return sorted((set(keys or ()) & set(FAM)) | {f for f, at in FAM.items() if max(T.get(a, 0) for a in at) >= FAM_MIN})
 
 
-def resolve(ids):
+def live(g, team, T, ta):
+    """조합 결과 g 가 이 덱에서 효과가 있는가: 출전 인원 중 한 명이라도 장부 효과가 걸리면 참.
+    장부 2(giftreg) 기프트는 덱 조건(5인·소속 3인 등)이 안 맞으면 훅을 하나도 내지 않는다. 장부 1(giftfx) 은 on[g] 가 거짓이면 꺼짐.
+    편성 번호 조건으로 꺼질 수도 있어 번호 없이 꺼지면 1~7번을 다 본다."""
+    if g in GF.ENCODED:
+        for i in team:
+            for p in parts(i):
+                G = GF.GiftRun(W["idx"][p], [[g, 2]], collections.Counter(T), team_assoc=ta)
+                if G.on.get(g, True):
+                    return True
+        return False
+    if g not in GR.REG:
+        return True
+    for i in team:
+        for p in parts(i):
+            for sl in (None, 1, 2, 3, 4, 5, 6, 7):
+                G = GF.GiftRun(W["idx"][p], [[g, 2]], collections.Counter(T), slot=sl, team_assoc=ta, info={"fixer_last": False})
+                if any(G.H.values()):
+                    return True
+    return False
+
+
+def resolve(ids, team=None, T=None, ta=None, log=None):
     """조합 결과와 재료를 같이 들 수 없다 (giftval.Bundler.ok 와 같은 규칙: 조합법마다 재료가 하나라도 있으면 안 됨).
-    결과를 들고, 지금 든 재료가 가장 적게 겹치는 조합법 하나의 재료를 뺀다. 재료가 다시 조합 결과인 경우를 위해 깊은 조합부터."""
+    결과를 들고, 지금 든 재료가 가장 적게 겹치는 조합법 하나의 재료를 뺀다. 재료가 다시 조합 결과인 경우를 위해 깊은 조합부터.
+    2026-12-07: team(덱 맥락)을 주면 이 덱에서 효과가 꺼지는 조합 결과는 들지 않고 재료를 남긴다 (live, 화상 점검 "꺼진 5인 조합 결과가 재료를 뺌").
+    "다음 중 N개" 조합(달의 기억: 조각 7개 중 2개 + 기억 3개 중 3개)도 결과를 들면 재료를 뺀다: 묶음 밖 재료(시뮬 효과 없음 등)를 먼저 썼다고 보고
+    모자란 만큼만 든 재료에서 (관통·타격 점검 "구멍난 기억·달의 기억 같이 듦")."""
     GV = W["GV"]
     nm, idn = W["name"], {v: k for k, v in W["name"].items()}
     held = set(ids)
+    if team is not None:
+        for r in sorted(r for r in held if r in GV.recipe or r in W["mix"]):
+            if not live(r, team, T, ta):
+                held.discard(r)
+                if log is not None:
+                    log.append(r)
 
     def depth(r, seen=()):
         if r not in GV.recipe or r in seen:
@@ -102,13 +142,19 @@ def resolve(ids):
         if all(rc & hn for rc in GV.recipe[r]):
             rc = min(GV.recipe[r], key=lambda rc: (len(rc & hn), sorted(rc)))
             held -= {idn[n] for n in rc if n in idn}
+    for r in sorted(r for r in held if r in W["mix"]):
+        for n, names in W["mix"][r]:
+            have = sorted(idn[x] for x in names if x in idn and idn[x] in held)
+            need = max(0, n - (len(names) - len(have)))
+            held -= set(have[:need])
     return sorted(held)
 
 
-def all_in(fams=None):
-    """제한 없는 묶음 [[id, 2], ...]: 시뮬에 효과가 있는 현재 기프트 전부 ++ (키워드 가리지 않음, fams 는 쓰지 않음)."""
-    ok = set(ALWAYS) | set(FAM)
-    return [[g, 2] for g in resolve(g for g in W["eff"] if W["kw"][g] in ok)]
+def all_in(fams=None, team=None, T=None, ta=None, log=None):
+    """제한 없는 묶음 [[id, 2], ...]: 덱 키워드(fams) + 범용·참격·관통·타격 기프트 중 시뮬에 효과가 있는 것 전부 ++ (개수·등급 제한 없음).
+    fams 가 None 이면 모든 키워드 (2026-12-04~12-07 규칙, 비교용). team 을 주면 이 덱에서 꺼지는 조합 결과는 빼고 재료를 남긴다."""
+    ok = set(ALWAYS) | (set(FAM) if fams is None else set(fams))
+    return [[g, 2] for g in resolve((g for g in W["eff"] if W["kw"][g] in ok), team, T, ta, log)]
 
 
 def parts(i):
@@ -128,6 +174,23 @@ def supply_for(i, team):
         if k in own or k in ("Burst", "Sinking") or (k == "Vibration" and IA.get(i, {}).get("진동폭발")):
             out[k] = round(mates / 4, 3)
     return out
+
+
+KW_ATTRS = {a for at in FAM.values() for a in at}
+
+
+def solo_ctx(i):
+    """단독 맥락 (T, ta, sup): 키워드 속성(FAM)만 5명 몫(자기 키워드 덱 가정, 기본 시뮬의 같은 키워드 팀원 4명과 같은 뜻), 그 밖의 덱 속성·소속 인원은 자기 하나.
+    팀 키워드 공급은 같은 키워드 팀원 4명 (supply_for 의 4/4 = 1배)."""
+    T = collections.Counter(W["GV"].deck_attr(parts(i)))
+    for a in KW_ATTRS:
+        if T.get(a):
+            T[a] = 5
+    IA = W["GV"].IA
+    own = {S.KW[k] for k in (W["idx"][i].get("keywords_kr") or []) if S.KW.get(k) in S5}
+    sup = {k: 1.0 for k in S5 if any(IA.get(i, {}).get(a) for a in ATTR[k])
+           and (k in own or k in ("Burst", "Sinking") or (k == "Vibration" and IA.get(i, {}).get("진동폭발")))}
+    return dict(T), team_assoc(parts(i)), sup
 
 
 def seats(team):
@@ -203,7 +266,7 @@ def job(args):
     ps = [parts(rid)[i[1]]] if isinstance(i, tuple) else parts(rid)
     outs, fired = [], collections.Counter()
     for k, p in enumerate(ps):
-        x = W["idx"][p]
+        x = S.md_ident(W["idx"][p], W["mds"].get(p))   # 거울 던전 스킬 교체 1회 (sim.py, data/md_swap.json)
         sl = slot[k] if isinstance(slot, (list, tuple)) else slot
         # 기프트 없음도 빈 묶음 GiftRun 으로 돌린다: 정적 배율·화상 몫 셈이 기프트 있음과 같게
         G = GF.GiftRun(x, bundle or [], collections.Counter(T), slot=sl, team_assoc=ta, info=info)
@@ -240,34 +303,23 @@ def main():
     for d in decks:
         T = dict(GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout")))
         fm = families(d.get("keys"), T)
-        b = all_in(fm)
-        ctx["deck:" + d["key"]] = (d["team"], b, T, None, team_assoc(d["team"]), fm)
-    # 인격의 맥락: 출전하는 덱 중 거울 점수가 가장 높은 덱, 없으면 키워드·소속이 맞는 덱에 바꿔 넣기
-    by_m = sorted(decks, key=lambda d: -d.get("mirror_score", 0))
+        ta = team_assoc(d["team"])
+        lg = W["dead"].setdefault("deck:" + d["key"], [])
+        b = all_in(fm, d["team"], T, ta, lg)
+        ctx["deck:" + d["key"]] = (d["team"], b, T, None, ta, fm)
+    # 인격의 맥락 (2026-12-07 사용자 "인격표는 혼자서 체급을 측정하는 지표로써 보면 될거같애 / 덱은 얼마나 인격들이 시너지는 내는가 정도로만"):
+    # 덱과 상관없는 단독 맥락 (solo). 전에는 그 인격이 출전하는 거울 1위 덱(없으면 바꿔 넣은 덱)에서 재서 인격 기프트 몫의 56% 가 어느 덱이냐로 갈렸다.
     home = {}
     for i in rows:
         if i not in W["idx"]:
             continue
-        own = [d for d in by_m if i in d["team"]]
-        if own:
-            home[i] = ("deck:" + own[0]["key"], "출전")
-            continue
-        x = W["idx"][i]
-        kws = set(x.get("keywords_kr") or [])
-        asc = set(x.get("associations_kr") or [])
-        cand = [d for d in by_m if kws & set(d.get("keys", [])) or asc & set([d["key"]] + d.get("aliases", []))] or by_m
-        d = cand[0]
-        sn = x["sinner_id"]
-        team = list(d["team"])
-        same = [j for j in team if W["idx"][j]["sinner_id"] == sn]
-        out_ = same[0] if same else min(team, key=lambda j: rows.get(j, {}).get("score_mirror", 0))
-        team[team.index(out_)] = i
-        A = GV.deck_attr(team)
-        fm = families(d.get("keys"), A)
-        b = all_in(fm)
-        nm = f"swap:{d['key']}:{i}"
-        ctx[nm] = (team, b, dict(A), None, team_assoc(team), fm)
-        home[i] = (nm, "바꿔 넣음 (" + d["key"] + " 덱, " + W["idx"][out_]["title_kr"] + " " + W["idx"][out_]["sinner_kr"] + " 대신)")
+        T, ta, sup = solo_ctx(i)
+        fm = families(None, T)
+        nm = f"solo:{i}"
+        b = all_in(fm, [i], T, ta, W["dead"].setdefault(nm, []))
+        ctx[nm] = ([i], b, T, None, ta, fm)
+        W["sup_ctx"][nm] = sup
+        home[i] = (nm, "단독 (자기 키워드 덱 가정: 자기 키워드 기프트 + 범용·공격 유형, 같은 키워드 팀원 4명 공급, 소속 인원은 자기뿐, 편성 번호는 가장 좋은 번호)")
     # 편성 순서: 맥락마다 묶음(전부, 범용만)별로 자리 x 번호(x 가장 느린 해결사인가) 8턴 피해를 SEARCH_TRIALS 로 재고 합이 가장 큰 순서
     pool = multiprocessing.Pool(max(1, min(8, (os.cpu_count() or 2))))
     sjobs, sidx = {}, collections.defaultdict(dict)
@@ -275,11 +327,12 @@ def main():
         fx = [j for j in team if is_fixer(j)]
         multi = len(fx) >= 2
         st_ = seats(team)
+        solo = c.startswith("solo:")
         for gift, bun in (("deck", b), ("floor", floor)):
             for st in st_:
                 e = entry(st)
-                sup = supply_for(e, team)
-                for n in range(1, len(st_) + 1):
+                sup = W["sup_ctx"][c] if solo else supply_for(e, team)
+                for n in range(1, (7 if solo else len(st_)) + 1):
                     for fl in ((False, True) if multi and e in fx else (False,)):
                         a = (st, bun, T, n, ta, sup, {"fixer_last": fl}, SEARCH_TRIALS)
                         k = key_of(a)
@@ -294,6 +347,8 @@ def main():
     # 팀원에게 효과를 주는 자리(AURA): 그 인격이 그 번호일 때 일으키는 비율을 위 찾기 시뮬에서 재고, 팀원을 그 효과를 받는 채로 다시 잰다
     hold, ajobs, aidx = {}, {}, collections.defaultdict(dict)
     for c, (team, b, T, _, ta, fm) in ctx.items():
+        if not c.startswith("deck:"):
+            continue
         bid = {g for g, _ in b}
         for g, n6 in AURA.items():
             hs = [st for st in seats(team) if g in bid and not isinstance(st, tuple) and st in GR.owners(g)]
@@ -319,7 +374,13 @@ def main():
         sres.update(zip(ak, pool.map(job, [ajobs[k] for k in ak], chunksize=8)))
     slots = {cg: entry_slots(best_order(ctx[cg[0]][0], {sf: v8(sres[k]) for sf, k in m.items()},
                                         {sf: v8(sres[k]) for sf, k in aidx[cg].items()}, hold[cg][:2] if cg in hold else None))
-             for cg, m in sidx.items()}
+             for cg, m in sidx.items() if not cg[0].startswith("solo:")}
+    for cg, m in sidx.items():   # 단독 맥락: 자리마다 가장 좋은 편성 번호 (짝 인격은 서로 다른 번호 둘)
+        if cg[0].startswith("solo:"):
+            st_ = seats(ctx[cg[0]][0])
+            import itertools
+            best_ = max(itertools.permutations(range(1, 8), len(st_)), key=lambda ns: (sum(v8(sres[m[(x, n, False)]]) for x, n in zip(st_, ns)), [-n for n in ns]))
+            slots[cg] = entry_slots(dict(zip(st_, best_)))
     gain_ord = {}   # 정한 순서가 원래(편성 목록) 순서보다 나은 몫 (전부 묶음, 찾기 시행 기준)
     for c, (team, *_r) in ctx.items():
         if c.startswith("deck:"):
@@ -341,7 +402,7 @@ def main():
     def need(i, c, gift):
         team, b, T, _, ta, _f = ctx[c]
         sl = slots[(c, "floor" if gift == "floor" else "deck")]
-        sup = supply_for(i, team)
+        sup = W["sup_ctx"].get(c) or supply_for(i, team)
         info = {"fixer_last": fixer_last(team, sl) == i}
         h = hold.get((c, "deck")) if gift == "deck" else None
         if h and sl.get(h[0]) == h[1] and i != h[0]:
@@ -377,7 +438,7 @@ def main():
             continue
         p["floor_gain"] = f["gain"] if f else None
         p["floor_lg"] = f["lg"] if f else None
-        p["ctx"], p["ctx_note"] = home[i][0].split(":")[1], home[i][1]
+        p["ctx"], p["ctx_note"] = "단독", home[i][1]
         p["fams"] = ctx[home[i][0]][5]
         p["slot"] = slots[(home[i][0], "deck")].get(i)
         out_i[i] = p
@@ -398,7 +459,7 @@ def main():
         tb, tg_ = sum(m["base_8"] for m in ms), sum(m["gift_8"] for m in ms)
         sl = slots[(c, "deck")]
         order = [e for _, e in sorted((n, e) for e, v in sl.items() for n in (v if isinstance(v, list) else [v]))]
-        out_d[c[5:]] = {"team": team, "bundle": [g for g, _ in b], "fams": fm, "members": ms,
+        out_d[c[5:]] = {"team": team, "bundle": [g for g, _ in b], "fams": fm, "members": ms, "dead": W["dead"].get(c, []),
                         "order": order, "order_gain": round(gain_ord.get(c, 0.0), 4),
                         "aura": ({"id": hold[(c, "deck")][0], "slot": hold[(c, "deck")][1], "gift": next(iter(hold[(c, "deck")][2])),
                                   "rate": next(iter(hold[(c, "deck")][2].values())),
@@ -411,7 +472,7 @@ def main():
                         "team_floor_avg": round(sum(m["floor_avg"] for m in ms), 1), "team_floor_8": round(sum(m["floor_8"] for m in ms), 1),
                         "team_floor_last": round(sum(m["floor_last"] for m in ms), 1),
                         "mean_lg_floor": round(sum(m["floor_lg"] for m in ms) / len(ms), 4)}
-    json.dump({"c0": round(c0, 4), "trials": TRIALS, "floor": [g for g, _ in floor], "rule": "all_in",
+    json.dump({"c0": round(c0, 4), "trials": TRIALS, "floor": [g for g, _ in floor], "rule": "deck_kw",
                "n_effect": len(W["eff"]), "n_current": len(W["kw"]), "skip": {str(g): GF.SKIP[g] for g in sorted(GF.SKIP) if g in W["kw"]},
                "identities": {str(k): v for k, v in out_i.items()}, "decks": out_d},
               open(os.path.join(D, "gift_sim.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

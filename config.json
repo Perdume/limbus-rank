@@ -106,14 +106,15 @@
     },
     "mirror": {
       "label": "거울 던전",
+      "_note": "md_* = 거울 던전 상점 스킬 교체 1회를 한 스킬 덱 장수로 잰 회전 값 (sim.py 가 인격마다 고른 교체, data/md_swap.json, 2026-12-07 사용자 결정). 교체가 없으면 기본 값과 같다.",
       "weights": {
-        "rot_dmg_full": 0.25,
+        "md_rot_dmg_full": 0.25,
         "burst_dmg_cond": 0.2,
-        "rot_dmg_total_cond": 0.15,
-        "rot_clash_win_cond": 0.12,
-        "rot_clash_win_sp45": 0.05,
-        "status_total": 0.13,
-        "rot_status_dmg": 0.05,
+        "md_rot_dmg_total_cond": 0.15,
+        "md_rot_clash_win_cond": 0.12,
+        "md_rot_clash_win_sp45": 0.05,
+        "md_status_total": 0.13,
+        "md_rot_status_dmg": 0.05,
         "speed_avg": 0.05
       }
     },

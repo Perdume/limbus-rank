@@ -2551,6 +2551,36 @@ TEAM_SPD = [(3, 6)]   # 인격들의 속도 범위 목록: 팀원 속도를 여�
 TEAM_ATK = (["참격", "관통", "타격"], [1, 1, 1])   # 인격들의 편성 스킬 공격 유형 분포 ("조작 패널에서 다음 스킬이 타격 스킬이면")
 TEAM_N = 5   # 같이 싸우는 팀원 수
 TEAM_DMG = []   # 팀원 한 명이 턴마다 보스에게 주는 (흐트러짐 문턱 피해, 직접 피해): main 의 사전 실행이 잰다. 비면 config sim_state.team_dmg (2026-12-07)
+# 거울 던전 스킬 교체 (2026-12-07 사용자 "거울던전에는 스킬교체라 해가지고 다른 스킬로 교체가 가능한거 알지?", 카드 "스킬 교체 + 덱 키워드 묶음"):
+# 상점에서 공격 스킬 1장을 다른 스킬로 바꾼다 (위키 Mirror Dungeon 상점 표: 1스킬→2스킬 45, 2스킬→3스킬 75, 1스킬→3스킬 120 코스트,
+# 슈퍼 상점 'ID 스킬 탐색'은 인격·스킬을 직접 고름). 인격마다 교체 1회(인격당 한도는 위키에 없어 가정) 중 보스 시뮬 8턴 평균 피해(sim_total)가
+# 가장 큰 것을 고른다. 셋 다 손해면 교체하지 않는다. main 이 data/md_swap.json 에 쓰고, score.py(거울 던전 기준 회전 값)와 giftsim.py 가 읽는다.
+MD_SWAPS = {"S1→S2": (-1, 1, 0), "S2→S3": (0, -1, 1), "S1→S3": (-1, 0, 1)}
+
+
+def md_counts(ident):
+    """스킬 덱 장수 (S1, S2, S3 순)."""
+    return tuple(s["deck_count"] for s in sorted((s for s in ident["skills"] if s.get("deck_count", 0) > 0), key=lambda s: s.get("slot", "")))
+
+
+def md_ident(ident, counts):
+    """스킬 덱 장수를 counts (S1, S2, S3 순) 로 바꾼 인격 사본. counts 가 없거나 지금과 같으면 그대로 돌려준다."""
+    if not counts or tuple(counts) == md_counts(ident):
+        return ident
+    out = dict(ident)
+    sk = [dict(s) for s in ident["skills"]]
+    for s, n in zip(sorted((s for s in sk if s.get("deck_count", 0) > 0), key=lambda s: s.get("slot", "")), counts):
+        s["deck_count"] = n
+    out["skills"] = sk
+    return out
+
+
+def load_md_swap(D=None):
+    """data/md_swap.json -> {인격 id: 교체한 스킬 덱 장수 (S1, S2, S3)}. 파일이 없으면 빈 dict (교체 없음)."""
+    p = os.path.join(D or os.path.join(ROOT, "data"), "md_swap.json")
+    if not os.path.exists(p):
+        return {}
+    return {int(k): tuple(v["deck"]) for k, v in json.load(open(p, encoding="utf-8")).items() if v.get("kind")}
 VOLATILE = set()   # 한 턴짜리 버프 (정적 데이터 buffClass VolatileBuff)
 SELF_TICK = {}   # 버프 id -> [(start|end, 양)]: 정적 데이터 GiveBuffOnRoundStart/End 가 자기 자신을 주는 계수기 ([시[始]] 턴 종료 1 등, 2026-12-07)
 
@@ -2844,6 +2874,28 @@ def _main_one(i):
     return o, nev
 
 
+def _swap_one(i):
+    """거울 던전 스킬 교체 1회 (MD_SWAPS) 를 하나씩 돌려 보고 8턴 평균 피해가 가장 큰 것. 기본 값은 main 의 본 실행 값 (같은 씨앗)."""
+    base = _P["md_base"].get(i["id"])
+    if not base:
+        return None
+    c0 = md_counts(i)
+    tries = {}
+    for k, d in MD_SWAPS.items():
+        c = tuple(a + b for a, b in zip(c0, d))
+        if len(c) != 3 or min(c) < 1:
+            continue
+        o = run_identity(md_ident(i, c), _P["rows"].get(i["id"], {}), "boss", _P["defs"], seed=i["id"])
+        if o:
+            tries[k] = (c, o["sim_total"])
+    best = max(tries, key=lambda k: tries[k][1], default=None)
+    rec = {"kind": "", "deck": list(c0), "base": list(c0), "gain": 0.0, "sim_total_base": base, "sim_total": base,
+           "tries": {k: round(v[1] / base - 1, 4) for k, v in tries.items()}}
+    if best and tries[best][1] > base:
+        rec.update(kind=best, deck=list(tries[best][0]), gain=round(tries[best][1] / base - 1, 4), sim_total=tries[best][1])
+    return i["id"], rec
+
+
 def main():
     D = os.path.join(ROOT, "data")
     ids = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
@@ -2877,6 +2929,13 @@ def main():
         if nev:
             NEVER[o["id"]] = set(nev)
         out.append(o)
+    # 거울 던전 스킬 교체 1회 (MD_SWAPS): 본 실행과 같은 씨앗·NEVER 로 교체 셋을 돌려 가장 좋은 것을 data/md_swap.json 에
+    _P["md_base"] = {o["id"]: o["sim_total"] for o in out if o.get("sim_total")}
+    mds = dict(x for x in pmap(_swap_one, ids) if x)
+    json.dump({str(k): v for k, v in sorted(mds.items())}, open(os.path.join(D, "md_swap.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    gs_ = sorted(v["gain"] for v in mds.values())
+    print(f"[sim] 거울 던전 스킬 교체 1회: 인격 {len(mds)}명 중 교체 {sum(1 for v in mds.values() if v['kind'])}명",
+          dict(Counter(v["kind"] or "안 함" for v in mds.values())), f"8턴 피해 중앙 +{100 * gs_[len(gs_) // 2]:.1f}%" if gs_ else "")
     idx = {i["id"]: i for i in ids}
     # 짝 인격(편성하면 다른 수감자의 인격이 자동 편성)은 score.py 처럼 한 행으로 합친다: 자리당 평균
     byid = {o["id"]: o for o in out}

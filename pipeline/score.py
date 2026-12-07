@@ -255,6 +255,9 @@ def main():
     egos = json.load(open(os.path.join(D, "egos.json"), encoding="utf-8"))
     panel = build_panel(identities, A["clash_panel_size"])
     wts = cfg["deck_weights"]
+    # 거울 던전 스킬 교체 (sim.py 가 고른 교체 1회, data/md_swap.json): 거울 던전 기준의 회전 값(md_*)은 교체한 장수로 (2026-12-07)
+    mdp = os.path.join(D, "md_swap.json")
+    MDSW = json.load(open(mdp, encoding="utf-8")) if os.path.exists(mdp) else {}
 
     skill_rows, id_rows, passive_rows = [], [], []
     for i in identities:
@@ -323,11 +326,15 @@ def main():
                 e, me = max(cands, key=lambda t: t[1]["dmg_cond"])
                 form_of[id(s_)] = me
                 form_names.update(c_[0]["name_kr"] for c_ in cands)
-        if form_of and base_rot:
-            vals = [(min(form_of.get(id(s_), m_)["dmg_cond"], 4 * base_rot), w) for (s_, m_), w in zip(deck, wts)]
+        def form_for(ws_, base_):
+            """형태 전환 회전 피해와 그 몫 (덱 가중 ws_, 기준 회전 피해 base_)."""
+            vals = [(min(form_of.get(id(s_), m_)["dmg_cond"], 4 * base_), w) for (s_, m_), w in zip(deck, ws_)]
             rot_form = sum(v * w for v, w in vals) / (sum(w for _, w in vals) or 1)
+            return rot_form, min(A.get("form_uptime", 0.5) * max(0.0, rot_form - base_), base_)
+        if form_of and base_rot:
+            rot_form, fg_ = form_for(wts, base_rot)
             r["form_rot_dmg"] = round(rot_form, 2)
-            r["form_gain"] = round(min(A.get("form_uptime", 0.5) * max(0.0, rot_form - base_rot), base_rot), 2)
+            r["form_gain"] = round(fg_, 2)
             pw_form = [(form_of.get(id(s_), m_)["max_power_cond"], w) for (s_, m_), w in zip(deck, wts)]
             r["form_power_gain"] = round(A.get("form_uptime", 0.5) * max(0.0, sum(v * w for v, w in pw_form) / (sum(w for _, w in pw_form) or 1) - (r["rot_max_power_cond"] or 0)), 2)
         else:
@@ -381,6 +388,22 @@ def main():
             r[f"st_{kr}"] = v
             tot += v
         r["status_total"] = tot
+        # 거울 던전 스킬 교체 (data/md_swap.json, sim.py 가 고른 교체 1회): 거울 던전 기준이 쓰는 회전 값을 교체한 장수로 다시 잰다.
+        # 교체가 없으면(첫 score.py 실행, 교체가 모두 손해인 인격) 기본 장수와 같은 값.
+        sw_ = MDSW.get(str(i["id"])) or {}
+        wmd = list(sw_["deck"]) if sw_.get("kind") and len(sw_.get("deck") or ()) == len(deck) else list(wts[:len(deck)])
+        r["md_swap"] = sw_.get("kind") or ""
+        r["md_swap_gain"] = sw_.get("gain", 0.0) if sw_.get("kind") else 0.0
+
+        def rot_md(key):
+            vals = [(m[key], w) for (s, m), w in zip(deck, wmd) if m[key] is not None]
+            return sum(v * w for v, w in vals) / (sum(w for _, w in vals) or 1) if vals else None
+        for key in ("dmg_cond", "dmg_total_cond", "clash_win_cond", "clash_win_sp45", "status_dmg"):
+            r[f"md_rot_{key}"] = rot_md(key)
+        md_base = r["md_rot_dmg_cond"] or 0
+        md_form = form_for(wmd, md_base)[1] if form_of and md_base else 0.0
+        r["md_rot_dmg_full"] = md_base + (r["md_rot_status_dmg"] or 0) + r["counter_dmg"] + extra_gain("dmg_cond", md_base) + md_form
+        r["md_status_total"] = sum(m["status"].get(k, 0) * w for k in MAIN_STATUS for (s, m), w in zip(deck, wmd)) / (sum(wmd) or 1)
         for sin in SINS:
             r[f"sin_{SIN_KR[sin]}"] = sum(s["deck_count"] for s, m in deck if s["sin"] == sin)
         r["passive_cond"] = "; ".join(cond_text(p) for p in i["passives"] if p["condition"])
@@ -480,6 +503,7 @@ def main():
             if k != "id" and isinstance(v, (int, float)) and not isinstance(v, bool) and isinstance(w, (int, float)) and not isinstance(w, bool):
                 merged[k] = (v + w) / 2
         merged.update({"sinner": f"{ra['sinner']}·{rb['sinner']}", "sinner_en": f"{ra['sinner_en']} & {rb['sinner_en']}", "slots": 2, "pair_ids": f"{a['id']}/{b['id']}"})
+        merged["md_swap"] = " / ".join(x for x in (ra.get("md_swap"), rb.get("md_swap")) if x)
         id_rows[id_rows.index(ra)] = merged
         id_rows.remove(rb)
         mi = _copy.deepcopy(a)
@@ -749,7 +773,8 @@ def main():
             for d in ds:
                 d["gift_pts"] = round(W_GIFT * d["gift_score"], 3)
         # 시뮬 기프트 지원 (giftsim.py): 덱 기프트 묶음을 든 출전 7명의 8턴 피해 배율 (기프트 없음 대비) 의 로그 평균을 인격 점수 단위로.
-        # 묶음은 제한 없음 (2026-12-04 사용자 "거울던전 기준으로 했을때 기프트 점수랑 개수, 티어에 제한을 두지말아봐"): 시뮬에 효과가 있는 기프트 전부 ++ (키워드 가리지 않음, 2026-12-04).
+        # 묶음은 개수·등급 제한 없음 (2026-12-04 사용자 "거울던전 기준으로 했을때 기프트 점수랑 개수, 티어에 제한을 두지말아봐"): 덱 키워드(fams)와 범용·참격·관통·타격 기프트 중
+        # 시뮬에 효과가 있는 것 전부 ++ (2026-12-07 사용자 결정 "스킬 교체 + 덱 키워드 묶음": 예전에는 키워드를 가리지 않아 43개 덱이 같은 266개를 들었다).
         # gift_pts = gift_weight x K x (출전 평균 ln 배율 − c0), c0 = 모든 인격이 범용 기프트만 든 경우의 ln 배율 평균.
         # 모든 덱의 편성이 시뮬 때와 같을 때만 쓴다 (편성이 바뀌는 첫 덱 계산에서는 앞의 묶음 값 점수 그대로).
         sims = [GSIM["decks"].get(d["key"]) for d in ds] if GSIM and KS[0] is not None else []
@@ -1167,7 +1192,9 @@ def main():
         K_SLOPE = 0.7
     KS[0] = K_SLOPE
     if GSIM:
-        # 인격별 기프트 효과: 그 인격이 출전하는 거울 던전 최고 덱(없으면 맞는 덱에 바꿔 넣은 편성)의 기프트 묶음으로 잰 평균딜·최종딜.
+        # 인격별 기프트 효과 (2026-12-07 사용자 "인격표는 혼자서 체급을 측정하는 지표로써 보면 될거같애"): 덱과 상관없는 단독 맥락
+        # (자기 키워드 기프트 + 범용·공격 유형, 같은 키워드 팀원 4명 공급, 소속 인원은 자기뿐, giftsim.solo_ctx)으로 잰 평균딜·최종딜.
+        # (2026-12-07 전에는 그 인격이 출전하는 거울 던전 최고 덱(없으면 맞는 덱에 바꿔 넣은 편성)의 묶음으로 재서 덱에 따라 갈렸다.)
         # 기프트 포함 점수 = 거울 던전 점수 + K x ln(덱 묶음 8턴 피해 / 범용만 8턴 피해) (2026-12-04 제한 없는 묶음).
         # 기프트 없음 대비 배율에서 전체 평균 c0 를 빼던 식은 기프트 없이 시뮬 피해가 아주 작은 인격(범용 기프트만으로 x30 이상)을 크게 올려서,
         # 인격마다 자기 범용만 배율을 기준으로 삼는다: 범용 기프트는 어느 덱이나 들므로 덱과 인격을 가르는 것은 덱에 맞는 기프트가 더하는 몫.
