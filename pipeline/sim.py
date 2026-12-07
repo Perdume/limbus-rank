@@ -1385,6 +1385,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     if not base_sk:
         return None
     comp, pev, caps, shared, byname, deffx, dual = compile_identity(ident, defs)
+    if G is not None:   # 기프트의 [충전]: [보존]·[맥동] 처럼 충전 증감을 대신 받는 특수 충전이 있으면 그 자원 (giftfx.GiftRun.CH)
+        G.set_charge(next((C_["calias"] for C_ in comp.values() if C_.get("calias")), None))
     never = NEVER.get(ident["id"], set()) if never is None else never
     for sid, C in comp.items():
         for e in C["events"]:
@@ -1736,6 +1738,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     deck = [s for s in base_sk for _ in range(s["deck_count"])]
                     rnd.shuffle(deck)
                 hand.append(deck.pop())
+            if G is not None:   # 기프트가 이번 턴 스킬 목록에 더한 스킬 (제 5종 영구기관: 스킬 3 1개)
+                x_ = G.take_card(base_sk)
+                if x_ is not None:
+                    hand.append(x_)
             hand.sort(key=lambda s: -s["tier"])
             s = hand.pop(0)
             C = comp[s["id"]]
