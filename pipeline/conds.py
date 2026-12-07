@@ -58,18 +58,21 @@ SPEED_VS2 = re.compile(r"(?:(자신|대상|메인 타겟|메인 대상)(?:이|�
 SPEED_MORE = re.compile(r"(속도가\s*(?:자신|대상)보다)\s*(?:높을수록|빠를수록)\s*[^(]*\(\s*(속도 차이\s*\d+\s*당[^.)]*)\.\s*(최대\s*\d+%?)\s*\)")
 SPEED_GAP = re.compile(r"속도 차이\s*(\d+)\s*당")
 SPEED_ABS = re.compile(r"(?:(자신|대상|메인 타겟)의\s*)?속도가\s*(\d+)\s*(이상|미만|이하|초과)")
-HP_PCT = re.compile(r"(?:(자신|대상|메인 타겟)의\s*|현재\s*)?체력이\s*(\d+)\s*%\s*(이상|미만|이하|초과)")
+# "대상의 현재 체력이 50% 이하면": 전에는 '현재' 에서 다시 잡혀 자신 체력으로 읽혔다 (2026-12-07)
+HP_PCT = re.compile(r"(?:(자신|대상|메인 타겟)의\s*)?(?:현재\s*)?체력이\s*(\d+)\s*%\s*(이상|미만|이하|초과)")
 HP_LOST = re.compile(r"(?:(대상과 자신|자신|대상)의\s*)?잃은 체력(?:\s*합)?\s*(\d+(?:\.\d+)?)\s*%\s*당")   # 주어 없으면 자신
 NEG = re.compile(r"(?:메인 )?(?:대상|타겟)(?:이 보유한|의|에게 있는) 부정적인 효과(?:가)?\s*(\d+)\s*개\s*(당|이상)")
 RESO = re.compile(r"(완전\s*)?공명(?:의)?\s*(?:수|개수)?\s*(?:이|가)?\s*(\d+)?\s*(당|이상)")
 LOW_TG = re.compile(r"가중치보다 낮은 (?:공격 )?대상\s*1\s*당")
 TG_CNT = re.compile(r"(?<!낮은 )공격 대상(?:의 수)?(?:이|가)\s*(\d+)\s*(?:명|개)?\s*(이상|이하|초과|미만)?\s*(?:이면|면|일 때|인 경우)")
-SP_CMP = re.compile(r"(?:(자신|대상|메인 타겟)의\s*)?정신력이\s*(-?\d+)\s*(이상|미만|이하|초과)")
+SP_CMP = re.compile(r"(?:(자신|대상|메인 타겟)의\s*)?(?:현재\s*)?정신력이\s*(-?\d+)\s*(이상|미만|이하|초과)")
 SP_MAX = re.compile(r"(?:(자신|대상|메인 타겟)의\s*)?정신력이 최대")
 NO_HURT = re.compile(r"이전 턴에 (?:체력 )?피해를 (?:받지 않은|입지 않은)")
 HIT_NOW = re.compile(r"대상이 이번 턴에\s*(?:공격으로\s*)?피해를\s*(받은|받았|받지 않|입은|입었|입지 않)")
 NEXT_SKILL = re.compile(r"다음 스킬이\s*(참격|관통|타격)\s*스킬이면")
 STAGGER = re.compile(r"대상이\s*(?:흐트러짐\s*상태|흐트러진\s*상태|흐트러졌으)")
+# "합 횟수 1 당", "합 진행 횟수 3 이상": 이번 스킬의 합 진행 횟수 (시뮬이 합 뒤에 me.state["합 횟수"] 로 넣는다, 2026-12-07)
+CLASH_N = re.compile(r"합\s*(?:진행\s*)?횟수\s*(\d+)?\s*(?:회\s*)?(당|이상|초과)")
 ENEMY_TYPE = re.compile(r"대상이\s*<[^<>]+>(?:\s*(?:,|또는|이나)\s*<[^<>]+>)*\s*(?:이)?(?:면|일 때|인 경우)")
 
 
@@ -128,6 +131,9 @@ def state_clause(seg):
         return ([("tg", "@흐트러짐", False)], "sum", "ge", 1.0, 0.0)
     if ENEMY_TYPE.search(seg):   # "대상이 <혈귀>, <피주머니>면": 표준 적은 해당 종류가 아니다 (늘 0, '한 번도 안 채워짐' 처리에서 뺌)
         return ([("tg", "@적 종류", False)], "sum", "ge", 1.0, 0.0)
+    m = CLASH_N.search(seg)
+    if m:
+        return ([("me", "@합 횟수", False)], "sum", "per" if m.group(2) == "당" else OPS[m.group(2)], float(m.group(1) or 1), 0.0)
     m = NEXT_SKILL.search(seg)
     if m:   # "조작 패널에서 다음 스킬이 타격 스킬이면": 팀 스킬 공격 유형 분포에서 뽑은 값
         return ([("me", "@다음 스킬 " + m.group(1), False)], "sum", "ge", 1.0, 0.0)
@@ -179,6 +185,8 @@ class Parser:
                 res = (m.group("br")[1:-1] if g == "br" else m.group("bare")).strip()
                 last = res
             elif g == "val":
+                if re.search(r"\]\s*$", seg[:m.start()]) and out:
+                    continue   # "[화상] 수치 1당": 바로 앞 괄호 이름의 수치 (두 번 세지 않는다, 2026-12-07)
                 if not last:
                     return None
                 res = last
@@ -200,6 +208,7 @@ class Parser:
         expr = re.sub(r"(\])\s*수치", r"\1", expr)   # "[코트] 수치" = [코트]
         expr = re.sub(r"이 스킬의\s*(?:최종\s*)?위력", lambda _m: str(me.get("@스킬 위력")), expr)   # 적중 시점까지 쌓인 이 스킬 위력 (시뮬 strike 가 넣는다)
         expr = re.sub(r"(?:[가-힣]+\s*)?(완전\s*)?공명\s*(?:의\s*)?수", lambda _m: str(me.get("@완전 공명" if _m.group(1) else "@공명")), expr)
+        expr = re.sub(r"합\s*(?:진행\s*)?횟수", lambda _m: str(me.get("@합 횟수")), expr)   # "[합 승리시] 합 횟수만큼 [호흡]을 얻음"
         # "대상의 [화상]과 [출혈]의 합" -> "대상의 [화상] + 대상의 [출혈]"
         expr = re.sub(r"((?:대상|자신)의\s*)?(\[[^\[\]]+\](?:\s*(?:위력|횟수))?)\s*(?:과|와)\s*(\[[^\[\]]+\](?:\s*(?:위력|횟수))?)\s*(?:의\s*)?합",
                       lambda m_: f"({m_.group(1) or ''}{m_.group(2)} + {m_.group(1) or ''}{m_.group(3)})", expr)
@@ -391,5 +400,6 @@ def value(spec, me, tg, spent=None):
     steps = None
     if spec["per"]:
         v = _agg(spec["per"], me, tg, spent)
-        steps = int(max(0, v - spec["per"][3])) if spec["per"][2] == "minus" else int(v // spec["per"][3])
+        # 'diff per'(속도 차이 2 당)는 느리면 음수가 된다: 단계는 0 아래로 내려가지 않는다 (2026-12-07)
+        steps = int(max(0, v - spec["per"][3])) if spec["per"][2] == "minus" else max(0, int(v // spec["per"][3]))
     return g, steps

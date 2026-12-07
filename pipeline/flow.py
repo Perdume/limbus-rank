@@ -36,6 +36,11 @@ USE = re.compile(r"(소모|감소|제거|초기화|소멸)")
 def phase_of(text):
     # 자원 이름 안의 낱말("[합 위력 증가]", "[피격 반응]")로 단계를 정하지 않는다. "[적중시]"·"[사용전]" 같은 시점 태그는 남긴다
     text = re.sub(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", lambda m: m.group(0) if re.search(r"(?:시|전|후|패배)$", m.group(1).strip()) else "[]", text)
+    lead = re.match(r"\s*-?\s*(\[[^\[\]]{1,14}(?:시|전|후|패배)\])", text)
+    if lead:   # 줄 머리의 시점 꼬리표가 먼저 ("[사용시] 다음 턴 시작 시 …" 는 스킬 사용, 2026-12-07)
+        for pat, ph in RULES:
+            if re.search(pat, lead.group(1)):
+                return ph
     for pat, ph in RULES:
         if re.search(pat, text):
             return ph

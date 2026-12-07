@@ -182,9 +182,12 @@ def skill_metrics(s, A, panel, crit=None):
         e_ = ex45[k] if k is not None and k < n_c else 0.0
         f = e_ if RU.reuse_only_buff(b) else 1 + e_
         if b["keyword"] in MAIN_STATUS:
-            st[b["keyword"]] = st.get(b["keyword"], 0) + (b["potency"] + b["count"]) * f
+            # 데이터 자리표시 -1(계산식으로 정해지는 양)은 0 으로, 자기에게 건 [화상]·[진동] 같은 대상 키워드는 상태 점수에서 뺀다 (2026-12-07)
+            if b["side"] != "enemy" and b["keyword"] not in ("Breath", "Charge"):
+                continue
+            st[b["keyword"]] = st.get(b["keyword"], 0) + (max(0, b["potency"]) + max(0, b["count"])) * f
             if b["side"] == "enemy":
-                sdmg += coef.get(b["keyword"], 0) * (b["potency"] + 0.5 * b["count"]) * f
+                sdmg += coef.get(b["keyword"], 0) * (max(0, b["potency"]) + 0.5 * max(0, b["count"])) * f
     m["status"] = st
     m["status_dmg"] = sdmg
     return m
@@ -306,9 +309,17 @@ def main():
         r["extra_dmg_cond"] = max([m["dmg_total_cond"] for s, m in mets if s["slot"] == "추가"] or [0])
         r["burst_dmg_cond"] = max([m["dmg_total_cond"] for s, m in deck] + [r["extra_dmg_cond"]])
         r["burst_dmg_cond_nr"] = max([m["dmg_total_cond_nr"] for s, m in deck] + [max([m["dmg_total_cond_nr"] for s, m in mets if s["slot"] == "추가"] or [0])])
-        # 반격: 맞으면 공짜로 나가는 추가 공격. 가장 강한 반격(강화형 포함) 피해 x 턴당 발동률 가정.
-        r["counter_dmg"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond"] or 0 for s, m in mets if s["slot"] != "추가" and s.get("deck_count", 0) == 0 and s["def_type_kr"] == "반격"] or [0])
-        r["counter_dmg_nr"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond_nr"] or 0 for s, m in mets if s["slot"] != "추가" and s.get("deck_count", 0) == 0 and s["def_type_kr"] == "반격"] or [0])
+        # 반격: 맞으면 공짜로 나가는 추가 공격. 가장 강한 반격 피해 x 턴당 발동률 가정.
+        # 조건부 변환 반격("'정오의 해체'로 발동됨")과 "[원호 방어] 전용 스킬" 같은 전용 반격은 뺀다 (2026-12-07 전에는 그것도 골랐다)
+        def counter_ok(s_):
+            if "전용 스킬" in (s_["desc_kr"] or ""):
+                return False
+            nm_ = re.escape(s_["name_kr"] or "")
+            return not any(o is not s_ and nm_ and re.search(r"[‘'']" + nm_ + r"[’'']\s*(?:으)?로\s*(?:발동|변경)", o["desc_kr"] or "")
+                           for o in i["defense_skills"] + i["skills"])
+        cands_ = [(s, m) for s, m in mets if s["slot"] != "추가" and s.get("deck_count", 0) == 0 and s["def_type_kr"] == "반격" and counter_ok(s)]
+        r["counter_dmg"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond"] or 0 for s, m in cands_] or [0])
+        r["counter_dmg_nr"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond_nr"] or 0 for s, m in cands_] or [0])
         # ── 설명문에만 있던 효과들 (가정값은 config.json assumptions) ──
         all_lines = [l for x in i["passives"] + i["skills"] + i["extra_skills"] + i["defense_skills"] for l in x["desc_kr"].split("\n")] \
             + [l for x in i["skills"] + i["extra_skills"] for c_ in x["coins"] for d_ in c_["desc_kr"] for l in d_.split("\n")]
@@ -367,10 +378,17 @@ def main():
         r["aoe_ratio"] = round((r["rot_dmg_total_cond"] or 0) / base_rot, 3) if base_rot else 1.0
         # 치명타: 호흡 인격은 발동률을 높게 가정. 기본 치명타 피해 +20% 에 설명문의 치명타 피해량 증가를 더한다
         cb = 0.0
-        for l in all_lines:
-            if "크리티컬 피해량" in l and "+" in l:
-                m2 = re.search(r"최대 (\d+(?:\.\d+)?)%", l) or re.search(r"크리티컬 피해량 \+(\d+(?:\.\d+)?)%", l)
-                cb += float(m2.group(1)) if m2 else 10.0
+
+        def crit_v(l):
+            m2 = re.search(r"최대 (\d+(?:\.\d+)?)%", l) or re.search(r"크리티컬 피해량 \+(\d+(?:\.\d+)?)%", l)
+            return float(m2.group(1)) if m2 else 10.0
+        # 패시브 줄은 회전 전체에, 스킬 줄은 그 스킬의 회전 비중만큼 (2026-12-07 전에는 추가·수비 스킬 줄까지 회전 전체에 곱했다)
+        for l in [l for x in i["passives"] for l in x["desc_kr"].split("\n")]:
+            if "크리티컬 피해량" in l and "+" in l and "받는" not in l:
+                cb += crit_v(l)
+        for (s_, m_), w_ in zip(deck, wts):
+            ls_ = s_["desc_kr"].split("\n") + [l for c_ in s_["coins"] for d_ in c_["desc_kr"] for l in d_.split("\n")]
+            cb += sum(crit_v(l) for l in ls_ if "크리티컬 피해량" in l and "+" in l and "받는" not in l) * w_ / wsum
         has_crit = "크리티컬" in txt_i
         poise = "호흡" in i["keywords_kr"]
         rate = A.get("crit_rate_poise", 0.5) if poise else (A.get("crit_rate_other", 0.15) if has_crit else 0.0)
@@ -847,16 +865,34 @@ def main():
                     assoc_q[a] = max(assoc_q.get(a, 0), q_)
     line_q = lambda l: max([assoc_q.get(a, 0.25) for a in all_assoc if a + " 소속" in l] or [1.0])
 
+    # sim.DEF_ONLY·sim.OTHER_HDR 와 같은 식: 수비 스킬에만 붙는 효과, 다른 인격에게 주는 효과의 머리 줄 (2026-12-07)
+    DEF_ONLY_ = re.compile(r"수비\s*스킬(?:을 장착한 (?:스킬 )?슬롯|과 합|\s*합 위력|\s*코인 위력|의 (?:코인 |합 )?위력|을 사용한 적)")
+    OTHER_HDR_ = re.compile(r"(\S+?)(?:이|가)\s*(?:\[(?:[^\[\]]|\[[^\[\]]*\])+\]\s*으로\s*)?(?:아래|다음)\s*효과\s*(?:를\s*)?(?:전부\s*)?(?:얻|획득)")
+
+    def hdr_skip(h):
+        """머리 줄의 아군·사망 조건이나 다른 인격 대상은 아래 '-'·'·' 줄까지 내려간다 (sim.py hskip_ 와 같다)."""
+        if not h:
+            return False
+        m_ = OTHER_HDR_.search(h)
+        return any(w in h for w in ("아군", "사망")) or (bool(m_) and m_.group(1) not in ("자신", "자신에게"))
+
     def psv_parse(pl):
         """전투 패시브의 자기 강화 (조건 충족 최대치): (피해량 % 합, 위력 합)."""
         pd = pw = last = 0.0
-        hdr = ""
+        hdr = shdr = ""
         for l in pl:
-            if not l.lstrip().startswith("-"):
-                hdr = l
-            elif re.search(r"사용하는 기본 공격 스킬에 따라\s*아래 효과", hdr):
-                continue   # 바뀐 스킬('섬궁')을 쓸 때만 붙는 슬롯별 강화 (sim.SWAP_SLOT_HDR 와 같다)
-            if any(w in l for w in ("아군", "받는", "흐트러짐", "감소")):
+            s_ = l.lstrip()
+            sub_ = s_.startswith("·")   # "- 머리 줄" 아래 "· 하위 줄" (전에는 머리 줄로 읽어 거미집의 검 아군 사망 효과 +10% 가 상시였다)
+            if not (s_.startswith("-") or sub_):
+                hdr, shdr = l, ""
+            else:
+                if not sub_:
+                    shdr = l
+                if re.search(r"사용하는 기본 공격 스킬에 따라\s*아래 효과", hdr):
+                    continue   # 바뀐 스킬('섬궁')을 쓸 때만 붙는 슬롯별 강화 (sim.SWAP_SLOT_HDR 와 같다)
+                if any(hdr_skip(h_) for h_ in ((hdr, shdr) if sub_ else (hdr,))):
+                    continue
+            if any(w in l for w in ("아군", "받는", "흐트러짐", "감소")) or DEF_ONLY_.search(l):
                 continue
             if "피해량" in l and "+" in l and "크리티컬" not in l:   # 크리티컬 피해량은 crit_bonus 가 따로 센다
                 m_ = re.search(r"최대 (\d+(?:\.\d+)?)%", l) or re.search(r"피해량이? \+(\d+(?:\.\d+)?)%", l)

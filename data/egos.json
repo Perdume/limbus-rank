@@ -3062,9 +3062,7 @@
     "reuse_cond": 0.0,
     "reuse_coins": [],
     "clash_win_cond": 1.0,
-    "status": {
-     "Laceration": 10.0
-    },
+    "status": {},
     "status_dmg": 0.0
    }
   },
@@ -6956,9 +6954,9 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Combustion": -1.0
+     "Combustion": 0.0
     },
-    "status_dmg": -1.0
+    "status_dmg": 0.0
    }
   },
   "corrosion": {
@@ -7118,9 +7116,9 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Combustion": -2.0
+     "Combustion": 0.0
     },
-    "status_dmg": -1.5
+    "status_dmg": 0.0
    }
   },
   "awakening_next": [],
@@ -10219,7 +10217,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9987989957232787,
     "status": {
-     "Charge": 3.0,
+     "Charge": 4.0,
      "Combustion": 3.0
     },
     "status_dmg": 1.5
@@ -12112,7 +12110,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9965974773747791,
     "status": {
-     "Breath": 1.0
+     "Breath": 2.0
     },
     "status_dmg": 0.0
    }
@@ -12275,7 +12273,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9711123415773893,
     "status": {
-     "Breath": 1.0
+     "Breath": 2.0
     },
     "status_dmg": 0.0
    }
@@ -12904,7 +12902,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9989787866745888,
     "status": {
-     "Combustion": 14.0
+     "Combustion": 3.0
     },
     "status_dmg": 2.5
    }
@@ -13115,7 +13113,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9929516458717291,
     "status": {
-     "Combustion": 16.0
+     "Combustion": 5.0
     },
     "status_dmg": 4.0
    }
@@ -14321,7 +14319,7 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Charge": 9.0
+     "Charge": 10.0
     },
     "status_dmg": 0.0
    }
@@ -14468,7 +14466,6 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Burst": 20.0,
      "Charge": 22.0
     },
     "status_dmg": 0.0
@@ -15655,7 +15652,7 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Laceration": 32.0
+     "Laceration": 12.0
     },
     "status_dmg": 18.0
    }
@@ -15882,9 +15879,9 @@
     "clash_win_cond": 0.999998291015625,
     "status": {
      "Charge": 2.0,
-     "Burst": -2.0
+     "Burst": 0.0
     },
-    "status_dmg": -3.0
+    "status_dmg": 0.0
    }
   },
   "corrosion": {
@@ -16045,9 +16042,9 @@
     "clash_win_cond": 1.0,
     "status": {
      "Charge": 2.0,
-     "Sinking": -2.0
+     "Sinking": 0.0
     },
-    "status_dmg": -0.75
+    "status_dmg": 0.0
    }
   },
   "awakening_next": [],
@@ -16828,7 +16825,7 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Combustion": 14.0
+     "Combustion": 4.0
     },
     "status_dmg": 4.0
    }
@@ -19254,10 +19251,10 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Combustion": 16.0,
-     "Vibration": -1.0
+     "Combustion": 10.0,
+     "Vibration": 0.0
     },
-    "status_dmg": 9.7
+    "status_dmg": 10.0
    }
   },
   "corrosion": {
@@ -19431,10 +19428,10 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Combustion": 19.0,
-     "Vibration": -1.0
+     "Combustion": 12.0,
+     "Vibration": 0.0
     },
-    "status_dmg": 11.7
+    "status_dmg": 12.0
    }
   },
   "awakening_next": [],
@@ -20403,9 +20400,7 @@
     "reuse_cond": 0.0,
     "reuse_coins": [],
     "clash_win_cond": 0.9999999987517109,
-    "status": {
-     "Laceration": 6.0
-    },
+    "status": {},
     "status_dmg": 0.0
    }
   },
@@ -23275,10 +23270,10 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9999882011288784,
     "status": {
-     "Burst": 0.0,
-     "Laceration": -1.0
+     "Burst": 1.0,
+     "Laceration": 0.0
     },
-    "status_dmg": -2.5
+    "status_dmg": 1.0
    }
   },
   "corrosion": {
@@ -24975,7 +24970,7 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Charge": 4.0
+     "Charge": 5.0
     },
     "status_dmg": 0.0
    }
@@ -25088,7 +25083,7 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Charge": -1.0
+     "Charge": 0.0
     },
     "status_dmg": 0.0
    }
@@ -27589,9 +27584,9 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Combustion": 4.0
+     "Combustion": 0.0
     },
-    "status_dmg": -1.0
+    "status_dmg": 0.0
    }
   },
   "corrosion": {
@@ -27690,9 +27685,7 @@
     "reuse_cond": 0.0,
     "reuse_coins": [],
     "clash_win_cond": 1.0,
-    "status": {
-     "Combustion": -1.0
-    },
+    "status": {},
     "status_dmg": 0.0
    }
   },
@@ -27995,7 +27988,7 @@
     "reuse_coins": [],
     "clash_win_cond": 1.0,
     "status": {
-     "Combustion": 7.0
+     "Combustion": 5.0
     },
     "status_dmg": 5.0
    }
@@ -28855,7 +28848,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9989787866745888,
     "status": {
-     "Vibration": 10.0,
+     "Vibration": 5.0,
      "Sinking": 5.0
     },
     "status_dmg": 3.25
@@ -29015,7 +29008,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9732433829558662,
     "status": {
-     "Vibration": 10.0,
+     "Vibration": 5.0,
      "Sinking": 7.0
     },
     "status_dmg": 3.75
@@ -32560,9 +32553,9 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9989583333333334,
     "status": {
-     "Burst": -1.0
+     "Burst": 0.0
     },
-    "status_dmg": -2.0
+    "status_dmg": 0.0
    }
   },
   "corrosion": {
@@ -32678,9 +32671,9 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9406249999999999,
     "status": {
-     "Burst": -1.0
+     "Burst": 0.0
     },
-    "status_dmg": -1.0
+    "status_dmg": 0.0
    }
   },
   "awakening_next": [],
@@ -34096,9 +34089,9 @@
     "reuse_coins": [],
     "clash_win_cond": 0.999998291015625,
     "status": {
-     "Burst": -2.0
+     "Burst": 0.0
     },
-    "status_dmg": -3.0
+    "status_dmg": 0.0
    }
   },
   "corrosion": {
@@ -34234,9 +34227,9 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9702985839843751,
     "status": {
-     "Burst": -2.0
+     "Burst": 0.0
     },
-    "status_dmg": -3.0
+    "status_dmg": 0.0
    }
   },
   "awakening_next": [],
@@ -35770,7 +35763,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9991814258075449,
     "status": {
-     "Charge": 0.0,
+     "Charge": 1.0,
      "Combustion": 4.0
     },
     "status_dmg": 4.0
@@ -35987,7 +35980,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9991814258075449,
     "status": {
-     "Charge": 12.0,
+     "Charge": 13.0,
      "Combustion": 4.0
     },
     "status_dmg": 4.0
@@ -36582,7 +36575,7 @@
     "reuse_coins": [],
     "clash_win_cond": 0.9999950086522421,
     "status": {
-     "Breath": 2.0,
+     "Breath": 3.0,
      "Combustion": 2.0,
      "Laceration": 2.0
     },
