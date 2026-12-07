@@ -417,13 +417,14 @@ class GiftRun:
                 raw(k, p2 * reps, c2 * reps)
             return
         if k == "Burst" and (pot > 0 or cnt > 0):
+            low = tg.get("Burst") < 15   # 파탄 "대상의 [파열] 위력이 15 미만이면": 거는 때 (전에는 건 뒤에 봄)
             raw(k, pot, cnt, nxt)
             if self.L(9023) is not None and pot > 0:
                 lv = self.L(9023)
                 p2, c2 = (3, 2) if (lv == 2 and s is not None and s.get("sin_kr") == "우울") else ((1, 1), (2, 1), (3, 1))[lv]
                 raw(k, p2 * reps, c2 * reps)
-            if self.on.get(9171):   # 파탄: 부여할 때마다 [파열] 위력 2, 횟수 1, 위력 15 미만이면 위력 2 더
-                raw(k, (2 + (2 if tg.get("Burst") < 15 else 0)) * reps, reps)
+            if self.on.get(9171):   # 파탄: 부여할 때마다 [파열] 위력 2, 횟수 1, 위력 15 미만이면 위력 부여 시 위력 2 더
+                raw(k, (2 + (2 if low and pot > 0 else 0)) * reps, reps)
             return
         if k == "Combustion" and pot > 0 and self.first_burn:   # 달궈진 놋쇠: 전투 중 처음 거는 [화상] 위력 3배
             self.first_burn = False
