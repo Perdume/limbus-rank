@@ -185,7 +185,7 @@ def solo_ctx(i):
     (인격 기본 점수가 소속 의존 줄을 충족으로 세고 덱에서만 할인하는 것과 같은 뜻, score.py dep_score), 그 밖의 덱 속성은 자기 하나.
     팀 키워드 공급은 같은 키워드 팀원 4명 (supply_for 의 4/4 = 1배)."""
     T = collections.Counter(W["GV"].deck_attr(parts(i)))
-    for a in KW_ATTRS:
+    for a in KW_ATTRS | {"파열호흡"}:   # 파열호흡: 물 속의 달 인원 셈 (파열 또는 호흡 인격, giftval.ident_attr)
         if T.get(a):
             T[a] = 5
     IA = W["GV"].IA

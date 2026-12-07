@@ -123,6 +123,7 @@ def first_turn(turn):
 
 
 KWS = ("화상", "출혈", "진동", "파열", "침잠")
+KWK = {"화상": "Combustion", "출혈": "Laceration", "진동": "Vibration", "파열": "Burst", "침잠": "Sinking"}
 
 
 # ══ 범용 ══
@@ -1266,7 +1267,8 @@ def g9437(R, lv, g):   # 라만차랜드 자유이용권 (출혈+파열 10 이�
             R.me.add("Breath", 1, 1)
     out = {"hit": hit}
     if g == 9804:
-        f = R.form("파열부여") + R.form("호흡획득")
+        # "[파열], [호흡]을 부여하거나 획득하는 공격 스킬을 보유한 인격이 편성된 수": 둘 다 가진 인격도 한 명 (전에는 파열 수 + 호흡 수로 12명을 넘었다)
+        f = R.form("파열호흡")
 
         def crit(s):
             return (0.1 + 0.03 * f) if R.tg.get("Burst") >= 20 else 0.0
@@ -2399,6 +2401,12 @@ def g9051(R, lv, g):   # 돌무덤 (스킬로 얻는 호흡 위력 x1.5/x2)·엔
         def end(turn):
             angel_cut(R)
             devil_share(R, (2, 1, 1))
+            # "전투 종료 시, 자신의 [호흡] 위력이 40을 초과하면, [호흡] 위력을 15 소모하여 자신의 모든 스킬 슬롯에서 등급이 가장 낮은
+            # 스킬 1개를 [버림] (캐릭터 당, 턴 당 1회)": 매 턴 전투가 끝날 때 (턴 당 1회). 시뮬은 손에 남은 한 장을 버리고 새로 뽑는다 (take_drop)
+            v = R.me.st.get("Breath")
+            if v and v[0] > 40:
+                v[0] -= 15
+                R.drop_low = True
         out["end"] = end
     return out
 
@@ -2425,8 +2433,11 @@ def devil_share(R, buf):
 
 @reg(9056)
 def g9056(R, lv, g):   # 네잎클로버: 호흡 상태 아군 치명타 -> 다음 턴 [호흡] 5, 횟수 2 (탐식 7/3), 턴 1회
+    # "(턴 당 1회 발동)" 은 명경지수의 "인격 별로 턴 당 1회" 와 달리 팀 전체 1회: 그 턴 처음 치명타를 낸 호흡 아군 하나 -> 호흡 인격 수로 나눈 몫
+    p = 1 / max(1, R.T.get("호흡획득", 1))
+
     def hit(s, i, head, crit, d):
-        if crit and R.q(g, 1):
+        if crit and R.q(g, 1) and R.rnd.random() < p:
             gl = sin(s) == "탐식"
             R.me.add("Breath", 7 if gl else 5, 3 if gl else 2, nxt=True)
     return {"hit": hit}
@@ -2463,10 +2474,12 @@ def g9066(R, lv, g):   # 네뷸라이저: 첫 턴 [호흡] 4/5/5, 횟수 4/4/5. 
 
 
 @reg(9097)
-def g9097(R, lv, g):   # 장식된 편자: 턴 시작 호흡 없는 무작위 아군 1/1/2 에 [호흡] 2/3/3. 모든 아군이 호흡이면 모든 아군 횟수 1/2/3 (호흡 인격 6명 이상을 그 신호로)
-    allb = R.T.get("호흡획득", 0) >= 6
+def g9097(R, lv, g):   # 장식된 편자: 턴 시작 호흡 없는 무작위 아군 1/1/2 에 [호흡] 2/3/3. 모든 아군이 호흡이면 모든 아군 횟수 1/2/3
+    # "모든 아군이 [호흡] 상태": 호흡 인격 6명 이상이면 늘, 아니어도 털방울 모자·기쁜 봉제인형(공격한 아군 모두 다음 턴 호흡 위력)을 들면 2턴째부터
+    every = R.L(9709) is not None or R.L(9765) is not None
 
     def start(turn):
+        allb = R.T.get("호흡획득", 0) >= 6 or (every and turn >= 1)
         if allb and R.me.get("Breath"):
             R.me.add("Breath", 0, (1, 2, 3)[lv])
         elif not R.me.get("Breath") and R.rnd.random() < (1, 1, 2)[lv] / max(1, 7 - R.T.get("호흡획득", 0)):
@@ -2495,13 +2508,22 @@ def g9128(R, lv, g):   # 녹빛 겉날개: 첫 턴 (++ 매 턴) 가장 빠른 �
 
 @reg(9129)
 def g9129(R, lv, g):   # 낡은 목각 인형 (편성 1·2 / 1~3): 치명타마다 다음 턴 [방어 레벨 감소] 1 (인격 턴 3/4/6회)
-    if R.slot not in ((1, 2), (1, 2, 3), (1, 2, 3))[lv]:
-        return {}
+    front = ((1, 2), (1, 2, 3), (1, 2, 3))[lv]
+    cap = (3, 4, 6)[lv]
+    # 대상은 하나라 앞자리 팀원이 건 [방어 레벨 감소] 도 출전 전원이 받는다: 앞자리 팀원 1명당 턴마다 min(상한, 2.5)
+    # (치명타 코인 2.5 개 = 호흡 덱 스킬 평균 코인 수 x 치명타 거의 100%, 가정). 자기 몫은 아래 hit 에서 실제 치명타로
+    mates = len(front) - (1 if R.slot in front else 0)
 
-    def hit(s, i, head, crit, d):
-        if crit and R.q(g, (3, 4, 6)[lv]):
-            R.raw("방어 레벨 감소", 1, nxt=True)
-    return {"hit": hit}
+    def start(turn):
+        if turn and mates:
+            R.raw("방어 레벨 감소", round(mates * min(cap, 2.5)))
+    out = {"start": start}
+    if R.slot in front:
+        def hit(s, i, head, crit, d):
+            if crit and R.q(g, cap):
+                R.raw("방어 레벨 감소", 1, nxt=True)
+        out["hit"] = hit
+    return out
 
 
 @reg(9130)
@@ -2556,6 +2578,14 @@ def g9212(R, lv, g):   # 모든 악의 끝 (피쿼드호 3인)·고래의 심장
             R.me.add("관통 위력 증가", 1, nxt=True)
             if g == 9212 and "피쿼드호" in R.assoc and R.q((g, 2), 1):
                 R.me.add("더하기 코인 강화", 1, nxt=True)
+        # "기본 스킬로 크리티컬 앞면 적중 시 해당 코인으로 부여하는 부정적인 효과의 수치가 1 증가 (턴당 1회)":
+        # 그 스킬이 거는 상태 중 대상에 이미 있는 것 하나에 위력 1 (코인별 부여 대상은 시뮬이 따로 들고 있지 않아 스킬 단위로)
+        if crit and head and basic(s) and R.q((g, 3), 1):
+            for kr in KWS:
+                k = KWK[kr]
+                if R.tag(s, kr) and R.tg.get(k):
+                    R.raw(k, 1, 0)
+                    break
     return {"hit": hit}
 
 
@@ -2573,21 +2603,25 @@ def g9218(R, lv, g):   # 지령의 보살핌: 지난 턴 침잠을 걸었으면 
             else:
                 R.me.add("Breath", 0, 2)
             R.v["sk_n"] = R.v.get("sk_n", 0) + 1
+            if R.v["sk_n"] == 3:   # "이번 전투 동안 해당 효과로 [호흡]을 누적 3회 이상 얻었으면, 다음 턴 부터"
+                R.v["sk_on"] = turn + 1
 
     def crit(s):
-        return 0.3 if R.v.get("sk_n", 0) > 3 else 0.0
+        return 0.3 if R.turn >= R.v.get("sk_on", 99) else 0.0
     return {"add": add, "start": start, "crit": crit}
 
 
 @reg(9274)
 def g9274(R, lv, g):   # 오랏줄: 치명타 다음 턴 [속박] 1 (팀 턴 2), [속박] 대상 적중 [호흡] 1 (인격 턴 2), 모든 적이 속박이면 턴 시작 모든 아군 [호흡] 3
+    # [속박] 은 대상 하나에 팀 전체가 턴당 2회 건다: 이 기프트를 드는 호흡 덱은 팀이 매 턴 치명타를 2번은 낸다고 보고 (가정)
+    # 2턴째부터 대상에 늘 [속박] 2 (전에는 이 인격 치명타가 2/7 확률로 걸 때만이라 다른 팀원이 건 속박을 못 봤다)
     def hit(s, i, head, crit, d):
-        if crit and R.rnd.random() < 2 * R.share:
-            R.raw("속박", 1, nxt=True)
         if R.tg.get("속박") and R.q(g, 2):
             R.me.add("Breath", 1, 0)
 
     def start(turn):
+        if turn:
+            R.raw("속박", 2)
         if R.tg.get("속박"):
             R.me.add("Breath", 3, 0)
     return {"hit": hit, "start": start}
@@ -2694,22 +2728,31 @@ def g9771(R, lv, g):   # 근접 전술 교본: [탄환] 을 얻으면 이번·�
             o["dmg"] += 0.25
         if R.tag(s, "탄환"):
             R.me.add("Breath", 3, 1)
-    return {"mods": mods}
+
+    def aend(s):
+        # "[탄환]을 소모할 수 있는 스킬에서 소모하지 않을 경우, 이번 턴과 다음 턴에 [공격 위력 증가] 1 (턴 당 1회)": 이번 턴 스킬은 끝났으니 다음 턴
+        if R.tag(s, "탄환") and not any("탄" in str(k) and v for k, v in (R.spent or {}).items()) and R.q(g, 1):
+            R.me.add("공격 위력 증가", 1, nxt=True)
+    return {"mods": mods, "aend": aend}
 
 
 @reg(9796)
 def g9796(R, lv, g):   # 애달픈 날숨 (편성 5번): 호흡 인격 5인 이상 (편성) 크리티컬 피해 +60% (+20% / 1인), 호흡 50 이상이면 한 번 앞면 고정·+80%
     f = R.form("호흡획득")
-    if R.slot != 5 or f < 5:
+    if R.slot != 5:
         return {}
+    base = 0.6 + 0.2 * (f - 5) if f >= 5 else 0.0
+
+    def use(s):
+        # 첫 문단은 인원 조건 없음: 호흡 위력+횟수 50 이상이면 그 스킬 (전투 당 1회, E.G.O 제외) 코인 앞면 고정(빼기 코인은 뒷면)과 치명타 피해 +80%
+        # (전에는 +80% 를 첫 치명타 코인 하나에만, 앞면 고정 없이, 호흡 인격 5인 미만이면 이 문단도 꺼졌다)
+        if basic(s) and not R.v.get(g) and R.me.get("Breath") + R.me.get("Breath", True) >= 50:
+            R.v[g] = 1
+            R.k["head_fix"] = 1
 
     def crit(s):
-        c = 0.6 + 0.2 * (f - 5)
-        if R.me.get("Breath") + R.me.get("Breath", True) >= 50 and not R.v.get(g):
-            R.v[g] = 1
-            c += 0.8
-        return c
-    return {"crit": crit}
+        return base + (0.8 if R.k.get("head_fix") else 0.0)
+    return {"use": use, "crit": crit}
 
 
 # ══ 충전 ══

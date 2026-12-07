@@ -2334,9 +2334,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                             fire(pev, "침잠 발동", me, tg)   # "적이 [침잠] 피해를 받으면 …"
                         return crit
 
+                    fh_ = G.force_head(s) if G else None   # 기프트가 공격 코인 앞면(빼기 코인은 뒷면)을 고정 (애달픈 날숨)
                     for i in range(len(coins) - my_n, len(coins)):
                         pre = power
-                        head = rnd.random() < p
+                        head = rnd.random() < p if fh_ is None else fh_
                         if head:
                             power += cpow[i] if not neg else -abs(cpow[i])
                         crit = strike(i, power, head, False)
@@ -2413,6 +2414,9 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             hook("turn_end")
             if G:
                 tot_kw += G.turn_end(turn)
+                if hand and G.take_drop():   # 기프트의 [버림] (캐스크 스피리츠): 손에 남은 스킬 중 등급이 가장 낮은 1개를 버리고 다음 턴 새로 뽑음
+                    hand.sort(key=lambda s_: s_["tier"])
+                    hand.pop(0)
             life_tick(life, me, "end", shared)
             life_tick(life, tg, "end")
             for w_, r_, n_, dup_ in ZT:   # 정의문이 같은 증가를 내면 (장부에 있을 때) 그쪽만

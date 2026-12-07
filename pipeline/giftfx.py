@@ -102,6 +102,10 @@ class GiftRun:
         # 기프트 원문은 "특수 충전을 포함" 이라 공급·조건·소모 셈 모두 그 자원으로 한다
         self.CH = "Charge"
         self.card_next = None   # 다음 턴 스킬 목록에 더할 스킬 슬롯 (제 5종 영구기관: "S3")
+        self.drop_low = False   # 턴 종료에 손에 남은 가장 낮은 스킬 1개 버림 (캐스크 스피리츠)
+        # 기쁜 봉제인형 "모든 스킬이 빼기 코인인 아군의 경우에는 턴 시작 시 [마비] 5 얻음": 코인 5개 값 0 (빼기 코인은 앞면이어도 위력이 안 깎임)
+        self.para_sub = bool(self.lv.get(9765) is not None and ident["skills"]
+                             and all(c["op"] != "ADD" for s in ident["skills"] for c in s.get("coins", [])))
         self.cho = None         # [초아광축전] 수치 (begin 에서)
         self.sup = None       # 이 시뮬에 들어간 팀 키워드 공급 (giftsim): SHARED 소모를 누구 몫까지 셀지
         self.mate_cut = {}
@@ -242,6 +246,17 @@ class GiftRun:
     def set_charge(self, alias):
         """sim.run_identity 가 부름: 이 인격의 특수 충전 (없으면 [충전])."""
         self.CH = alias or "Charge"
+
+    def take_drop(self):
+        """sim.run_identity 가 턴 종료 뒤 부름: 참이면 손에 남은 스킬 중 등급이 가장 낮은 1개를 버린다 ([버림]: 패널에서 빠지고 새로 뽑음)."""
+        d, self.drop_low = self.drop_low, False
+        return d
+
+    def force_head(self, s):
+        """sim.run_identity 가 공격 코인을 던지기 전에 부름: True/False 면 앞면/뒷면 고정, None 이면 던짐 (애달픈 날숨)."""
+        if self.k.get("head_fix"):
+            return s["coins"][0]["op"] == "ADD"   # 빼기 코인은 뒷면 (원문 "마이너스 코인일 경우 뒷면")
+        return None
 
     def take_card(self, base_sk):
         """sim.run_identity 가 손패를 채운 뒤 부름: 이번 턴 스킬 목록에 더할 스킬 (없으면 None)."""
@@ -454,6 +469,9 @@ class GiftRun:
         if self.poise_next:   # 복주머니: 치명타 다음 턴 모든 아군 [호흡] 7, 7
             me.add("Breath", 7, 7)
             self.poise_next = False
+        if self.on.get(9098) and self.ia.get("호흡획득") and rnd.random() < 1 / max(1, self.T.get("호흡획득", 1)):
+            # 복주머니 마지막 문단 (추억 몫): 전투 시작 시 무작위 아군 하나 [호흡] 위력 3 (호흡 인격 먼저), 우울 공격 스킬 보유면 횟수 2 도
+            me.add("Breath", 3, 2 if self.ia.get("죄악:우울") else 0)
         if self.L(9055) is not None:   # 폭우
             lv = self.L(9055)
             self.raw("Vibration", (0, 3, 5)[lv] + (turn + 1) * 2, (2, 3, 3)[lv])
@@ -712,6 +730,8 @@ class GiftRun:
         if addc and me.get("더하기 코인 강화"):   # 기프트가 주는 공용 버프 중 시뮬 본체가 읽지 않는 것
             o["coin"] += me.get("더하기 코인 강화")
         self._each("mods", s, o, turn)
+        if self.para_sub and s.get("coins") and len(s["coins"]) <= 5:   # 기쁜 봉제인형 [마비] 5: 코인 값 0 (다른 코인 위력 증가도 0 으로 고정)
+            o["coin"] = -s["coins"][0]["power"]
         return o
 
     def after_clash(self, won, rounds):
@@ -751,7 +771,8 @@ class GiftRun:
         if crit:
             m = 1.2 if self.L(9070) is None else (1.7, 2.0, 2.5)[self.L(9070)]
             if self.on.get(9719) and "검계" in self.assoc:
-                m *= 1.5
+                # 해진 삿갓 "치명타로 가하는 피해량이 1.5배 증가": 사용자 확인 규칙(2026-12-03) 'N배 증가'는 1.2배에 더함 -> 2.7배 (명경지수 ++ 와 같이면 4.0배)
+                m += 1.5
             c = m - 1 + self._sum("crit", s)
         if self.cho and not self.tg.state.get("흐트러짐"):   # [초아광축전] 20당 자신의 공격에 한해 적의 모든 내성 +0.1 (최대 0.5, 흐트러짐 제외)
             c += min(0.5, (self.cho // 20) * 0.1)
