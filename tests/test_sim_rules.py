@@ -201,3 +201,18 @@ def test_stage5_expr_power_header_ranges_and_subjects():
     P = CD.Parser([], [])
     sp = P.parse("- 최종 위력 +1", "[사용시] 자신의 [충전] 횟수가 7 이상, 15 미만이면, 전부 소모하여 아래 효과")
     assert [(g[2], g[3]) for g in sp["gates"]] == [("ge", 7.0), ("lt", 15.0)]   # 머리 줄 범위를 둘 다 잇는다
+
+
+def test_keyword_block_and_special_charge():
+    """키워드 값(2026-12-07): 끈 키워드는 누가 주든 쌓이지 않고, [충전]을 끄면 특수 충전도, [진동]을 끄면 특수 진동도 같이 꺼진다."""
+    defs = {"보존": "특수 충전 / 충전 위력 및 횟수를 증가, 감소시키는 효과를 동일하게 적용받음", "부적": "최댓값: 10"}
+    blk = sim.kw_block(["충전", "진동"], {"보존", "부적"}, defs)
+    assert blk == {"Charge", "Vibration", "보존"}
+    u = sim.Unit({}, dual={"보존"})
+    u.block = blk
+    for k in ("Charge", "보존", "Vibration", "진동 - 공명"):
+        u.add(k, 3, 2)
+    u.add("Combustion", 2, 1)
+    assert set(u.st) == {"Combustion"}
+    assert sim.kw_block(["화상"], {"보존"}, defs) == {"Combustion"}
+    assert sim.kw_part({"sim_dmg": 10.0, "sim_kw": 6.0, "sim_tb": 2.0, "sim_stg_kw": 1.5}) == 15.5
