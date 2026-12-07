@@ -3223,6 +3223,24 @@ def g9818(R, lv, g):   # 남겨진 차원 건틀릿: 충전 소모 스킬로 피
 
 
 # ══ 공격 유형 ══
+def slash_res(R):
+    """시뮬 적의 참격 내성: 보통 1.0 (달의 기억이면 취약 1.5), 붉은 색술·본국검보 "적의 참격 내성이 1.5 이하인 경우, 참격 내성 +0.3" 을 든 만큼."""
+    r = 1.5 if R.L(9083) is not None else 1.0
+    for g in (9716, 9280):
+        if R.L(g) is not None and r <= 1.5:
+            r += 0.3
+    return r
+
+
+def slash_weak(R):
+    """닳고 닳은 숫돌·본국검보 "참격 내성이 약점(내성 1.0 초과, 흐트러짐 제외)인 적 공격 시, 참격 피해량 +(5+대상의 참격 내성 x10)% (최대 25%)".
+    2026-12-07 참격 기프트 점검: 빠져 있었음. 본국검보 자신의 +0.3 이 보통 적을 1.3 (약점) 으로 만들어 늘 켜진다: +18%, 달의 기억과 같이 1.8 이면 +23%."""
+    if R.tg.state.get("흐트러짐"):
+        return 0.0
+    r = slash_res(R)
+    return min(0.25, 0.05 + 0.1 * r) if r > 1.0 else 0.0
+
+
 @reg(9716, 9768, 9265, 9280)
 def g9716(R, lv, g):   # 붉은 색술·평등·중지식 너클·본국검보: 그 유형 내성 1.5 이하면 +0.3
     t = {9716: "참격", 9768: "관통", 9265: "타격", 9280: "참격"}[g]
@@ -3230,16 +3248,22 @@ def g9716(R, lv, g):   # 붉은 색술·평등·중지식 너클·본국검보: 
     def static(s):
         return 0.3 if at(s) == t else 0.0
     out = {"static": static}
-    if g == 9280:   # 본국검보: 참격 레벨 +2, [호흡] 1당 참격 +1.5% (최대 30%), 검계 3인 이상이면 분노·오만 검계 인격 [본국검 - 격법 전수] (코인 +1, 크리티컬 +15%)
+    if g == 9280:   # 본국검보: 참격 레벨 +2, 약점 적 참격 +(5+내성x10)%, [호흡] 1당 참격 +1.5% (최대 30%), [본국검 - 격법 전수]
+        # [본국검 - 격법 전수] (정의: 더하기 코인 위력 +1, 크리티컬 피해량 +15%, 턴 종료 시 소멸) 는 인격에 붙는 버프라 그 턴의 모든 스킬에
+        # (2026-12-07 참격 기프트 점검: 전에는 분노·오만 스킬에만). 받는 인격: 검계로 취급하는 S사 인격 매 턴 (GiftRun.bonguk_s),
+        # 검계 3인 이상이면 분노·오만 스킬을 장착한 검계 인격 (전투 시작 = 매 턴 전투 시작)
+        sins = {sin(s) for s in R.ident["skills"] if s.get("def_type") == "ATTACK"}
+        gyeok = R.bonguk_s or (R.ta.get("검계", 0) >= 3 and "검계" in R.assoc and bool(sins & {"분노", "오만"}))
+
         def mods(s, o, turn):
             if at(s) == "참격":
                 o["lvl"] += 2
-                o["dmg"] += min(0.3, 0.015 * R.me.get("Breath"))
-            if R.ta.get("검계", 0) >= 3 and "검계" in R.assoc and sin(s) in ("분노", "오만") and addc(s):
+                o["dmg"] += min(0.3, 0.015 * R.me.get("Breath")) + slash_weak(R)
+            if gyeok and addc(s):
                 o["coin"] += 1
 
         def crit(s):
-            return 0.15 if R.ta.get("검계", 0) >= 3 and "검계" in R.assoc and sin(s) in ("분노", "오만") else 0.0
+            return 0.15 if gyeok else 0.0
         out.update(mods=mods, crit=crit)
     return out
 
@@ -3258,7 +3282,8 @@ def g9032(R, lv, g):   # 꿈을 꾸는 전기양: 질투 완전 공명이면 모
 def g9137(R, lv, g):   # 수술용 메스 (편성 4 / 4·5번): 턴 종료 다음 턴 참격 공격 스킬 수 (+1) 만큼 [신속]
     if R.slot not in ((4,), (4,), (4, 5))[lv]:
         return {}
-    n = n_type(R, "참격") + (1 if lv else 0)
+    k = n_type(R, "참격")
+    n = k + (1 if lv else 0) if k else 0   # "참격 공격 스킬을 보유한 인격이": 참격 공격 스킬이 없으면 +1 도 없음 (2026-12-07 참격 기프트 점검)
 
     def end(turn):
         if n:
@@ -3294,11 +3319,19 @@ def g9140(R, lv, g):   # 결의: 참격 스킬 2개 이상 인격 첫 턴 합 +2
     two = n_type(R, "참격") >= 2
     si = "시 협회" in R.assoc
 
+    def begin():
+        # 시 협회: "유지 또는 회복 가능한 최대 체력의 상한선이 75/50/49%로 고정되는 대신 받는 피해량과 자신이 받는 회복량이 50/75/75% 감소
+        # (전투 진입 시 발동)" (2026-12-07 참격 기프트 점검: 생존이라 빼 두었는데, 시 협회 5과 인격의 '체력 50% 미만' 조건을 켜는 효과라 넣음)
+        if si and hasattr(R.me, "hpmax"):
+            R.me.hp_cap = (0.75, 0.5, 0.49)[lv]
+            R.me.taken_mult = R.me.heal_mult = (0.5, 0.25, 0.25)[lv]
+            R.me.hp = min(R.me.hp, R.me.hp_cap * R.me.hpmax)
+
     def start(turn):
         if two and turn:
             R.me.state["속도"] = R.me.state.get("속도", 0) + (1, 2, 2)[lv]
-        if si:
-            R.me.add("참격 위력 증가", 1 if lv < 1 else 2 if lv == 1 else 1)
+        if si:   # 매 턴 시작 참격 위력 증가 1 (세 단계 모두 1, 전에는 + 단계만 2), 참격 피해량 증가 1/2/3
+            R.me.add("참격 위력 증가", 1)
             R.me.add("참격 피해량 증가", (1, 2, 3)[lv])
 
     def mods(s, o, turn):
@@ -3310,7 +3343,7 @@ def g9140(R, lv, g):   # 결의: 참격 스킬 2개 이상 인격 첫 턴 합 +2
             o["final"] += 1
             if at(s) == "참격" and R.me.state.get("속도", 0) >= 7:
                 o["dmg"] += 0.1
-    return {"start": start, "mods": mods}
+    return {"begin": begin, "start": start, "mods": mods}
 
 
 @reg(9141, 9146, 9151)
@@ -3373,6 +3406,8 @@ def g9193(R, lv, g):   # 닳고 닳은 숫돌·고탄성강 신발·차원분리
     def mods(s, o, turn):
         if at(s) == t:
             o["lvl"] += n
+            if g == 9193:   # 닳고 닳은 숫돌: 약점 적 참격 피해량 (slash_weak, 2026-12-07 참격 기프트 점검)
+                o["dmg"] += slash_weak(R)
             if g == 9197 and R.me.get("신속") >= 3:
                 o["dmg"] += min(0.25, 0.1 + 0.03 * R.me.get("신속"))
             if g == 9201 and R.ia.get("버림"):
@@ -3384,23 +3419,41 @@ def g9193(R, lv, g):   # 닳고 닳은 숫돌·고탄성강 신발·차원분리
 def g9194(R, lv, g):   # 짧은 케인 소드 (세븐 협회, 참격)·포켓 암기 노트 (디에치 협회, 타격): 그 유형 기본 공격 합 승리 다음 턴 [방어 레벨 감소] 2 (협회는 모든 유형, 디에치 +1)
     t, a = ("참격", "세븐 협회") if g == 9194 else ("타격", "디에치 협회")
     mine = a in R.assoc
+    seven = g == 9194 and mine
+    weak, cdown = set(), set()   # 짧은 케인 소드 세븐 협회: 대상에게 [약점 분석]·[합 위력 감소] 1 이 걸린 턴
 
     def clash(won, rounds):
         s = R.cur
         if won and rounds and s is not None and basic(s) and (at(s) == t or mine) and R.q(g, 1):
             R.raw("방어 레벨 감소", 3 if (g == 9202 and mine) else 2, nxt=True)
+            if seven and lv >= 1:   # "세븐 협회 소속 인격은 … 약점 분석 (++ 약점 분석, 합 위력 감소 1) 추가로 부여" (다음 턴, 2026-12-07 참격 기프트 점검)
+                weak.add(R.turn + 1)
+                if lv == 2:
+                    cdown.add(R.turn + 1)
 
     def mods(s, o, turn):
-        if g == 9194 and mine and (turn == 0 or lv == 2 or (lv == 1 and turn % 2 == 0)):
+        if seven and (turn == 0 or lv == 2 or (lv == 1 and turn % 2 == 0)):
             o["clash"] += min(2, (R.ta.get(a, 0) - 1) // 2)
+        if seven and turn in cdown:   # 대상 [합 위력 감소] 1 = 이 인격의 합에서 적 합 위력 -1 (시뮬 적 합 위력은 공용 디버프를 읽지 않아 여기서)
+            o["clash"] += 1
         if g == 9202 and mine and R.ia.get("버림"):
             o["lvl"] += min(3 + lv, 2 + lv) * 0.5
 
+    def static(s):
+        """[약점 분석]: 공격 유형 내성 중 '견딤'·'보통'(1.0 이하)인 것 하나를 무작위로 +0.2. 시뮬 적은 보통이라 그 유형일 확률 몫,
+        달의 기억(모두 취약)이면 고를 것이 없어 0, 붉은 색술·본국검보로 참격 내성이 1.0 을 넘으면 참격은 빠짐."""
+        if not seven or R.turn not in weak:
+            return 0.0
+        base = 1.5 if R.L(9083) is not None else 1.0
+        cand = [x for x, r in (("참격", slash_res(R)), ("관통", base), ("타격", base)) if r <= 1.0]
+        return 0.2 / len(cand) if at(s) in cand else 0.0
+
     def post(s, rounds, left):
-        if g == 9194 and lv == 2 and rounds and left:
+        # ++ "합 승리 시 해당 스킬의 피해량 +20%" 는 세븐 협회 문단 안의 효과 (2026-12-07 참격 기프트 점검: 전에는 모든 인격의 모든 스킬)
+        if seven and lv == 2 and rounds and left:
             return 0.2, 0
         return None
-    return {"clash": clash, "mods": mods, "post": post}
+    return {"clash": clash, "mods": mods, "static": static, "post": post}
 
 
 @reg(9195)
