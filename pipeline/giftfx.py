@@ -12,6 +12,9 @@ sim.run_identity(..., gifts=GiftRun) 가 아래 자리에서 부른다:
   coin_hit(s, i, head, crit, d)  코인 적중 뒤 (직접 피해, 키워드 피해)
   attack_end(s)             공격 종료 (키워드 피해)
   on_tburst()               진동 폭발이 일어남
+  on_amp()                  대상이 [진폭 변환]·[진폭 얽힘] 됨 (스킬 효과로 거는 것: sim 의 표식 줄, 기프트가 거는 것: 그 기프트가 부름)
+  take_tb()                 턴 종료에 sim 이 가져가는 기프트 진동 폭발의 흐트러짐 손상 (진동 위력, 보스 흐트러짐 문턱을 올림)
+  boss_turn(B, turn)        턴 시작 보스 흐트러짐 판정 뒤: 기프트의 강제 흐트러짐·흐트러짐 구간 추가 (연성진동)
   turn_end(turn)            턴 종료, 화상 발동 전 (키워드 피해)
   on_burn(pot)              대상 [화상] 발동 (추가 피해)
 덱 전체에 한 번 일어나는 기프트 피해(턴 종료 탐식 피해, 턴 종료 진동 폭발 등)는 출전 인원 몫(1/7)만 그 인격 피해로 센다.
@@ -229,9 +232,51 @@ class GiftRun:
         return p + self.on_bleed(p)
 
     def burst_ev(self):
-        """진동 폭발 한 번의 기프트 몫 (진동 피해 자체는 부른 쪽이 센다)."""
-        self.on_tburst()
-        return self.tburst_dmg()
+        """기프트 효과로 일어난 진동 폭발 한 번의 기프트 몫 (진동 피해 자체는 부른 쪽이 센다).
+        흐트러짐 손상 = 대상 진동 위력 (KR_BattleKeywords): sim 의 진동 폭발 줄과 같이 보스 흐트러짐 문턱을 올린다 (take_tb).
+        덱 전체에 한 번 일어나는 폭발(폭우)도 흐트러짐은 보스 하나의 상태라 몫으로 나누지 않는다 (피해만 부른 쪽이 몫으로)."""
+        self.tb_add += self.tg.get("Vibration")
+        g0, self._gb = self._gb, True
+        try:
+            self.on_tburst()
+            return self.tburst_dmg()
+        finally:
+            self._gb = g0
+
+    def skill_burst(self):
+        """지금 진동 폭발이 이 인격의 스킬 효과로 일어남 ("자신의 스킬 효과로 진동 폭발", "아군이 스킬로 진동 폭발")."""
+        return self.in_skill and not self._gb
+
+    def take_tb(self):
+        """sim.run_identity 가 턴 종료 보스 흐트러짐 진행 직전에 부름: 이번 턴 기프트 진동 폭발의 흐트러짐 손상."""
+        x, self.tb_add = self.tb_add, 0.0
+        return x
+
+    def on_amp(self):
+        """대상이 [진폭 변환]·[진폭 얽힘] 됨 (2026-12-07 진동 기프트 점검: 스킬 설명에 '진폭' 이 있을 때만 보던 것을 실제로 걸릴 때로).
+        sim 은 스킬의 "[진동 - X]로 [진폭 변환]" 줄이 걸 때마다, 기프트(박수 짝짝!, 불완전한 예지안)는 걸 때 부른다. 키워드 피해를 돌려준다."""
+        tg = self.tg
+        if not tg.get("Vibration"):
+            return 0.0
+        kw = 0.0
+        # 회중시계 L: 진동을 거는 아군이 공격 스킬로 진폭 변환·얽힘 -> 변환되는 [진동] 위력·횟수 1.5배, 다음 턴 [방어 레벨 감소] 5 (턴당 1회)
+        if self.on.get(9728) and self.ia.get("진동부여") and self.in_skill and self.q(9728, 1):
+            v = tg.st["Vibration"]
+            v[0] = min(tg.caps.get("Vibration", 99), int(v[0] * 1.5))
+            v[1] = min(tg.caps.get("Vibration#횟수", 99), int(v[1] * 1.5))
+            self.def_stack += 5
+        kw += self._sum("amp")
+        return kw
+
+    def boss_turn(self, B, turn):
+        """sim.run_identity 가 턴 시작 보스 흐트러짐 판정 뒤에 부름. 연성진동: 지난 턴 대상에게 진동 폭발 3회 -> 이 턴 시작에
+        보스를 흐트러뜨리고 현재 체력 기준 66%·33% 에 흐트러짐 구간 추가 (B["extra"], 잃은 체력 %). 흐트러뜨렸으면 True."""
+        if self.force_stg != turn:
+            return False
+        self.force_stg = None
+        hp = max(1.0, 100 - B["lost"])
+        B.setdefault("extra", []).extend((100 - 0.66 * hp, 100 - 0.33 * hp))
+        return True
 
     def keep_count(self, k, n, key, cost):
         """"[X] 횟수가 다하면 위력 cost 를 소모해 횟수를 유지": 처리했으면 True."""
@@ -274,6 +319,10 @@ class GiftRun:
             if r:
                 d += r[0]
                 lv += r[1]
+        me, tg = self.me, self.tg
+        # 회중시계 P: 진동을 거는 아군이 자신보다 속도가 2 이상 높은 적과 합을 진행할 때 피해량 +(대상 진동 위력, 최대 50)%
+        if rounds and self.on.get(9731) and self.ia.get("진동부여") and tg.state.get("속도", 0) - me.state.get("속도", 0) >= 2:
+            d += min(50, tg.get("Vibration")) / 100
         return d, lv
 
     def L(self, g):
@@ -321,6 +370,10 @@ class GiftRun:
         self.first_hit = False
         self.capo = 0
         self.dealt = 0.0
+        self.tb_add = 0.0       # 기프트가 일으킨 진동 폭발의 흐트러짐 손상 (take_tb 로 sim 이 가져감)
+        self._gb = False        # 지금 진동 폭발이 기프트 효과로 일어남 (스킬 효과 폭발과 가르기)
+        self.def_stack = 0.0    # 다음 턴 대상 방어 레벨 감소 (쌓이는 것: 녹아내린 눈알, 회중시계 L)
+        self.force_stg = None   # 이 턴 시작에 보스를 강제로 흐트러뜨림 (연성진동)
         me.caps = dict(me.caps)
         tg.caps = dict(tg.caps)
         CH = self.CH
@@ -429,6 +482,8 @@ class GiftRun:
         self.def_now, self.def_next = self.def_next, 0.0
         self.dmg_now, self.dmg_next = self.dmg_next, 0.0
         self.vuln_now, self.vuln_next = self.vuln_next, 0.0
+        self.def_now += self.def_stack
+        self.def_stack = 0.0
         self.burst_turn = 0
         self.crit_turn = False
         self.first_hit = False
@@ -608,8 +663,7 @@ class GiftRun:
         if self.on.get(9731):
             o["lvl"] += 10 / TEAM_N   # 가장 느린 아군 셋 [공격 레벨 증가] 5, 3, 2
             if self.ia.get("진동부여") and tg.state.get("속도", 0) - me.state.get("속도", 0) >= 2:
-                o["clash"] += 2
-                o["dmg"] += min(50, tg.get("Vibration")) / 100
+                o["clash"] += 2   # 피해량 +(진동 위력, 최대 50)% 는 "합을 진행할 때"라 합을 한 공격에만 (post_clash)
         if self.on.get(9729) and self.ia.get("진동부여") and me.state.get("속도", 0) - tg.state.get("속도", 0) >= 2:
             o["dmg"] += min(25, tg.get("Vibration")) / 100
         for g in (9740, 9741):   # 피해량 +(소모 x 4)% 는 코인마다 그때까지 소모한 양으로 (coin_dmg)
@@ -628,13 +682,16 @@ class GiftRun:
         if L(9828) is not None and self.slot == 1:
             if sin == "분노" and me.state.get("공명", 1) >= 4 and addc:
                 o["coin"] += 2
-        if L(9283) is not None and self.on.get(9283) and "엄지" in self.assoc:
-            if addc:
-                o["coin"] += 1
-            o["dmg"] += 0.2
-            o["lvl"] += min(4, self.ta.get("엄지", 0))
-            ig = tg.get("진동 - 작열")
-            o["dmg"] += (min(20, ig) * (2 + (1 if self.tag(s, "탄환") else 0))) / 100
+        if L(9283) is not None and self.on.get(9283):
+            thumb = "엄지" in self.assoc
+            if thumb:   # 엄지 소속: 턴 시작 [더하기 코인 강화] 1, [피해량 증가] 2, 엄지 1명당 [공격 레벨 증가] 1 (최대 4)
+                if addc:
+                    o["coin"] += 1
+                o["dmg"] += 0.2
+                o["lvl"] += min(4, self.ta.get("엄지", 0))
+            # 대상 [진동 - 작열] 1당 피해량 +1% (최대 20%): 주어가 없어 모든 아군. 탄환 소모 스킬 +1%, 엄지 소속 +1% 더 (각 최대 20%)
+            ig = min(20, tg.get("진동 - 작열"))
+            o["dmg"] += ig * (1 + (1 if self.tag(s, "탄환") else 0) + (1 if thumb else 0)) / 100
         for g, t, a in ((9204, "타격", "중지"), (9200, "관통", "섕크 협회"), (9196, "참격", "츠바이 협회")):
             if L(g) is None:
                 continue
@@ -733,13 +790,21 @@ class GiftRun:
         tg, me = self.tg, self.me
         kw = 0.0
         self.k["rounds"] = rounds
+        self.k["won"] = bool(won and rounds)
         if self.L(9256) is not None and self.slot == 1 and rounds:
             for _ in range(min(10, rounds)):
                 self.raw("Vibration", 2, 0)
                 self.raw("Combustion", 2, 0)
             if won and tg.get("Vibration"):
-                kw += tg.get("Vibration") * 0.5 + self.burst_ev()
-                tg.tick("Vibration")
+                # 합 승리: 메인 타겟을 [진동 - 작열]로 [진폭 변환] (상납된 시가·달궈진 망치의 작열 조건, 엇낀 시간·회중시계 L 의 진폭 조건),
+                # 그 뒤 [진동 폭발], 대상 [진동] 횟수 1 감소. [순간의 예지]는 정의가 데이터에 없어 넣지 않음
+                for m in ("진폭 변환", "진동 - 작열"):
+                    if m not in tg.st:
+                        self.raw(m, 1)
+                kw += self.on_amp()
+                if tg.get("Vibration"):
+                    kw += tg.get("Vibration") * 0.5 + self.burst_ev()
+                    tg.tick("Vibration")
         if won and self.L(9251) is not None and tg.get("Combustion") and not self.burn_win:
             self.burn_win = True
             kw += tg.get("Combustion") + self.on_burn(tg.get("Combustion"))
@@ -820,16 +885,19 @@ class GiftRun:
             kw += tg.get("Vibration") * 0.5 + self.burst_ev()
             tg.tick("Vibration")
             self.burst_skill += 1
-        if self.L(9828) is not None and self.slot == 1 and self.tag(s, "탄환") and self.capo < 2:
-            self.capo += 1
-            if tg.get("Vibration"):
+        if self.L(9828) is not None and self.slot == 1 and self.tag(s, "탄환"):
+            # 카포를 위하여 (편성 1번, 탄환 소모 스킬): 다음 턴 [신속] 3 (턴당 1회), 적중 시 진동 폭발·[진동] 횟수 1 소모 (턴당 2회),
+            # 합 승리 후 적중 시 [화상]과 [진동]이 같이 있으면 위력 합만큼 분노 피해 (턴당 2회), 분노 공명 4 이상이면 적중 피해량 +30% (횟수 제한 없음)
+            self.haste_next = max(self.haste_next, 3)
+            if self.capo < 2 and tg.get("Vibration"):
+                self.capo += 1
                 kw += tg.get("Vibration") * 0.5 + self.burst_ev()
                 tg.tick("Vibration")
-            if tg.get("Combustion") and tg.get("Vibration"):
+            if self.k.get("won") and self.t.get("capo_d", 0) < 2 and tg.get("Combustion") and tg.get("Vibration"):
+                self.t["capo_d"] = self.t.get("capo_d", 0) + 1
                 dd += (tg.get("Combustion") + tg.get("Vibration")) * self.mult
             if me.state.get("공명", 1) >= 4:
                 dd += d * 0.3
-            self.haste_next = max(self.haste_next, 3)
         if self.L(9296) is not None and self.cur is not None and getattr(self, "_grief", None) != id(self.cur) and self.rnd.random() < 0.5:
             self._grief = id(self.cur)   # 대상 정신력 -20 이하 (절반, 가정)
             kw += tg.get("Sinking") + (tg.get("Sinking", True) / 2 if s.get("atk_type_kr") == "관통" else 0)
@@ -866,21 +934,32 @@ class GiftRun:
     def on_tburst(self):
         me = self.me
         self.burst_turn += 1
-        if self.L(9024) is not None:
-            self.def_next = max(self.def_next, 5)
-        if self.L(9283) is not None and self.on.get(9283) and "엄지" in self.assoc and self.burst_turn <= 3:
+        if self.L(9024) is not None and self.t.get("eye", 0) < 3:   # 녹아내린 눈알: 폭발마다 다음 턴 [방어 레벨 감소] 5 (턴당 3회, 쌓임)
+            self.t["eye"] = self.t.get("eye", 0) + 1
+            self.def_stack += 5
+        sb = self.skill_burst()
+        # 상납된 시가 (엄지 3인): "자신의 스킬 효과로 [진동 폭발]이 발동되었다면 다음 턴 [공격 레벨 증가] 2 (턴당 3회)" (주어가 없어 모든 아군, 기프트 폭발 제외)
+        if self.L(9283) is not None and self.on.get(9283) and sb and self.t.get("cigar", 0) < 3:
+            self.t["cigar"] = self.t.get("cigar", 0) + 1
             self.lvl_next += 2
+        # 르누아르 메종 슬랙스: 아군이 스킬로 진동 폭발 시 폭발마다 다음 턴 [공격 레벨 증가] (자신의 [충전] 위력 / 3) (턴당 최대 5, 특수 충전 포함)
+        if self.L(9286) is not None and sb:
+            v = min(me.get(self.CH) // 3, 5 - self.t.get("slacks_lv", 0))
+            if v > 0:
+                self.t["slacks_lv"] = self.t.get("slacks_lv", 0) + v
+                self.lvl_next += v
 
     def tburst_dmg(self):
         """진동 폭발 때 기프트가 더 주는 직접 피해 (르누아르 메종 슬랙스)."""
         me = self.me
         x = self._sum("tburst")
-        if self.L(9286) is not None and me.get("Charge") >= 2 and self.cur is not None:
-            n_ = getattr(self, "_slacks", 0)
-            if n_ < 2:
-                self._slacks = n_ + 1
-                self.lvl_next += min(5, me.get("Charge") // 3)
-                x += min(100, me.get("Charge") * me.get("Charge", True))
+        # 르누아르 메종 슬랙스: [충전] 위력 2 이상인 아군이 진동 폭발 시 (충전 위력 x 횟수) 질투 피해 (스킬당 2회, 1회 최대 100), 2번 주었으면
+        # 다음 턴 대상 [속박] 3. [충전] 은 그 인격의 특수 충전 ([보존]·[맥동] …, self.CH). 턴 종료 폭우 같은 아군 아닌 폭발은 제외
+        if self.L(9286) is not None and self.in_skill and me.get(self.CH) >= 2 and self.k.get("slacks", 0) < 2:
+            self.k["slacks"] = self.k.get("slacks", 0) + 1
+            x += min(100, me.get(self.CH) * me.get(self.CH, True))
+            if self.k["slacks"] == 2:
+                self.raw("속박", 3, nxt=True)
         return x
 
     def turn_end(self, turn):
@@ -890,7 +969,6 @@ class GiftRun:
             self._mates_cut(0)
         self._mates_cut(1)
         self._needle = False
-        self._slacks = 0
         if self.L(9055) is not None:   # 폭우: 턴 종료 [진동 폭발] (++ 2회): 덱 전체에 한 번 -> 출전 인원 몫
             for _ in range(2 if self.L(9055) == 2 else 1):
                 if tg.get("Vibration"):
