@@ -188,6 +188,10 @@ class GiftRun:
         """"…을 보유한 인격이 5인 이상" (덱 출전 인원 기준)."""
         return max(self.T.get(a, 0) for a in attrs) >= 5
 
+    def mates(self, attr):
+        """팀원(자신 제외) 그 덱 속성의 합 (giftval.ident_attr 비율 속성: 가중치2비율, 단일코인비율 …)."""
+        return max(0.0, self.T.get(attr, 0) - self.ia.get(attr, 0))
+
     def form(self, attr):
         """편성 12명(출전 7 + 대기 5) 기준 그 속성 인원: 출전 비율로 늘린 값."""
         return self.T.get(attr, 0) * 12 / TEAM_N
@@ -304,6 +308,7 @@ class GiftRun:
         self.dmg_next = 0.0   # 다음 턴 피해량 증가 (%)
         self.dmg_now = 0.0
         self.haste_next = 0
+        self.statue = False   # 오래된 조각상 효과를 받는 아군인가
         self.burst_turn = 0
         self.burst_skill = 0
         self.crit_turn = False
@@ -439,8 +444,11 @@ class GiftRun:
                 tg.state["속도"] -= 4
         if self.L(9042) is not None and tg.get("Laceration"):
             tg.state["속도"] -= (2, 3, 3)[self.L(9042)]
-        if self.L(9084) is not None and rnd.random() < 1 / TEAM_N:   # 오래된 조각상: 가장 빠른 아군 하나씩 돌아가며 [신속] 5 (인격마다 7턴에 한 번꼴)
-            me.state["속도"] += 5
+        if self.L(9084) is not None and not self.statue and rnd.random() < 1 / max(1, TEAM_N - turn):
+            # 오래된 조각상: 턴마다 아직 효과를 받지 않은 아군 중 가장 빠른 하나를 지정해 다음 턴 [신속] 5. 지정된 아군은 효과를 계속 받는다.
+            # 누가 가장 빠른지는 턴마다 바뀌므로 남은 아군 중 고르게 (t 턴까지 (t+1)/7 이 받음). 2026-12-07 범용 점검: 전에는 7턴에 한 번 그 턴 [신속] 5
+            self.statue = True
+            self.haste_next = max(self.haste_next, 5)
         if self.L(9081) is not None and self.prev_add:   # 믿음: 더하기 코인 스킬을 쓰면 다음 턴 정신력 최대
             me.sp = 45
         if self.L(9075) is not None:
@@ -681,8 +689,8 @@ class GiftRun:
         if L(9246) is not None:
             if "림버스 컴퍼니" in self.assoc:
                 o["clash"] += min(2, self.ta.get("림버스 컴퍼니", 0) // 3)
-            if "LCE" in self.assoc:
-                o["dmg"] += min(0.3, 0.1 * self.ta.get("LCE", 0))
+            if "LCE" in self.assoc:   # (전투에 참여한 E.G.O 장비를 입은 인격 수 x 10)% (2026-12-07 범용 점검: 전에는 LCE 소속 수). LCE 인격은 모두 E.G.O 장비
+                o["dmg"] += min(0.3, 0.1 * max(self.T.get("E.G.O장비", 0), self.ta.get("LCE", 0)))
         if L(9778) is not None and "림버스 컴퍼니" in self.assoc:
             if slot == "S2":
                 o["lvl"] += 1; o["dmg"] += 0.15
@@ -707,7 +715,7 @@ class GiftRun:
             if tli:
                 o["lvl"] += (1, 2, 2)[lv]
                 o["clash"] += 1 if lv == 2 else 0
-        if L(9084) is not None and me.state.get("속도", 0) >= 10:
+        if L(9084) is not None and self.statue and me.state.get("속도", 0) >= 10:   # 효과를 받는 아군만 (영문 'the ally gains')
             o["lvl"] += min(5, max(0, me.state.get("속도", 0) - tg.state.get("속도", 0)) // 2)
         if addc and me.get("더하기 코인 강화"):   # 기프트가 주는 공용 버프 중 시뮬 본체가 읽지 않는 것
             o["coin"] += me.get("더하기 코인 강화")
