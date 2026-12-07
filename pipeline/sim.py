@@ -217,6 +217,7 @@ class Unit:
         self.sp = 0
         self.caps = caps
         self.dual = set(dual)   # 위력과 횟수를 따로 세는 고유 자원 (정의문 "특수 충전": [생체 재료], [보존], [맥동] 등)
+        self.block = frozenset()   # 키워드 값 측정(keyword_value)에서 끈 키워드: 누가 주든 얻지 못한다
         self.state = {}         # 상태 조건 값 (속도, 체력%, 공명 …): 조건 해석기의 '@이름' 항이 읽는다
 
     def get(self, k, count=False):
@@ -237,6 +238,8 @@ class Unit:
         return v[0]   # 고유 자원은 수치 하나
 
     def add(self, k, pot=0, cnt=0, nxt=False):
+        if self.block and (k in self.block or (k.startswith("진동 - ") and "Vibration" in self.block)):
+            return
         tgt = self.next if nxt else self.st
         v = tgt.setdefault(k, [0, 0])
         if k in self.dual or k == "Charge":   # [충전]도 위력과 횟수를 따로 센다 (횟수만 얻어도 위력이 생기지 않는다)
@@ -1544,11 +1547,12 @@ def _assume():
     return _A
 
 
-def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=None, never=None, gifts=None):
+def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=None, never=None, gifts=None, block=None):
     """supply: 팀원이 대상에게 쌓아 준다고 볼 키워드(영문 이름) 목록. None 이면 인격의 주 키워드 (키워드 덱 가정).
     dict {키워드: 배율} 이면 그 키워드 팀 공급을 배율만큼 (덱의 같은 키워드 팀원 수 / 4).
     never: 앞선 실행에서 한 번도 채워지지 않은 조건 (NEVER 참고). 그 조건은 못 읽은 것으로 보고 반만 친다.
-    gifts: 거울 던전 기프트 효과 (giftfx.GiftRun). None 이면 기프트 없이 (난수 흐름도 예전과 같다)."""
+    gifts: 거울 던전 기프트 효과 (giftfx.GiftRun). None 이면 기프트 없이 (난수 흐름도 예전과 같다).
+    block: 끌 키워드(한국어 이름, 예: ["진동", "충전"]). 자신·대상 누구도 그 키워드(특수 충전·특수 진동 포함)를 얻지 못한다 (keyword_value)."""
     G = gifts
     rnd = random.Random(seed)
     ident = text_ident(ident)   # 스크립트 TEXT 가 고친 문장을 재사용 규칙(reuse_for)도 읽게 (5차)
@@ -1556,6 +1560,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     if not base_sk:
         return None
     comp, pev, caps, shared, byname, deffx, dual = compile_identity(ident, defs)
+    BLK = kw_block(block, dual, defs) if block else frozenset()
     if G is not None:   # 기프트의 [충전]: [보존]·[맥동] 처럼 충전 증감을 대신 받는 특수 충전이 있으면 그 자원 (giftfx.GiftRun.CH)
         G.set_charge(next((C_["calias"] for C_ in comp.values() if C_.get("calias")), None))
     never = NEVER.get(ident["id"], set()) if never is None else never
@@ -1666,7 +1671,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         for w_, n_ in SELF_TICK.get(b_, ()):
             if n_:
                 ZT.append((w_, r_, n_, any(a_[0] == "inc" for a_ in (life.get(r_) or {}).get(w_, ()))))
-    taken = healed = surv = sp_sum = ally_sp = ally_hp = stg_team = tb_sum = bleed_sum = thr_sum = 0.0
+    taken = healed = surv = sp_sum = ally_sp = ally_hp = stg_team = stg_kw = tb_sum = bleed_sum = thr_sum = 0.0
     deaths = my_stg = boss_stg = 0
     B = {}
 
@@ -1989,6 +1994,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     curve = [0.0] * turns
     for t_ in range(trials):
         me, tg = Unit(caps, dual), Unit({k_: v_ for k_, v_ in caps.items() if k_ not in KW.values()}, is_tg=True)
+        me.block = tg.block = BLK
         cx = MX.Ctx(me, tg, rnd)
         me.hp, me.thr, me.stg, me.stg_until, me.dead, me.save = HPMAX, list(THR), 0, -1, False, None
         cx.hpmax, cx.hurt = HPMAX, False
@@ -2075,6 +2081,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             neg_ = rnd.choices(range(len(neg_dist)), weights=neg_dist)[0] if neg_dist else SS["neg_team"]
             tg.state.update({"체력%": thp_, "잃은 체력%": 100 - thp_, "부정 효과+": neg_, "흐트러짐": 1 if B["stg"] else 0})
             mark_thr = tot_dmg + tot_kw - bleed_sum - tb_sum
+            mark_hit = tot_dmg
             B["tb"] = 0.0
             hurt = False
             for lk in [lk for lk in lim_used if lk[1] == "턴"]:
@@ -2447,6 +2454,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             thr_ = tot_dmg + tot_kw - bleed_sum - tb_sum - mark_thr
             thr_sum += thr_
             stg_team += V_STG * (thr_ + B["tb"])
+            # 그중 키워드가 당긴 몫: 상태이상 피해(화상·파열·침잠 …)로 넘긴 문턱 + 진동 폭발로 올린 문턱 (2026-12-07, 키워드 기준으로 간다)
+            stg_kw += V_STG * (thr_ - (tot_dmg - mark_hit) + B["tb"])
             # 기프트 시뮬(giftsim)은 기프트로 부푼 피해가 팀 평균(기프트 없음)과 단위가 달라 내 몫도 팀 평균 속도로 둔다 (흐트러짐 빈도는 기프트 없음과 같게)
             B["lost"] += P_B * (TEAM_N - fast_) / (TEAM_N + 1) + (100 * thr_ / H_B if G is None else P_B / (TEAM_N + 1))
             B["raise"] += 100 * B["tb"] / H_B
@@ -2468,6 +2477,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             "sim_surv": round(surv / trials, 3), "sim_dead": round(deaths / trials, 3), "sim_taken": round(taken / n, 2),
             "sim_heal": round(healed / n, 2), "sim_staggered": round(my_stg / trials, 3), "sim_sp": round(sp_sum / n, 2),
             "sim_ally_sp": round(ally_sp / n, 2), "sim_ally_hp": round(ally_hp / n, 2), "sim_stg_team": round(stg_team / n, 2),
+            "sim_stg_kw": round(stg_kw / n, 2),
             "sim_boss_stg": round(boss_stg / trials, 3), "sim_thr": round(thr_sum / n, 2), "sim_tb": round(tb_sum / n, 2),
             "sim_bleed": round(bleed_sum / n, 2),
             "sim_reuse_rate": {k: round(v[1] / v[0], 3) for k, v in rrate.items() if v[0] >= 20},
@@ -2548,6 +2558,35 @@ def keyword_need(ident, row, defs, trials=60):
             a, b = a + on["sim_kw"], b + off["sim_kw"]
         out[k] = round(max(0.0, (a - b) / max(a, 0.01)), 3)
     return out
+
+
+def kw_block(names, dual, defs):
+    """끌 키워드 자원: 기본 키워드 + [충전]이면 그 인격의 특수 충전 자원([보존]·[맥동] 등, 정의문 "특수 충전"·"충전 위력 및 횟수를 … 동일하게").
+    특수 진동("진동 - X")은 Unit.add 가 [진동]과 같이 막는다."""
+    blk = {KW[k] for k in names if k in KW}
+    if "Charge" in blk:
+        blk |= {r for r in dual if any(key(n) == r and re.search(r"특수 충전|충전 위력 및 횟수를", d) for n, d in defs.items())}
+    return frozenset(blk)
+
+
+def kw_part(o):
+    """턴당 키워드가 낼 수 있는 몫: 직접 피해 + 상태이상 피해(진동 폭발 환산 제외) + 키워드가 당긴 흐트러짐 팀 몫."""
+    return o["sim_dmg"] + o["sim_kw"] - (o.get("sim_tb") or 0.0) + (o.get("sim_stg_kw") or 0.0)
+
+
+def keyword_value(ident, row, defs, full, trials=200):
+    """키워드 값 (2026-12-07, 키워드 기준 시뮬 몫): 인격의 키워드(keywords_kr)를 모두 끄고 같은 씨앗으로 다시 돌려 줄어드는 턴당 몫.
+    끄면 자신·팀원 공급·아군 공급 누구도 그 키워드를 얻거나 걸지 못한다. 줄어드는 몫 = 상태이상 피해 + 키워드가 당긴 흐트러짐 팀 몫
+    + 키워드 조건·소모로 커지던 직접 피해([호흡] 치명타, [충전]·[보존] 소모 위력, 대상 키워드 문턱 …). 진동·호흡·충전처럼 피해를 직접 내지 않는
+    키워드도 같은 단위(턴당 피해)로 잡힌다. 키워드가 없으면 0."""
+    names = [k for k in (ident.get("keywords_kr") or []) if k in KW]
+    if not names or not full:
+        return {"sim_kwv": 0.0, "sim_kwv_off": round(kw_part(full), 2) if full else 0.0}
+    off = run_identity(ident, row, "boss", defs, seed=ident["id"], trials=trials, block=names)
+    if not off:
+        return {"sim_kwv": 0.0, "sim_kwv_off": 0.0}
+    return {"sim_kwv": round(max(0.0, kw_part(full) - kw_part(off)), 2), "sim_kwv_off": round(kw_part(off), 2),
+            "sim_kwv_dmg": round(full["sim_dmg"] - off["sim_dmg"], 2)}
 
 
 ID2NAME = {}   # 원본 버프 id(영문) -> 한국어 이름 (데이터의 buffs 는 영문 id, 설명문 조건은 한국어 이름)
@@ -2879,6 +2918,7 @@ def _main_one(i):
          "sim_clash_strong": st["sim_clash"], "rank_holistic": r.get("rank_holistic")}
     o["sim_cover"] = coverage_one(i, r, defs, _P["texts"][i["id"]], _P["tcount"]) or {}
     o["sim_need"] = keyword_need(i, r, defs)
+    o.update(keyword_value(i, r, defs, b))
     return o, nev
 
 

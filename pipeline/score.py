@@ -1044,10 +1044,14 @@ def main():
         r["surv_mix"] = r.get("adj_surv", 0.0)
     if simd and SIM_W:
         import statistics
-        # 팀 자원 (2026-12-07 사용자 결정 "기존 자리에 나눠 넣기"): 보스 흐트러짐으로 팀이 더 주는 피해(sim_stg_team)는 피해 기준에,
-        # 평균과의 차이만 (모두가 흐트러짐 덕을 보니 평균 몫은 순위를 바꾸지 않는다). 진동 폭발 환산 키워드 피해(sim_tb)는 이제 흐트러짐 몫이라 키워드 기준에서 뺀다.
+        # 팀 자원 (2026-12-07 사용자 결정 "기존 자리에 나눠 넣기"): 보스 흐트러짐으로 팀이 더 주는 피해(sim_stg_team)는 원인별로 나눈다.
+        # 직접 피해로 당긴 몫(sim_stg_team - sim_stg_kw)은 피해 기준에, 평균과의 차이만 (모두가 흐트러짐 덕을 보니 평균 몫은 순위를 바꾸지 않는다).
+        # 키워드가 당긴 몫(sim_stg_kw: 진동 폭발로 올린 문턱, 화상·파열·침잠 피해로 넘긴 문턱)은 키워드 기준의 키워드 값(sim_kwv)에 들어 있다.
+        # 키워드 값 = 인격의 키워드를 모두 끄고 다시 돌려 줄어드는 턴당 몫 (sim.keyword_value). 진동·호흡·충전·[보존]처럼 피해를 직접 내지 않는
+        # 키워드도 같은 단위로 잡힌다 (전에는 상태이상 피해만 세서 이런 인격이 키워드 기준 바닥이었다, 2026-12-07).
         # 정신력은 시뮬의 합 승률(데이터 정신력 규칙)로 합 기준에, 생존(sim_surv)은 종합 판단의 생존 보정 자리에.
-        stg_mu = statistics.mean([o.get("sim_stg_team") or 0.0 for o in simd.values()])
+        stg_hit = lambda o: (o.get("sim_stg_team") or 0.0) - (o.get("sim_stg_kw") or 0.0)
+        stg_mu = statistics.mean([stg_hit(o) for o in simd.values()])
 
         def simv(r, k):
             o = simd.get(r["id"])
@@ -1055,9 +1059,11 @@ def main():
                 return None
             if k == "dmg":   # 시뮬은 대상 1명이라 광역 공격은 계산식과 같은 가정값(aoe_value)으로 키운다
                 aoe = 1 + A.get("aoe_value", 0.3) * min(max((r.get("aoe_ratio") or 1) - 1, 0), 2)
-                return math.log1p(max(0.0, o["sim_dmg"] * aoe + (o.get("sim_stg_team") or 0.0) - stg_mu))
+                return math.log1p(max(0.0, o["sim_dmg"] * aoe + stg_hit(o) - stg_mu))
             if k == "kw":
-                return math.log1p(max(0.0, o["sim_kw"] - (o.get("sim_tb") or 0.0)))
+                if "sim_kwv" in o:
+                    return math.log1p(max(0.0, o["sim_kwv"]))
+                return math.log1p(max(0.0, o["sim_kw"] - (o.get("sim_tb") or 0.0)))   # 키워드 값이 없는 예전 sim.json
             if k == "surv":
                 return o.get("sim_surv")
             return ((o["sim_clash"] or 0) + (o["sim_clash_strong"] or 0)) / 2

@@ -31,6 +31,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.2,
+"sim_stg_kw": 2.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 13.13,
 "sim_tb": 0.0,
@@ -52,7 +53,10 @@
 "진동": 0.0,
 "화상": 0.139,
 "침잠": 0.0
-}
+},
+"sim_kwv": 9.17,
+"sim_kwv_off": 5.96,
+"sim_kwv_dmg": 0.93
 },
 {
 "id": 10102,
@@ -86,6 +90,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 7.66,
+"sim_stg_kw": 2.74,
 "sim_boss_stg": 2.0,
 "sim_thr": 23.91,
 "sim_tb": 0.0,
@@ -101,7 +106,10 @@
 "진동": 0.001,
 "화상": 0.03,
 "침잠": 0.0
-}
+},
+"sim_kwv": 11.95,
+"sim_kwv_off": 14.71,
+"sim_kwv_dmg": 0.65
 },
 {
 "id": 10103,
@@ -135,6 +143,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.59,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 17.45,
 "sim_tb": 0.0,
@@ -156,7 +165,10 @@
 "진동": 0.0,
 "화상": 0.191,
 "침잠": 0.161
-}
+},
+"sim_kwv": 1.66,
+"sim_kwv_off": 15.79,
+"sim_kwv_dmg": 1.66
 },
 {
 "id": 10104,
@@ -190,6 +202,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.27,
+"sim_stg_kw": 4.7,
 "sim_boss_stg": 2.0,
 "sim_thr": 41.45,
 "sim_tb": 0.0,
@@ -221,7 +234,10 @@
 "진동": 0.0,
 "화상": 0.066,
 "침잠": 0.0
-}
+},
+"sim_kwv": 19.84,
+"sim_kwv_off": 26.31,
+"sim_kwv_dmg": 0.46
 },
 {
 "id": 10105,
@@ -255,6 +271,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 2.76,
+"sim_stg_kw": 0.57,
 "sim_boss_stg": 2.0,
 "sim_thr": 6.86,
 "sim_tb": 0.89,
@@ -286,7 +303,10 @@
 "진동": 0.26,
 "화상": 0.388,
 "침잠": 0.301
-}
+},
+"sim_kwv": 2.5,
+"sim_kwv_off": 4.93,
+"sim_kwv_dmg": 1.93
 },
 {
 "id": 10106,
@@ -320,6 +340,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.64,
+"sim_stg_kw": 5.51,
 "sim_boss_stg": 2.0,
 "sim_thr": 42.62,
 "sim_tb": 0.0,
@@ -335,7 +356,10 @@
 "진동": 0.037,
 "화상": 0.163,
 "침잠": 0.013
-}
+},
+"sim_kwv": 31.06,
+"sim_kwv_off": 17.07,
+"sim_kwv_dmg": 8.33
 },
 {
 "id": 10107,
@@ -369,6 +393,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.16,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 16.12,
 "sim_tb": 0.0,
@@ -390,7 +415,10 @@
 "진동": 0.0,
 "화상": 0.093,
 "침잠": 0.105
-}
+},
+"sim_kwv": 47.75,
+"sim_kwv_off": 6.18,
+"sim_kwv_dmg": 9.94
 },
 {
 "id": 10108,
@@ -424,6 +452,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.59,
+"sim_stg_kw": 3.6,
 "sim_boss_stg": 2.0,
 "sim_thr": 33.07,
 "sim_tb": 0.0,
@@ -460,7 +489,10 @@
 "진동": 0.098,
 "화상": 0.199,
 "침잠": 0.515
-}
+},
+"sim_kwv": 25.73,
+"sim_kwv_off": 10.94,
+"sim_kwv_dmg": 10.89
 },
 {
 "id": 10109,
@@ -494,6 +526,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 12.31,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 38.47,
 "sim_tb": 0.0,
@@ -525,7 +558,10 @@
 "진동": 0.187,
 "화상": 0.164,
 "침잠": 0.06
-}
+},
+"sim_kwv": 47.67,
+"sim_kwv_off": 21.12,
+"sim_kwv_dmg": 17.35
 },
 {
 "id": 10110,
@@ -559,6 +595,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 18.43,
+"sim_stg_kw": 5.66,
 "sim_boss_stg": 2.0,
 "sim_thr": 57.56,
 "sim_tb": 0.0,
@@ -605,7 +642,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.015
-}
+},
+"sim_kwv": 26.28,
+"sim_kwv_off": 36.94,
+"sim_kwv_dmg": 2.93
 },
 {
 "id": 10111,
@@ -639,6 +679,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.97,
+"sim_stg_kw": 4.98,
 "sim_boss_stg": 2.0,
 "sim_thr": 37.38,
 "sim_tb": 0.0,
@@ -690,7 +731,10 @@
 "진동": 0.046,
 "화상": 0.101,
 "침잠": 0.0
-}
+},
+"sim_kwv": 22.59,
+"sim_kwv_off": 19.77,
+"sim_kwv_dmg": 2.05
 },
 {
 "id": 10112,
@@ -724,6 +768,7 @@
 "sim_ally_sp": 2.67,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 26.91,
+"sim_stg_kw": 8.2,
 "sim_boss_stg": 2.465,
 "sim_thr": 84.06,
 "sim_tb": 0.0,
@@ -750,7 +795,10 @@
 "진동": 0.054,
 "화상": 0.611,
 "침잠": 0.075
-}
+},
+"sim_kwv": 70.14,
+"sim_kwv_off": 22.12,
+"sim_kwv_dmg": 36.34
 },
 {
 "id": 10113,
@@ -784,6 +832,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 9.86,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 30.8,
 "sim_tb": 0.0,
@@ -840,7 +889,10 @@
 "진동": 0.014,
 "화상": 0.165,
 "침잠": 0.146
-}
+},
+"sim_kwv": 46.55,
+"sim_kwv_off": 16.27,
+"sim_kwv_dmg": 14.53
 },
 {
 "id": 10114,
@@ -874,6 +926,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 26.04,
+"sim_stg_kw": 9.62,
 "sim_boss_stg": 2.215,
 "sim_thr": 68.8,
 "sim_tb": 6.26,
@@ -935,7 +988,10 @@
 "진동": 0.364,
 "화상": 0.027,
 "침잠": 0.05
-}
+},
+"sim_kwv": 45.55,
+"sim_kwv_off": 32.87,
+"sim_kwv_dmg": 18.39
 },
 {
 "id": 10115,
@@ -969,6 +1025,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 36.85,
+"sim_stg_kw": 3.31,
 "sim_boss_stg": 2.75,
 "sim_thr": 115.11,
 "sim_tb": 0.0,
@@ -1030,7 +1087,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.014
-}
+},
+"sim_kwv": 44.61,
+"sim_kwv_off": 73.8,
+"sim_kwv_dmg": 30.96
 },
 {
 "id": 10116,
@@ -1064,6 +1124,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 15.54,
+"sim_stg_kw": 2.99,
 "sim_boss_stg": 2.0,
 "sim_thr": 48.55,
 "sim_tb": 0.0,
@@ -1097,7 +1158,10 @@
 "진동": 0.0,
 "화상": 0.052,
 "침잠": 0.0
-}
+},
+"sim_kwv": 31.52,
+"sim_kwv_off": 20.01,
+"sim_kwv_dmg": 19.2
 },
 {
 "id": 10117,
@@ -1131,6 +1195,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 23.25,
+"sim_stg_kw": 3.8,
 "sim_boss_stg": 2.07,
 "sim_thr": 60.74,
 "sim_tb": 5.94,
@@ -1197,7 +1262,10 @@
 "진동": 0.212,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 35.99,
+"sim_kwv_off": 28.55,
+"sim_kwv_dmg": 32.19
 },
 {
 "id": 10201,
@@ -1231,6 +1299,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.01,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 12.52,
 "sim_tb": 0.0,
@@ -1246,7 +1315,9 @@
 "진동": 0.0,
 "화상": 0.112,
 "침잠": 0.104
-}
+},
+"sim_kwv": 0.0,
+"sim_kwv_off": 12.52
 },
 {
 "id": 10202,
@@ -1280,6 +1351,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 6.16,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 19.24,
 "sim_tb": 0.0,
@@ -1295,7 +1367,10 @@
 "진동": 0.078,
 "화상": 0.099,
 "침잠": 0.074
-}
+},
+"sim_kwv": 0.54,
+"sim_kwv_off": 18.7,
+"sim_kwv_dmg": 0.54
 },
 {
 "id": 10203,
@@ -1329,6 +1404,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 7.72,
+"sim_stg_kw": 2.31,
 "sim_boss_stg": 2.0,
 "sim_thr": 24.11,
 "sim_tb": 0.0,
@@ -1344,7 +1420,10 @@
 "진동": 0.171,
 "화상": 0.277,
 "침잠": 0.177
-}
+},
+"sim_kwv": 10.04,
+"sim_kwv_off": 16.38,
+"sim_kwv_dmg": 0.52
 },
 {
 "id": 10204,
@@ -1378,6 +1457,7 @@
 "sim_ally_sp": 3.75,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.93,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 18.53,
 "sim_tb": 0.0,
@@ -1399,7 +1479,10 @@
 "진동": 0.052,
 "화상": 0.145,
 "침잠": 0.084
-}
+},
+"sim_kwv": 32.2,
+"sim_kwv_off": 18.53,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10205,
@@ -1433,6 +1516,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.29,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 16.52,
 "sim_tb": 0.0,
@@ -1454,7 +1538,9 @@
 "진동": 0.012,
 "화상": 0.044,
 "침잠": 0.0
-}
+},
+"sim_kwv": 0.0,
+"sim_kwv_off": 16.52
 },
 {
 "id": 10206,
@@ -1488,6 +1574,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 17.55,
+"sim_stg_kw": 6.56,
 "sim_boss_stg": 2.005,
 "sim_thr": 54.81,
 "sim_tb": 0.0,
@@ -1519,7 +1606,10 @@
 "진동": 0.003,
 "화상": 0.121,
 "침잠": 0.078
-}
+},
+"sim_kwv": 43.03,
+"sim_kwv_off": 18.34,
+"sim_kwv_dmg": 15.97
 },
 {
 "id": 10207,
@@ -1553,6 +1643,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 9.55,
+"sim_stg_kw": 2.34,
 "sim_boss_stg": 2.0,
 "sim_thr": 22.51,
 "sim_tb": 3.65,
@@ -1594,7 +1685,10 @@
 "진동": 0.089,
 "화상": 0.094,
 "침잠": 0.037
-}
+},
+"sim_kwv": 4.11,
+"sim_kwv_off": 20.74,
+"sim_kwv_dmg": 1.77
 },
 {
 "id": 10208,
@@ -1628,6 +1722,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.41,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 16.91,
 "sim_tb": 0.0,
@@ -1654,7 +1749,10 @@
 "진동": 0.015,
 "화상": 0.143,
 "침잠": 0.173
-}
+},
+"sim_kwv": 37.5,
+"sim_kwv_off": 10.69,
+"sim_kwv_dmg": 6.22
 },
 {
 "id": 10209,
@@ -1688,6 +1786,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.12,
+"sim_stg_kw": 4.82,
 "sim_boss_stg": 2.0,
 "sim_thr": 31.62,
 "sim_tb": 0.0,
@@ -1714,7 +1813,10 @@
 "진동": 0.08,
 "화상": 0.243,
 "침잠": 0.497
-}
+},
+"sim_kwv": 26.81,
+"sim_kwv_off": 9.63,
+"sim_kwv_dmg": 6.92
 },
 {
 "id": 10210,
@@ -1748,6 +1850,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 9.76,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 30.47,
 "sim_tb": 0.0,
@@ -1774,7 +1877,10 @@
 "진동": 0.0,
 "화상": 0.055,
 "침잠": 0.054
-}
+},
+"sim_kwv": 10.19,
+"sim_kwv_off": 20.28,
+"sim_kwv_dmg": 10.19
 },
 {
 "id": 10211,
@@ -1808,6 +1914,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 24.54,
+"sim_stg_kw": 9.23,
 "sim_boss_stg": 2.285,
 "sim_thr": 76.65,
 "sim_tb": 0.0,
@@ -1854,7 +1961,10 @@
 "진동": 0.0,
 "화상": 0.163,
 "침잠": 0.028
-}
+},
+"sim_kwv": 64.7,
+"sim_kwv_off": 21.18,
+"sim_kwv_dmg": 26.64
 },
 {
 "id": 10213,
@@ -1888,6 +1998,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 15.75,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.005,
 "sim_thr": 49.21,
 "sim_tb": 0.0,
@@ -1934,7 +2045,10 @@
 "진동": 0.014,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 62.24,
+"sim_kwv_off": 23.62,
+"sim_kwv_dmg": 25.59
 },
 {
 "id": 10215,
@@ -1968,6 +2082,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 20.75,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.025,
 "sim_thr": 64.83,
 "sim_tb": 0.0,
@@ -2039,7 +2154,10 @@
 "진동": 0.069,
 "화상": 0.102,
 "침잠": 0.069
-}
+},
+"sim_kwv": 53.37,
+"sim_kwv_off": 38.39,
+"sim_kwv_dmg": 26.44
 },
 {
 "id": 10216,
@@ -2073,6 +2191,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 32.23,
+"sim_stg_kw": 10.77,
 "sim_boss_stg": 2.51,
 "sim_thr": 85.31,
 "sim_tb": 7.68,
@@ -2143,7 +2262,10 @@
 "진동": 0.422,
 "화상": 0.351,
 "침잠": 0.011
-}
+},
+"sim_kwv": 52.49,
+"sim_kwv_off": 43.59,
+"sim_kwv_dmg": 23.43
 },
 {
 "id": 10301,
@@ -2177,6 +2299,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 1.81,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 5.66,
 "sim_tb": 0.0,
@@ -2198,7 +2321,10 @@
 "진동": 0.175,
 "화상": 0.375,
 "침잠": 0.249
-}
+},
+"sim_kwv": 32.4,
+"sim_kwv_off": 5.66,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10302,
@@ -2232,6 +2358,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.04,
+"sim_stg_kw": 2.32,
 "sim_boss_stg": 2.0,
 "sim_thr": 31.37,
 "sim_tb": 0.0,
@@ -2258,7 +2385,10 @@
 "진동": 0.039,
 "화상": 0.181,
 "침잠": 0.0
-}
+},
+"sim_kwv": 19.8,
+"sim_kwv_off": 13.89,
+"sim_kwv_dmg": 10.23
 },
 {
 "id": 10303,
@@ -2292,6 +2422,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 2.8,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 8.74,
 "sim_tb": 0.0,
@@ -2323,7 +2454,10 @@
 "진동": 0.038,
 "화상": 0.164,
 "침잠": 0.0
-}
+},
+"sim_kwv": 0.48,
+"sim_kwv_off": 8.26,
+"sim_kwv_dmg": 0.48
 },
 {
 "id": 10304,
@@ -2357,6 +2491,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.75,
+"sim_stg_kw": 0.8,
 "sim_boss_stg": 2.0,
 "sim_thr": 12.32,
 "sim_tb": 1.25,
@@ -2378,7 +2513,10 @@
 "진동": 0.128,
 "화상": 0.16,
 "침잠": 0.048
-}
+},
+"sim_kwv": 29.87,
+"sim_kwv_off": 11.12,
+"sim_kwv_dmg": 1.2
 },
 {
 "id": 10305,
@@ -2412,6 +2550,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.85,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 15.16,
 "sim_tb": 0.0,
@@ -2443,7 +2582,9 @@
 "진동": 0.014,
 "화상": 0.118,
 "침잠": 0.001
-}
+},
+"sim_kwv": 0.0,
+"sim_kwv_off": 15.16
 },
 {
 "id": 10306,
@@ -2477,6 +2618,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 6.66,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 20.79,
 "sim_tb": 0.0,
@@ -2513,7 +2655,10 @@
 "진동": 0.0,
 "화상": 0.007,
 "침잠": 0.0
-}
+},
+"sim_kwv": 35.73,
+"sim_kwv_off": 20.79,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10307,
@@ -2547,6 +2692,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 16.82,
+"sim_stg_kw": 8.31,
 "sim_boss_stg": 2.015,
 "sim_thr": 52.55,
 "sim_tb": 0.0,
@@ -2568,7 +2714,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 43.72,
+"sim_kwv_off": 17.14,
+"sim_kwv_dmg": 9.45
 },
 {
 "id": 10308,
@@ -2602,6 +2751,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 3.79,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 11.84,
 "sim_tb": 0.0,
@@ -2638,7 +2788,10 @@
 "진동": 0.0,
 "화상": 0.014,
 "침잠": 0.0
-}
+},
+"sim_kwv": 4.27,
+"sim_kwv_off": 7.57,
+"sim_kwv_dmg": 4.27
 },
 {
 "id": 10309,
@@ -2672,6 +2825,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 12.62,
+"sim_stg_kw": 1.44,
 "sim_boss_stg": 2.0,
 "sim_thr": 34.93,
 "sim_tb": 2.25,
@@ -2718,7 +2872,10 @@
 "진동": 0.305,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 11.22,
+"sim_kwv_off": 25.15,
+"sim_kwv_dmg": 9.78
 },
 {
 "id": 10310,
@@ -2752,6 +2909,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.82,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 46.29,
 "sim_tb": 0.0,
@@ -2803,7 +2961,10 @@
 "진동": 0.147,
 "화상": 0.134,
 "침잠": 0.165
-}
+},
+"sim_kwv": 59.6,
+"sim_kwv_off": 21.53,
+"sim_kwv_dmg": 24.76
 },
 {
 "id": 10311,
@@ -2837,6 +2998,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 17.99,
+"sim_stg_kw": 6.89,
 "sim_boss_stg": 2.035,
 "sim_thr": 56.19,
 "sim_tb": 0.0,
@@ -2878,7 +3040,10 @@
 "진동": 0.172,
 "화상": 0.106,
 "침잠": 0.194
-}
+},
+"sim_kwv": 32.64,
+"sim_kwv_off": 30.43,
+"sim_kwv_dmg": 4.23
 },
 {
 "id": 10312,
@@ -2912,6 +3077,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 17.46,
+"sim_stg_kw": 4.81,
 "sim_boss_stg": 2.145,
 "sim_thr": 54.53,
 "sim_tb": 0.0,
@@ -2953,7 +3119,10 @@
 "진동": 0.0,
 "화상": 0.126,
 "침잠": 0.089
-}
+},
+"sim_kwv": 37.32,
+"sim_kwv_off": 22.01,
+"sim_kwv_dmg": 17.49
 },
 {
 "id": 10313,
@@ -2987,6 +3156,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 32.23,
+"sim_stg_kw": 8.26,
 "sim_boss_stg": 2.845,
 "sim_thr": 100.66,
 "sim_tb": 0.0,
@@ -3038,7 +3208,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.178
-}
+},
+"sim_kwv": 57.47,
+"sim_kwv_off": 51.45,
+"sim_kwv_dmg": 23.42
 },
 {
 "id": 10315,
@@ -3072,6 +3245,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 23.26,
+"sim_stg_kw": 4.93,
 "sim_boss_stg": 2.03,
 "sim_thr": 57.27,
 "sim_tb": 7.7,
@@ -3133,7 +3307,10 @@
 "진동": 0.153,
 "화상": 0.0,
 "침잠": 0.01
-}
+},
+"sim_kwv": 28.31,
+"sim_kwv_off": 33.89,
+"sim_kwv_dmg": 23.38
 },
 {
 "id": 10316,
@@ -3167,6 +3344,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 23.63,
+"sim_stg_kw": 5.01,
 "sim_boss_stg": 2.1025,
 "sim_thr": 62.760000000000005,
 "sim_tb": 5.5249999999999995,
@@ -3222,6 +3400,9 @@
 "화상": 0.0,
 "침잠": 0.0
 },
+"sim_kwv": 20.875,
+"sim_kwv_off": 46.894999999999996,
+"sim_kwv_dmg": 16.73,
 "sim_pair": "쐐기 사무소 해결사 싱클레어"
 },
 {
@@ -3256,6 +3437,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.21,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 13.16,
 "sim_tb": 0.0,
@@ -3271,7 +3453,10 @@
 "진동": 0.065,
 "화상": 0.226,
 "침잠": 0.01
-}
+},
+"sim_kwv": 0.88,
+"sim_kwv_off": 12.28,
+"sim_kwv_dmg": 0.88
 },
 {
 "id": 10402,
@@ -3305,6 +3490,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.82,
+"sim_stg_kw": 1.82,
 "sim_boss_stg": 2.0,
 "sim_thr": 18.18,
 "sim_tb": 0.0,
@@ -3320,7 +3506,10 @@
 "진동": 0.057,
 "화상": 0.187,
 "침잠": 0.112
-}
+},
+"sim_kwv": 7.77,
+"sim_kwv_off": 12.23,
+"sim_kwv_dmg": 0.26
 },
 {
 "id": 10403,
@@ -3354,6 +3543,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 6.96,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 21.73,
 "sim_tb": 0.0,
@@ -3375,7 +3565,10 @@
 "진동": 0.0,
 "화상": 0.095,
 "침잠": 0.003
-}
+},
+"sim_kwv": 37.23,
+"sim_kwv_off": 17.94,
+"sim_kwv_dmg": 3.79
 },
 {
 "id": 10404,
@@ -3409,6 +3602,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 7.17,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 22.4,
 "sim_tb": 0.0,
@@ -3440,7 +3634,10 @@
 "진동": 0.0,
 "화상": 0.127,
 "침잠": 0.0
-}
+},
+"sim_kwv": 30.02,
+"sim_kwv_off": 22.4,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10405,
@@ -3474,6 +3671,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.78,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.01,
 "sim_thr": 43.05,
 "sim_tb": 0.0,
@@ -3495,7 +3693,10 @@
 "진동": 0.034,
 "화상": 0.127,
 "침잠": 0.0
-}
+},
+"sim_kwv": 14.89,
+"sim_kwv_off": 28.16,
+"sim_kwv_dmg": 14.89
 },
 {
 "id": 10406,
@@ -3529,6 +3730,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 8.99,
+"sim_stg_kw": 3.61,
 "sim_boss_stg": 2.0,
 "sim_thr": 25.93,
 "sim_tb": 1.07,
@@ -3565,7 +3767,10 @@
 "진동": 0.073,
 "화상": 0.202,
 "침잠": 0.104
-}
+},
+"sim_kwv": 21.93,
+"sim_kwv_off": 7.61,
+"sim_kwv_dmg": 9.19
 },
 {
 "id": 10407,
@@ -3599,6 +3804,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 17.12,
+"sim_stg_kw": 6.76,
 "sim_boss_stg": 2.0,
 "sim_thr": 53.49,
 "sim_tb": 0.0,
@@ -3620,7 +3826,10 @@
 "진동": 0.069,
 "화상": 0.666,
 "침잠": 0.199
-}
+},
+"sim_kwv": 50.82,
+"sim_kwv_off": 9.43,
+"sim_kwv_dmg": 22.94
 },
 {
 "id": 10408,
@@ -3654,6 +3863,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.25,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 16.39,
 "sim_tb": 0.0,
@@ -3710,7 +3920,10 @@
 "진동": 0.0,
 "화상": 0.045,
 "침잠": 0.06
-}
+},
+"sim_kwv": 1.82,
+"sim_kwv_off": 14.57,
+"sim_kwv_dmg": 1.82
 },
 {
 "id": 10409,
@@ -3744,6 +3957,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.8,
+"sim_stg_kw": 0.66,
 "sim_boss_stg": 2.0,
 "sim_thr": 16.05,
 "sim_tb": 1.03,
@@ -3770,7 +3984,10 @@
 "진동": 0.237,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 9.41,
+"sim_kwv_off": 7.3,
+"sim_kwv_dmg": 8.75
 },
 {
 "id": 10410,
@@ -3804,6 +4021,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.1,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.005,
 "sim_thr": 44.03,
 "sim_tb": 0.0,
@@ -3860,7 +4078,10 @@
 "진동": 0.0,
 "화상": 0.097,
 "침잠": 0.0
-}
+},
+"sim_kwv": 38.84,
+"sim_kwv_off": 36.4,
+"sim_kwv_dmg": 7.63
 },
 {
 "id": 10411,
@@ -3894,6 +4115,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 20.32,
+"sim_stg_kw": 7.87,
 "sim_boss_stg": 2.145,
 "sim_thr": 63.46,
 "sim_tb": 0.0,
@@ -3928,7 +4150,10 @@
 "진동": 0.04,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 49.8,
+"sim_kwv_off": 21.53,
+"sim_kwv_dmg": 17.36
 },
 {
 "id": 10412,
@@ -3962,6 +4187,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 22.1,
+"sim_stg_kw": 3.09,
 "sim_boss_stg": 2.2,
 "sim_thr": 59.36,
 "sim_tb": 4.83,
@@ -4038,7 +4264,10 @@
 "진동": 0.202,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 51.9,
+"sim_kwv_off": 44.38,
+"sim_kwv_dmg": 14.98
 },
 {
 "id": 10413,
@@ -4072,6 +4301,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 20.95,
+"sim_stg_kw": 5.43,
 "sim_boss_stg": 2.015,
 "sim_thr": 65.43,
 "sim_tb": 0.0,
@@ -4118,7 +4348,10 @@
 "진동": 0.046,
 "화상": 0.122,
 "침잠": 0.053
-}
+},
+"sim_kwv": 43.53,
+"sim_kwv_off": 27.33,
+"sim_kwv_dmg": 21.13
 },
 {
 "id": 10414,
@@ -4152,6 +4385,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 25.93,
+"sim_stg_kw": 11.61,
 "sim_boss_stg": 2.385,
 "sim_thr": 77.55,
 "sim_tb": 1.73,
@@ -4208,7 +4442,10 @@
 "진동": 0.3,
 "화상": 0.058,
 "침잠": 0.283
-}
+},
+"sim_kwv": 60.64,
+"sim_kwv_off": 28.51,
+"sim_kwv_dmg": 16.21
 },
 {
 "id": 10415,
@@ -4242,6 +4479,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 31.22,
+"sim_stg_kw": 6.86,
 "sim_boss_stg": 2.87,
 "sim_thr": 97.51,
 "sim_tb": 0.0,
@@ -4318,7 +4556,10 @@
 "진동": 0.086,
 "화상": 0.293,
 "침잠": 0.097
-}
+},
+"sim_kwv": 101.85,
+"sim_kwv_off": 35.62,
+"sim_kwv_dmg": 40.45
 },
 {
 "id": 10416,
@@ -4352,6 +4593,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 27.39,
+"sim_stg_kw": 4.53,
 "sim_boss_stg": 2.27,
 "sim_thr": 71.4,
 "sim_tb": 7.08,
@@ -4393,7 +4635,10 @@
 "진동": 0.217,
 "화상": 0.0,
 "침잠": 0.011
-}
+},
+"sim_kwv": 25.74,
+"sim_kwv_off": 50.19,
+"sim_kwv_dmg": 21.21
 },
 {
 "id": 10501,
@@ -4427,6 +4672,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.05,
+"sim_stg_kw": 1.01,
 "sim_boss_stg": 2.0,
 "sim_thr": 12.63,
 "sim_tb": 1.57,
@@ -4448,7 +4694,10 @@
 "진동": 0.086,
 "화상": 0.129,
 "침잠": 0.084
-}
+},
+"sim_kwv": 1.45,
+"sim_kwv_off": 12.19,
+"sim_kwv_dmg": 0.44
 },
 {
 "id": 10502,
@@ -4482,6 +4731,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.65,
+"sim_stg_kw": 8.12,
 "sim_boss_stg": 2.0,
 "sim_thr": 45.75,
 "sim_tb": 0.0,
@@ -4503,7 +4753,10 @@
 "진동": 0.036,
 "화상": 0.276,
 "침잠": 0.141
-}
+},
+"sim_kwv": 38.62,
+"sim_kwv_off": 15.25,
+"sim_kwv_dmg": 5.14
 },
 {
 "id": 10503,
@@ -4537,6 +4790,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 9.03,
+"sim_stg_kw": 2.66,
 "sim_boss_stg": 2.0,
 "sim_thr": 28.21,
 "sim_tb": 0.0,
@@ -4558,7 +4812,10 @@
 "진동": 0.14,
 "화상": 0.0,
 "침잠": 0.057
-}
+},
+"sim_kwv": 17.67,
+"sim_kwv_off": 13.2,
+"sim_kwv_dmg": 6.71
 },
 {
 "id": 10504,
@@ -4592,6 +4849,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.43,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 16.95,
 "sim_tb": 0.0,
@@ -4618,7 +4876,10 @@
 "진동": 0.021,
 "화상": 0.125,
 "침잠": 0.031
-}
+},
+"sim_kwv": 29.43,
+"sim_kwv_off": 16.95,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10505,
@@ -4652,6 +4913,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.59,
+"sim_stg_kw": 0.92,
 "sim_boss_stg": 2.0,
 "sim_thr": 14.59,
 "sim_tb": 1.43,
@@ -4688,7 +4950,10 @@
 "진동": 0.495,
 "화상": 0.221,
 "침잠": 0.257
-}
+},
+"sim_kwv": 6.34,
+"sim_kwv_off": 9.17,
+"sim_kwv_dmg": 5.42
 },
 {
 "id": 10506,
@@ -4722,6 +4987,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 9.15,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 28.57,
 "sim_tb": 0.0,
@@ -4743,7 +5009,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.023
-}
+},
+"sim_kwv": 30.84,
+"sim_kwv_off": 23.8,
+"sim_kwv_dmg": 4.77
 },
 {
 "id": 10507,
@@ -4777,6 +5046,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.9,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 15.3,
 "sim_tb": 0.0,
@@ -4803,7 +5073,10 @@
 "진동": 0.0,
 "화상": 0.062,
 "침잠": 0.0
-}
+},
+"sim_kwv": 33.33,
+"sim_kwv_off": 15.3,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10508,
@@ -4837,6 +5110,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.05,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 31.38,
 "sim_tb": 0.0,
@@ -4883,7 +5157,10 @@
 "진동": 0.0,
 "화상": 0.044,
 "침잠": 0.0
-}
+},
+"sim_kwv": 9.04,
+"sim_kwv_off": 22.34,
+"sim_kwv_dmg": 9.04
 },
 {
 "id": 10509,
@@ -4917,6 +5194,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.97,
+"sim_stg_kw": 4.1,
 "sim_boss_stg": 2.0,
 "sim_thr": 37.38,
 "sim_tb": 0.0,
@@ -4948,7 +5226,10 @@
 "진동": 0.031,
 "화상": 0.16,
 "침잠": 0.116
-}
+},
+"sim_kwv": 27.79,
+"sim_kwv_off": 13.69,
+"sim_kwv_dmg": 10.88
 },
 {
 "id": 10510,
@@ -4982,6 +5263,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.51,
+"sim_stg_kw": 3.2,
 "sim_boss_stg": 2.0,
 "sim_thr": 32.83,
 "sim_tb": 0.0,
@@ -5013,7 +5295,10 @@
 "진동": 0.104,
 "화상": 0.22,
 "침잠": 0.301
-}
+},
+"sim_kwv": 19.94,
+"sim_kwv_off": 16.09,
+"sim_kwv_dmg": 6.75
 },
 {
 "id": 10511,
@@ -5047,6 +5332,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 12.33,
+"sim_stg_kw": 3.37,
 "sim_boss_stg": 2.0,
 "sim_thr": 38.53,
 "sim_tb": 0.0,
@@ -5093,7 +5379,10 @@
 "진동": 0.045,
 "화상": 0.088,
 "침잠": 0.087
-}
+},
+"sim_kwv": 17.13,
+"sim_kwv_off": 24.77,
+"sim_kwv_dmg": 3.23
 },
 {
 "id": 10512,
@@ -5127,6 +5416,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 54.1,
+"sim_stg_kw": 13.01,
 "sim_boss_stg": 3.125,
 "sim_thr": 155.61,
 "sim_tb": 6.69,
@@ -5183,7 +5473,10 @@
 "진동": 0.144,
 "화상": 0.121,
 "침잠": 0.0
-}
+},
+"sim_kwv": 77.37,
+"sim_kwv_off": 91.25,
+"sim_kwv_dmg": 37.11
 },
 {
 "id": 10513,
@@ -5217,6 +5510,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 24.6,
+"sim_stg_kw": 3.52,
 "sim_boss_stg": 2.24,
 "sim_thr": 76.84,
 "sim_tb": 0.0,
@@ -5283,7 +5577,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.021
-}
+},
+"sim_kwv": 79.6,
+"sim_kwv_off": 41.43,
+"sim_kwv_dmg": 24.41
 },
 {
 "id": 10514,
@@ -5317,6 +5614,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 27.94,
+"sim_stg_kw": 5.78,
 "sim_boss_stg": 2.51,
 "sim_thr": 87.27,
 "sim_tb": 0.0,
@@ -5373,7 +5671,10 @@
 "진동": 0.06,
 "화상": 0.387,
 "침잠": 0.08
-}
+},
+"sim_kwv": 87.94,
+"sim_kwv_off": 41.82,
+"sim_kwv_dmg": 27.39
 },
 {
 "id": 10515,
@@ -5407,6 +5708,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 21.24,
+"sim_stg_kw": 3.46,
 "sim_boss_stg": 2.055,
 "sim_thr": 66.33,
 "sim_tb": 0.0,
@@ -5458,7 +5760,10 @@
 "진동": 0.085,
 "화상": 0.09,
 "침잠": 0.353
-}
+},
+"sim_kwv": 79.32,
+"sim_kwv_off": 30.08,
+"sim_kwv_dmg": 25.43
 },
 {
 "id": 10601,
@@ -5492,6 +5797,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.49,
+"sim_stg_kw": 5.2,
 "sim_boss_stg": 2.0,
 "sim_thr": 32.78,
 "sim_tb": 0.0,
@@ -5513,7 +5819,10 @@
 "진동": 0.07,
 "화상": 0.181,
 "침잠": 0.206
-}
+},
+"sim_kwv": 24.46,
+"sim_kwv_off": 13.52,
+"sim_kwv_dmg": 3.02
 },
 {
 "id": 10602,
@@ -5547,6 +5856,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 3.79,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 11.84,
 "sim_tb": 0.0,
@@ -5568,7 +5878,10 @@
 "진동": 0.051,
 "화상": 0.11,
 "침잠": 0.135
-}
+},
+"sim_kwv": 37.39,
+"sim_kwv_off": 11.84,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10603,
@@ -5602,6 +5915,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.61,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.01,
 "sim_thr": 33.15,
 "sim_tb": 0.0,
@@ -5638,7 +5952,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 30.21,
+"sim_kwv_off": 31.65,
+"sim_kwv_dmg": 1.5
 },
 {
 "id": 10604,
@@ -5672,6 +5989,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.59,
+"sim_stg_kw": 5.1,
 "sim_boss_stg": 2.0,
 "sim_thr": 33.07,
 "sim_tb": 0.0,
@@ -5698,7 +6016,10 @@
 "진동": 0.0,
 "화상": 0.35,
 "침잠": 0.0
-}
+},
+"sim_kwv": 27.08,
+"sim_kwv_off": 11.08,
+"sim_kwv_dmg": 6.04
 },
 {
 "id": 10605,
@@ -5732,6 +6053,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.06,
+"sim_stg_kw": 2.92,
 "sim_boss_stg": 2.0,
 "sim_thr": 34.54,
 "sim_tb": 0.0,
@@ -5753,7 +6075,10 @@
 "진동": 0.03,
 "화상": 0.077,
 "침잠": 0.088
-}
+},
+"sim_kwv": 15.45,
+"sim_kwv_off": 22.02,
+"sim_kwv_dmg": 3.42
 },
 {
 "id": 10606,
@@ -5787,6 +6112,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 9.85,
+"sim_stg_kw": 2.49,
 "sim_boss_stg": 2.0,
 "sim_thr": 30.77,
 "sim_tb": 0.0,
@@ -5813,7 +6139,10 @@
 "진동": 0.0,
 "화상": 0.118,
 "침잠": 0.069
-}
+},
+"sim_kwv": 11.59,
+"sim_kwv_off": 21.68,
+"sim_kwv_dmg": 1.32
 },
 {
 "id": 10607,
@@ -5847,6 +6176,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.96,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 15.5,
 "sim_tb": 0.0,
@@ -5873,7 +6203,10 @@
 "진동": 0.0,
 "화상": 0.053,
 "침잠": 0.078
-}
+},
+"sim_kwv": 37.13,
+"sim_kwv_off": 15.5,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10608,
@@ -5907,6 +6240,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.52,
+"sim_stg_kw": 4.2,
 "sim_boss_stg": 2.0,
 "sim_thr": 35.99,
 "sim_tb": 0.0,
@@ -5950,7 +6284,10 @@
 "진동": 0.074,
 "화상": 0.11,
 "침잠": 0.197
-}
+},
+"sim_kwv": 20.3,
+"sim_kwv_off": 19.89,
+"sim_kwv_dmg": 2.98
 },
 {
 "id": 10609,
@@ -5984,6 +6321,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.6,
+"sim_stg_kw": 3.78,
 "sim_boss_stg": 2.0,
 "sim_thr": 30.66,
 "sim_tb": 5.91,
@@ -6015,7 +6353,10 @@
 "진동": 0.238,
 "화상": 0.13,
 "침잠": 0.064
-}
+},
+"sim_kwv": 15.47,
+"sim_kwv_off": 18.97,
+"sim_kwv_dmg": 11.69
 },
 {
 "id": 10610,
@@ -6049,6 +6390,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.96,
+"sim_stg_kw": 5.65,
 "sim_boss_stg": 2.005,
 "sim_thr": 37.35,
 "sim_tb": 0.0,
@@ -6085,7 +6427,10 @@
 "진동": 0.0,
 "화상": 0.065,
 "침잠": 0.0
-}
+},
+"sim_kwv": 32.37,
+"sim_kwv_off": 10.63,
+"sim_kwv_dmg": 9.07
 },
 {
 "id": 10611,
@@ -6119,6 +6464,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 16.84,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 52.6,
 "sim_tb": 0.0,
@@ -6175,7 +6521,10 @@
 "진동": 0.025,
 "화상": 0.024,
 "침잠": 0.008
-}
+},
+"sim_kwv": 6.24,
+"sim_kwv_off": 46.36,
+"sim_kwv_dmg": 6.24
 },
 {
 "id": 10612,
@@ -6209,6 +6558,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 19.59,
+"sim_stg_kw": 6.88,
 "sim_boss_stg": 2.165,
 "sim_thr": 61.2,
 "sim_tb": 0.0,
@@ -6240,7 +6590,10 @@
 "진동": 0.032,
 "화상": 0.0,
 "침잠": 0.079
-}
+},
+"sim_kwv": 52.9,
+"sim_kwv_off": 15.18,
+"sim_kwv_dmg": 24.54
 },
 {
 "id": 10613,
@@ -6274,6 +6627,7 @@
 "sim_ally_sp": 1.29,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 17.9,
+"sim_stg_kw": 4.02,
 "sim_boss_stg": 2.04,
 "sim_thr": 55.9,
 "sim_tb": 0.0,
@@ -6345,7 +6699,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 40.0,
+"sim_kwv_off": 19.92,
+"sim_kwv_dmg": 23.42
 },
 {
 "id": 10614,
@@ -6379,6 +6736,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 20.91,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.045,
 "sim_thr": 65.31,
 "sim_tb": 0.0,
@@ -6450,7 +6808,10 @@
 "진동": 0.0,
 "화상": 0.018,
 "침잠": 0.014
-}
+},
+"sim_kwv": 67.76,
+"sim_kwv_off": 35.34,
+"sim_kwv_dmg": 29.97
 },
 {
 "id": 10615,
@@ -6484,6 +6845,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 20.15,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.02,
 "sim_thr": 62.95,
 "sim_tb": 0.0,
@@ -6542,7 +6904,10 @@
 "진동": 0.004,
 "화상": 0.0,
 "침잠": 0.044
-}
+},
+"sim_kwv": 77.58,
+"sim_kwv_off": 23.96,
+"sim_kwv_dmg": 38.99
 },
 {
 "id": 10616,
@@ -6576,6 +6941,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 22.95,
+"sim_stg_kw": 6.67,
 "sim_boss_stg": 2.23,
 "sim_thr": 71.7,
 "sim_tb": 0.0,
@@ -6626,7 +6992,10 @@
 "진동": 0.0,
 "화상": 0.092,
 "침잠": 0.0
-}
+},
+"sim_kwv": 43.25,
+"sim_kwv_off": 35.12,
+"sim_kwv_dmg": 15.75
 },
 {
 "id": 10617,
@@ -6660,6 +7029,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 21.33,
+"sim_stg_kw": 2.55,
 "sim_boss_stg": 2.085,
 "sim_thr": 58.67,
 "sim_tb": 3.98,
@@ -6699,7 +7069,10 @@
 "진동": 0.014,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 17.57,
+"sim_kwv_off": 43.65,
+"sim_kwv_dmg": 15.02
 },
 {
 "id": 10701,
@@ -6733,6 +7106,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.1,
+"sim_stg_kw": 0.57,
 "sim_boss_stg": 2.0,
 "sim_thr": 11.03,
 "sim_tb": 0.89,
@@ -6754,7 +7128,10 @@
 "진동": 0.085,
 "화상": 0.25,
 "침잠": 0.132
-}
+},
+"sim_kwv": 0.18,
+"sim_kwv_off": 11.42,
+"sim_kwv_dmg": -0.39
 },
 {
 "id": 10702,
@@ -6788,6 +7165,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.13,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 12.91,
 "sim_tb": 0.0,
@@ -6809,7 +7187,10 @@
 "진동": 0.089,
 "화상": 0.098,
 "침잠": 0.117
-}
+},
+"sim_kwv": 1.44,
+"sim_kwv_off": 11.47,
+"sim_kwv_dmg": 1.44
 },
 {
 "id": 10703,
@@ -6843,6 +7224,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.12,
+"sim_stg_kw": 2.45,
 "sim_boss_stg": 2.0,
 "sim_thr": 34.72,
 "sim_tb": 0.0,
@@ -6869,7 +7251,10 @@
 "진동": 0.0,
 "화상": 0.075,
 "침잠": 0.072
-}
+},
+"sim_kwv": 43.5,
+"sim_kwv_off": 26.67,
+"sim_kwv_dmg": 0.39
 },
 {
 "id": 10704,
@@ -6903,6 +7288,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.1,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 12.8,
 "sim_tb": 0.0,
@@ -6939,7 +7325,10 @@
 "진동": 0.011,
 "화상": 0.133,
 "침잠": 0.0
-}
+},
+"sim_kwv": 31.76,
+"sim_kwv_off": 12.8,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10705,
@@ -6973,6 +7362,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.39,
+"sim_stg_kw": 5.67,
 "sim_boss_stg": 2.0,
 "sim_thr": 41.82,
 "sim_tb": 0.0,
@@ -7004,7 +7394,10 @@
 "진동": 0.154,
 "화상": 0.117,
 "침잠": 0.107
-}
+},
+"sim_kwv": 27.92,
+"sim_kwv_off": 19.57,
+"sim_kwv_dmg": 4.55
 },
 {
 "id": 10706,
@@ -7038,6 +7431,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.87,
+"sim_stg_kw": 5.72,
 "sim_boss_stg": 2.005,
 "sim_thr": 33.96,
 "sim_tb": 0.0,
@@ -7053,7 +7447,10 @@
 "진동": 0.0,
 "화상": 0.146,
 "침잠": 0.001
-}
+},
+"sim_kwv": 31.87,
+"sim_kwv_off": 7.81,
+"sim_kwv_dmg": 8.27
 },
 {
 "id": 10707,
@@ -7087,6 +7484,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.0,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 34.36,
 "sim_tb": 0.0,
@@ -7118,7 +7516,10 @@
 "진동": 0.0,
 "화상": 0.003,
 "침잠": 0.023
-}
+},
+"sim_kwv": 36.38,
+"sim_kwv_off": 29.81,
+"sim_kwv_dmg": 4.55
 },
 {
 "id": 10708,
@@ -7152,6 +7553,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.03,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 40.7,
 "sim_tb": 0.0,
@@ -7183,7 +7585,10 @@
 "진동": 0.602,
 "화상": 0.0,
 "침잠": 0.052
-}
+},
+"sim_kwv": 23.91,
+"sim_kwv_off": 16.79,
+"sim_kwv_dmg": 23.91
 },
 {
 "id": 10709,
@@ -7217,6 +7622,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 6.19,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 19.34,
 "sim_tb": 0.0,
@@ -7258,7 +7664,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 7.17,
+"sim_kwv_off": 12.17,
+"sim_kwv_dmg": 7.17
 },
 {
 "id": 10710,
@@ -7292,6 +7701,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 16.73,
+"sim_stg_kw": 4.82,
 "sim_boss_stg": 2.035,
 "sim_thr": 52.26,
 "sim_tb": 0.0,
@@ -7343,7 +7753,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.352
-}
+},
+"sim_kwv": 34.83,
+"sim_kwv_off": 22.25,
+"sim_kwv_dmg": 14.96
 },
 {
 "id": 10711,
@@ -7377,6 +7790,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 19.58,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.025,
 "sim_thr": 61.15,
 "sim_tb": 0.0,
@@ -7418,7 +7832,10 @@
 "진동": 0.036,
 "화상": 0.045,
 "침잠": 0.058
-}
+},
+"sim_kwv": 7.92,
+"sim_kwv_off": 53.23,
+"sim_kwv_dmg": 7.92
 },
 {
 "id": 10712,
@@ -7452,6 +7869,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 12.86,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 40.18,
 "sim_tb": 0.0,
@@ -7503,7 +7921,10 @@
 "진동": 0.026,
 "화상": 0.138,
 "침잠": 0.074
-}
+},
+"sim_kwv": 49.79,
+"sim_kwv_off": 25.91,
+"sim_kwv_dmg": 14.27
 },
 {
 "id": 10713,
@@ -7537,6 +7958,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.11,
+"sim_stg_kw": 4.38,
 "sim_boss_stg": 2.0,
 "sim_thr": 44.09,
 "sim_tb": 0.0,
@@ -7578,7 +8000,10 @@
 "진동": 0.02,
 "화상": 0.006,
 "침잠": 0.054
-}
+},
+"sim_kwv": 31.3,
+"sim_kwv_off": 17.17,
+"sim_kwv_dmg": 13.23
 },
 {
 "id": 10714,
@@ -7612,6 +8037,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 24.86,
+"sim_stg_kw": 9.64,
 "sim_boss_stg": 2.305,
 "sim_thr": 77.66,
 "sim_tb": 0.0,
@@ -7673,7 +8099,10 @@
 "진동": 0.0,
 "화상": 0.347,
 "침잠": 0.043
-}
+},
+"sim_kwv": 60.02,
+"sim_kwv_off": 27.27,
+"sim_kwv_dmg": 20.26
 },
 {
 "id": 10715,
@@ -7707,6 +8136,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 24.5,
+"sim_stg_kw": 8.09,
 "sim_boss_stg": 2.1,
 "sim_thr": 76.53,
 "sim_tb": 0.0,
@@ -7783,7 +8213,10 @@
 "진동": 0.0,
 "화상": 0.099,
 "침잠": 0.0
-}
+},
+"sim_kwv": 88.81,
+"sim_kwv_off": 42.09,
+"sim_kwv_dmg": 9.16
 },
 {
 "id": 10716,
@@ -7817,6 +8250,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 35.7,
+"sim_stg_kw": 12.37,
 "sim_boss_stg": 2.7,
 "sim_thr": 94.45,
 "sim_tb": 8.53,
@@ -7878,7 +8312,10 @@
 "진동": 0.246,
 "화상": 0.21,
 "침잠": 0.0
-}
+},
+"sim_kwv": 52.5,
+"sim_kwv_off": 54.33,
+"sim_kwv_dmg": 18.54
 },
 {
 "id": 10717,
@@ -7912,6 +8349,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 22.0,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.04,
 "sim_thr": 68.72,
 "sim_tb": 0.0,
@@ -7968,7 +8406,10 @@
 "진동": 0.037,
 "화상": 0.007,
 "침잠": 0.0
-}
+},
+"sim_kwv": 68.55,
+"sim_kwv_off": 35.99,
+"sim_kwv_dmg": 32.73
 },
 {
 "id": 10801,
@@ -8002,6 +8443,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 2.73,
+"sim_stg_kw": 0.61,
 "sim_boss_stg": 2.0,
 "sim_thr": 6.62,
 "sim_tb": 0.95,
@@ -8023,7 +8465,10 @@
 "진동": 0.204,
 "화상": 0.315,
 "침잠": 0.135
-}
+},
+"sim_kwv": 1.02,
+"sim_kwv_off": 6.21,
+"sim_kwv_dmg": 0.41
 },
 {
 "id": 10802,
@@ -8057,6 +8502,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 12.88,
+"sim_stg_kw": 4.8,
 "sim_boss_stg": 2.0,
 "sim_thr": 40.25,
 "sim_tb": 0.0,
@@ -8088,7 +8534,10 @@
 "진동": 0.016,
 "화상": 0.125,
 "침잠": 0.0
-}
+},
+"sim_kwv": 20.61,
+"sim_kwv_off": 24.44,
+"sim_kwv_dmg": 0.83
 },
 {
 "id": 10803,
@@ -8122,6 +8571,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.99,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 15.59,
 "sim_tb": 0.0,
@@ -8148,7 +8598,10 @@
 "진동": 0.007,
 "화상": 0.069,
 "침잠": 0.021
-}
+},
+"sim_kwv": 1.41,
+"sim_kwv_off": 14.18,
+"sim_kwv_dmg": 1.41
 },
 {
 "id": 10804,
@@ -8182,6 +8635,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.17,
+"sim_stg_kw": 4.75,
 "sim_boss_stg": 2.0,
 "sim_thr": 29.39,
 "sim_tb": 1.2,
@@ -8208,7 +8662,10 @@
 "진동": 0.267,
 "화상": 0.131,
 "침잠": 0.063
-}
+},
+"sim_kwv": 21.83,
+"sim_kwv_off": 12.3,
+"sim_kwv_dmg": 4.64
 },
 {
 "id": 10805,
@@ -8242,6 +8699,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 6.83,
+"sim_stg_kw": 3.28,
 "sim_boss_stg": 2.0,
 "sim_thr": 19.54,
 "sim_tb": 0.89,
@@ -8273,7 +8731,10 @@
 "진동": 0.035,
 "화상": 0.18,
 "침잠": 0.0
-}
+},
+"sim_kwv": 13.24,
+"sim_kwv_off": 9.59,
+"sim_kwv_dmg": 1.49
 },
 {
 "id": 10806,
@@ -8307,6 +8768,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 22.3,
+"sim_stg_kw": 6.21,
 "sim_boss_stg": 2.15,
 "sim_thr": 69.67,
 "sim_tb": 0.0,
@@ -8338,7 +8800,10 @@
 "진동": 0.01,
 "화상": 0.551,
 "침잠": 0.0
-}
+},
+"sim_kwv": 53.81,
+"sim_kwv_off": 22.07,
+"sim_kwv_dmg": 28.2
 },
 {
 "id": 10807,
@@ -8372,6 +8837,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.36,
+"sim_stg_kw": 5.41,
 "sim_boss_stg": 2.0,
 "sim_thr": 35.47,
 "sim_tb": 0.0,
@@ -8387,7 +8853,10 @@
 "진동": 0.0,
 "화상": 0.058,
 "침잠": 0.112
-}
+},
+"sim_kwv": 28.26,
+"sim_kwv_off": 12.62,
+"sim_kwv_dmg": 5.94
 },
 {
 "id": 10808,
@@ -8421,6 +8890,7 @@
 "sim_ally_sp": 9.35,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.78,
+"sim_stg_kw": 4.85,
 "sim_boss_stg": 2.0,
 "sim_thr": 46.16,
 "sim_tb": 0.0,
@@ -8462,7 +8932,10 @@
 "진동": 0.117,
 "화상": 0.249,
 "침잠": 0.226
-}
+},
+"sim_kwv": 60.92,
+"sim_kwv_off": 23.87,
+"sim_kwv_dmg": 7.13
 },
 {
 "id": 10809,
@@ -8496,6 +8969,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 8.65,
+"sim_stg_kw": 3.39,
 "sim_boss_stg": 2.0,
 "sim_thr": 27.01,
 "sim_tb": 0.0,
@@ -8537,7 +9011,10 @@
 "진동": 0.08,
 "화상": 0.19,
 "침잠": 0.182
-}
+},
+"sim_kwv": 17.53,
+"sim_kwv_off": 12.86,
+"sim_kwv_dmg": 3.56
 },
 {
 "id": 10810,
@@ -8571,6 +9048,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.7,
+"sim_stg_kw": 2.08,
 "sim_boss_stg": 2.0,
 "sim_thr": 36.28,
 "sim_tb": 3.26,
@@ -8607,7 +9085,10 @@
 "진동": 0.043,
 "화상": 0.021,
 "침잠": 0.033
-}
+},
+"sim_kwv": 2.74,
+"sim_kwv_off": 35.62,
+"sim_kwv_dmg": 0.66
 },
 {
 "id": 10811,
@@ -8641,6 +9122,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 12.48,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 38.99,
 "sim_tb": 0.0,
@@ -8687,7 +9169,10 @@
 "진동": 0.016,
 "화상": 0.184,
 "침잠": 0.122
-}
+},
+"sim_kwv": 47.68,
+"sim_kwv_off": 22.25,
+"sim_kwv_dmg": 16.74
 },
 {
 "id": 10812,
@@ -8721,6 +9206,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 15.97,
+"sim_stg_kw": 5.01,
 "sim_boss_stg": 2.0,
 "sim_thr": 49.9,
 "sim_tb": 0.0,
@@ -8777,7 +9263,10 @@
 "진동": 0.199,
 "화상": 0.237,
 "침잠": 0.177
-}
+},
+"sim_kwv": 35.94,
+"sim_kwv_off": 18.96,
+"sim_kwv_dmg": 15.3
 },
 {
 "id": 10813,
@@ -8811,6 +9300,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 27.17,
+"sim_stg_kw": 7.12,
 "sim_boss_stg": 2.425,
 "sim_thr": 84.86,
 "sim_tb": 0.0,
@@ -8862,7 +9352,10 @@
 "진동": 0.357,
 "화상": 0.0,
 "침잠": 0.262
-}
+},
+"sim_kwv": 54.92,
+"sim_kwv_off": 37.07,
+"sim_kwv_dmg": 25.55
 },
 {
 "id": 10814,
@@ -8896,6 +9389,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 19.45,
+"sim_stg_kw": 4.55,
 "sim_boss_stg": 2.0,
 "sim_thr": 60.75,
 "sim_tb": 0.0,
@@ -8942,7 +9436,10 @@
 "진동": 0.065,
 "화상": 0.298,
 "침잠": 0.207
-}
+},
+"sim_kwv": 69.42,
+"sim_kwv_off": 34.19,
+"sim_kwv_dmg": 12.35
 },
 {
 "id": 10815,
@@ -8976,6 +9473,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 18.65,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 58.26,
 "sim_tb": 0.0,
@@ -9055,7 +9553,10 @@
 "진동": 0.0,
 "화상": 0.081,
 "침잠": 0.0
-}
+},
+"sim_kwv": 70.52,
+"sim_kwv_off": 25.25,
+"sim_kwv_dmg": 33.01
 },
 {
 "id": 10816,
@@ -9089,6 +9590,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 23.7,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.24,
 "sim_thr": 74.03,
 "sim_tb": 0.0,
@@ -9140,7 +9642,10 @@
 "진동": 0.077,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 71.26,
+"sim_kwv_off": 41.84,
+"sim_kwv_dmg": 32.19
 },
 {
 "id": 10901,
@@ -9174,6 +9679,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 2.89,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 9.03,
 "sim_tb": 0.0,
@@ -9189,7 +9695,10 @@
 "진동": 0.066,
 "화상": 0.193,
 "침잠": 0.11
-}
+},
+"sim_kwv": 36.61,
+"sim_kwv_off": 8.86,
+"sim_kwv_dmg": 0.17
 },
 {
 "id": 10902,
@@ -9223,6 +9732,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.76,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 18.0,
 "sim_tb": 0.0,
@@ -9249,7 +9759,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 39.17,
+"sim_kwv_off": 12.37,
+"sim_kwv_dmg": 5.63
 },
 {
 "id": 10903,
@@ -9283,6 +9796,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 2.67,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 8.35,
 "sim_tb": 0.0,
@@ -9298,7 +9812,9 @@
 "진동": 0.027,
 "화상": 0.231,
 "침잠": 0.0
-}
+},
+"sim_kwv": 0.0,
+"sim_kwv_off": 8.35
 },
 {
 "id": 10904,
@@ -9332,6 +9848,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 3.2,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 10.0,
 "sim_tb": 0.0,
@@ -9358,7 +9875,10 @@
 "진동": 0.196,
 "화상": 0.354,
 "침잠": 0.211
-}
+},
+"sim_kwv": 35.46,
+"sim_kwv_off": 10.0,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 10905,
@@ -9392,6 +9912,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 8.05,
+"sim_stg_kw": 2.29,
 "sim_boss_stg": 2.0,
 "sim_thr": 17.98,
 "sim_tb": 3.58,
@@ -9425,7 +9946,10 @@
 "진동": 0.145,
 "화상": 0.117,
 "침잠": 0.015
-}
+},
+"sim_kwv": 4.7,
+"sim_kwv_off": 15.57,
+"sim_kwv_dmg": 2.41
 },
 {
 "id": 10906,
@@ -9459,6 +9983,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.68,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 17.74,
 "sim_tb": 0.0,
@@ -9485,7 +10010,10 @@
 "진동": 0.0,
 "화상": 0.105,
 "침잠": 0.105
-}
+},
+"sim_kwv": 4.36,
+"sim_kwv_off": 13.38,
+"sim_kwv_dmg": 4.36
 },
 {
 "id": 10907,
@@ -9519,6 +10047,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 16.84,
+"sim_stg_kw": 5.74,
 "sim_boss_stg": 2.0,
 "sim_thr": 52.61,
 "sim_tb": 0.0,
@@ -9550,7 +10079,10 @@
 "진동": 0.03,
 "화상": 0.111,
 "침잠": 0.319
-}
+},
+"sim_kwv": 33.27,
+"sim_kwv_off": 25.08,
+"sim_kwv_dmg": 9.6
 },
 {
 "id": 10908,
@@ -9584,6 +10116,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 23.58,
+"sim_stg_kw": 6.0,
 "sim_boss_stg": 2.15,
 "sim_thr": 73.65,
 "sim_tb": 0.0,
@@ -9610,7 +10143,10 @@
 "진동": 0.045,
 "화상": 0.598,
 "침잠": 0.054
-}
+},
+"sim_kwv": 57.07,
+"sim_kwv_off": 22.58,
+"sim_kwv_dmg": 32.32
 },
 {
 "id": 10909,
@@ -9644,6 +10180,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 9.86,
+"sim_stg_kw": 1.08,
 "sim_boss_stg": 2.0,
 "sim_thr": 27.43,
 "sim_tb": 1.69,
@@ -9690,7 +10227,10 @@
 "진동": 0.267,
 "화상": 0.156,
 "침잠": 0.0
-}
+},
+"sim_kwv": 7.2,
+"sim_kwv_off": 21.31,
+"sim_kwv_dmg": 6.12
 },
 {
 "id": 10910,
@@ -9724,6 +10264,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 21.12,
+"sim_stg_kw": 3.79,
 "sim_boss_stg": 2.06,
 "sim_thr": 65.96,
 "sim_tb": 0.0,
@@ -9777,7 +10318,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 21.94,
+"sim_kwv_off": 47.8,
+"sim_kwv_dmg": 6.31
 },
 {
 "id": 10911,
@@ -9811,6 +10355,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 15.99,
+"sim_stg_kw": 4.24,
 "sim_boss_stg": 2.0,
 "sim_thr": 49.95,
 "sim_tb": 0.0,
@@ -9852,7 +10397,10 @@
 "진동": 0.0,
 "화상": 0.018,
 "침잠": 0.034
-}
+},
+"sim_kwv": 63.04,
+"sim_kwv_off": 21.2,
+"sim_kwv_dmg": 15.49
 },
 {
 "id": 10913,
@@ -9886,6 +10434,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 17.8,
+"sim_stg_kw": 4.66,
 "sim_boss_stg": 2.0,
 "sim_thr": 55.6,
 "sim_tb": 0.0,
@@ -9932,7 +10481,10 @@
 "진동": 0.0,
 "화상": 0.07,
 "침잠": 0.277
-}
+},
+"sim_kwv": 32.64,
+"sim_kwv_off": 27.62,
+"sim_kwv_dmg": 13.41
 },
 {
 "id": 10914,
@@ -9966,6 +10518,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.62,
+"sim_stg_kw": 5.31,
 "sim_boss_stg": 2.06,
 "sim_thr": 42.55,
 "sim_tb": 0.0,
@@ -10002,7 +10555,10 @@
 "진동": 0.0,
 "화상": 0.022,
 "침잠": 0.003
-}
+},
+"sim_kwv": 32.37,
+"sim_kwv_off": 15.49,
+"sim_kwv_dmg": 10.48
 },
 {
 "id": 10915,
@@ -10036,6 +10592,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 33.23,
+"sim_stg_kw": 3.84,
 "sim_boss_stg": 2.745,
 "sim_thr": 103.81,
 "sim_tb": 0.0,
@@ -10079,7 +10636,10 @@
 "진동": 0.076,
 "화상": 0.085,
 "침잠": 0.297
-}
+},
+"sim_kwv": 89.9,
+"sim_kwv_off": 50.24,
+"sim_kwv_dmg": 41.56
 },
 {
 "id": 10916,
@@ -10113,6 +10673,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 34.47,
+"sim_stg_kw": 9.86,
 "sim_boss_stg": 2.78,
 "sim_thr": 96.06,
 "sim_tb": 5.81,
@@ -10179,7 +10740,10 @@
 "진동": 0.209,
 "화상": 0.264,
 "침잠": 0.0
-}
+},
+"sim_kwv": 53.99,
+"sim_kwv_off": 51.93,
+"sim_kwv_dmg": 24.94
 },
 {
 "id": 10917,
@@ -10213,6 +10777,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.74,
+"sim_stg_kw": 3.13,
 "sim_boss_stg": 2.005,
 "sim_thr": 36.24,
 "sim_tb": 4.89,
@@ -10264,7 +10829,10 @@
 "진동": 0.34,
 "화상": 0.0,
 "침잠": 0.023
-}
+},
+"sim_kwv": 22.17,
+"sim_kwv_off": 17.2,
+"sim_kwv_dmg": 19.04
 },
 {
 "id": 11001,
@@ -10298,6 +10866,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.51,
+"sim_stg_kw": 1.9,
 "sim_boss_stg": 2.0,
 "sim_thr": 14.07,
 "sim_tb": 0.0,
@@ -10319,7 +10888,10 @@
 "진동": 0.049,
 "화상": 0.166,
 "침잠": 0.0
-}
+},
+"sim_kwv": 7.99,
+"sim_kwv_off": 7.98,
+"sim_kwv_dmg": 0.15
 },
 {
 "id": 11002,
@@ -10353,6 +10925,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 8.89,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 27.77,
 "sim_tb": 0.0,
@@ -10379,7 +10952,10 @@
 "진동": 0.0,
 "화상": 0.001,
 "침잠": 0.0
-}
+},
+"sim_kwv": 30.49,
+"sim_kwv_off": 24.44,
+"sim_kwv_dmg": 3.33
 },
 {
 "id": 11003,
@@ -10413,6 +10989,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 3.44,
+"sim_stg_kw": 0.68,
 "sim_boss_stg": 2.0,
 "sim_thr": 8.61,
 "sim_tb": 1.06,
@@ -10434,7 +11011,10 @@
 "진동": 0.091,
 "화상": 0.178,
 "침잠": 0.022
-}
+},
+"sim_kwv": 1.05,
+"sim_kwv_off": 8.24,
+"sim_kwv_dmg": 0.37
 },
 {
 "id": 11004,
@@ -10468,6 +11048,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.39,
+"sim_stg_kw": 3.92,
 "sim_boss_stg": 2.0,
 "sim_thr": 35.57,
 "sim_tb": 0.0,
@@ -10504,7 +11085,10 @@
 "진동": 0.0,
 "화상": 0.167,
 "침잠": 0.528
-}
+},
+"sim_kwv": 29.37,
+"sim_kwv_off": 10.11,
+"sim_kwv_dmg": 13.2
 },
 {
 "id": 11005,
@@ -10538,6 +11122,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 23.9,
+"sim_stg_kw": 8.2,
 "sim_boss_stg": 2.245,
 "sim_thr": 74.66,
 "sim_tb": 0.0,
@@ -10569,7 +11154,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.014
-}
+},
+"sim_kwv": 68.49,
+"sim_kwv_off": 49.04,
+"sim_kwv_dmg": 0.0
 },
 {
 "id": 11006,
@@ -10603,6 +11191,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.51,
+"sim_stg_kw": 2.2,
 "sim_boss_stg": 2.0,
 "sim_thr": 17.2,
 "sim_tb": 0.0,
@@ -10624,7 +11213,10 @@
 "진동": 0.119,
 "화상": 0.254,
 "침잠": 0.266
-}
+},
+"sim_kwv": 8.91,
+"sim_kwv_off": 10.49,
+"sim_kwv_dmg": -0.16
 },
 {
 "id": 11007,
@@ -10658,6 +11250,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 1.92,
+"sim_stg_kw": 0.22,
 "sim_boss_stg": 2.0,
 "sim_thr": 5.33,
 "sim_tb": 0.34,
@@ -10679,7 +11272,10 @@
 "진동": 0.11,
 "화상": 0.325,
 "침잠": 0.0
-}
+},
+"sim_kwv": 0.86,
+"sim_kwv_off": 4.69,
+"sim_kwv_dmg": 0.64
 },
 {
 "id": 11008,
@@ -10713,6 +11309,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 9.64,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 30.11,
 "sim_tb": 0.0,
@@ -10754,7 +11351,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 2.65,
+"sim_kwv_off": 27.46,
+"sim_kwv_dmg": 2.65
 },
 {
 "id": 11009,
@@ -10788,6 +11388,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 16.51,
+"sim_stg_kw": 6.76,
 "sim_boss_stg": 2.0,
 "sim_thr": 51.58,
 "sim_tb": 0.0,
@@ -10844,7 +11445,10 @@
 "진동": 0.021,
 "화상": 0.064,
 "침잠": 0.03
-}
+},
+"sim_kwv": 30.78,
+"sim_kwv_off": 27.56,
+"sim_kwv_dmg": 2.91
 },
 {
 "id": 11010,
@@ -10878,6 +11482,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 7.4,
+"sim_stg_kw": 0.62,
 "sim_boss_stg": 2.0,
 "sim_thr": 21.18,
 "sim_tb": 0.97,
@@ -10914,7 +11519,10 @@
 "진동": 0.366,
 "화상": 0.2,
 "침잠": 0.0
-}
+},
+"sim_kwv": 8.51,
+"sim_kwv_off": 13.29,
+"sim_kwv_dmg": 7.89
 },
 {
 "id": 11011,
@@ -10948,6 +11556,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 20.77,
+"sim_stg_kw": 8.49,
 "sim_boss_stg": 2.16,
 "sim_thr": 64.88,
 "sim_tb": 0.0,
@@ -10989,7 +11598,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 40.47,
+"sim_kwv_off": 32.9,
+"sim_kwv_dmg": 5.45
 },
 {
 "id": 11012,
@@ -11023,6 +11635,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.92,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 46.61,
 "sim_tb": 0.0,
@@ -11059,7 +11672,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 43.47,
+"sim_kwv_off": 34.96,
+"sim_kwv_dmg": 11.65
 },
 {
 "id": 11013,
@@ -11093,6 +11709,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 26.78,
+"sim_stg_kw": 10.8,
 "sim_boss_stg": 2.245,
 "sim_thr": 69.36,
 "sim_tb": 7.14,
@@ -11134,7 +11751,10 @@
 "진동": 0.483,
 "화상": 0.405,
 "침잠": 0.0
-}
+},
+"sim_kwv": 56.61,
+"sim_kwv_off": 23.55,
+"sim_kwv_dmg": 26.37
 },
 {
 "id": 11014,
@@ -11168,6 +11788,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 26.89,
+"sim_stg_kw": 11.33,
 "sim_boss_stg": 2.43,
 "sim_thr": 83.99,
 "sim_tb": 0.0,
@@ -11229,7 +11850,10 @@
 "진동": 0.0,
 "화상": 0.394,
 "침잠": 0.073
-}
+},
+"sim_kwv": 70.04,
+"sim_kwv_off": 25.28,
+"sim_kwv_dmg": 23.31
 },
 {
 "id": 11015,
@@ -11263,6 +11887,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 11.66,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 36.42,
 "sim_tb": 0.0,
@@ -11331,7 +11956,10 @@
 "진동": 0.017,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 53.3,
+"sim_kwv_off": 16.78,
+"sim_kwv_dmg": 19.64
 },
 {
 "id": 11016,
@@ -11365,6 +11993,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 8.56,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 26.75,
 "sim_tb": 0.0,
@@ -11446,7 +12075,10 @@
 "진동": 0.0,
 "화상": 0.11,
 "침잠": 0.035
-}
+},
+"sim_kwv": 49.22,
+"sim_kwv_off": 15.9,
+"sim_kwv_dmg": 10.85
 },
 {
 "id": 11101,
@@ -11480,6 +12112,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.69,
+"sim_stg_kw": 2.14,
 "sim_boss_stg": 2.0,
 "sim_thr": 17.79,
 "sim_tb": 0.0,
@@ -11501,7 +12134,10 @@
 "진동": 0.0,
 "화상": 0.168,
 "침잠": 0.232
-}
+},
+"sim_kwv": 9.98,
+"sim_kwv_off": 9.95,
+"sim_kwv_dmg": 1.15
 },
 {
 "id": 11102,
@@ -11535,6 +12171,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.05,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 12.66,
 "sim_tb": 0.0,
@@ -11561,7 +12198,10 @@
 "진동": 0.074,
 "화상": 0.352,
 "침잠": 0.248
-}
+},
+"sim_kwv": 0.89,
+"sim_kwv_off": 11.77,
+"sim_kwv_dmg": 0.89
 },
 {
 "id": 11103,
@@ -11595,6 +12235,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.7,
+"sim_stg_kw": 1.96,
 "sim_boss_stg": 2.0,
 "sim_thr": 14.68,
 "sim_tb": 0.0,
@@ -11616,7 +12257,10 @@
 "진동": 0.0,
 "화상": 0.237,
 "침잠": 0.37
-}
+},
+"sim_kwv": 11.43,
+"sim_kwv_off": 5.2,
+"sim_kwv_dmg": 3.35
 },
 {
 "id": 11104,
@@ -11650,6 +12294,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.17,
+"sim_stg_kw": 4.15,
 "sim_boss_stg": 2.0,
 "sim_thr": 31.78,
 "sim_tb": 0.0,
@@ -11671,7 +12316,10 @@
 "진동": 0.068,
 "화상": 0.117,
 "침잠": 0.095
-}
+},
+"sim_kwv": 21.61,
+"sim_kwv_off": 14.32,
+"sim_kwv_dmg": 4.51
 },
 {
 "id": 11105,
@@ -11705,6 +12353,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.01,
+"sim_stg_kw": 2.61,
 "sim_boss_stg": 2.0,
 "sim_thr": 23.1,
 "sim_tb": 4.08,
@@ -11731,7 +12380,10 @@
 "진동": 0.056,
 "화상": 0.01,
 "침잠": 0.0
-}
+},
+"sim_kwv": 5.7,
+"sim_kwv_off": 20.01,
+"sim_kwv_dmg": 3.09
 },
 {
 "id": 11106,
@@ -11765,6 +12417,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.98,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 15.56,
 "sim_tb": 0.0,
@@ -11811,7 +12464,10 @@
 "진동": 0.001,
 "화상": 0.125,
 "침잠": 0.014
-}
+},
+"sim_kwv": 2.02,
+"sim_kwv_off": 13.54,
+"sim_kwv_dmg": 2.02
 },
 {
 "id": 11107,
@@ -11845,6 +12501,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.0,
+"sim_stg_kw": 4.97,
 "sim_boss_stg": 2.0,
 "sim_thr": 43.74,
 "sim_tb": 0.0,
@@ -11876,7 +12533,10 @@
 "진동": 0.0,
 "화상": 0.528,
 "침잠": 0.118
-}
+},
+"sim_kwv": 36.18,
+"sim_kwv_off": 12.53,
+"sim_kwv_dmg": 15.67
 },
 {
 "id": 11108,
@@ -11910,6 +12570,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 20.55,
+"sim_stg_kw": 5.56,
 "sim_boss_stg": 2.04,
 "sim_thr": 64.2,
 "sim_tb": 0.0,
@@ -11941,7 +12602,10 @@
 "진동": 0.164,
 "화상": 0.0,
 "침잠": 0.383
-}
+},
+"sim_kwv": 36.85,
+"sim_kwv_off": 32.91,
+"sim_kwv_dmg": 13.91
 },
 {
 "id": 11109,
@@ -11975,6 +12639,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 6.61,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 20.64,
 "sim_tb": 0.0,
@@ -12021,7 +12686,10 @@
 "진동": 0.0,
 "화상": 0.221,
 "침잠": 0.0
-}
+},
+"sim_kwv": 37.64,
+"sim_kwv_off": 12.89,
+"sim_kwv_dmg": 7.75
 },
 {
 "id": 11110,
@@ -12055,6 +12723,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 10.95,
+"sim_stg_kw": 2.37,
 "sim_boss_stg": 2.0,
 "sim_thr": 34.19,
 "sim_tb": 0.0,
@@ -12096,7 +12765,10 @@
 "진동": 0.06,
 "화상": 0.096,
 "침잠": 0.056
-}
+},
+"sim_kwv": 19.88,
+"sim_kwv_off": 16.68,
+"sim_kwv_dmg": 10.09
 },
 {
 "id": 11111,
@@ -12130,6 +12802,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 16.66,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 52.05,
 "sim_tb": 0.0,
@@ -12171,7 +12844,10 @@
 "진동": 0.05,
 "화상": 0.0,
 "침잠": 0.078
-}
+},
+"sim_kwv": 58.35,
+"sim_kwv_off": 30.54,
+"sim_kwv_dmg": 21.51
 },
 {
 "id": 11112,
@@ -12205,6 +12881,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.16,
+"sim_stg_kw": 3.87,
 "sim_boss_stg": 2.0,
 "sim_thr": 41.11,
 "sim_tb": 0.0,
@@ -12244,7 +12921,10 @@
 "진동": 0.034,
 "화상": 0.024,
 "침잠": 0.065
-}
+},
+"sim_kwv": 27.04,
+"sim_kwv_off": 17.94,
+"sim_kwv_dmg": 11.08
 },
 {
 "id": 11113,
@@ -12278,6 +12958,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 16.77,
+"sim_stg_kw": 2.8,
 "sim_boss_stg": 2.0,
 "sim_thr": 43.64,
 "sim_tb": 4.37,
@@ -12324,7 +13005,10 @@
 "진동": 0.502,
 "화상": 0.165,
 "침잠": 0.116
-}
+},
+"sim_kwv": 20.54,
+"sim_kwv_off": 25.9,
+"sim_kwv_dmg": 17.74
 },
 {
 "id": 11115,
@@ -12358,6 +13042,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 28.39,
+"sim_stg_kw": 6.41,
 "sim_boss_stg": 2.545,
 "sim_thr": 88.68,
 "sim_tb": 0.0,
@@ -12434,7 +13119,10 @@
 "진동": 0.0,
 "화상": 0.276,
 "침잠": 0.0
-}
+},
+"sim_kwv": 94.74,
+"sim_kwv_off": 44.55,
+"sim_kwv_dmg": 24.09
 },
 {
 "id": 11116,
@@ -12468,6 +13156,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 29.03,
+"sim_stg_kw": 2.48,
 "sim_boss_stg": 2.455,
 "sim_thr": 82.94,
 "sim_tb": 3.88,
@@ -12544,7 +13233,10 @@
 "진동": 0.22,
 "화상": 0.082,
 "침잠": 0.056
-}
+},
+"sim_kwv": 30.68,
+"sim_kwv_off": 54.74,
+"sim_kwv_dmg": 28.2
 },
 {
 "id": 11201,
@@ -12578,6 +13270,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.09,
+"sim_stg_kw": 1.94,
 "sim_boss_stg": 2.0,
 "sim_thr": 12.77,
 "sim_tb": 0.0,
@@ -12599,7 +13292,10 @@
 "진동": 0.0,
 "화상": 0.149,
 "침잠": 0.0
-}
+},
+"sim_kwv": 8.02,
+"sim_kwv_off": 6.69,
+"sim_kwv_dmg": 0.03
 },
 {
 "id": 11202,
@@ -12633,6 +13329,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.4,
+"sim_stg_kw": 8.32,
 "sim_boss_stg": 2.0,
 "sim_thr": 44.99,
 "sim_tb": 0.0,
@@ -12654,7 +13351,10 @@
 "진동": 0.006,
 "화상": 0.456,
 "침잠": 0.0
-}
+},
+"sim_kwv": 44.45,
+"sim_kwv_off": 8.86,
+"sim_kwv_dmg": 10.14
 },
 {
 "id": 11203,
@@ -12688,6 +13388,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 7.23,
+"sim_stg_kw": 2.16,
 "sim_boss_stg": 2.0,
 "sim_thr": 22.59,
 "sim_tb": 0.0,
@@ -12709,7 +13410,10 @@
 "진동": 0.0,
 "화상": 0.13,
 "침잠": 0.13
-}
+},
+"sim_kwv": 17.7,
+"sim_kwv_off": 7.05,
+"sim_kwv_dmg": 8.78
 },
 {
 "id": 11204,
@@ -12743,6 +13447,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 2.66,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 8.3,
 "sim_tb": 0.0,
@@ -12774,7 +13479,10 @@
 "진동": 0.0,
 "화상": 0.177,
 "침잠": 0.105
-}
+},
+"sim_kwv": 35.95,
+"sim_kwv_off": 6.37,
+"sim_kwv_dmg": 1.93
 },
 {
 "id": 11205,
@@ -12808,6 +13516,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.9,
+"sim_stg_kw": 3.42,
 "sim_boss_stg": 2.0,
 "sim_thr": 17.54,
 "sim_tb": 0.45,
@@ -12834,7 +13543,10 @@
 "진동": 0.519,
 "화상": 0.352,
 "침잠": 0.058
-}
+},
+"sim_kwv": 15.11,
+"sim_kwv_off": 5.85,
+"sim_kwv_dmg": 1.91
 },
 {
 "id": 11206,
@@ -12868,6 +13580,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 7.62,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 23.8,
 "sim_tb": 0.0,
@@ -12889,7 +13602,9 @@
 "진동": 0.116,
 "화상": 0.142,
 "침잠": 0.116
-}
+},
+"sim_kwv": 0.0,
+"sim_kwv_off": 23.8
 },
 {
 "id": 11207,
@@ -12923,6 +13638,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 6.6,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 20.6,
 "sim_tb": 0.0,
@@ -12949,7 +13665,10 @@
 "진동": 0.0,
 "화상": 0.149,
 "침잠": 0.0
-}
+},
+"sim_kwv": 45.55,
+"sim_kwv_off": 11.23,
+"sim_kwv_dmg": 9.37
 },
 {
 "id": 11208,
@@ -12983,6 +13702,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 5.46,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 17.05,
 "sim_tb": 0.0,
@@ -13004,7 +13724,10 @@
 "진동": 0.214,
 "화상": 0.389,
 "침잠": 0.164
-}
+},
+"sim_kwv": 41.96,
+"sim_kwv_off": 10.31,
+"sim_kwv_dmg": 6.74
 },
 {
 "id": 11209,
@@ -13038,6 +13761,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.51,
+"sim_stg_kw": 5.51,
 "sim_boss_stg": 2.025,
 "sim_thr": 45.33,
 "sim_tb": 0.0,
@@ -13089,7 +13813,10 @@
 "진동": 0.0,
 "화상": 0.167,
 "침잠": 0.456
-}
+},
+"sim_kwv": 36.01,
+"sim_kwv_off": 14.83,
+"sim_kwv_dmg": 13.28
 },
 {
 "id": 11210,
@@ -13123,6 +13850,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 14.67,
+"sim_stg_kw": 2.88,
 "sim_boss_stg": 2.0,
 "sim_thr": 45.82,
 "sim_tb": 0.0,
@@ -13151,7 +13879,10 @@
 "진동": 0.141,
 "화상": 0.103,
 "침잠": 0.074
-}
+},
+"sim_kwv": 55.56,
+"sim_kwv_off": 21.1,
+"sim_kwv_dmg": 15.71
 },
 {
 "id": 11211,
@@ -13185,6 +13916,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 25.36,
+"sim_stg_kw": 7.19,
 "sim_boss_stg": 2.31,
 "sim_thr": 79.2,
 "sim_tb": 0.0,
@@ -13226,7 +13958,10 @@
 "진동": 0.08,
 "화상": 0.41,
 "침잠": 0.048
-}
+},
+"sim_kwv": 58.08,
+"sim_kwv_off": 28.31,
+"sim_kwv_dmg": 28.43
 },
 {
 "id": 11213,
@@ -13260,6 +13995,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 16.49,
+"sim_stg_kw": 3.07,
 "sim_boss_stg": 2.0,
 "sim_thr": 41.93,
 "sim_tb": 4.79,
@@ -13321,7 +14057,10 @@
 "진동": 0.541,
 "화상": 0.263,
 "침잠": 0.213
-}
+},
+"sim_kwv": 55.51,
+"sim_kwv_off": 19.95,
+"sim_kwv_dmg": 21.98
 },
 {
 "id": 11214,
@@ -13355,6 +14094,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 34.34,
+"sim_stg_kw": 15.04,
 "sim_boss_stg": 2.89,
 "sim_thr": 107.25,
 "sim_tb": 0.0,
@@ -13416,7 +14156,10 @@
 "진동": 0.0,
 "화상": 0.083,
 "침잠": 0.133
-}
+},
+"sim_kwv": 74.3,
+"sim_kwv_off": 47.99,
+"sim_kwv_dmg": 12.27
 },
 {
 "id": 11215,
@@ -13450,6 +14193,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 18.48,
+"sim_stg_kw": 5.01,
 "sim_boss_stg": 2.06,
 "sim_thr": 57.73,
 "sim_tb": 0.0,
@@ -13511,7 +14255,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.019
-}
+},
+"sim_kwv": 40.66,
+"sim_kwv_off": 22.08,
+"sim_kwv_dmg": 20.0
 },
 {
 "id": 11216,
@@ -13545,6 +14292,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 32.4,
+"sim_stg_kw": 9.92,
 "sim_boss_stg": 2.585,
 "sim_thr": 97.81,
 "sim_tb": 1.69,
@@ -13611,7 +14359,10 @@
 "진동": 0.446,
 "화상": 0.457,
 "침잠": 0.048
-}
+},
+"sim_kwv": 78.78,
+"sim_kwv_off": 28.95,
+"sim_kwv_dmg": 41.26
 },
 {
 "id": 11217,
@@ -13645,6 +14396,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 12.29,
 "sim_stg_team": 16.01,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 50.02,
 "sim_tb": 0.0,
@@ -13691,7 +14443,10 @@
 "진동": 0.103,
 "화상": 0.064,
 "침잠": 0.024
-}
+},
+"sim_kwv": 56.18,
+"sim_kwv_off": 28.8,
+"sim_kwv_dmg": 21.22
 },
 {
 "id": 11212,
@@ -13725,6 +14480,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 18.78,
+"sim_stg_kw": 4.95,
 "sim_boss_stg": 2.12,
 "sim_thr": 58.65,
 "sim_tb": 0.0,
@@ -13763,7 +14519,10 @@
 "진동": 0.125,
 "화상": 0.249,
 "침잠": 0.143
-}
+},
+"sim_kwv": 45.55,
+"sim_kwv_off": 18.04,
+"sim_kwv_dmg": 25.15
 },
 {
 "id": 10912,
@@ -13797,6 +14556,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 21.03,
+"sim_stg_kw": 5.59,
 "sim_boss_stg": 2.175,
 "sim_thr": 65.68,
 "sim_tb": 0.0,
@@ -13835,7 +14595,10 @@
 "진동": 0.116,
 "화상": 0.0,
 "침잠": 0.066
-}
+},
+"sim_kwv": 47.5,
+"sim_kwv_off": 23.77,
+"sim_kwv_dmg": 24.44
 },
 {
 "id": 10212,
@@ -13869,6 +14632,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 24.0,
+"sim_stg_kw": 9.54,
 "sim_boss_stg": 2.315,
 "sim_thr": 74.97,
 "sim_tb": 0.0,
@@ -13909,7 +14673,10 @@
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
-}
+},
+"sim_kwv": 54.33,
+"sim_kwv_off": 30.19,
+"sim_kwv_dmg": 14.98
 },
 {
 "id": 10214,
@@ -13943,6 +14710,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 30.34,
+"sim_stg_kw": 4.9,
 "sim_boss_stg": 2.685,
 "sim_thr": 94.76,
 "sim_tb": 0.0,
@@ -13989,7 +14757,10 @@
 "진동": 0.025,
 "화상": 0.052,
 "침잠": 0.074
-}
+},
+"sim_kwv": 48.31,
+"sim_kwv_off": 51.35,
+"sim_kwv_dmg": 28.11
 },
 {
 "id": 11114,
@@ -14023,6 +14794,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 31.73,
+"sim_stg_kw": 7.78,
 "sim_boss_stg": 2.625,
 "sim_thr": 94.83,
 "sim_tb": 2.14,
@@ -14059,7 +14831,10 @@
 "진동": 0.193,
 "화상": 0.0,
 "침잠": 0.156
-}
+},
+"sim_kwv": 43.75,
+"sim_kwv_off": 58.85,
+"sim_kwv_dmg": 15.96
 },
 {
 "id": 10314,
@@ -14093,6 +14868,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 29.19,
+"sim_stg_kw": 3.31,
 "sim_boss_stg": 2.545,
 "sim_thr": 91.19,
 "sim_tb": 0.0,
@@ -14144,6 +14920,9 @@
 "진동": 0.0,
 "화상": 0.024,
 "침잠": 0.124
-}
+},
+"sim_kwv": 40.73,
+"sim_kwv_off": 53.76,
+"sim_kwv_dmg": 27.08
 }
 ]
