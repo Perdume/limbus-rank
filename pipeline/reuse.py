@@ -27,6 +27,8 @@ BONUS_RE = re.compile(r"당\s*재사용\s*확률\s*\+\s*(\d+)\s*%")
 RB_TAG_RE = re.compile(r"^\s*\[재사용\s*(앞면\s*)?적중\s*시\]")
 RB_FIX_RE = re.compile(r"피해량\s*\+\s*(\d+)\s*%|피해량의\s*(\d+)\s*%\s*만큼")
 RB_VAR_RE = re.compile(r"\)\s*%\s*만큼.*?\(최대\s*(\d+)\s*%\)")
+# 같은 코인의 자기 정신력 감소 ("[적중시] 정신력 2 ~ 6 감소"): '정신력이 N 이상이면 재사용' 은 감소 뒤 정신력으로 따진다 (2026-12-07 엄숙한 애도)
+SP_LOSS_RE = re.compile(r"(?<!대상의 )(?<!적의 )정신력(?:이|을)?\s*(\d+)\s*(?:~\s*(\d+))?\s*감소")
 
 
 def _ease(text):
@@ -120,6 +122,15 @@ def parse_reuse(skill, A=None):
         for item in c.get("desc_kr") or []:
             rules += _rules_in(item.split("\n"), i, last, A)
     rules += _rules_in((skill.get("desc_kr") or "").split("\n"), None, last, A, inherit=False)
+    # 같은 코인에 자기 정신력 감소가 있으면 적중(재사용 포함)마다 그만큼 줄어든 정신력으로 '정신력 N 이상' 을 따진다 (평균 감소량)
+    for r in rules:
+        if r["sp_min"] is None:
+            continue
+        for item in coins[r["coin"]].get("desc_kr") or []:
+            for line in item.split("\n"):
+                m = SP_LOSS_RE.search(line)
+                if m and "대상" not in line[:m.start()] and "재사용" not in line:
+                    r["sp_loss"] = (int(m.group(1)) + int(m.group(2) or m.group(1))) / 2
     # 원본 스크립트가 '수치만큼 재사용'(RerollCoinByValue 등)이면 설명문에 조건이 안 보여도 변동 규칙으로 본다
     for r in rules:
         if any("Reroll" in x and "ByValue" in x for x in coins[r["coin"]].get("scripts") or []):
@@ -164,6 +175,11 @@ def expected(rules, n_coins, p, crit, sp, cond, A):
                 continue
             if r["sp_min"] is not None and sp < r["sp_min"]:
                 continue
+            n_ = r["n"]
+            if r.get("sp_loss"):   # 적중마다 정신력이 줄어든 뒤 판정: k 번째 재사용은 (k)번 감소 뒤에도 문턱 이상이어야
+                n_ = max(0, min(n_, int((sp - r["sp_min"]) // r["sp_loss"])))
+                if not n_:
+                    continue
             f = 1.0 if cond or not (r["cond"] or r["var"]) else (r["rate"] if r.get("rate") is not None else rc)
             k = r["kind"]
             if k in ("hit", "use"):
@@ -177,7 +193,7 @@ def expected(rules, n_coins, p, crit, sp, cond, A):
             else:   # chain: 앞선 재사용이 있었을 때만
                 q = p if r["head"] else 1.0
                 f *= min(1.0, e[r["coin"]])
-            e[r["coin"]] += f * _geo(q, r["n"])
+            e[r["coin"]] += f * _geo(q, n_)
     return e
 
 
