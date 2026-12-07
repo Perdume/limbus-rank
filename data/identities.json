@@ -1827,7 +1827,6 @@
      "reuse_coins": [],
      "clash_win_cond": 0.625949891614926,
      "status": {
-      "Vibration": 3.0,
       "Sinking": 3.0
      },
      "status_dmg": 0.75
@@ -2134,7 +2133,6 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9972381202837695,
      "status": {
-      "Vibration": 6.0,
       "Sinking": 2.0
      },
      "status_dmg": 0.5
@@ -2469,7 +2467,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.8860310348881478,
      "status": {
-      "Vibration": 8.0
+      "Vibration": 2.0
      },
      "status_dmg": 0.3
     }
@@ -2583,7 +2581,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.8839746012424445,
      "status": {
-      "Vibration": 7.0
+      "Vibration": 3.0
      },
      "status_dmg": 0.44999999999999996
     }
@@ -4402,9 +4400,9 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9773065199682859,
      "status": {
-      "Sinking": -2.0
+      "Sinking": 0.0
      },
-     "status_dmg": -1.0
+     "status_dmg": 0.0
     }
    },
    {
@@ -6085,7 +6083,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.6758764950622909,
      "status": {
-      "Burst": 20.0
+      "Burst": 2.0
      },
      "status_dmg": 4.0
     }
@@ -6201,7 +6199,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.8945090526743001,
      "status": {
-      "Burst": 20.0
+      "Burst": 2.0
      },
      "status_dmg": 2.0
     }
@@ -6391,7 +6389,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9732433829558662,
      "status": {
-      "Burst": 23.0
+      "Burst": 5.0
      },
      "status_dmg": 7.0
     }
@@ -6519,7 +6517,7 @@
      "reuse_coins": [],
      "clash_win_cond": null,
      "status": {
-      "Burst": 20.0
+      "Burst": 2.0
      },
      "status_dmg": 2.0
     }
@@ -7840,7 +7838,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9976424052712597,
      "status": {
-      "Breath": -1.0,
+      "Breath": 0.0,
       "Laceration": 10.0
      },
      "status_dmg": 13.5
@@ -9834,7 +9832,6 @@
      "clash_win_cond": 1.0,
      "status": {
       "Breath": 6.0,
-      "Combustion": 5.0,
       "Sinking": 3.0
      },
      "status_dmg": 0.75
@@ -10871,18 +10868,18 @@
      "min_power": 5,
      "offense_level": 70,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 48.68039999999999,
+     "dmg_sp45": 49.04119999999999,
      "dmg_sp45_nr": 48.49999999999999,
-     "dmg_total_sp45": 194.72159999999997,
+     "dmg_total_sp45": 196.16479999999996,
      "dmg_total_sp45_nr": 193.99999999999997,
-     "reuse_sp45": 0.011,
+     "reuse_sp45": 0.033,
      "clash_win_sp45": 0.9933183108969105,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 35.121,
+     "dmg_sp0": 35.363,
      "dmg_sp0_nr": 35.0,
-     "dmg_total_sp0": 140.484,
+     "dmg_total_sp0": 141.452,
      "dmg_total_sp0_nr": 140.0,
-     "reuse_sp0": 0.011,
+     "reuse_sp0": 0.033,
      "clash_win_sp0": 0.8889058665208536,
      "max_power_cond": 29.0,
      "dmg_cond": 111.5,
@@ -10893,16 +10890,16 @@
      "reuse_coins": [
       [
        4,
-       0.01,
+       0.03,
        1.0
       ]
      ],
      "clash_win_cond": 0.999999998870524,
      "status": {
-      "Burst": 5.022,
-      "Charge": 1.011
+      "Burst": 5.066,
+      "Charge": 1.033
      },
-     "status_dmg": 10.044
+     "status_dmg": 10.132
     }
    }
   ],
@@ -15566,7 +15563,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.7112003325881777,
      "status": {
-      "Vibration": 12.0
+      "Vibration": 3.0
      },
      "status_dmg": 0.44999999999999996
     }
@@ -15740,7 +15737,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9773065199682859,
      "status": {
-      "Vibration": 10.0
+      "Vibration": 5.0
      },
      "status_dmg": 1.5
     }
@@ -15872,9 +15869,7 @@
      "reuse_cond": 0.0,
      "reuse_coins": [],
      "clash_win_cond": 0.9948208117620468,
-     "status": {
-      "Vibration": 2.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    }
@@ -15972,9 +15967,7 @@
      "reuse_cond": 0.0,
      "reuse_coins": [],
      "clash_win_cond": null,
-     "status": {
-      "Vibration": 6.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    }
@@ -17676,7 +17669,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9999999896035128,
      "status": {
-      "Charge": -2.0
+      "Charge": 0.0
      },
      "status_dmg": 0.0
     }
@@ -18051,7 +18044,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9289136586089338,
      "status": {
-      "Combustion": 17.0
+      "Combustion": 5.0
      },
      "status_dmg": 5.0
     }
@@ -18226,7 +18219,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9986020413667674,
      "status": {
-      "Combustion": 11.0
+      "Combustion": 7.0
      },
      "status_dmg": 6.0
     }
@@ -18375,7 +18368,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9999935232370104,
      "status": {
-      "Combustion": 14.0
+      "Combustion": 6.0
      },
      "status_dmg": 6.0
     }
@@ -21323,18 +21316,18 @@
      "min_power": 3,
      "offense_level": 67,
      "exp_power_sp45": 10.6,
-     "dmg_sp45": 25.6362,
+     "dmg_sp45": 26.8128,
      "dmg_sp45_nr": 17.4,
-     "dmg_total_sp45": 25.6362,
+     "dmg_total_sp45": 26.8128,
      "dmg_total_sp45_nr": 17.4,
-     "reuse_sp45": 0.777,
+     "reuse_sp45": 0.888,
      "clash_win_sp45": 0.7585398687523527,
      "exp_power_sp0": 7.0,
-     "dmg_sp0": 17.439,
+     "dmg_sp0": 18.216,
      "dmg_sp0_nr": 12.0,
-     "dmg_total_sp0": 17.439,
+     "dmg_total_sp0": 18.216,
      "dmg_total_sp0_nr": 12.0,
-     "reuse_sp0": 0.777,
+     "reuse_sp0": 0.888,
      "clash_win_sp0": 0.31081265084114285,
      "max_power_cond": 17.0,
      "dmg_cond": 37.0,
@@ -21345,16 +21338,16 @@
      "reuse_coins": [
       [
        2,
-       0.78,
+       0.89,
        1.0
       ]
      ],
      "clash_win_cond": 0.9880430925103165,
      "status": {
       "Combustion": 3.0,
-      "Vibration": 1.7770000000000001
+      "Vibration": 1.888
      },
-     "status_dmg": 3.0331
+     "status_dmg": 3.0664
     }
    },
    {
@@ -21477,18 +21470,18 @@
      "min_power": 4,
      "offense_level": 68,
      "exp_power_sp45": 15.399999999999999,
-     "dmg_sp45": 48.63119999999999,
+     "dmg_sp45": 51.03359999999999,
      "dmg_sp45_nr": 25.099999999999998,
-     "dmg_total_sp45": 48.63119999999999,
+     "dmg_total_sp45": 51.03359999999999,
      "dmg_total_sp45_nr": 25.099999999999998,
-     "reuse_sp45": 1.528,
+     "reuse_sp45": 1.684,
      "clash_win_sp45": 0.9587765335248123,
      "exp_power_sp0": 10.0,
-     "dmg_sp0": 32.28,
+     "dmg_sp0": 33.84,
      "dmg_sp0_nr": 17.0,
-     "dmg_total_sp0": 32.28,
+     "dmg_total_sp0": 33.84,
      "dmg_total_sp0_nr": 17.0,
-     "reuse_sp0": 1.528,
+     "reuse_sp0": 1.684,
      "clash_win_sp0": 0.6027687210002274,
      "max_power_cond": 22.0,
      "dmg_cond": 67.89999999999999,
@@ -21499,16 +21492,16 @@
      "reuse_coins": [
       [
        2,
-       1.53,
+       1.68,
        2.0
       ]
      ],
      "clash_win_cond": 0.9985698685758203,
      "status": {
-      "Vibration": 2.528,
-      "Combustion": 1.528
+      "Vibration": 2.684,
+      "Combustion": 1.684
      },
-     "status_dmg": 2.2864
+     "status_dmg": 2.4892
     }
    },
    {
@@ -21668,18 +21661,18 @@
      "min_power": 5,
      "offense_level": 69,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 57.08639999999999,
+     "dmg_sp45": 52.297599999999996,
      "dmg_sp45_nr": 37.8,
-     "dmg_total_sp45": 57.08639999999999,
+     "dmg_total_sp45": 52.297599999999996,
      "dmg_total_sp45_nr": 37.8,
-     "reuse_sp45": 1.176,
+     "reuse_sp45": 0.884,
      "clash_win_sp45": 0.9923223107350406,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 39.936,
+     "dmg_sp0": 36.724000000000004,
      "dmg_sp0_nr": 27.0,
-     "dmg_total_sp0": 39.936,
+     "dmg_total_sp0": 36.724000000000004,
      "dmg_total_sp0_nr": 27.0,
-     "reuse_sp0": 1.176,
+     "reuse_sp0": 0.884,
      "clash_win_sp0": 0.841715000315916,
      "max_power_cond": 26.0,
      "dmg_cond": 93.39999999999999,
@@ -21690,16 +21683,16 @@
      "reuse_coins": [
       [
        3,
-       1.18,
+       0.88,
        2.0
       ]
      ],
      "clash_win_cond": 0.9999939895421409,
      "status": {
-      "Combustion": 2.176,
+      "Combustion": 1.884,
       "Vibration": 4.0
      },
-     "status_dmg": 2.726
+     "status_dmg": 2.4339999999999997
     }
    }
   ],
@@ -22031,10 +22024,7 @@
       ]
      ],
      "clash_win_cond": 0.9999949327423518,
-     "status": {
-      "Combustion": 3.0,
-      "Vibration": 3.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    }
@@ -22360,10 +22350,7 @@
       ]
      ],
      "clash_win_cond": null,
-     "status": {
-      "Combustion": 3.0,
-      "Vibration": 3.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    }
@@ -27340,7 +27327,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9154036068755672,
      "status": {
-      "Vibration": 4.0
+      "Vibration": 2.0
      },
      "status_dmg": 0.6
     }
@@ -27481,7 +27468,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9972381202837695,
      "status": {
-      "Vibration": 6.0
+      "Vibration": 3.0
      },
      "status_dmg": 0.8999999999999999
     }
@@ -27744,9 +27731,7 @@
      "reuse_cond": 0.0,
      "reuse_coins": [],
      "clash_win_cond": null,
-     "status": {
-      "Vibration": 3.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    }
@@ -28428,7 +28413,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9972493109465915,
      "status": {
-      "Laceration": 24.0
+      "Laceration": 4.0
      },
      "status_dmg": 6.0
     }
@@ -28739,7 +28724,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9999999989206715,
      "status": {
-      "Laceration": 18.0
+      "Laceration": 12.0
      },
      "status_dmg": 15.0
     }
@@ -33040,18 +33025,18 @@
      "min_power": 6,
      "offense_level": 67,
      "exp_power_sp45": 12.649999999999999,
-     "dmg_sp45": 20.493,
+     "dmg_sp45": 21.011649999999996,
      "dmg_sp45_nr": 12.649999999999999,
-     "dmg_total_sp45": 20.493,
+     "dmg_total_sp45": 21.011649999999996,
      "dmg_total_sp45_nr": 12.649999999999999,
-     "reuse_sp45": 0.62,
+     "reuse_sp45": 0.661,
      "clash_win_sp45": 0.8569573433106782,
      "exp_power_sp0": 9.5,
-     "dmg_sp0": 15.39,
+     "dmg_sp0": 15.7795,
      "dmg_sp0_nr": 9.5,
-     "dmg_total_sp0": 15.39,
+     "dmg_total_sp0": 15.7795,
      "dmg_total_sp0_nr": 9.5,
-     "reuse_sp0": 0.62,
+     "reuse_sp0": 0.661,
      "clash_win_sp0": 0.42129520327762515,
      "max_power_cond": 18.0,
      "dmg_cond": 31.299999999999997,
@@ -33062,16 +33047,16 @@
      "reuse_coins": [
       [
        1,
-       0.62,
+       0.66,
        1.0
       ]
      ],
      "clash_win_cond": 0.9876329588670353,
      "status": {
       "Breath": 4.0,
-      "Vibration": 3.24
+      "Vibration": 3.322
      },
-     "status_dmg": 0.972
+     "status_dmg": 0.9965999999999999
     }
    },
    {
@@ -38694,7 +38679,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9154036068755672,
      "status": {
-      "Vibration": 4.0
+      "Vibration": 2.0
      },
      "status_dmg": 0.3
     }
@@ -38831,7 +38816,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9923223107350406,
      "status": {
-      "Vibration": 3.0
+      "Vibration": 1.0
      },
      "status_dmg": 0.15
     }
@@ -38982,7 +38967,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9972493109465915,
      "status": {
-      "Vibration": 6.0
+      "Vibration": 4.0
      },
      "status_dmg": 1.2
     }
@@ -40149,18 +40134,18 @@
      "min_power": 3,
      "offense_level": 66,
      "exp_power_sp45": 10.6,
-     "dmg_sp45": 22.3078,
+     "dmg_sp45": 21.7672,
      "dmg_sp45_nr": 17.4,
-     "dmg_total_sp45": 22.3078,
+     "dmg_total_sp45": 21.7672,
      "dmg_total_sp45_nr": 17.4,
-     "reuse_sp45": 0.463,
+     "reuse_sp45": 0.412,
      "clash_win_sp45": 0.7585398687523527,
      "exp_power_sp0": 7.0,
-     "dmg_sp0": 15.241,
+     "dmg_sp0": 14.884,
      "dmg_sp0_nr": 12.0,
-     "dmg_total_sp0": 15.241,
+     "dmg_total_sp0": 14.884,
      "dmg_total_sp0_nr": 12.0,
-     "reuse_sp0": 0.463,
+     "reuse_sp0": 0.412,
      "clash_win_sp0": 0.31081265084114285,
      "max_power_cond": 15.0,
      "dmg_cond": 37.5,
@@ -40171,15 +40156,15 @@
      "reuse_coins": [
       [
        2,
-       0.46,
+       0.41,
        1.0
       ]
      ],
      "clash_win_cond": 0.9289136586089338,
      "status": {
-      "Burst": 3.463
+      "Burst": 3.412
      },
-     "status_dmg": 4.463
+     "status_dmg": 4.412
     }
    },
    {
@@ -40525,18 +40510,18 @@
      "min_power": 5,
      "offense_level": 69,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 39.2268,
+     "dmg_sp45": 39.275999999999996,
      "dmg_sp45_nr": 37.8,
-     "dmg_total_sp45": 39.2268,
+     "dmg_total_sp45": 39.275999999999996,
      "dmg_total_sp45_nr": 37.8,
-     "reuse_sp45": 0.087,
+     "reuse_sp45": 0.09,
      "clash_win_sp45": 0.9923223107350406,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 27.957,
+     "dmg_sp0": 27.990000000000002,
      "dmg_sp0_nr": 27.0,
-     "dmg_total_sp0": 27.957,
+     "dmg_total_sp0": 27.990000000000002,
      "dmg_total_sp0_nr": 27.0,
-     "reuse_sp0": 0.087,
+     "reuse_sp0": 0.09,
      "clash_win_sp0": 0.841715000315916,
      "max_power_cond": 26.0,
      "dmg_cond": 94.82,
@@ -40553,9 +40538,9 @@
      ],
      "clash_win_cond": 0.9999819369978228,
      "status": {
-      "Burst": 7.261
+      "Burst": 7.2700000000000005
      },
-     "status_dmg": 11.522
+     "status_dmg": 11.540000000000001
     }
    }
   ],
@@ -41568,7 +41553,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9976424052712597,
      "status": {
-      "Breath": -1.0,
+      "Breath": 0.0,
       "Laceration": 7.0
      },
      "status_dmg": 9.0
@@ -42103,7 +42088,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9986020413667674,
      "status": {
-      "Breath": 1.0,
+      "Breath": 2.0,
       "Burst": 5.0
      },
      "status_dmg": 8.0
@@ -42461,7 +42446,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.8270050179893812,
      "status": {
-      "Breath": -1.0
+      "Breath": 0.0
      },
      "status_dmg": 0.0
     }
@@ -47045,7 +47030,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.8409080286481697,
      "status": {
-      "Combustion": 6.0
+      "Combustion": 3.0
      },
      "status_dmg": 3.0
     }
@@ -47192,7 +47177,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9923223107350406,
      "status": {
-      "Combustion": 9.0
+      "Combustion": 6.0
      },
      "status_dmg": 4.5
     }
@@ -52142,9 +52127,9 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9936995637754157,
      "status": {
-      "Sinking": -1.0
+      "Sinking": 0.0
      },
-     "status_dmg": -0.5
+     "status_dmg": 0.0
     }
    },
    {
@@ -52608,8 +52593,8 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9289136586089338,
      "status": {
-      "Burst": 19.0,
-      "Breath": 3.0
+      "Breath": 3.0,
+      "Burst": 1.0
      },
      "status_dmg": 2.0
     }
@@ -52796,8 +52781,8 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9972493109465915,
      "status": {
-      "Burst": 24.0,
-      "Breath": 6.0
+      "Breath": 6.0,
+      "Burst": 6.0
      },
      "status_dmg": 10.0
     }
@@ -55018,7 +55003,7 @@
      "reuse_coins": [],
      "clash_win_cond": null,
      "status": {
-      "Laceration": 7.0
+      "Laceration": 2.0
      },
      "status_dmg": 3.0
     }
@@ -58106,18 +58091,18 @@
      "min_power": 3,
      "offense_level": 68,
      "exp_power_sp45": 17.25,
-     "dmg_sp45": 49.58578125,
+     "dmg_sp45": 43.736263125,
      "dmg_sp45_nr": 37.5,
-     "dmg_total_sp45": 49.58578125,
+     "dmg_total_sp45": 43.736263125,
      "dmg_total_sp45_nr": 37.5,
-     "reuse_sp45": 0.475,
+     "reuse_sp45": 0.245,
      "clash_win_sp45": 0.9948208117620468,
      "exp_power_sp0": 10.5,
-     "dmg_sp0": 27.28125,
+     "dmg_sp0": 25.693125000000002,
      "dmg_sp0_nr": 24.0,
-     "dmg_total_sp0": 27.28125,
+     "dmg_total_sp0": 25.693125000000002,
      "dmg_total_sp0_nr": 24.0,
-     "reuse_sp0": 0.25,
+     "reuse_sp0": 0.129,
      "clash_win_sp0": 0.7355726734657143,
      "max_power_cond": 18.0,
      "dmg_cond": 89.26781249999999,
@@ -58128,7 +58113,7 @@
      "reuse_coins": [
       [
        3,
-       0.47,
+       0.25,
        0.95
       ]
      ],
@@ -59274,9 +59259,9 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9975217139025497,
      "status": {
-      "Burst": 3.0
+      "Burst": 4.0
      },
-     "status_dmg": 7.0
+     "status_dmg": 8.0
     }
    }
   ],
@@ -60369,9 +60354,9 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9773065199682859,
      "status": {
-      "Laceration": 1.0
+      "Laceration": 2.0
      },
-     "status_dmg": 2.25
+     "status_dmg": 3.0
     }
    },
    {
@@ -61408,7 +61393,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.8860310348881478,
      "status": {
-      "Vibration": 6.0
+      "Vibration": 2.0
      },
      "status_dmg": 0.6
     }
@@ -61559,7 +61544,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9981237691813235,
      "status": {
-      "Vibration": 9.0
+      "Vibration": 3.0
      },
      "status_dmg": 0.8999999999999999
     }
@@ -64059,7 +64044,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9289136586089338,
      "status": {
-      "Charge": 1.0,
+      "Charge": 2.0,
       "Sinking": 1.0
      },
      "status_dmg": 0.5
@@ -64378,7 +64363,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9960887738853503,
      "status": {
-      "Charge": 6.0,
+      "Charge": 7.0,
       "Sinking": 8.0
      },
      "status_dmg": 3.0
@@ -67439,18 +67424,18 @@
      "min_power": 4,
      "offense_level": 68,
      "exp_power_sp45": 15.399999999999999,
-     "dmg_sp45": 34.4324,
+     "dmg_sp45": 34.20139999999999,
      "dmg_sp45_nr": 25.099999999999998,
-     "dmg_total_sp45": 34.4324,
+     "dmg_total_sp45": 34.20139999999999,
      "dmg_total_sp45_nr": 25.099999999999998,
-     "reuse_sp45": 0.606,
+     "reuse_sp45": 0.591,
      "clash_win_sp45": 0.9587765335248123,
      "exp_power_sp0": 10.0,
-     "dmg_sp0": 23.06,
+     "dmg_sp0": 22.91,
      "dmg_sp0_nr": 17.0,
-     "dmg_total_sp0": 23.06,
+     "dmg_total_sp0": 22.91,
      "dmg_total_sp0_nr": 17.0,
-     "reuse_sp0": 0.606,
+     "reuse_sp0": 0.591,
      "clash_win_sp0": 0.6027687210002274,
      "max_power_cond": 21.0,
      "dmg_cond": 53.0,
@@ -67461,7 +67446,7 @@
      "reuse_coins": [
       [
        2,
-       0.61,
+       0.59,
        1.0
       ]
      ],
@@ -68118,18 +68103,18 @@
      "min_power": 6,
      "offense_level": 67,
      "exp_power_sp45": 12.649999999999999,
-     "dmg_sp45": 21.18875,
+     "dmg_sp45": 23.263349999999996,
      "dmg_sp45_nr": 12.649999999999999,
-     "dmg_total_sp45": 21.18875,
+     "dmg_total_sp45": 23.263349999999996,
      "dmg_total_sp45_nr": 12.649999999999999,
-     "reuse_sp45": 0.675,
+     "reuse_sp45": 0.839,
      "clash_win_sp45": 0.8569573433106782,
      "exp_power_sp0": 9.5,
-     "dmg_sp0": 15.912500000000001,
+     "dmg_sp0": 17.4705,
      "dmg_sp0_nr": 9.5,
-     "dmg_total_sp0": 15.912500000000001,
+     "dmg_total_sp0": 17.4705,
      "dmg_total_sp0_nr": 9.5,
-     "reuse_sp0": 0.675,
+     "reuse_sp0": 0.839,
      "clash_win_sp0": 0.42129520327762515,
      "max_power_cond": 17.0,
      "dmg_cond": 27.2,
@@ -68140,16 +68125,16 @@
      "reuse_coins": [
       [
        1,
-       0.68,
+       0.84,
        1.0
       ]
      ],
      "clash_win_cond": 0.9539525970731724,
      "status": {
       "Breath": 3.0,
-      "Combustion": 2.35
+      "Combustion": 2.678
      },
-     "status_dmg": 2.35
+     "status_dmg": 2.678
     }
    },
    {
@@ -68294,18 +68279,18 @@
      "min_power": 6,
      "offense_level": 67,
      "exp_power_sp45": 15.5,
-     "dmg_sp45": 36.6195,
+     "dmg_sp45": 39.053,
      "dmg_sp45_nr": 26.25,
-     "dmg_total_sp45": 36.6195,
+     "dmg_total_sp45": 39.053,
      "dmg_total_sp45_nr": 26.25,
-     "reuse_sp45": 0.669,
+     "reuse_sp45": 0.826,
      "clash_win_sp45": 0.9700066122995151,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 26.859,
+     "dmg_sp0": 28.586,
      "dmg_sp0_nr": 19.5,
-     "dmg_total_sp0": 26.859,
+     "dmg_total_sp0": 28.586,
      "dmg_total_sp0_nr": 19.5,
-     "reuse_sp0": 0.669,
+     "reuse_sp0": 0.826,
      "clash_win_sp0": 0.7414065268919133,
      "max_power_cond": 21.0,
      "dmg_cond": 54.24999999999999,
@@ -68316,16 +68301,16 @@
      "reuse_coins": [
       [
        2,
-       0.67,
+       0.83,
        1.0
       ]
      ],
      "clash_win_cond": 0.9973280588268874,
      "status": {
       "Breath": 5.0,
-      "Combustion": 3.669
+      "Combustion": 3.826
      },
-     "status_dmg": 2.8345000000000002
+     "status_dmg": 2.9130000000000003
     }
    },
    {
@@ -68486,18 +68471,18 @@
      "min_power": 5,
      "offense_level": 68,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 51.10039999999999,
+     "dmg_sp45": 49.46039999999999,
      "dmg_sp45_nr": 37.8,
-     "dmg_total_sp45": 51.10039999999999,
+     "dmg_total_sp45": 49.46039999999999,
      "dmg_total_sp45_nr": 37.8,
-     "reuse_sp45": 0.811,
+     "reuse_sp45": 0.711,
      "clash_win_sp45": 0.9923223107350406,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 35.921,
+     "dmg_sp0": 34.821,
      "dmg_sp0_nr": 27.0,
-     "dmg_total_sp0": 35.921,
+     "dmg_total_sp0": 34.821,
      "dmg_total_sp0_nr": 27.0,
-     "reuse_sp0": 0.811,
+     "reuse_sp0": 0.711,
      "clash_win_sp0": 0.841715000315916,
      "max_power_cond": 23.0,
      "dmg_cond": 80.13999999999999,
@@ -68508,16 +68493,16 @@
      "reuse_coins": [
       [
        3,
-       0.81,
+       0.71,
        1.0
       ]
      ],
      "clash_win_cond": 0.9991814258075449,
      "status": {
       "Breath": 5.0,
-      "Combustion": 5.811
+      "Combustion": 5.711
      },
-     "status_dmg": 4.9055
+     "status_dmg": 4.8555
     }
    }
   ],
@@ -69027,18 +69012,18 @@
      "min_power": 4,
      "offense_level": 67,
      "exp_power_sp45": 15.399999999999999,
-     "dmg_sp45": 30.844199999999997,
+     "dmg_sp45": 26.331999999999997,
      "dmg_sp45_nr": 25.099999999999998,
-     "dmg_total_sp45": 30.844199999999997,
+     "dmg_total_sp45": 26.331999999999997,
      "dmg_total_sp45_nr": 25.099999999999998,
-     "reuse_sp45": 0.373,
+     "reuse_sp45": 0.08,
      "clash_win_sp45": 0.9587765335248123,
      "exp_power_sp0": 10.0,
-     "dmg_sp0": 20.73,
+     "dmg_sp0": 17.8,
      "dmg_sp0_nr": 17.0,
-     "dmg_total_sp0": 20.73,
+     "dmg_total_sp0": 17.8,
      "dmg_total_sp0_nr": 17.0,
-     "reuse_sp0": 0.373,
+     "reuse_sp0": 0.08,
      "clash_win_sp0": 0.6027687210002274,
      "max_power_cond": 20.0,
      "dmg_cond": 60.0,
@@ -69049,7 +69034,7 @@
      "reuse_coins": [
       [
        2,
-       0.37,
+       0.08,
        1.0
       ]
      ],
@@ -69229,18 +69214,18 @@
      "min_power": 5,
      "offense_level": 68,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 46.30668,
+     "dmg_sp45": 37.8,
      "dmg_sp45_nr": 37.8,
-     "dmg_total_sp45": 46.30668,
+     "dmg_total_sp45": 37.8,
      "dmg_total_sp45_nr": 37.8,
-     "reuse_sp45": 0.399,
+     "reuse_sp45": 0.0,
      "clash_win_sp45": 0.9923223107350406,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 32.7057,
+     "dmg_sp0": 27.0,
      "dmg_sp0_nr": 27.0,
-     "dmg_total_sp0": 32.7057,
+     "dmg_total_sp0": 27.0,
      "dmg_total_sp0_nr": 27.0,
-     "reuse_sp0": 0.399,
+     "reuse_sp0": 0.0,
      "clash_win_sp0": 0.841715000315916,
      "max_power_cond": 26.0,
      "dmg_cond": 111.28999999999999,
@@ -69251,7 +69236,7 @@
      "reuse_coins": [
       [
        3,
-       0.4,
+       0.0,
        1.0
       ]
      ],
@@ -72277,7 +72262,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.033191657542949435,
      "status": {
-      "Sinking": 8.0
+      "Sinking": 4.0
      },
      "status_dmg": 1.5
     }
@@ -72592,7 +72577,6 @@
      "reuse_coins": [],
      "clash_win_cond": 0.8007795967230781,
      "status": {
-      "Sinking": 9.0,
       "Burst": 5.0
      },
      "status_dmg": 10.0
@@ -72747,7 +72731,7 @@
      "reuse_coins": [],
      "clash_win_cond": null,
      "status": {
-      "Sinking": 10.0,
+      "Sinking": 5.0,
       "Burst": 5.0
      },
      "status_dmg": 12.5
@@ -75165,7 +75149,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9994843881333413,
      "status": {
-      "Charge": 6.0
+      "Charge": 7.0
      },
      "status_dmg": 0.0
     }
@@ -78952,8 +78936,8 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9773065199682859,
      "status": {
-      "Combustion": 3.0,
-      "Burst": 2.0
+      "Burst": 2.0,
+      "Combustion": 1.0
      },
      "status_dmg": 4.0
     }
@@ -79152,8 +79136,8 @@
      ],
      "clash_win_cond": 0.9988750025015875,
      "status": {
-      "Combustion": 9.9,
-      "Burst": 2.0
+      "Burst": 2.0,
+      "Combustion": 2.0
      },
      "status_dmg": 4.5
     }
@@ -79397,7 +79381,6 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9999945087724939,
      "status": {
-      "Combustion": 8.0,
       "Burst": 3.0
      },
      "status_dmg": 3.0
@@ -79625,8 +79608,8 @@
      ],
      "clash_win_cond": 0.9999999979563166,
      "status": {
-      "Combustion": 15.0,
-      "Burst": 4.0
+      "Burst": 4.0,
+      "Combustion": 5.0
      },
      "status_dmg": 10.0
     }
@@ -79781,8 +79764,8 @@
      "reuse_coins": [],
      "clash_win_cond": null,
      "status": {
-      "Combustion": 4.0,
-      "Burst": 1.0
+      "Burst": 1.0,
+      "Combustion": 1.0
      },
      "status_dmg": 2.0
     }
@@ -86938,7 +86921,6 @@
      "reuse_coins": [],
      "clash_win_cond": 0.6758764950622909,
      "status": {
-      "Vibration": 6.0,
       "Sinking": 2.0
      },
      "status_dmg": 0.5
@@ -87092,7 +87074,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9785966977066539,
      "status": {
-      "Vibration": 5.0,
+      "Vibration": 3.0,
       "Sinking": 6.0
      },
      "status_dmg": 3.45
@@ -89153,7 +89135,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9972493109465915,
      "status": {
-      "Vibration": 8.0
+      "Vibration": 5.0
      },
      "status_dmg": 1.5
     }
@@ -89324,7 +89306,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9999934424601814,
      "status": {
-      "Vibration": 7.0
+      "Vibration": 4.0
      },
      "status_dmg": 1.2
     }
@@ -89441,9 +89423,7 @@
      "reuse_cond": 0.0,
      "reuse_coins": [],
      "clash_win_cond": 0.8469446884122985,
-     "status": {
-      "Vibration": 10.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    }
@@ -90603,7 +90583,7 @@
      "clash_win_cond": 0.9988912096091425,
      "status": {
       "Burst": 2.0,
-      "Breath": -2.0
+      "Breath": 0.0
      },
      "status_dmg": 2.0
     }
@@ -93110,18 +93090,18 @@
      "min_power": 3,
      "offense_level": 67,
      "exp_power_sp45": 10.6,
-     "dmg_sp45": 26.4524,
+     "dmg_sp45": 24.661,
      "dmg_sp45_nr": 17.4,
-     "dmg_total_sp45": 26.4524,
+     "dmg_total_sp45": 24.661,
      "dmg_total_sp45_nr": 17.4,
-     "reuse_sp45": 0.854,
+     "reuse_sp45": 0.685,
      "clash_win_sp45": 0.7585398687523527,
      "exp_power_sp0": 7.0,
-     "dmg_sp0": 17.978,
+     "dmg_sp0": 16.795,
      "dmg_sp0_nr": 12.0,
-     "dmg_total_sp0": 17.978,
+     "dmg_total_sp0": 16.795,
      "dmg_total_sp0_nr": 12.0,
-     "reuse_sp0": 0.854,
+     "reuse_sp0": 0.685,
      "clash_win_sp0": 0.31081265084114285,
      "max_power_cond": 16.0,
      "dmg_cond": 32.75,
@@ -93132,16 +93112,16 @@
      "reuse_coins": [
       [
        2,
-       0.85,
+       0.69,
        1.0
       ]
      ],
      "clash_win_cond": 0.9700066122995151,
      "status": {
-      "Breath": 5.854,
-      "Laceration": 1.854
+      "Breath": 5.6850000000000005,
+      "Laceration": 1.685
      },
-     "status_dmg": 2.781
+     "status_dmg": 2.5275
     }
    },
    {
@@ -93334,18 +93314,18 @@
      "min_power": 3,
      "offense_level": 68,
      "exp_power_sp45": 14.399999999999999,
-     "dmg_sp45": 41.7504,
+     "dmg_sp45": 39.4608,
      "dmg_sp45_nr": 31.799999999999997,
-     "dmg_total_sp45": 41.7504,
+     "dmg_total_sp45": 39.4608,
      "dmg_total_sp45_nr": 31.799999999999997,
-     "reuse_sp45": 0.691,
+     "reuse_sp45": 0.532,
      "clash_win_sp45": 0.9554754843380192,
      "exp_power_sp0": 9.0,
-     "dmg_sp0": 27.219,
+     "dmg_sp0": 25.788,
      "dmg_sp0_nr": 21.0,
-     "dmg_total_sp0": 27.219,
+     "dmg_total_sp0": 25.788,
      "dmg_total_sp0_nr": 21.0,
-     "reuse_sp0": 0.691,
+     "reuse_sp0": 0.532,
      "clash_win_sp0": 0.612525226737495,
      "max_power_cond": 22.0,
      "dmg_cond": 54.75,
@@ -93356,16 +93336,16 @@
      "reuse_coins": [
       [
        3,
-       0.69,
+       0.53,
        1.0
       ]
      ],
      "clash_win_cond": 0.9992029513478636,
      "status": {
       "Breath": 7.0,
-      "Laceration": 3.691
+      "Laceration": 3.532
      },
-     "status_dmg": 4.26825
+     "status_dmg": 4.149
     }
    },
    {
@@ -94665,18 +94645,18 @@
      "min_power": 4,
      "offense_level": 67,
      "exp_power_sp45": 15.399999999999999,
-     "dmg_sp45": 32.8,
+     "dmg_sp45": 25.099999999999998,
      "dmg_sp45_nr": 25.099999999999998,
-     "dmg_total_sp45": 32.8,
+     "dmg_total_sp45": 25.099999999999998,
      "dmg_total_sp45_nr": 25.099999999999998,
-     "reuse_sp45": 0.5,
+     "reuse_sp45": 0.0,
      "clash_win_sp45": 0.9587765335248123,
      "exp_power_sp0": 10.0,
-     "dmg_sp0": 22.0,
+     "dmg_sp0": 17.0,
      "dmg_sp0_nr": 17.0,
-     "dmg_total_sp0": 22.0,
+     "dmg_total_sp0": 17.0,
      "dmg_total_sp0_nr": 17.0,
-     "reuse_sp0": 0.5,
+     "reuse_sp0": 0.0,
      "clash_win_sp0": 0.6027687210002274,
      "max_power_cond": 22.0,
      "dmg_cond": 81.57999999999998,
@@ -94687,16 +94667,16 @@
      "reuse_coins": [
       [
        2,
-       0.5,
+       0.0,
        1.0
       ]
      ],
      "clash_win_cond": 0.9972199255265743,
      "status": {
       "Charge": 4.0,
-      "Laceration": 6.5
+      "Laceration": 5.0
      },
-     "status_dmg": 8.25
+     "status_dmg": 6.0
     }
    },
    {
@@ -94824,18 +94804,18 @@
      "min_power": 5,
      "offense_level": 68,
      "exp_power_sp45": 13.549999999999999,
-     "dmg_sp45": 38.875,
+     "dmg_sp45": 32.099999999999994,
      "dmg_sp45_nr": 32.099999999999994,
-     "dmg_total_sp45": 38.875,
+     "dmg_total_sp45": 32.099999999999994,
      "dmg_total_sp45_nr": 32.099999999999994,
-     "reuse_sp45": 0.5,
+     "reuse_sp45": 0.0,
      "clash_win_sp45": 0.9568026396701043,
      "exp_power_sp0": 9.5,
-     "dmg_sp0": 28.75,
+     "dmg_sp0": 24.0,
      "dmg_sp0_nr": 24.0,
-     "dmg_total_sp0": 28.75,
+     "dmg_total_sp0": 24.0,
      "dmg_total_sp0_nr": 24.0,
-     "reuse_sp0": 0.5,
+     "reuse_sp0": 0.0,
      "clash_win_sp0": 0.7413412914361062,
      "max_power_cond": 29.0,
      "dmg_cond": 173.51999999999998,
@@ -94846,7 +94826,7 @@
      "reuse_coins": [
       [
        3,
-       0.5,
+       0.0,
        1.0
       ]
      ],
@@ -97897,18 +97877,18 @@
      "min_power": 6,
      "offense_level": 68,
      "exp_power_sp45": 11.7,
-     "dmg_sp45": 25.77349425,
+     "dmg_sp45": 27.420737250000002,
      "dmg_sp45_nr": 20.549999999999997,
-     "dmg_total_sp45": 25.77349425,
+     "dmg_total_sp45": 27.420737250000002,
      "dmg_total_sp45_nr": 20.549999999999997,
-     "reuse_sp45": 0.446,
+     "reuse_sp45": 0.587,
      "clash_win_sp45": 0.8797365231550095,
      "exp_power_sp0": 9.0,
-     "dmg_sp0": 18.12675,
+     "dmg_sp0": 18.63975,
      "dmg_sp0_nr": 16.5,
-     "dmg_total_sp0": 18.12675,
+     "dmg_total_sp0": 18.63975,
      "dmg_total_sp0_nr": 16.5,
-     "reuse_sp0": 0.181,
+     "reuse_sp0": 0.238,
      "clash_win_sp0": 0.6176839148617085,
      "max_power_cond": 14.0,
      "dmg_cond": 48.593999999999994,
@@ -97919,7 +97899,7 @@
      "reuse_coins": [
       [
        2,
-       0.45,
+       0.59,
        1.85
       ]
      ],
@@ -100230,7 +100210,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9154036068755672,
      "status": {
-      "Vibration": 6.0
+      "Vibration": 3.0
      },
      "status_dmg": 0.75
     }
@@ -100393,7 +100373,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9700066122995151,
      "status": {
-      "Vibration": 7.0
+      "Vibration": 3.0
      },
      "status_dmg": 0.44999999999999996
     }
@@ -100702,9 +100682,7 @@
      "reuse_cond": 0.0,
      "reuse_coins": [],
      "clash_win_cond": null,
-     "status": {
-      "Vibration": 2.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    }
@@ -101188,18 +101166,18 @@
      "min_power": 5,
      "offense_level": 69,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 38.8332,
+     "dmg_sp45": 38.78399999999999,
      "dmg_sp45_nr": 37.8,
-     "dmg_total_sp45": 38.8332,
+     "dmg_total_sp45": 38.78399999999999,
      "dmg_total_sp45_nr": 37.8,
-     "reuse_sp45": 0.063,
+     "reuse_sp45": 0.06,
      "clash_win_sp45": 0.9923223107350406,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 27.692999999999998,
+     "dmg_sp0": 27.66,
      "dmg_sp0_nr": 27.0,
-     "dmg_total_sp0": 27.692999999999998,
+     "dmg_total_sp0": 27.66,
      "dmg_total_sp0_nr": 27.0,
-     "reuse_sp0": 0.063,
+     "reuse_sp0": 0.06,
      "clash_win_sp0": 0.841715000315916,
      "max_power_cond": 23.0,
      "dmg_cond": 139.39,
@@ -102987,9 +102965,9 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9999957642899044,
      "status": {
-      "Sinking": 2.0
+      "Sinking": 3.0
      },
-     "status_dmg": 0.25
+     "status_dmg": 0.75
     }
    }
   ],
@@ -104012,8 +103990,8 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9289136586089338,
      "status": {
-      "Sinking": 6.0,
-      "Charge": 9.0
+      "Charge": 9.0,
+      "Sinking": 2.0
      },
      "status_dmg": 1.0
     }
@@ -104189,8 +104167,8 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9936995637754157,
      "status": {
-      "Sinking": 14.0,
-      "Charge": 11.0
+      "Charge": 11.0,
+      "Sinking": 4.0
      },
      "status_dmg": 1.5
     }
@@ -104702,18 +104680,18 @@
      "min_power": 6,
      "offense_level": 67,
      "exp_power_sp45": 12.649999999999999,
-     "dmg_sp45": 25.110249999999997,
+     "dmg_sp45": 24.70545,
      "dmg_sp45_nr": 12.649999999999999,
-     "dmg_total_sp45": 25.110249999999997,
+     "dmg_total_sp45": 24.70545,
      "dmg_total_sp45_nr": 12.649999999999999,
-     "reuse_sp45": 0.985,
+     "reuse_sp45": 0.953,
      "clash_win_sp45": 0.8569573433106782,
      "exp_power_sp0": 9.5,
-     "dmg_sp0": 18.8575,
+     "dmg_sp0": 18.5535,
      "dmg_sp0_nr": 9.5,
-     "dmg_total_sp0": 18.8575,
+     "dmg_total_sp0": 18.5535,
      "dmg_total_sp0_nr": 9.5,
-     "reuse_sp0": 0.985,
+     "reuse_sp0": 0.953,
      "clash_win_sp0": 0.42129520327762515,
      "max_power_cond": 15.0,
      "dmg_cond": 34.155,
@@ -104724,16 +104702,16 @@
      "reuse_coins": [
       [
        1,
-       0.98,
+       0.95,
        1.0
       ]
      ],
      "clash_win_cond": 0.9084304327130795,
      "status": {
-      "Laceration": 1.9849999999999999,
-      "Sinking": 1.9849999999999999
+      "Laceration": 1.9529999999999998,
+      "Sinking": 1.9529999999999998
      },
-     "status_dmg": 2.48125
+     "status_dmg": 2.44125
     }
    },
    {
@@ -112076,7 +112054,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.7375402007507952,
      "status": {
-      "Vibration": 6.0
+      "Vibration": 2.0
      },
      "status_dmg": 0.3
     }
@@ -112187,7 +112165,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.8839746012424445,
      "status": {
-      "Vibration": 12.0
+      "Vibration": 6.0
      },
      "status_dmg": 1.7999999999999998
     }
@@ -113937,7 +113915,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9154036068755672,
      "status": {
-      "Vibration": 5.0
+      "Vibration": 2.0
      },
      "status_dmg": 0.3
     }
@@ -114078,9 +114056,7 @@
      "reuse_cond": 0.0,
      "reuse_coins": [],
      "clash_win_cond": 0.9587765335248123,
-     "status": {
-      "Vibration": 3.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    },
@@ -114322,9 +114298,7 @@
      "reuse_cond": 0.0,
      "reuse_coins": [],
      "clash_win_cond": 0.6902093362045195,
-     "status": {
-      "Vibration": 3.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    }
@@ -114937,7 +114911,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9991814258075449,
      "status": {
-      "Burst": 24.0
+      "Burst": 6.0
      },
      "status_dmg": 10.0
     }
@@ -117359,7 +117333,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9999935596171204,
      "status": {
-      "Combustion": 6.0,
+      "Combustion": 4.0,
       "Burst": 4.0
      },
      "status_dmg": 10.5
@@ -117516,8 +117490,8 @@
      "reuse_coins": [],
      "clash_win_cond": null,
      "status": {
-      "Combustion": 3.0,
-      "Burst": 1.0
+      "Burst": 1.0,
+      "Combustion": 1.0
      },
      "status_dmg": 2.0
     }
@@ -117953,18 +117927,18 @@
      "min_power": 6,
      "offense_level": 68,
      "exp_power_sp45": 15.5,
-     "dmg_sp45": 32.92337,
+     "dmg_sp45": 33.7011445,
      "dmg_sp45_nr": 26.25,
-     "dmg_total_sp45": 98.77010999999999,
+     "dmg_total_sp45": 101.1034335,
      "dmg_total_sp45_nr": 78.75,
-     "reuse_sp45": 0.431,
+     "reuse_sp45": 0.481,
      "clash_win_sp45": 0.9700066122995151,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 21.854,
+     "dmg_sp0": 22.0069,
      "dmg_sp0_nr": 19.5,
-     "dmg_total_sp0": 65.562,
+     "dmg_total_sp0": 66.0207,
      "dmg_total_sp0_nr": 58.5,
-     "reuse_sp0": 0.214,
+     "reuse_sp0": 0.228,
      "clash_win_sp0": 0.7414065268919133,
      "max_power_cond": 18.0,
      "dmg_cond": 43.2175,
@@ -117975,16 +117949,16 @@
      "reuse_coins": [
       [
        2,
-       0.43,
+       0.48,
        0.74
       ]
      ],
      "clash_win_cond": 0.9965974773747791,
      "status": {
-      "Breath": 5.430540000000001,
-      "Laceration": 2.8610800000000003
+      "Breath": 5.480719000000001,
+      "Laceration": 2.9614380000000002
      },
-     "status_dmg": 4.29162
+     "status_dmg": 4.442157
     }
    },
    {
@@ -120747,18 +120721,18 @@
      "min_power": 3,
      "offense_level": 67,
      "exp_power_sp45": 10.6,
-     "dmg_sp45": 23.781200000000002,
+     "dmg_sp45": 23.813,
      "dmg_sp45_nr": 17.4,
-     "dmg_total_sp45": 23.781200000000002,
+     "dmg_total_sp45": 23.813,
      "dmg_total_sp45_nr": 17.4,
-     "reuse_sp45": 0.602,
+     "reuse_sp45": 0.605,
      "clash_win_sp45": 0.7585398687523527,
      "exp_power_sp0": 7.0,
-     "dmg_sp0": 16.214,
+     "dmg_sp0": 16.235,
      "dmg_sp0_nr": 12.0,
-     "dmg_total_sp0": 16.214,
+     "dmg_total_sp0": 16.235,
      "dmg_total_sp0_nr": 12.0,
-     "reuse_sp0": 0.602,
+     "reuse_sp0": 0.605,
      "clash_win_sp0": 0.31081265084114285,
      "max_power_cond": 16.0,
      "dmg_cond": 37.0,
@@ -120776,9 +120750,9 @@
      "clash_win_cond": 0.978806066981122,
      "status": {
       "Breath": 4.0,
-      "Vibration": 3.2039999999999997
+      "Vibration": 3.21
      },
-     "status_dmg": 0.9611999999999998
+     "status_dmg": 0.963
     }
    },
    {
@@ -123854,9 +123828,7 @@
      "reuse_cond": 0.0,
      "reuse_coins": [],
      "clash_win_cond": 0.8569573433106782,
-     "status": {
-      "Vibration": 6.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    },
@@ -124742,7 +124714,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9929668424893844,
      "status": {
-      "Breath": -1.0
+      "Breath": 0.0
      },
      "status_dmg": 0.0
     }
@@ -125072,9 +125044,9 @@
      "reuse_coins": [],
      "clash_win_cond": 0.969310083812264,
      "status": {
-      "Combustion": -1.0
+      "Combustion": 0.0
      },
-     "status_dmg": -1.0
+     "status_dmg": 0.0
     }
    },
    {
@@ -125187,9 +125159,9 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9969537719576927,
      "status": {
-      "Combustion": -1.0
+      "Combustion": 0.0
      },
-     "status_dmg": -1.0
+     "status_dmg": 0.0
     }
    },
    {
@@ -128204,18 +128176,18 @@
      "min_power": 4,
      "offense_level": 67,
      "exp_power_sp45": 9.7,
-     "dmg_sp45": 20.808299999999996,
+     "dmg_sp45": 20.876199999999997,
      "dmg_sp45_nr": 16.549999999999997,
-     "dmg_total_sp45": 20.808299999999996,
+     "dmg_total_sp45": 20.876199999999997,
      "dmg_total_sp45_nr": 16.549999999999997,
-     "reuse_sp45": 0.439,
+     "reuse_sp45": 0.446,
      "clash_win_sp45": 0.6758764950622909,
      "exp_power_sp0": 7.0,
-     "dmg_sp0": 15.573,
+     "dmg_sp0": 15.622,
      "dmg_sp0_nr": 12.5,
-     "dmg_total_sp0": 15.573,
+     "dmg_total_sp0": 15.622,
      "dmg_total_sp0_nr": 12.5,
-     "reuse_sp0": 0.439,
+     "reuse_sp0": 0.446,
      "clash_win_sp0": 0.340151697397371,
      "max_power_cond": 14.0,
      "dmg_cond": 35.75,
@@ -128226,15 +128198,15 @@
      "reuse_coins": [
       [
        2,
-       0.44,
+       0.45,
        1.0
       ]
      ],
      "clash_win_cond": 0.9195220317628164,
      "status": {
-      "Burst": 2.439
+      "Burst": 2.4459999999999997
      },
-     "status_dmg": 4.878
+     "status_dmg": 4.8919999999999995
     }
    },
    {
@@ -128566,18 +128538,18 @@
      "min_power": 5,
      "offense_level": 70,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 38.99719999999999,
+     "dmg_sp45": 38.849599999999995,
      "dmg_sp45_nr": 37.8,
-     "dmg_total_sp45": 38.99719999999999,
+     "dmg_total_sp45": 38.849599999999995,
      "dmg_total_sp45_nr": 37.8,
-     "reuse_sp45": 0.073,
+     "reuse_sp45": 0.064,
      "clash_win_sp45": 0.9923223107350406,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 27.803,
+     "dmg_sp0": 27.704,
      "dmg_sp0_nr": 27.0,
-     "dmg_total_sp0": 27.803,
+     "dmg_total_sp0": 27.704,
      "dmg_total_sp0_nr": 27.0,
-     "reuse_sp0": 0.073,
+     "reuse_sp0": 0.064,
      "clash_win_sp0": 0.841715000315916,
      "max_power_cond": 26.0,
      "dmg_cond": 79.85,
@@ -128588,15 +128560,15 @@
      "reuse_coins": [
       [
        3,
-       0.07,
+       0.06,
        1.0
       ]
      ],
      "clash_win_cond": 0.9999819369978228,
      "status": {
-      "Burst": 5.073
+      "Burst": 5.064
      },
-     "status_dmg": 8.146
+     "status_dmg": 8.128
     }
    }
   ],
@@ -128947,7 +128919,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.8860310348881478,
      "status": {
-      "Vibration": 5.0
+      "Vibration": 2.0
      },
      "status_dmg": 0.3
     }
@@ -129115,7 +129087,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9977643953801042,
      "status": {
-      "Vibration": 10.0
+      "Vibration": 4.0
      },
      "status_dmg": 1.2
     }
@@ -129412,9 +129384,7 @@
      "reuse_cond": 0.0,
      "reuse_coins": [],
      "clash_win_cond": 0.8270050179893812,
-     "status": {
-      "Vibration": 6.0
-     },
+     "status": {},
      "status_dmg": 0.0
     }
    }
@@ -130285,7 +130255,7 @@
      "clash_win_cond": 0.9289136586089338,
      "status": {
       "Laceration": 3.0,
-      "Combustion": 7.0
+      "Combustion": 6.0
      },
      "status_dmg": 8.0
     }
@@ -130523,7 +130493,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9991592914823539,
      "status": {
-      "Combustion": 6.0,
+      "Combustion": 5.0,
       "Laceration": 6.0
      },
      "status_dmg": 12.0
@@ -130761,7 +130731,7 @@
      "clash_win_cond": 0.999999996372364,
      "status": {
       "Laceration": 7.0,
-      "Combustion": 7.0
+      "Combustion": 6.0
      },
      "status_dmg": 14.0
     }
@@ -131575,7 +131545,7 @@
      "clash_win_cond": null,
      "status": {
       "Laceration": 7.0,
-      "Combustion": 7.0
+      "Combustion": 6.0
      },
      "status_dmg": 14.0
     }
@@ -138642,7 +138612,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.999329194914572,
      "status": {
-      "Sinking": 9.0
+      "Sinking": 6.0
      },
      "status_dmg": 2.25
     }
@@ -138995,7 +138965,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9289136586089338,
      "status": {
-      "Laceration": 27.0,
+      "Laceration": 2.0,
       "Burst": 1.0
      },
      "status_dmg": 5.0
@@ -139182,7 +139152,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9936995637754157,
      "status": {
-      "Laceration": 22.0,
+      "Laceration": 2.0,
       "Burst": 1.0
      },
      "status_dmg": 3.5
@@ -139356,18 +139326,18 @@
      "min_power": 5,
      "offense_level": 68,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 38.7676,
+     "dmg_sp45": 39.6204,
      "dmg_sp45_nr": 37.8,
-     "dmg_total_sp45": 38.7676,
+     "dmg_total_sp45": 39.6204,
      "dmg_total_sp45_nr": 37.8,
-     "reuse_sp45": 0.059,
+     "reuse_sp45": 0.111,
      "clash_win_sp45": 0.9923223107350406,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 27.649,
+     "dmg_sp0": 28.221,
      "dmg_sp0_nr": 27.0,
-     "dmg_total_sp0": 27.649,
+     "dmg_total_sp0": 28.221,
      "dmg_total_sp0_nr": 27.0,
-     "reuse_sp0": 0.059,
+     "reuse_sp0": 0.111,
      "clash_win_sp0": 0.841715000315916,
      "max_power_cond": 23.0,
      "dmg_cond": 135.46999999999997,
@@ -139378,16 +139348,16 @@
      "reuse_coins": [
       [
        3,
-       0.06,
+       0.11,
        1.0
       ]
      ],
      "clash_win_cond": 0.9991814258075449,
      "status": {
-      "Laceration": 14.118,
-      "Burst": 4.118
+      "Laceration": 4.2219999999999995,
+      "Burst": 4.2219999999999995
      },
-     "status_dmg": 10.913
+     "status_dmg": 11.277000000000001
     }
    }
   ],
@@ -139878,7 +139848,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9936995637754157,
      "status": {
-      "Combustion": 7.0
+      "Combustion": 4.0
      },
      "status_dmg": 3.0
     }
@@ -142477,7 +142447,7 @@
      "reuse_coins": [],
      "clash_win_cond": 0.9981237691813235,
      "status": {
-      "Charge": 4.0,
+      "Charge": 5.0,
       "Burst": 4.0
      },
      "status_dmg": 6.0
@@ -145826,18 +145796,18 @@
      "min_power": 4,
      "offense_level": 68,
      "exp_power_sp45": 15.399999999999999,
-     "dmg_sp45": 37.4796,
+     "dmg_sp45": 35.955,
      "dmg_sp45_nr": 34.8,
-     "dmg_total_sp45": 37.4796,
+     "dmg_total_sp45": 35.955,
      "dmg_total_sp45_nr": 34.8,
-     "reuse_sp45": 0.174,
+     "reuse_sp45": 0.075,
      "clash_win_sp45": 0.9773065199682859,
      "exp_power_sp0": 10.0,
-     "dmg_sp0": 25.740000000000002,
+     "dmg_sp0": 24.75,
      "dmg_sp0_nr": 24.0,
-     "dmg_total_sp0": 25.740000000000002,
+     "dmg_total_sp0": 24.75,
      "dmg_total_sp0_nr": 24.0,
-     "reuse_sp0": 0.174,
+     "reuse_sp0": 0.075,
      "clash_win_sp0": 0.7378036387309649,
      "max_power_cond": 22.0,
      "dmg_cond": 67.3,
@@ -145848,16 +145818,16 @@
      "reuse_coins": [
       [
        3,
-       0.17,
+       0.07,
        1.0
       ]
      ],
      "clash_win_cond": 0.9986020413667674,
      "status": {
-      "Burst": 6.348,
+      "Burst": 6.15,
       "Breath": 2.0
      },
-     "status_dmg": 10.696
+     "status_dmg": 10.3
     }
    },
    {
@@ -146535,18 +146505,18 @@
      "min_power": 4,
      "offense_level": 67,
      "exp_power_sp45": 15.399999999999999,
-     "dmg_sp45": 36.8482,
+     "dmg_sp45": 36.8328,
      "dmg_sp45_nr": 34.8,
-     "dmg_total_sp45": 36.8482,
+     "dmg_total_sp45": 36.8328,
      "dmg_total_sp45_nr": 34.8,
-     "reuse_sp45": 0.133,
+     "reuse_sp45": 0.132,
      "clash_win_sp45": 0.9773065199682859,
      "exp_power_sp0": 10.0,
-     "dmg_sp0": 25.33,
+     "dmg_sp0": 25.32,
      "dmg_sp0_nr": 24.0,
-     "dmg_total_sp0": 25.33,
+     "dmg_total_sp0": 25.32,
      "dmg_total_sp0_nr": 24.0,
-     "reuse_sp0": 0.133,
+     "reuse_sp0": 0.132,
      "clash_win_sp0": 0.7378036387309649,
      "max_power_cond": 22.0,
      "dmg_cond": 67.3,
@@ -146753,8 +146723,8 @@
      ],
      "clash_win_cond": 0.9991814258075449,
      "status": {
-      "Burst": 2.56,
-      "Breath": 4.0
+      "Breath": 4.0,
+      "Burst": 1.56
      },
      "status_dmg": 1.56
     }
@@ -147078,18 +147048,18 @@
      "min_power": 3,
      "offense_level": 66,
      "exp_power_sp45": 10.6,
-     "dmg_sp45": 22.7212,
+     "dmg_sp45": 22.7954,
      "dmg_sp45_nr": 17.4,
-     "dmg_total_sp45": 22.7212,
+     "dmg_total_sp45": 22.7954,
      "dmg_total_sp45_nr": 17.4,
-     "reuse_sp45": 0.502,
+     "reuse_sp45": 0.509,
      "clash_win_sp45": 0.7585398687523527,
      "exp_power_sp0": 7.0,
-     "dmg_sp0": 15.514,
+     "dmg_sp0": 15.563,
      "dmg_sp0_nr": 12.0,
-     "dmg_total_sp0": 15.514,
+     "dmg_total_sp0": 15.563,
      "dmg_total_sp0_nr": 12.0,
-     "reuse_sp0": 0.502,
+     "reuse_sp0": 0.509,
      "clash_win_sp0": 0.31081265084114285,
      "max_power_cond": 15.0,
      "dmg_cond": 37.5,
@@ -147100,15 +147070,15 @@
      "reuse_coins": [
       [
        2,
-       0.5,
+       0.51,
        1.0
       ]
      ],
      "clash_win_cond": 0.9289136586089338,
      "status": {
-      "Burst": 3.502
+      "Burst": 3.509
      },
-     "status_dmg": 4.502
+     "status_dmg": 4.509
     }
    },
    {
@@ -147460,18 +147430,18 @@
      "min_power": 5,
      "offense_level": 68,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 38.8332,
+     "dmg_sp45": 38.685599999999994,
      "dmg_sp45_nr": 37.8,
-     "dmg_total_sp45": 38.8332,
+     "dmg_total_sp45": 38.685599999999994,
      "dmg_total_sp45_nr": 37.8,
-     "reuse_sp45": 0.063,
+     "reuse_sp45": 0.054,
      "clash_win_sp45": 0.9923223107350406,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 27.692999999999998,
+     "dmg_sp0": 27.594,
      "dmg_sp0_nr": 27.0,
-     "dmg_total_sp0": 27.692999999999998,
+     "dmg_total_sp0": 27.594,
      "dmg_total_sp0_nr": 27.0,
-     "reuse_sp0": 0.063,
+     "reuse_sp0": 0.054,
      "clash_win_sp0": 0.841715000315916,
      "max_power_cond": 26.0,
      "dmg_cond": 94.82,
@@ -147482,15 +147452,15 @@
      "reuse_coins": [
       [
        3,
-       0.06,
+       0.05,
        1.0
       ]
      ],
      "clash_win_cond": 0.9999819369978228,
      "status": {
-      "Burst": 7.189
+      "Burst": 7.162
      },
-     "status_dmg": 11.378
+     "status_dmg": 11.324
     }
    }
   ],
@@ -147715,18 +147685,18 @@
      "min_power": 5,
      "offense_level": 69,
      "exp_power_sp45": 16.4,
-     "dmg_sp45": 42.441199999999995,
+     "dmg_sp45": 41.9492,
      "dmg_sp45_nr": 37.8,
-     "dmg_total_sp45": 42.441199999999995,
+     "dmg_total_sp45": 41.9492,
      "dmg_total_sp45_nr": 37.8,
-     "reuse_sp45": 0.283,
+     "reuse_sp45": 0.253,
      "clash_win_sp45": 0.9923223107350406,
      "exp_power_sp0": 11.0,
-     "dmg_sp0": 30.113,
+     "dmg_sp0": 29.783,
      "dmg_sp0_nr": 27.0,
-     "dmg_total_sp0": 30.113,
+     "dmg_total_sp0": 29.783,
      "dmg_total_sp0_nr": 27.0,
-     "reuse_sp0": 0.283,
+     "reuse_sp0": 0.253,
      "clash_win_sp0": 0.841715000315916,
      "max_power_cond": 29.0,
      "dmg_cond": 105.08,
@@ -147737,16 +147707,16 @@
      "reuse_coins": [
       [
        3,
-       0.28,
+       0.25,
        1.0
       ]
      ],
      "clash_win_cond": 0.9999934424601814,
      "status": {
-      "Breath": 19.0,
-      "Burst": 7.849
+      "Breath": 20.0,
+      "Burst": 7.759
      },
-     "status_dmg": 12.698
+     "status_dmg": 12.518
     }
    }
   ],
@@ -148255,7 +148225,7 @@
      ],
      "clash_win_cond": null,
      "status": {
-      "Breath": 19.0,
+      "Breath": 20.0,
       "Burst": 8.5
      },
      "status_dmg": 14.0
