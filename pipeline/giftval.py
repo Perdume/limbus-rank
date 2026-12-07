@@ -24,6 +24,7 @@ CH = {"Charge", "ChargeNoir", "ChargeNoirAlly", "ChargeRouge", "ChargeRougeAlly"
 BL = {"Laceration", "NailPersonality", "RedApricotBlossom", "NiddlePinAlly", "NiddlePinnedAlly"}
 CHRE = r"(충전|보존|맥동|표류 관성|생체 재료|사랑/증오|깊은 눈물|적안|참회)[^\n.]{0,25}소모"
 STATES = (("화상", "Combustion"), ("진동", "Vibration"), ("파열", "Burst"), ("침잠", "Sinking"))
+SPECIAL_ST = {"화상": ("DarkFlame",)}   # 특수 화상 [흑염] 도 "화상을 부여하는" 스킬 (giftfx.SPECIAL 과 같음)
 
 
 def sdesc(s):
@@ -60,7 +61,8 @@ def ident_attr(x):
         if any(c.get("op") == "SUB" for c in s.get("coins", [])): a["빼기코인"] = 1
         if any(k == "Sinking" and sd in ("enemy", "other") for k, sd in bk) or "침잠" in kk: a["침잠부여"] = 1   # 침잠은 키워드만 있어도 셈
         for kr, pref in STATES:
-            if any(k.startswith(pref) and sd in ("enemy", "other") for k, sd in bk) or (kr in kk and re.search(kr + r"\W{0,3}[^\n.]{0,12}(부여|증가)", d)):
+            if any((k.startswith(pref) or k in SPECIAL_ST.get(kr, ())) and sd in ("enemy", "other") for k, sd in bk) \
+                    or (kr in kk and re.search(kr + r"\W{0,3}[^\n.]{0,12}(부여|증가)", d)):
                 a[kr + "부여" if kr != "침잠" else "침잠부여2"] = 1
             if re.search(kr + r"\W{0,2}\s?횟수", d): a[kr + "횟수"] = 1
         if ("Combustion", "self") in bk: a["자해화상"] = 1
