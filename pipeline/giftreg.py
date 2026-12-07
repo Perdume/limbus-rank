@@ -62,10 +62,12 @@ skip("E.G.O 자원·E.G.O 스킬", 9002, 9006, 9021, 9037, 9058, 9068, 9105, 911
 skip("회복·보호막·방어", 9004, 9017, 9028, 9039, 9071, 9076, 9077, 9118, 9133, 9192, 9209, 9232, 9284, 9707, 9733, 9737, 9739, 9754,
      9756, 9777, 9794, 9801, 9808, 9810, 9822, 9824, 9226, 9840)
 skip("적 처치·사망·퇴각·대기 해제", 9012, 9030, 9087, 9111, 9154, 9181, 9236, 9273, 9438, 9758, 9769, 9779, 9787, 9811, 9432)
-skip("저주·변하는 기프트", 9227, 9229, 9231, 9294, 9295)
+skip("저주·변하는 기프트", 9227, 9229, 9231, 9294)   # 기사의 긍지 9295 는 볼품없는 긍지가 바뀐 뒤의 좋은 기프트라 아래 장부에 (2026-12-07 범용 점검)
 skip("적 여럿 조건 (시뮬은 보스 하나)", 9173)
 skip("회복·보호막·방어", 9269)
-skip("시뮬에 없는 고유 효과", 9241, 9250, 9297, 9752, 9766, 9805, 9814, 9830, 9223, 9781)
+# 2026-12-07 범용 점검: 거짓 광배 9752 [참선], 묵시적 계약 갱신 9766 [의뢰 대상], 꼬미의 작은 선물 9830 [배고픔]·[비상용 사탕],
+# 아직 따뜻한 커피 9241 은 효과 정의가 원본 데이터(KR_Bufs*.json)에 있어 장부로 옮겼다
+skip("시뮬에 없는 고유 효과", 9250, 9297, 9805, 9814, 9223, 9781)
 
 
 # ── 공통 ──
@@ -164,16 +166,22 @@ def g9010(R, lv, g):   # 블러디 가젯: 무작위 아군 1 (++ 2) [피해량 
 
 
 @reg(9011)
-def g9011(R, lv, g):   # 여우비: 가중치 2 이상 스킬을 쓰는 턴 아군 전체 스킬 위력 +2 (팀원 누가 써도: 내 스킬이 아니면 60%, 가정)
+def g9011(R, lv, g):   # 여우비: 나태 완전 공명을 일으키거나 가중치 2 이상 스킬을 쓰면 전투 시작 아군 전체 스킬 위력 +2
+    # 2026-12-07 범용 점검: 내 스킬이 아니면 60% (가정) 대신, 팀원이 이번 턴 가중치 2 이상 스킬을 쓸 확률(스킬 덱 비율, 팀원 합)과
+    # 나태 공명 확률(R.resp). 가중치 2 이상 공격 스킬은 데이터에 7개(인격 6명)뿐이라 대개 공명 쪽이다
+    p = 1 - (1 - R.resp("나태")) * math.exp(-R.mates("가중치2비율"))
+
     def mods(s, o, turn):
-        if (s.get("atk_weight") or 1) >= 2 or R.t.setdefault("w2", R.rnd.random() < 0.6):
+        if (s.get("atk_weight") or 1) >= 2 or R.t.setdefault("w2", R.rnd.random() < p):
             o["final"] += 2
     return {"mods": mods}
 
 
 @reg(9014)
-def g9014(R, lv, g):   # 녹슨 기념 주화: 턴에 처음 쓰인 아군 단일 코인 공격 스킬을 한 번 더 (팀 단일 코인 인격 중 내가 먼저일 확률)
-    p = 1 / max(1, R.T.get("단일코인", 1))
+def g9014(R, lv, g):   # 녹슨 기념 주화: 턴에 처음 쓰인 아군 단일 코인 공격 스킬을 한 번 더
+    # 내가 처음일 확률 = 팀원마다 (이번 턴 단일 코인 스킬을 내 앞에서 쓰지 않을 확률) 의 곱: 단일 코인 스킬 덱 비율 x 먼저 칠 확률 0.5 (가정).
+    # 전에는 1/(단일 코인 스킬이 있는 인격 수) 라 팀원이 그 턴에 단일 코인 스킬을 안 쓰는 경우가 빠져 낮았다 (2026-12-07 범용 점검)
+    p = math.exp(-0.5 * R.mates("단일코인비율"))
 
     def mods(s, o, turn):
         if nc(s) == 1 and R.rnd.random() < p:
@@ -202,10 +210,9 @@ def g9025(R, lv, g):   # 잿빛 코트: 가중치 2 이상 스킬 적중 피해�
 
 
 @reg(9026)
-def g9026(R, lv, g):   # 대기만성형 타투: 단일 코인 또는 오만 스킬 적중 -> 다음 턴 [공격 레벨 증가] 2 (최대 5)
+def g9026(R, lv, g):   # 대기만성형 타투: 단일 코인 또는 오만 스킬 적중(코인마다) -> 다음 턴 [공격 레벨 증가] 2 (최대 5). [방어 레벨 증가] 는 방어
     def hit(s, i, head, crit, d):
-        if (nc(s) == 1 or sin(s) == "오만") and not R.k.get(g):
-            R.k[g] = 1
+        if len(s["coins"]) == 1 or sin(s) == "오만":
             R.next_cap("공격 레벨 증가", 2, 5)
     return {"hit": hit}
 
@@ -228,9 +235,10 @@ def g9038(R, lv, g):   # 환상 사냥: 집중 전투 입장 시 아군 전체 [
 
 
 @reg(9085)
-def g9085(R, lv, g):   # 비밀 유지 서약서: 무작위 아군 하나 피해량 +10%, 적중마다 +10% (최대 40%) -> 평균 25% x 1/7
+def g9085(R, lv, g):   # 비밀 유지 서약서: 무작위 아군 하나 피해량 +10%, 적중마다 +10% (최대 40%) x 1/7.
+    # 효과가 풀리면 쌓인 피해량째 다음 아군에게 넘어가므로 첫 턴(10 -> 40, 평균 25%) 뒤로는 40% (2026-12-07 범용 점검)
     def mods(s, o, turn):
-        o["dmg"] += 0.25 * R.share
+        o["dmg"] += (0.25 if turn == 0 else 0.4) * R.share
     return {"mods": mods}
 
 
@@ -311,34 +319,119 @@ def g9285(R, lv, g):   # 탄산 음료: 스스로 회복을 시도한 다음 턴
     return {"mods": mods}
 
 
+EMU_WIN = 0.55   # 롤모델: 팀원이 한 턴에 기본 공격 스킬로 합에서 이길 확률 (가정)
+
+
 @reg(9292)
-def g9292(R, lv, g):   # 롤모델: 해결사 2인 이상, 편성 순서가 가장 느린 해결사가 [본받는 자세] (기본 공격 스킬 피해량 +1%/수치, 턴마다 4쯤 쌓임)
-    if not R.info.get("fixer_last"):
-        return {}
+def g9292(R, lv, g):   # 롤모델: 해결사 2인 이상. 편성 순서가 가장 느린 해결사가 [본받는 자세], 해결사 2명당 턴 시작 아군 해결사 정신력 2
+    # 2026-12-07 범용 점검: [본받는 자세] 정의(KR_Bufs-walpu10 Emulation)대로 쌓고(자기 합 승리 2, 기본 공격 적중 1,
+    # 팀원 기본 공격 합 승리 2 / 같은 소속이면 4, 최대 30) 10·20 문턱(합 위력·코인 위력 +1)을 넣었다.
+    # '서로 다른 소속 3인 이상' 효과는 해결사 소속이 세 갈래 이상일 때만 (전에는 같은 소속 3인이 아니면 다 줬다)
     nf = R.T.get("해결사", 0)
+    if nf < 2:
+        return {}
+    h = {}
+    if R.ia.get("해결사"):
+        def start0(turn):
+            R.me.sp = min(45, R.me.sp + 2 * (nf // 2))
+        h["start"] = start0
+    if not R.info.get("fixer_last"):
+        return h
     same = R.T.get("해결사같은소속", 0) >= 3
+    diff = R.T.get("해결사소속수", 0) >= 3
+    m = min(6, max([R.ta.get(a, 0) for a in R.assoc] or [1]) - 1)   # 같은 소속 팀원 수
+    team_gain = EMU_WIN * (2 * (6 - m) + 4 * m)
+
+    def emu(v):
+        R.v["emu"] = min(30, R.v.get("emu", 0) + v)
+
+    def start(turn):
+        if R.ia.get("해결사"):
+            R.me.sp = min(45, R.me.sp + 2 * (nf // 2))
+        if turn:
+            emu(team_gain)   # 지난 턴 팀원 합 승리 몫
+
+    def clash(won, rounds):
+        if won and rounds:
+            emu(2)
 
     def mods(s, o, turn):
         if not basic(s):
             return
-        o["dmg"] += min(0.3, 0.04 * (turn + 1))
+        e = R.v.get("emu", 0)
+        o["dmg"] += min(0.3, 0.01 * e)
+        if e >= 10:
+            o["clash"] += 1
+        if e >= 20 and s["coins"][0]["op"] == "ADD":
+            o["coin"] += 1
         if same:
             o["dmg"] += min(0.15, 0.03 * nf)
-        else:
+        if diff and R.q((g, "pw"), 2):
             o["final"] += 1
 
     def hit(s, i, head, crit, d):
-        if not same and R.q(g, 2):
-            R.raw("취약", 1)
-    return {"mods": mods, "hit": hit}
+        if basic(s):
+            emu(1)
+            if diff and R.q(g, 2):
+                R.raw("취약", 1)
+    return {"start": start, "clash": clash, "mods": mods, "hit": hit}
+
+
+@reg(9241)
+def g9241(R, lv, g):   # 아직 따뜻한 커피 [편성 1번 전용]: 공격 스킬을 쓴 턴 종료 정신력 5, 그 뒤 정신력 최대이고 로보토미(L사) 소속이면 다음 턴 [더하기 코인 강화] 1
+    # 2026-12-07 범용 점검: '고유 효과'로 빠져 있었다. 영문 원문은 '최대 체력'이라 다르지만 한국어 원문(정신력)대로
+    if R.slot != 1:
+        return {}
+
+    def use(s):
+        if s.get("def_type") == "ATTACK":
+            R.t[g] = 1
+
+    def end(turn):
+        if R.t.get(g):
+            R.me.sp = min(45, R.me.sp + 5)
+            if R.me.sp >= 45 and "L사" in R.assoc:
+                R.me.add("더하기 코인 강화", 1, nxt=True)
+    return {"use": use, "end": end}
+
+
+@reg(9295)
+def g9295(R, lv, g):   # 기사의 긍지 [편성 1번 전용]: 볼품없는 긍지(저주 9294)가 전투 6승 뒤 바뀌는 기프트. 모든 흐트러짐 구간 제거, [절망을 넘어선 자]:
+    # 턴 시작 [공격 위력 증가] 1 ([보호] 2 는 방어), 합 승리 정신력 5 (턴당 2회), 기본 스킬 종료 시 그 스킬이 준 피해의 10% 오만 피해 (KR_Bufs-walpu10 BeyondDespair).
+    # 2026-12-07 범용 점검: 저주로 분류해 빠져 있었다. 저주 기간(6승 전)은 다른 저주처럼 셈에 없다
+    if R.slot != 1:
+        return {}
+
+    def begin():
+        R.me.thr = []
+
+    def start(turn):
+        R.me.add("공격 위력 증가", 1)
+
+    def clash(won, rounds):
+        if won and rounds and R.q(g, 2):
+            R.me.sp = min(45, R.me.sp + 5)
+
+    def aend(s):
+        return 0.1 * R.k.get("dealt", 0.0) if basic(s) else 0.0
+    return {"begin": begin, "start": start, "clash": clash, "aend": aend}
 
 
 @reg(9302)
-def g9302(R, lv, g):   # 서리 온도: 스킬 3 공격 전 같은 속성 E.G.O 자원 최대 5 소모 -> (소모 x 10)% (3개 쓴다고, 가정)
+def g9302(R, lv, g):   # 서리 온도 [빼기 코인 스킬을 2개 이상 보유한 인격 전용]: 턴 시작 정신력 -15 (-40 아래로는 안 내림),
+    # 스킬 3 공격 전 같은 속성 E.G.O 자원 최대 5 소모 -> (소모 x 10)% (3개 쓴다고, 가정).
+    # 2026-12-07 범용 점검: 스킬 3 피해 증가도 전용 효과 머리말 아래 (영문 원문 같음). 전에는 모든 인격에 줬다
+    if sum(1 for s in R.ident["skills"] if s.get("coins") and any(c.get("op") == "SUB" for c in s["coins"])) < 2:
+        return {}
+
+    def start(turn):
+        if R.me.sp > -40:
+            R.me.sp = max(-40, R.me.sp - 15)
+
     def mods(s, o, turn):
         if slot(s) == "S3":
             o["dmg"] += 0.3
-    return {"mods": mods}
+    return {"start": start, "mods": mods}
 
 
 @reg(9414)
@@ -516,12 +609,35 @@ def g9749(R, lv, g):   # 가시나무 관: 정신력 가장 낮은 아군 (1/7) 
 
 
 @reg(9751)
-def g9751(R, lv, g):   # 뱀 허물: [방어 레벨 증가] 2/4/4 -> (방어 레벨 증가 / 4/3/2) 만큼 공격 레벨
-    v = ((2, 4, 4)[lv]) // ((4, 3, 2)[lv])
+def g9751(R, lv, g):   # 뱀 허물: 턴 시작 모든 아군 [방어 레벨 증가] 2/4/4, 각 아군이 (자신의 [방어 레벨 증가] / 4/3/2) 만큼 공격 레벨 (최대 10)
+    # 2026-12-07 범용 점검: 기프트가 준 몫만이 아니라 자신이 가진 [방어 레벨 증가] 전부 (스킬·팀원 공급·다른 기프트 포함)
+    give, div = (2, 4, 4)[lv], (4, 3, 2)[lv]
 
     def mods(s, o, turn):
-        o["lvl"] += v
+        o["lvl"] += min(10, (R.me.get("방어 레벨 증가") + give) // div)
     return {"mods": mods}
+
+
+@reg(9752)
+def g9752(R, lv, g):   # 거짓 광배: 공격 적중마다 [참선] 1/1/2 (스킬당 2/3/3회), 이번 턴 적 스킬에 피격당한 상태면 +1. [참선] 1당 피해량 +1% (최대 108, 사라지지 않음)
+    # 2026-12-07 범용 점검: [참선](KR_Bufs Zazen) 정의가 원본에 있는데 '고유 효과'로 빠져 있었다.
+    # 내 공격 전에 그 턴 적 스킬에 맞았을 확률 50% (가정: 시뮬은 적의 일방 공격을 내 스킬 뒤에 두어 그대로 읽으면 거의 0)
+    per, cap = ((1, 2), (1, 3), (2, 3))[lv]
+
+    def start(turn):
+        R.t[g] = R.rnd.random() < 0.5
+
+    def use(s):
+        R.k[g] = 0
+
+    def hit(s, i, head, crit, d):
+        if R.k.get(g, 0) < cap:
+            R.k[g] = R.k.get(g, 0) + 1
+            R.v[g] = min(108, R.v.get(g, 0) + per + (1 if R.t.get(g) else 0))
+
+    def mods(s, o, turn):
+        o["dmg"] += R.v.get(g, 0) * 0.01
+    return {"start": start, "use": use, "hit": hit, "mods": mods}
 
 
 @reg(9753)
@@ -556,10 +672,10 @@ def g9760(R, lv, g):   # 불 꺼진 촛대·그림자 괴물: 흐트러진 적�
     v = 1 if g == 9760 else 2
 
     def start(turn):
-        if R.tg.state.get("흐트러짐"):
-            n = sum(1 for _ in range(3) if R.rnd.random() < 0.5)
-            if n:
-                R.raw("방어 레벨 감소", n * v)
+        # 턴 시작 부여는 흐트러진 적마다 한 번 (턴당 최대 3회): 보스 하나면 1회, [공격 레벨 감소] 또는 [방어 레벨 감소] 반반.
+        # 전에는 3번 굴려 평균 1.5 였다 (2026-12-07 범용 점검)
+        if R.tg.state.get("흐트러짐") and R.rnd.random() < 0.5:
+            R.raw("방어 레벨 감소", v)
 
     def hit(s, i, head, crit, d):
         if R.tg.state.get("흐트러짐") and R.q(g, 3) and R.rnd.random() < 0.5 * R.share * 3:
@@ -607,6 +723,14 @@ def g9763(R, lv, g):   # 포장용 끈: 아군 무작위 죄악 피해량 증가
     return {"mods": mods}
 
 
+@reg(9766)
+def g9766(R, lv, g):   # 묵시적 계약 갱신: 생존한 [의뢰 대상]이 없으면 아군이 처음 공격하는 적에게 [의뢰 대상] (참격·관통·타격 중 1.5 이하인 내성 +0.2, KR_Bufs RequestedTarget).
+    # 보스는 하나라 첫 공격부터 끝까지 붙는다. 처치 보상은 시뮬 밖. 2026-12-07 범용 점검: '고유 효과'로 빠져 있었다
+    def static(s):
+        return 0.2
+    return {"static": static}
+
+
 @reg(9780)
 def g9780(R, lv, g):   # 고위험 작전용 장비: 림버스 컴퍼니 스킬 2 레벨 +2 피해 +20%, 스킬 3 레벨 +3 피해 +40%. 대기 인원 림버스 컴퍼니 수만큼 무작위 아군 [공격 레벨 증가] 2
     n_sb = 5 * R.ta.get("림버스 컴퍼니", 0) / 7
@@ -624,14 +748,19 @@ def g9780(R, lv, g):   # 고위험 작전용 장비: 림버스 컴퍼니 스킬 
 
 
 @reg(9797)
-def g9797(R, lv, g):   # 깨어질 화포: 턴마다 [화력] 2, +1씩 (최대 10): 수치당 피해량 +10%. [연약] 은 받는 피해 (방어)
+def g9797(R, lv, g):   # 깨어질 화포: 턴 시작 [화력] 2, 둘째 턴부터 1씩 더 (8번까지): 수치당 피해량 +10% (최대 10). [연약] 은 받는 피해 (방어)
+    # [화력](GiftCannon)은 한 턴짜리(VolatileBuff)라 그 턴에 얻은 값만: 20, 30, … 90%. 전에는 쌓아서 넷째 턴부터 100% 로 셈 (2026-12-07 범용 점검)
     def mods(s, o, turn):
-        o["dmg"] += min(10, 2 * (turn + 1) + turn * (turn + 1) // 2) * 0.1 if turn < 3 else 1.0
+        o["dmg"] += min(10, 2 + min(8, turn)) * 0.1
     return {"mods": mods}
 
 
 @reg(9813)
-def g9813(R, lv, g):   # 긴급 부여형 수사관 배지: T사 직원은 대상 [시간 유예] 가 있으면 피해량 +10/12.5/15%
+def g9813(R, lv, g):   # 긴급 부여형 수사관 배지 [편성 3 / 2·3 / 1·2·3번 전용]: T사 직원은 대상 [시간 유예] 가 있으면 피해량 +10/12.5/15%
+    # (체력 0 버티기와 그 뒤 [공격 위력 증가] 는 사망 조건이라 시뮬 밖). 편성 검사는 2026-12-07 범용 점검
+    if R.slot not in ((3,), (2, 3), (1, 2, 3))[lv]:
+        return {}
+
     def mods(s, o, turn):
         if "T사" in R.assoc and R.tg.get("시간 유예"):
             o["dmg"] += (0.1, 0.125, 0.15)[lv]
@@ -648,6 +777,38 @@ def g9826(R, lv, g):   # 소흥주 (편성 2 / 2·4 / 2·4·6번): 잃은 체력
             o["dmg"] += min(0.1, R.me.state.get("잃은 체력%", 0) / 100)
     return {"mods": mods}
 
+
+
+@reg(9830)
+def g9830(R, lv, g):   # 꼬미의 작은 선물: 첫 턴 [비상용 사탕] 3, 지난 턴 사탕을 안 먹었으면 턴 시작 [배고픔] 1 (KR_Bufs_Mirror6).
+    # [비상용 사탕]: 턴 종료 체력 60% 미만이면 체력 30%·정신력 15 회복, 사탕 1·배고픔 1 감소. [배고픔] (최대 3): 턴 종료 다음 턴 스택만큼
+    # [공격 레벨 증가] 2, [피해량 증가] 1, 3 이면 턴 종료 체력 5% 감소. 사탕을 다 먹으면 주는 [빛나는 포만감]은 생존이라 시뮬 밖.
+    # 2026-12-07 범용 점검: '고유 효과'로 빠져 있었다
+    def begin():
+        R.v[g] = {"candy": 3, "hunger": 0, "ate": True, "hpmax": R.me.hp}
+
+    def start(turn):
+        c = R.v[g]
+        if turn and not c["ate"]:
+            c["hunger"] = min(3, c["hunger"] + 1)
+        c["ate"] = False
+
+    def end(turn):
+        c = R.v[g]
+        hm = c["hpmax"]
+        if c["candy"] and R.me.hp < 0.6 * hm:
+            R.me.hp = min(hm, R.me.hp + 0.3 * hm)
+            R.me.sp = min(45, R.me.sp + 15)
+            c["candy"] -= 1
+            c["hunger"] = max(0, c["hunger"] - 1)
+            c["ate"] = True
+        h = c["hunger"]
+        if h:
+            R.me.add("공격 레벨 증가", 2 * h, nxt=True)
+            R.me.add("피해량 증가", h, nxt=True)
+        if h >= 3:
+            R.me.hp = max(1.0, R.me.hp - 0.05 * hm)
+    return {"begin": begin, "start": start, "end": end}
 
 # ══ 화상 ══
 # 2026-12-07 화상 기프트 점검 (limbus-audit/gifts/burn.md) 반영: 일점타격 코인마다·[주민등록 마이크로칩], 진혼 팀원 부여 +1·빼기 코인 최종 위력,

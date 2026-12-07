@@ -77,6 +77,11 @@ def ident_attr(x):
         a[t] = int(a.pop("_" + t, 0) >= 2)
     if "BLOODFIEND" in (x.get("unit_keywords") or []): a["혈귀"] = 1
     if "FIXER" in (x.get("unit_keywords") or []): a["해결사"] = 1
+    if "EGO_EQUIPMENT" in (x.get("unit_keywords") or []): a["E.G.O장비"] = 1   # "E.G.O 장비를 입은 인격" (누군가 놓쳐버린 사원증)
+    # 스킬 덱 비율 (2026-12-07 범용 기프트 점검): 팀원이 이번 턴 그런 스킬을 쓸 확률 (여우비 "공격 가중치 2 이상", 녹슨 기념 주화 "단일 코인")
+    dk = sum(s.get("deck_count", 0) for s in atk) or 1
+    a["가중치2비율"] = round(sum(s.get("deck_count", 0) for s in atk if (s.get("atk_weight") or 1) >= 2) / dk, 3)
+    a["단일코인비율"] = round(sum(s.get("deck_count", 0) for s in atk if s.get("coin_count") == 1) / dk, 3)
     a["아군출혈원"] = int(bool(a["혈귀"] or a["자해출혈"]))
     a["출혈파열"] = int(bool(a["출혈부여"] or a["파열"]))
     a["색욕탐식"] = int(bool(a["죄악:색욕"] or a["죄악:탐식"]))
@@ -205,6 +210,7 @@ class Bundler:
         A["소속최다"] = max(sc.values()) if sc else 0
         fx = collections.Counter(z for i in team if self.IA.get(i, {}).get("해결사") for z in self.assoc.get(i, []))
         A["해결사같은소속"] = max(fx.values()) if fx else 0
+        A["해결사소속수"] = len(fx)   # 해결사 소속이 몇 갈래인가 (롤모델 "해결사이면서 소속이 서로 다른 인격이 3인 이상")
         return A
 
     def ok(self, S):
