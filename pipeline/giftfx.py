@@ -321,10 +321,11 @@ class GiftRun:
         CH = self.CH
         self.cho = None   # [초아광축전] 수치 (충전식 장갑 1번 편성)
         if self.L(9075) is not None:
-            me.caps[CH + "#횟수"] = me.caps.get(CH + "#횟수", 20) + 10
-            if self.slot == 1:   # [초아광축전] 1/10/20: 충전 횟수 최대치 +10 (정의)
+            # 충전식 장갑 "[충전] 횟수 최대치 +10": 특수 충전 최댓값(20)은 그대로 (원문에 특수 충전 포함이 없음)
+            me.caps["Charge#횟수"] = me.caps.get("Charge#횟수", 20) + 10
+            if self.slot == 1:   # [초아광축전] 1/10/20: 충전 횟수 최대치 +10 (정의: "이 버프의 효과는 특수 충전에도 적용됨")
                 self.cho = (1, 10, 20)[self.L(9075)]
-                me.caps[CH + "#횟수"] += 10
+                me.caps[CH + "#횟수"] = me.caps.get(CH + "#횟수", 20) + 10
         cap_b = (30 if self.L(9251) is not None else 0) + ((11, 21, 21)[self.L(9267)] if self.L(9267) is not None else 0)
         if cap_b:
             tg.caps["Combustion"] = tg.caps.get("Combustion", 99) + cap_b

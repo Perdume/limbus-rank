@@ -37,9 +37,30 @@ def test_special_charge_gets_gift_supply_and_counts():
     x = charge_ident()
     g, me, tg = run(x, [(9075, 2)], alias="보존")
     assert me.get("보존", True) == 8 and me.get("Charge", True) == 0
-    assert me.caps["보존#횟수"] == 30
+    # 충전식 장갑의 "[충전] 횟수 최대치 +10" 은 원문에 특수 충전 포함이 없어 [보존] 최댓값은 20 그대로
+    assert me.caps.get("보존#횟수", 20) == 20 and me.caps["Charge#횟수"] == 30
     g.spent = {"보존": 4}
     assert g.used_charge() == 4
+
+
+def test_special_charge_cap_only_from_choagwang():
+    """1번 편성 [초아광축전] 은 "이 버프의 효과는 특수 충전에도 적용됨": 특수 충전 최댓값 +10 은 이것만."""
+    x = charge_ident()
+    g, me, tg = run(x, [(9075, 2), (9743, 0)], slot=1, alias="보존")
+    assert me.caps["보존#횟수"] == 30 and me.caps["Charge#횟수"] == 35
+
+
+def test_octagon_bolt_potency_not_for_special_charge():
+    """1B 타입 팔각 볼트: "[충전] 횟수를 20 소모할 때 [충전] 위력 1 (특수 충전은 적용되지 않음)"."""
+    x = charge_ident()
+    for alias, want in ((None, 1), ("보존", 0)):
+        g, me, tg = run(x, [(9182, 0)], alias=alias)
+        s2 = x["skills"][1]
+        g.turn_start(0)
+        g.skill_use(s2)
+        g.spent = {g.CH: 20}
+        g.attack_end(s2)
+        assert me.get(g.CH) == want, (alias, me.get(g.CH))
 
 
 def test_fifth_engine_adds_skill3_next_turn():

@@ -243,7 +243,10 @@ def main():
         b = all_in(fm)
         ctx["deck:" + d["key"]] = (d["team"], b, T, None, team_assoc(d["team"]), fm)
     # 인격의 맥락: 출전하는 덱 중 거울 점수가 가장 높은 덱, 없으면 키워드·소속이 맞는 덱에 바꿔 넣기
-    by_m = sorted(decks, key=lambda d: -d.get("mirror_score", 0))
+    # 인격의 맥락 덱 = 거울 던전 점수가 가장 높은 출전 덱. 그 점수에서 앞 실행의 기프트 시뮬 몫(gift_pts)은 묶음 값 점수(gift_pts_review)로 되돌린다:
+    # deck_picks.json 이 앞 gift_sim.json 을 품었는지(편성이 그대로였는지)에 따라 맥락 덱이 바뀌어 같은 코드로도 인격 결과가 달라지던 것 (2026-12-07)
+    mkey = lambda d: d.get("mirror_score", 0) - d.get("gift_pts", 0) + d.get("gift_pts_review", d.get("gift_pts", 0))
+    by_m = sorted(decks, key=lambda d: -mkey(d))
     home = {}
     for i in rows:
         if i not in W["idx"]:

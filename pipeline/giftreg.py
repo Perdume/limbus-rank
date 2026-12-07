@@ -2905,8 +2905,8 @@ def g9182(R, lv, g):   # 1B 타입 팔각 볼트 (충전 5인): 턴 시작 [피�
             R.me.add(R.CH, 0, 1)
         R.v[("b1", g)] = 1
 
-    def aend(s):
-        u = R.used_charge()
+    def aend(s):   # "20 소모할 때 [충전] 위력 1 (특수 충전은 적용되지 않음)": 특수 충전 인격은 없음
+        u = R.used_charge() if R.CH == "Charge" else 0
         if u:
             before = R.v.get(("ch_used", g), 0)
             R.v[("ch_used", g)] = before + u
@@ -3144,8 +3144,8 @@ def g9742(R, lv, g):   # 영구동력 서보모터·하츠 파워드 쥬얼 (충
         return 0.0
 
     def begin():
-        if g == 9743:
-            R.me.caps[R.CH + "#횟수"] = R.me.caps.get(R.CH + "#횟수", 20) + 5
+        if g == 9743:   # "[충전] 횟수 최대치 +5": 특수 충전 최댓값(20)은 그대로 (원문에 특수 충전 포함이 없음)
+            R.me.caps["Charge#횟수"] = R.me.caps.get("Charge#횟수", 20) + 5
     return {"mods": mods, "coin": coin, "clash": clash, "aend": aend, "begin": begin}
 
 
