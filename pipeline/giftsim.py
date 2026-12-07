@@ -94,14 +94,16 @@ def families(keys, T):
     return sorted((set(keys or ()) & set(FAM)) | {f for f, at in FAM.items() if max(T.get(a, 0) for a in at) >= FAM_MIN})
 
 
-def live(g, team, T, ta):
+def live(g, team, T, ta, held=()):
     """조합 결과 g 가 이 덱에서 효과가 있는가: 출전 인원 중 한 명이라도 장부 효과가 걸리면 참.
     장부 2(giftreg) 기프트는 덱 조건(5인·소속 3인 등)이 안 맞으면 훅을 하나도 내지 않는다. 장부 1(giftfx) 은 on[g] 가 거짓이면 꺼짐.
-    편성 번호 조건으로 꺼질 수도 있어 번호 없이 꺼지면 1~7번을 다 본다."""
+    편성 번호 조건으로 꺼질 수도 있어 번호 없이 꺼지면 1~7번을 다 본다.
+    본국검보(9280)를 같이 들면 S사 인격 하나를 검계로 세므로 (giftfx.GiftRun.bonguk_s) 검계 3인 조건을 그것까지 넣어 본다."""
+    bun = [[g, 2]] + ([[9280, 2]] if 9280 in held and g != 9280 else [])
     if g in GF.ENCODED:
         for i in team:
             for p in parts(i):
-                G = GF.GiftRun(W["idx"][p], [[g, 2]], collections.Counter(T), team_assoc=ta)
+                G = GF.GiftRun(W["idx"][p], bun, collections.Counter(T), team_assoc=ta)
                 if G.on.get(g, True):
                     return True
         return False
@@ -110,8 +112,8 @@ def live(g, team, T, ta):
     for i in team:
         for p in parts(i):
             for sl in (None, 1, 2, 3, 4, 5, 6, 7):
-                G = GF.GiftRun(W["idx"][p], [[g, 2]], collections.Counter(T), slot=sl, team_assoc=ta, info={"fixer_last": False})
-                if any(G.H.values()):
+                G = GF.GiftRun(W["idx"][p], bun, collections.Counter(T), slot=sl, team_assoc=ta, info={"fixer_last": False})
+                if any(G.H.get(nm) for nm in GR.REG[g](G, 2, g) or {}):
                     return True
     return False
 
@@ -127,7 +129,7 @@ def resolve(ids, team=None, T=None, ta=None, log=None):
     held = set(ids)
     if team is not None:
         for r in sorted(r for r in held if r in GV.recipe or r in W["mix"]):
-            if not live(r, team, T, ta):
+            if not live(r, team, T, ta, held):
                 held.discard(r)
                 if log is not None:
                     log.append(r)

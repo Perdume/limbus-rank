@@ -107,6 +107,16 @@ class GiftRun:
         self.T = T
         self.ta = team_assoc or {}
         self.lv = {g: l for g, l in bundle}
+        # 본국검보 "검계 소속 인격을 제외한 편성 순서가 가장 빠른 S사 소속 인격 1인을 검계 소속으로 취급하고, 매 턴 [본국검 - 격법 전수] 부여"
+        # (2026-12-07 참격 기프트 점검: 빠져 있었음). 검계 인원 조건(3인 이상)과 검계 전용 효과 모두. S사 인격은 지금 S사 추노꾼 홍루 하나뿐이라
+        # 출전 S사가 있으면 그 한 명으로 본다 (S사 인격이 둘 이상 나오면 편성 순서로 한 명만 골라야 함). 격법 전수는 giftreg g9716 이 bonguk_s 로
+        self.bonguk_s = False
+        if 9280 in self.lv and self.ta.get("S사", 0) >= 1:
+            self.ta = dict(self.ta)
+            self.ta["검계"] = self.ta.get("검계", 0) + 1
+            if "S사" in self.assoc and "검계" not in self.assoc:
+                self.assoc.add("검계")
+                self.bonguk_s = True
         self.slot = slot
         self.share = 1.0 / team_n
         # 턴 종료 [화상] 발동은 대상 하나에 한 번이라, 화상을 같이 거는 팀원이 있으면 그 수로 나눈 몫만 이 인격 피해로 (giftsim 이 정함)

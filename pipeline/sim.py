@@ -220,6 +220,8 @@ class Unit:
         self.dual = set(dual)   # 위력과 횟수를 따로 세는 고유 자원 (정의문 "특수 충전": [생체 재료], [보존], [맥동] 등)
         self.block = frozenset()   # 키워드 값 측정(keyword_value)에서 끈 키워드: 누가 주든 얻지 못한다
         self.state = {}         # 상태 조건 값 (속도, 체력%, 공명 …): 조건 해석기의 '@이름' 항이 읽는다
+        # 체력 상한·받는 피해·받는 회복 배율 (기프트 결의: 시 협회 "최대 체력 상한 49% 고정 대신 받는 피해량과 회복량 75% 감소", giftreg g9140)
+        self.hp_cap, self.taken_mult, self.heal_mult = 1.0, 1.0, 1.0
 
     def get(self, k, count=False):
         if k[:1] == "@":
@@ -2169,7 +2171,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             if kind.startswith("cost"):
                 lose_hp(u, x, stg=False, floor=1.0 if cost_safe else None, cost=True)
                 return
-        x = max(0.0, min(x, HPMAX - u.hp))
+        x = max(0.0, min(x * u.heal_mult, HPMAX * u.hp_cap - u.hp))
         u.hp += x
         healed += x
 
@@ -2179,6 +2181,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         if x <= 0:
             return
         if not cost:
+            x *= u.taken_mult
             sh_ = u.get("보호막")
             if sh_:
                 a_ = min(sh_, x)
@@ -2495,6 +2498,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         me.block = tg.block = BLK
         cx = MX.Ctx(me, tg, rnd)
         me.hp, me.thr, me.stg, me.stg_until, me.dead, me.save = HPMAX, list(THR), 0, -1, False, None
+        me.hpmax = HPMAX
         cx.hpmax, cx.hurt = HPMAX, False
         B.clear()
         B.update({"lost": 0.0, "raise": 0.0, "k": 1, "stg": 0, "until": -1, "tb": 0.0})
