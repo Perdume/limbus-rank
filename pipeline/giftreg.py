@@ -25,7 +25,7 @@ REG[기프트 id](R, lv, g) -> {훅 이름: 함수}. R 은 giftfx.GiftRun (인�
 import math
 import re
 
-from giftval import sdesc
+from giftval import SPECIAL_ST, sdesc
 
 REG = {}
 SKIP = {}
@@ -640,12 +640,23 @@ def g9826(R, lv, g):   # 소흥주 (편성 2 / 2·4 / 2·4·6번): 잃은 체력
 
 
 # ══ 화상 ══
+# 2026-12-07 화상 기프트 점검 (limbus-audit/gifts/burn.md) 반영: 일점타격 코인마다·[주민등록 마이크로칩], 진혼 팀원 부여 +1·빼기 코인 최종 위력,
+# 울화통 팀 턴당 한도, 불빛꽃 분노 완전 공명, 먼지에서 먼지로 + 단계, 편광 음수 정신력, 로열 젤리 [페로몬], 홍염살 스킬 단위,
+# 날개 모양 양초 [새벽맞이] 기본 위력·[전투 감각]·싱클레어 정신력, 점화 장갑 위력·횟수 둘 다, 재점화 플러그 팀원 횟수, 잔불 조건 없음, 혈염도 흑수 - 유 체력.
+BURN = ("Combustion",) + SPECIAL_ST["화상"]
+
+
+def burned(R):
+    """대상이 [화상] 또는 특수 화상에 걸려 있음."""
+    return any(R.tg.get(k) for k in BURN)
+
+
 @reg(9001)
 def g9001(R, lv, g):   # 지옥나비의 꿈: 화상 걸린 적에게 스킬로 [화상] 부여 시 [화상] 3/4/5 더. 분노 완전 공명이면 전투 시작 [화상] 5/6/8
     p = R.resp("분노") * (1.3 if lv == 2 else 1)
 
     def add(k, pot, cnt, s, reps):
-        if k == "Combustion" and pot > 0 and R.tg.get("Combustion"):
+        if k in BURN and pot > 0 and burned(R):
             R.raw("Combustion", (3, 4, 5)[lv] * reps, 0)
         return pot, cnt
 
@@ -664,28 +675,33 @@ def g9003(R, lv, g):   # 재에서 재로: 전투 시작 화상 걸린 적 (++ �
 
 
 @reg(9034)
-def g9034(R, lv, g):   # 일점타격논리회로: 화상 부여 또는 질투 스킬 적중 시 코인 수 절반 (올림) [화상] 더 (스킬당 1회로 봄)
+def g9034(R, lv, g):   # 일점타격논리회로: 화상 부여 또는 질투 스킬 적중 시 (코인마다, 사용자 규칙 "적중 시는 코인마다") 코인 수 절반 (올림) [화상] 더.
+    # 적중 시 대상 [화상] 위력이 99면 [주민등록 마이크로칩] 1 (적당 1회, 턴당 3회. 정의: 최댓값 2, 분노·질투 속성으로 피격 시 받는 피해량 +10%, 턴 종료 1 감소).
+    # 대상은 하나라 팀원이 먼저 쳐도 걸리고, 턴당 1 이 걸려 턴 종료에 1 감소하므로 그 턴만: 대상 화상 99 이상인 턴의 분노·질투 스킬 +10%
     def hit(s, i, head, crit, d):
-        if (R.tag(s, "화상") or sin(s) == "질투") and not R.k.get(g):
-            R.k[g] = 1
+        if R.tag(s, "화상") or sin(s) == "질투":
             R.raw("Combustion", math.ceil(nc(s) / 2), 0)
-    return {"hit": hit}
+
+    def mods(s, o, turn):
+        if sin(s) in ("분노", "질투") and R.tg.get("Combustion") >= 99:
+            o["dmg"] += 0.1
+    return {"hit": hit, "mods": mods}
 
 
 @reg(9053)
-def g9053(R, lv, g):   # 먼지에서 먼지로: 웨이브 첫 턴 [화상] 5/6/8, 횟수 3/4/3. 나태 완전 공명이면 전투 시작 [화상] 3/4, 횟수 2/3
+def g9053(R, lv, g):   # 먼지에서 먼지로: 웨이브 첫 턴 [화상] 5/6/8, 횟수 3. 나태 완전 공명(++ 공명)이면 전투 시작 [화상] 3/4/4, 횟수 2/2/3
     p = R.resp("나태") * (1.3 if lv == 2 else 1)
 
     def start(turn):
         if turn == 0:
-            R.raw("Combustion", (5, 6, 8)[lv], (3, 4, 3)[lv])
+            R.raw("Combustion", (5, 6, 8)[lv], 3)
         if R.rnd.random() < p:
-            R.raw("Combustion", (3, 3, 4)[lv], (2, 2, 3)[lv])
+            R.raw("Combustion", (3, 4, 4)[lv], (2, 2, 3)[lv])
     return {"start": start}
 
 
 @reg(9088)
-def g9088(R, lv, g):   # 진혼 (화상 5인): 첫 턴 [화상] 횟수 6, 위력 15. 화상 더하기 코인 스킬 최종 +1 코인 +1 (빼기 기본 +4/n), 화상 부여 +1/+1, 합 승리 (남은 코인 + 1) [화상]
+def g9088(R, lv, g):   # 진혼 (화상 5인): 첫 턴 [화상] 횟수 6, 위력 15. 화상 스킬 최종 +1, 코인 +1 (빼기 기본 +4/n), 화상 부여 +1/+1 (팀원 포함), 합 승리 (남은 코인 + 1) [화상]
     if not R.n5("화상부여"):
         return {}
 
@@ -693,15 +709,15 @@ def g9088(R, lv, g):   # 진혼 (화상 5인): 첫 턴 [화상] 횟수 6, 위력
         if turn == 0:
             R.raw("Combustion", 15, 6)
 
-    def mods(s, o, turn):
+    def mods(s, o, turn):   # "더하기 코인 스킬의 최종 위력 +1, 코인 위력 +1 … 빼기 코인 스킬일 경우, 코인 위력 대신 기본 위력": 최종 위력 +1 은 둘 다
         if R.tag(s, "화상"):
-            if addc(s):
-                o["final"] += 1
+            o["final"] += 1
             pw(o, s, 1, 4)
 
-    def add(k, pot, cnt, s, reps):
-        if k == "Combustion" and s is not None:
-            pot, cnt = pot + (1 if pot else 0), cnt + (1 if cnt else 0)
+    def add(k, pot, cnt, s, reps):   # 화상 위력·횟수 부여값 +1: 팀원 공급(s None)은 팀원 reps 명이 한 번씩 건 것
+        if k == "Combustion":
+            r = 1 if s is not None else reps
+            pot, cnt = pot + (r if pot else 0), cnt + (r if cnt else 0)
         return pot, cnt
 
     def clash(won, rounds):
@@ -729,19 +745,27 @@ def g9101(R, lv, g):   # 융해된 파라핀·요리 비법 전서: 화상 스�
 
 @reg(9102)
 def g9102(R, lv, g):   # 편광: 정신력이 대상보다 30/25/15 높으면 화상 스킬 피해량 +7.5/12.5/20% (적 정신력 추정치)
-    def mods(s, o, turn):
-        if R.tag(s, "화상") and R.me.sp - max(0, R.tsp()) >= (30, 25, 15)[lv]:
+    def mods(s, o, turn):   # 보스는 정신력이 있는 적이라 추정치가 음수면 그대로 (원문 0 처리는 정신력이 없는 적만)
+        if R.tag(s, "화상") and R.me.sp - R.tsp() >= (30, 25, 15)[lv]:
             o["dmg"] += (0.075, 0.125, 0.2)[lv]
     return {"mods": mods}
 
 
 @reg(9103)
-def g9103(R, lv, g):   # 울화통: 화상 걸린 적에게 스킬로 화상 부여 -> 다음 턴 [신속] 1 (이미 신속이면 +[공격 레벨 증가] 2, ++ [신속] 2 [피해량 증가] 2), 턴당 2/3/3회
+def g9103(R, lv, g):   # 울화통: 화상 걸린 적에게 스킬로 화상 부여 -> 다음 턴 [신속] 1 (이미 신속이면 [신속] 1/2/2, [공격 레벨 증가] 2, ++ [피해량 증가] 2)
+    # (스킬 당 1회, 턴 당 최대 2/3/3회): 턴당 한도는 기프트 하나의 한도라 화상을 거는 팀원 수로 나눈 확률로 이 인격이 받는다
+    p = min(1.0, (2, 3, 3)[lv] / max(1, R.T.get("화상부여", 0)))
+
     def add(k, pot, cnt, s, reps):
-        if k == "Combustion" and s is not None and R.tg.get("Combustion") and not R.k.get(g) and R.q(g, (2, 3, 3)[lv]):
+        if k in BURN and s is not None and burned(R) and not R.k.get(g):
             R.k[g] = 1
+            if R.v.get((g, "t")) == R.turn:
+                return pot, cnt
+            R.v[(g, "t")] = R.turn
+            if R.rnd.random() >= p:
+                return pot, cnt
             if R.me.get("신속"):
-                R.me.add("신속", 2 if lv == 2 else 1, nxt=True)
+                R.me.add("신속", 1 if lv == 0 else 2, nxt=True)
                 R.me.add("공격 레벨 증가", 2, nxt=True)
                 if lv == 2:
                     R.me.add("피해량 증가", 2, nxt=True)
@@ -752,13 +776,14 @@ def g9103(R, lv, g):   # 울화통: 화상 걸린 적에게 스킬로 화상 부
 
 
 @reg(9104)
-def g9104(R, lv, g):   # 불빛꽃: 분노 공명 3 이상이면 화상 스킬 합 위력 +1 (완전 공명 3 또는 공명 6 이면 +2). 편성 1·2번: 대상 체력% <= 대상 [화상] 이면 화상 공격 +50%
+def g9104(R, lv, g):   # 불빛꽃: 분노 공명 3 이상이면 화상 스킬 합 위력 +1 (분노 완전 공명 3 또는 분노 공명 6 이면 +2). 편성 1·2번: 대상 체력% <= 대상 [화상] 이면 화상 공격 +50%
     p = R.resp("분노")
 
     def mods(s, o, turn):
         if R.tag(s, "화상"):
             if R.rnd.random() < p:
-                o["clash"] += 2 if R.me.state.get("완전 공명", 1) >= 3 else 1
+                # 공명 단계(sim state)는 이 스킬 죄악 기준이라 분노 스킬일 때만 +2 판정에 쓴다
+                o["clash"] += 2 if sin(s) == "분노" and (R.me.state.get("완전 공명", 1) >= 3 or R.me.state.get("공명", 1) >= 6) else 1
             if R.slot in (1, 2) and R.tg.state.get("체력%", 100) <= R.tg.get("Combustion"):
                 o["dmg"] += 0.5
     return {"mods": mods}
@@ -819,40 +844,73 @@ def g9216(R, lv, g):   # 제식 복장 - 리우 협회 (화상 5인)
     return {"mods": mods}
 
 
+PHEROMONE_HITS = 2   # [페로몬] 도발치 +10 인 편성 6번을 보스가 턴마다 치는 코인 수 (가정)
+
+
 @reg(9240)
 def g9240(R, lv, g):   # 로열 젤리 퍼퓸 (편성 6번): [페로몬 표식] 대상은 [화상] 3당 받는 피해 +1% (최대 20%), 턴마다 자신에게 가장 많이 피해 준 적 (보스)
+    # 스테이지 시작 [페로몬] (정의 QueenBeepheromone: 도발치 10 증가, 피격 시 대상에게 화상 3 부여): 대상은 하나라 모든 인격 시뮬의 보스에
     def mods(s, o, turn):
         if turn:
             o["dmg"] += min(0.2, R.tg.get("Combustion") / 300)
-    return {"mods": mods}
+
+    def start(turn):
+        R.raw("Combustion", 3 * PHEROMONE_HITS, 0)
+    return {"mods": mods, "start": start}
 
 
 @reg(9243)
-def g9243(R, lv, g):   # 시험 추출 홍염살: 화상 공격 스킬 피해량 +10%, 자해 화상 스킬 합 위력 +1, 잃은 체력 2%당 +1% (최대 15%)
+def g9243(R, lv, g):   # 시험 추출 홍염살: 화상 공격 스킬 피해량 +10%, 자신의 화상 횟수를 증가하는 스킬이면 합 위력 +1, 잃은 체력 2%당 +1% (최대 15%)
+    def self_cnt(s):   # 그 스킬이 자신의 [화상] 횟수를 올림 (스킬 단위, 전에는 자해 화상 스킬이 하나라도 있는 인격의 화상 스킬 전부)
+        return any(b["keyword"] == "Combustion" and b["side"] == "self" and b.get("count") for b in s.get("buffs", [])) \
+            or bool(re.search(r"자신[^\n.]{0,6}\[?화상\]?\s?횟수[^\n.]{0,8}(증가|얻)", sdesc(s)))
+
     def mods(s, o, turn):
         if R.tag(s, "화상"):
             o["dmg"] += 0.1 + min(0.15, R.me.state.get("잃은 체력%", 0) / 200)
-            if R.ia.get("자해화상"):
+            if self_cnt(s):
                 o["clash"] += 1
     return {"mods": mods}
 
 
 @reg(9282)
-def g9282(R, lv, g):   # 날개 모양 양초 (새벽 사무소 3인): 첫 턴 아군 [새벽맞이] 2 (화상 기본 스킬 +10%, 합 +1). 새벽 사무소 기본 스킬 적중 [화상] 2, [진동] 2 (스킬당 1회)
+def g9282(R, lv, g):   # 날개 모양 양초 (새벽 사무소 3인): 첫 턴 아군 [새벽맞이] 2 (화상 기본 스킬 +10%, 분노 +15%, 합 +1, 새벽 사무소는 대신 기본 위력 +1).
+    # 새벽 사무소 기본 스킬 적중 [화상] 2, [진동] 2 (스킬당 1회). 새벽 사무소 해결사 싱클레어 전투 시작 정신력 10 (밀랍날개 정신력 조건 25 는 엔진에 상태 없음).
+    # 새벽 사무소 해결사 파우스트 [전투 감각] 1 (정의 Firstlight: 속도 +2, 기본 스킬 화상 위력·횟수 부여 +1, '사출' +5%, '사출-정오'·'정오의 해체' +10%)
     if R.ta.get("새벽 사무소", 0) * 12 / 7 < 3:
         return {}
+    dawn = "새벽 사무소" in R.assoc
+    sinclair = dawn and R.ident.get("sinner_kr") == "싱클레어" and "해결사" in (R.ident.get("title_kr") or "")
+    faust = dawn and R.ident.get("sinner_kr") == "파우스트" and "해결사" in (R.ident.get("title_kr") or "")
 
     def mods(s, o, turn):
         if turn <= 1 and basic(s) and R.tag(s, "화상"):
             o["dmg"] += 0.15 if sin(s) == "분노" else 0.1
-            o["clash"] += 1
+            if dawn:
+                o["base"] += 1
+            else:
+                o["clash"] += 1
+        if faust:
+            nm = s.get("name_kr") or ""
+            o["dmg"] += 0.05 if nm == "사출" else 0.1 if nm in ("사출-정오", "정오의 해체") else 0.0
+
+    def start(turn):
+        if sinclair:
+            R.me.sp = min(45, R.me.sp + 10)
+        if faust:
+            R.me.state["속도"] = R.me.state.get("속도", 0) + 2
+
+    def add(k, pot, cnt, s, reps):
+        if faust and k == "Combustion" and s is not None and basic(s):
+            pot, cnt = pot + (1 if pot else 0), cnt + (1 if cnt else 0)
+        return pot, cnt
 
     def hit(s, i, head, crit, d):
-        if "새벽 사무소" in R.assoc and basic(s) and not R.k.get(g):
+        if dawn and basic(s) and not R.k.get(g):
             R.k[g] = 1
             R.raw("Combustion", 2, 0)
             R.raw("Vibration", 2, 0)
-    return {"mods": mods, "hit": hit}
+    return {"mods": mods, "hit": hit, "start": start, "add": add}
 
 
 @reg(9701, 9702)
@@ -879,10 +937,13 @@ def g9772(R, lv, g):   # 점화 장갑·가시 전투화: 화상/파열 기본 �
         s = R.cur
         if not (won and rounds and s is not None and basic(s) and R.tag(s, kr)):
             return
-        if cnt_kw(s, kr):
-            if R.q((g, 1), 3 if g == 9772 else 2):
-                R.raw(en, 0, 2 if g == 9772 else 3)
-        elif g == 9772 and R.q(g, 2):
+        bs = [b for b in s.get("buffs", []) if b["keyword"].startswith(en) and b["side"] in ("enemy", "other")]
+        has_c = any(b.get("count") for b in bs) or cnt_kw(s, kr)
+        if has_c and R.q((g, 1), 3 if g == 9772 else 2):
+            R.raw(en, 0, 2 if g == 9772 else 3)
+        # 점화 장갑: 위력(또는 특수 화상)을 거는 스킬은 위력 2 도 (위력·횟수를 같이 거는 스킬은 둘 다. 전에는 횟수 스킬이면 위력을 못 받음)
+        has_p = any(b.get("potency") for b in bs) or any(b["keyword"] in SPECIAL_ST["화상"] for b in s.get("buffs", [])) or not has_c
+        if g == 9772 and has_p and R.q(g, 2):
             R.raw(en, 2, 0)
     return {"mods": mods, "clash": clash}
 
@@ -897,9 +958,9 @@ def g9774(R, lv, g):   # 재점화 플러그: 화상 횟수 기본 공격 스킬
         if allb:
             o["lvl"] += min(5, turn)
 
-    def add(k, pot, cnt, s, reps):
-        if k == "Combustion" and s is not None and cnt > 0 and basic(s):
-            cnt += 1
+    def add(k, pot, cnt, s, reps):   # 횟수 부여 +1: 팀원 공급(s None)은 팀원 reps 명의 기본 공격 스킬이 한 번씩 건 것
+        if k == "Combustion" and cnt > 0 and (s is None or basic(s)):
+            cnt += 1 if s is not None else reps
         return pot, cnt
 
     def hit(s, i, head, crit, d):
@@ -912,9 +973,8 @@ def g9774(R, lv, g):   # 재점화 플러그: 화상 횟수 기본 공격 스킬
 def g9776(R, lv, g):   # 잔불: 턴 시작 [화상] 횟수 1~2, 화상 스킬 5회 적중마다 [화상] 1회 발동 (적당 턴당 2회, 팀 화상 인원 x 2.5 적중)
     n = min(2, int(R.T.get("화상부여", 0) * 2.5 // 5))
 
-    def start(turn):
-        if R.tg.get("Combustion"):
-            R.raw("Combustion", 0, R.rnd.choice((1, 2)))
+    def start(turn):   # 원문에 조건 없음 (전에는 대상에 화상이 있을 때만): 없던 화상이면 위력 1 로 생긴다 (sim.Unit.add)
+        R.raw("Combustion", 0, R.rnd.choice((1, 2)))
 
     def end(turn):
         kw = 0.0
@@ -926,14 +986,21 @@ def g9776(R, lv, g):   # 잔불: 턴 시작 [화상] 횟수 1~2, 화상 스킬 5
 
 
 @reg(9819)
-def g9819(R, lv, g):   # 혈염도: 자해 화상 기본 스킬 인격이 첫 턴 자신 [화상] 5, 정신력 8
-    if not R.ia.get("자해화상"):
+def g9819(R, lv, g):   # 혈염도: 자해 화상 기본 스킬 인격이 첫 턴 자신 [화상] 5, 정신력 8.
+    # 흑수 - 유 인격: 최대 체력 상한 49% 고정, 받는 피해량·받는 회복량 50% 감소. 시뮬 체력(sim lose_hp)은 그대로 두고 (유효 체력 0.49/0.5 ≈ 같음)
+    # 체력 조건 값만 실제 체력으로: 실제 비율 = 0.49 − 0.5 x 잃은 비율 = 0.5 x 시뮬 체력% − 1 ("체력 50% 미만" 코인 재사용·파괴 불가, 잃은 체력 비례 효과)
+    you = "흑수 - 유" in R.assoc
+    burn = R.ia.get("자해화상")
+    if not (you or burn):
         return {}
 
     def start(turn):
-        if turn == 0:
+        if burn and turn == 0:
             R.me.add("Combustion", 5)
             R.me.sp = min(45, R.me.sp + 8)
+        if you:
+            hp = max(1.0, 0.5 * R.me.state.get("체력%", 100) - 1)
+            R.me.state.update({"체력%": hp, "잃은 체력%": 100 - hp})
     return {"start": start}
 
 

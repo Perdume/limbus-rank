@@ -27,9 +27,12 @@ import re
 from collections import defaultdict
 
 import giftreg as GR
-from giftval import BL, CH, CHRE, ident_attr, sdesc
+from giftval import BL, CH, CHRE, SPECIAL_ST, ident_attr, sdesc
 
 ST = {"화상": "Combustion", "진동": "Vibration", "파열": "Burst", "침잠": "Sinking", "출혈": "Laceration"}
+# 특수 상태: 기프트 원문 "[화상] 위력, 횟수 또는 특수 화상을 부여하는 스킬"의 특수 화상 (giftval.SPECIAL_ST, 정의문 "- 특수 화상": [흑염]).
+# 2026-12-07 화상 기프트 점검: 흑염만 거는 스킬(마탄 오티스 S3)이 화상 스킬 조건 기프트를 못 받았다
+SPECIAL = SPECIAL_ST
 TEAM_N = 7
 # 2026-12-04 사용자 "거울던전에서 상태가 99가 되어도 그 대미지는 주된 대미지가 아니야 / 오히려 기프트를 이용해서 딜을 넣는게 더 유용할테지":
 # 대상은 하나라, 맞을 때 줄어드는 [파열]·[침잠] 횟수와 적 코인마다 줄어드는 [출혈] 횟수는 출전 7명이 같이 줄인다.
@@ -61,7 +64,8 @@ def skill_tags(s):
     bk = [(b["keyword"], b["side"]) for b in s.get("buffs", [])]
     t = set()
     for kr, en in ST.items():
-        if any(k.startswith(en) and sd in ("enemy", "other") for k, sd in bk) or (kr in kk and re.search(kr + r"\W{0,3}[^\n.]{0,12}(부여|증가)", d)):
+        if any((k.startswith(en) or k in SPECIAL.get(kr, ())) and sd in ("enemy", "other") for k, sd in bk) \
+                or (kr in kk and re.search(kr + r"\W{0,3}[^\n.]{0,12}(부여|증가)", d)):
             t.add(kr)
     if any(k in BL and sd == "enemy" for k, sd in bk):
         t.add("출혈")
