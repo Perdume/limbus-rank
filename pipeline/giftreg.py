@@ -58,8 +58,8 @@ def skip(reason, *gids):
 # ── 피해와 무관하거나 시뮬 밖 ──
 skip("재화·상점·보상", 9040, 9078, 9079, 9080, 9185, 9186, 9187, 9188, 9189, 9190, 9191, 9799)
 skip("E.G.O 자원·E.G.O 스킬", 9002, 9006, 9021, 9037, 9058, 9068, 9105, 9110, 9116, 9121, 9126, 9131, 9136, 9153, 9207, 9266, 9439, 9712)
-skip("회복·보호막·방어", 9004, 9017, 9028, 9039, 9071, 9076, 9077, 9118, 9133, 9192, 9209, 9232, 9284, 9287, 9707, 9733, 9737, 9739, 9754,
-     9756, 9777, 9794, 9801, 9808, 9810, 9822, 9824, 9226, 9840, 9099)
+skip("회복·보호막·방어", 9004, 9017, 9028, 9039, 9071, 9076, 9077, 9118, 9133, 9192, 9209, 9232, 9284, 9707, 9733, 9737, 9739, 9754,
+     9756, 9777, 9794, 9801, 9808, 9810, 9822, 9824, 9226, 9840)
 skip("적 처치·사망·퇴각·대기 해제", 9012, 9030, 9087, 9111, 9154, 9181, 9236, 9273, 9438, 9758, 9769, 9779, 9787, 9811, 9432)
 skip("저주·변하는 기프트", 9227, 9229, 9231, 9294, 9295)
 skip("적 여럿 조건 (시뮬은 보스 하나)", 9173)
@@ -2713,32 +2713,59 @@ def g9796(R, lv, g):   # 애달픈 날숨 (편성 5번): 호흡 인격 5인 이�
 
 
 # ══ 충전 ══
+# 2026-12-07 충전 기프트 점검 (사용자 "에고기프트 도 스레드 쪼개서 확인해봐", 고치기 결정): 기프트의 [충전]은 R.CH
+# (특수 충전을 쓰는 인격은 그 자원: 원문 "특수 충전을 포함", 자원 정의 "충전 위력 및 횟수를 증가, 감소시키는 효과를 동일하게 적용받음").
+# [충전 역장]: (역장 x 3, W사 x 5) 보호막, 턴 종료 시 역장 수치만큼 충전 횟수를 얻고 사라짐 (정의) -> 그 턴 끝에 충전 횟수로 (barrier).
+def barrier(R, n):
+    """[충전 역장] n: 이번 턴 끝에 충전 횟수 n (보호막은 시뮬 밖)."""
+    R.v["barrier"] = R.v.get("barrier", 0) + n
+
+
+def barrier_end(R):
+    n = R.v.pop("barrier", 0)
+    if n:
+        R.me.add(R.CH, 0, n)
+
+
+def chg_ident(R):
+    """[충전 인격] (정의: 충전·특수 충전을 부여하거나 얻거나 소모하는 기본 공격 스킬을 보유한 인격)."""
+    return bool(R.ia.get("충전획득") or R.ia.get("충전소모"))
+
+
 @reg(9043)
-def g9043(R, lv, g):   # 사원증: 충전 스킬을 쓰거나 분노 완전 공명이면 다음 턴 모든 아군 [충전] 횟수 3/3/4 (턴 1회)
-    on = R.T.get("충전획득", 0) >= 2
+def g9043(R, lv, g):   # 사원증: 충전 스킬을 쓰거나 분노 (완전) 공명이면 다음 턴 모든 아군 [충전] 횟수 3/3/4 (턴 1회)
+    on = R.T.get("충전획득", 0) >= 2   # 충전 얻는 팀원이 둘 이상이면 매 턴 누군가 쓴다 (가정)
     p = R.resp("분노")
 
+    def use(s):
+        if R.tag(s, "충전획득"):
+            R.v[g] = R.turn
+
     def end(turn):
-        if on or R.rnd.random() < p:
-            R.me.add("Charge", 0, (3, 3, 4)[lv], nxt=True)
-    return {"end": end}
+        if on or R.v.get(g) == turn or R.rnd.random() < p:
+            R.me.add(R.CH, 0, (3, 3, 4)[lv], nxt=True)
+    return {"use": use, "end": end}
 
 
 @reg(9052)
-def g9052(R, lv, g):   # 휴대용 전지 소켓: 턴 시작 무작위 아군 2/2/3 (충전 인격 먼저) [충전] 횟수 2/3/3
+def g9052(R, lv, g):   # 휴대용 전지 소켓: 턴 시작 무작위 아군 2/2/3 (충전 얻는 인격 먼저) [충전] 횟수 2/3/3. 나태 (완전) 공명이면 무작위 1명 3/3/5
     k = (2, 2, 3)[lv]
-    p = min(1.0, k / max(1, R.T.get("충전획득", 1))) if R.ia.get("충전획득") else max(0, k - R.T.get("충전획득", 0)) / 7
+    nch = R.T.get("충전획득", 0)
+    p = min(1.0, k / max(1, nch)) if R.ia.get("충전획득") else max(0, k - nch) / max(1, 7 - nch)
+    pr = R.resp("나태")
 
     def start(turn):
         if R.rnd.random() < p:
-            R.me.add("Charge", 0, (2, 3, 3)[lv])
+            R.me.add(R.CH, 0, (2, 3, 3)[lv])
+        if R.rnd.random() < pr / 7:
+            R.me.add(R.CH, 0, (3, 3, 5)[lv])
     return {"start": start}
 
 
 @reg(9057)
 def g9057(R, lv, g):   # 야간투시경: [충전] 횟수 15 이상이면 3 소모하고 이번 턴 공격 레벨 +5
     def start(turn):
-        v = R.me.st.get("Charge")
+        v = R.me.st.get(R.CH)
         if v and v[1] >= 15:
             v[1] -= 3
             R.me.add("공격 레벨 증가", 5)
@@ -2750,7 +2777,7 @@ def g9062(R, lv, g):   # 이력서: 턴 종료 충전 횟수 7 이상이면 다�
     gl = R.ia.get("죄악:우울")
 
     def end(turn):
-        if R.me.get("Charge", True) >= 7:
+        if R.me.get(R.CH, True) >= 7:
             R.me.add("신속", ((2, 3, 4) if gl else (1, 2, 3))[lv], nxt=True)
             if gl:
                 R.me.add("공격 위력 증가", 1, nxt=True)
@@ -2763,21 +2790,35 @@ def g9072(R, lv, g):   # 피뢰침: 첫 턴 모든 아군 [충전] 횟수 3/4/5 
 
     def start(turn):
         if turn == 0:
-            R.me.add("Charge", 0, ((5, 6, 7) if big else (3, 4, 5))[lv])
+            R.me.add(R.CH, 0, ((5, 6, 7) if big else (3, 4, 5))[lv])
     return {"start": start}
 
 
+@reg(9099)
+def g9099(R, lv, g):   # 물리 간섭 보호장: 웨이브 첫 턴 시작 모든 아군 [충전 역장] 3/5/7 (턴 종료 충전 횟수, 보호막은 시뮬 밖)
+    def start(turn):
+        if turn == 0:
+            barrier(R, (3, 5, 7)[lv])
+
+    def end(turn):
+        barrier_end(R)
+    return {"start": start, "end": end}
+
+
 @reg(9100)
-def g9100(R, lv, g):   # 제 1종 영구기관 (충전 5인): [피해량 증가] (충전 횟수/5 + 1, 최대 9), 누적 소모 횟수/4 공격 레벨 (최대 10), 10 소모마다 충전 위력 1 (5회), 충전 위력 2 당 [공격 위력 증가] 1 (최대 3)
+def g9100(R, lv, g):   # 제 1종 영구기관 (충전 5인): 역장 7 (웨이브당 1회), [피해량 증가] (충전 횟수/5 + 1, 최대 9), 누적 소모 횟수/4 공격 레벨 (최대 10), 10 소모마다 충전 위력 1 (5회), 충전 위력 2 당 [공격 위력 증가] 1 (최대 3)
     if not R.n5("충전획득"):
         return {}
 
     def start(turn):
-        R.me.add("피해량 증가", min(9, math.ceil(R.me.get("Charge", True) / 5 + 1)))
-        R.me.add("공격 위력 증가", min(3, R.me.get("Charge") // 2))
+        if turn == 0:
+            barrier(R, 7)
+        R.me.add("피해량 증가", min(9, math.ceil(R.me.get(R.CH, True) / 5 + 1)))
+        R.me.add("공격 위력 증가", min(3, R.me.get(R.CH) // 2))
+        R.v[("lvl", g)] = min(10, R.v.get(("ch_used", g), 0) // 4)   # 턴 시작 시 그때까지 누적 소모로
 
     def mods(s, o, turn):
-        o["lvl"] += min(10, R.v.get(("ch_used", g), 0) // 4)
+        o["lvl"] += R.v.get(("lvl", g), 0)
 
     def aend(s):
         u = R.used_charge()
@@ -2786,39 +2827,54 @@ def g9100(R, lv, g):   # 제 1종 영구기관 (충전 5인): [피해량 증가]
             R.v[("ch_used", g)] = before + u
             n = min(5, R.v[("ch_used", g)] // 10) - min(5, before // 10)
             if n > 0:
-                R.me.add("Charge", n, 0)
+                R.me.add(R.CH, n, 0)
         return 0.0
-    return {"start": start, "mods": mods, "aend": aend}
+
+    def end(turn):
+        barrier_end(R)
+    return {"start": start, "mods": mods, "aend": aend, "end": end}
 
 
-@reg(9132, 9183)
-def g9132(R, lv, g):   # 무정전 전원장치·인슐레이터 (충전 5인): 충전 횟수 3 미만이면 횟수 3 (+1/+2), 아니면 [피해량 증가] 1 (++ 2)
-    if g == 9183 and not R.n5("충전획득"):
+@reg(9132)
+def g9132(R, lv, g):   # 무정전 전원장치: 턴 종료 충전 횟수 3/4/5 미만이면 다음 턴 시작 횟수 3/3/4, 아니면 다음 턴 [피해량 증가] 1/1/2
+    def end(turn):
+        if R.me.get(R.CH, True) < (3, 4, 5)[lv]:
+            R.me.add(R.CH, 0, (3, 3, 4)[lv], nxt=True)
+        else:
+            R.me.add("피해량 증가", (1, 1, 2)[lv], nxt=True)
+    return {"end": end}
+
+
+@reg(9183)
+def g9183(R, lv, g):   # 인슐레이터 (충전 5인): 턴 시작 충전 횟수 3 미만이면 횟수 3, 아니면 [피해량 증가] 1
+    if not R.n5("충전획득"):
         return {}
-    lv_ = 0 if g == 9183 else lv
 
     def start(turn):
-        thr = (3, 4, 4)[lv_]
-        if R.me.get("Charge", True) < thr:
-            R.me.add("Charge", 0, (3, 4, 5)[lv_])
+        if R.me.get(R.CH, True) < 3:
+            R.me.add(R.CH, 0, 3)
         else:
-            R.me.add("피해량 증가", (1, 1, 2)[lv_])
+            R.me.add("피해량 증가", 1)
     return {"start": start}
 
 
 @reg(9134)
-def g9134(R, lv, g):   # 순찰용 손전등 (편성 1·2 / 1~3): 충전 인격이 [충전 역장] 상태면 스킬 1 합 +1, 피해량 +10/15/25%
-    if R.slot not in ((1, 2), (1, 2, 3), (1, 2, 3))[lv] or not (R.ia.get("충전획득") or R.ia.get("충전소모")):
+def g9134(R, lv, g):   # 순찰용 손전등 (편성 1·2 / 1~3): 그 자리 인격 턴 시작 [충전 역장] 2/3/4. 충전 인격이면 역장일 때 스킬 1 합 +1, 피해량 +10/15/25%
+    if R.slot not in ((1, 2), (1, 2, 3), (1, 2, 3))[lv]:
         return {}
+    ch = chg_ident(R)
+
+    def start(turn):
+        barrier(R, (2, 3, 4)[lv])
 
     def mods(s, o, turn):
-        if slot(s) == "S1":
+        if ch and slot(s) == "S1":
             o["clash"] += 1
             o["dmg"] += (0.1, 0.15, 0.25)[lv]
 
-    def end(turn):   # 역장: 턴 종료 [충전] 횟수 역장 수치만큼
-        R.me.add("Charge", 0, (2, 3, 4)[lv])
-    return {"mods": mods, "end": end}
+    def end(turn):
+        barrier_end(R)
+    return {"start": start, "mods": mods, "end": end}
 
 
 @reg(9135)
@@ -2827,7 +2883,7 @@ def g9135(R, lv, g):   # 모조발전기 (편성 1·2): 충전 횟수 10 이상�
         return {}
 
     def mods(s, o, turn):
-        if slot(s) == "S3" and (R.tag(s, "충전획득") or R.tag(s, "충전소모")) and R.me.get("Charge", True) >= 10:
+        if slot(s) == "S3" and (R.tag(s, "충전획득") or R.tag(s, "충전소모")) and R.me.get(R.CH, True) >= 10:
             pw(o, s, 1, 4)
             if s.get("base_power", 0) < 5:
                 o["dmg"] += 0.25
@@ -2837,55 +2893,68 @@ def g9135(R, lv, g):   # 모조발전기 (편성 1·2): 충전 횟수 10 이상�
 
 
 @reg(9182)
-def g9182(R, lv, g):   # 1B 타입 팔각 볼트 (충전 5인): 턴 시작 [피해량 증가] (충전 횟수/10 올림, 최대 2), 역장 1 -> 턴 종료 횟수 1, 20 소모마다 충전 위력 1 (2회)
+def g9182(R, lv, g):   # 1B 타입 팔각 볼트 (충전 5인): 턴 시작 [피해량 증가] (충전 횟수/10 올림, 최대 2), 턴 종료 역장 없으면 역장 1, 20 소모마다 충전 위력 1 (2회)
     if not R.n5("충전획득"):
         return {}
 
     def start(turn):
-        R.me.add("피해량 증가", min(2, math.ceil(R.me.get("Charge", True) / 10)))
+        R.me.add("피해량 증가", min(2, math.ceil(R.me.get(R.CH, True) / 10)))
 
-    def end(turn):
-        R.me.add("Charge", 0, 1)
+    def end(turn):   # 턴 종료에 얻은 역장 1 은 다음 턴 종료에 충전 횟수 1
+        if R.v.get(("b1", g)):
+            R.me.add(R.CH, 0, 1)
+        R.v[("b1", g)] = 1
 
-    def aend(s):
-        u = R.used_charge()
+    def aend(s):   # "20 소모할 때 [충전] 위력 1 (특수 충전은 적용되지 않음)": 특수 충전 인격은 없음
+        u = R.used_charge() if R.CH == "Charge" else 0
         if u:
             before = R.v.get(("ch_used", g), 0)
             R.v[("ch_used", g)] = before + u
             n = min(2, R.v[("ch_used", g)] // 20) - min(2, before // 20)
             if n > 0:
-                R.me.add("Charge", n, 0)
+                R.me.add(R.CH, n, 0)
         return 0.0
     return {"start": start, "end": end, "aend": aend}
 
 
 @reg(9184)
-def g9184(R, lv, g):   # 제 5종 영구기관 (충전 5인): 횟수 3 미만이면 5, 5 이상이면 속도 +2, [공격 위력 증가] 1, [피해량 증가] 2. [자가 공진 회로]: 적중 피해량 +(아군 충전 횟수 총합/3)%
+def g9184(R, lv, g):   # 제 5종 영구기관 (충전 5인): 횟수 3 미만이면 5, 5 이상이면 속도 +2, [공격 위력 증가] 1, [피해량 증가] 2. [자가 공진 회로]. 충전 스킬 3 다음 턴 추가
     if not R.n5("충전획득"):
         return {}
     nch = R.T.get("충전획득", 0)
 
     def start(turn):
-        c = R.me.get("Charge", True)
+        c = R.me.get(R.CH, True)
         if c < 3:
-            R.me.add("Charge", 0, 5)
+            R.me.add(R.CH, 0, 5)
         elif c >= 5:
             R.me.state["속도"] = R.me.state.get("속도", 0) + 2
             R.me.add("공격 위력 증가", 1)
             R.me.add("피해량 증가", 2)
 
-    def coin(s, i):
-        return R.me.get("Charge", True) * nch / 3 / 100
-    return {"start": start, "coin": coin}
+    def coin(s, i):   # [자가 공진 회로]: 스킬 적중 피해량 +(아군 충전 횟수 총합/3)% (팀 총합 = 내 횟수 x 충전 얻는 인원, 근사)
+        return R.me.get(R.CH, True) * nch / 3 / 100
+
+    def mods(s, o, turn):   # [자가 공진 회로]: 아군 누적 소모 100당 모든 아군 [공격 레벨 증가] 1 (팀 누적 = 내 누적 x 충전 얻는 인원, 근사)
+        o["lvl"] += int(R.v.get(("ch_used", g), 0) * nch / 100)
+
+    def aend(s):
+        R.v[("ch_used", g)] = R.v.get(("ch_used", g), 0) + R.used_charge()
+        # 자신의 [충전] 횟수를 소모하거나 얻는 스킬 3 공격 종료 시 [충전](위력) 3 이상이면 스킬 3 1개를 다음 턴 스킬 목록에 추가 (턴당 1회)
+        if slot(s) == "S3" and (R.tag(s, "충전획득") or R.tag(s, "충전소모")) and R.me.get(R.CH) >= 3 and R.v.get(("s3", g)) != R.turn:
+            R.v[("s3", g)] = R.turn
+            R.card_next = "S3"
+        return 0.0
+    return {"start": start, "coin": coin, "mods": mods, "aend": aend}
 
 
 @reg(9245)
 def g9245(R, lv, g):   # 변형 추출 AEDD: 충전 횟수를 상한 넘게 얻으면 다음 턴 넘은 2 당 [공격 레벨 증가] 1 (최대 2, 충전 기본 스킬 인격 6)
-    cap_ = 6 if (R.ia.get("충전획득") or R.ia.get("충전소모")) else 2
+    cap_ = 6 if chg_ident(R) else 2
 
     def madd(k, pot, cnt):
-        if k == "Charge" and cnt > 0:
-            over = R.me.get("Charge", True) + cnt - R.me.caps.get("Charge#횟수", 20)
+        if k in (R.CH, "Charge") and cnt > 0:
+            over = R.me.get(k, True) + cnt - R.me.caps.get(k + "#횟수", 20)
             if over >= 2:
                 R.next_cap("공격 레벨 증가", over // 2, cap_)
         return pot, cnt
@@ -2896,17 +2965,33 @@ def g9245(R, lv, g):   # 변형 추출 AEDD: 충전 횟수를 상한 넘게 얻�
 def g9260(R, lv, g):   # 작품: 약동: 한 턴에 기본 스킬로 충전 횟수 10 이상 소모하면 다음 턴 기본 스킬 +20%
     def aend(s):
         if basic(s) and R.used_charge() >= 10:
-            R.v[g] = 1
+            R.v[g] = R.turn + 1   # 다음 턴 번호 (전에는 표시값 1 이 턴 번호 1 과 겹쳐 첫 턴 발동이 두 턴 갔다)
         return 0.0
 
     def mods(s, o, turn):
         if R.v.get(g) == turn and basic(s):
             o["dmg"] += 0.2
+    return {"aend": aend, "mods": mods}
 
-    def end(turn):
-        if R.v.get(g) == 1:
-            R.v[g] = turn + 1
-    return {"aend": aend, "mods": mods, "end": end}
+
+@reg(9287)
+def g9287(R, lv, g):   # 르누아르 메리 제인: 보호막이 가장 많은 인격의 공격 적중 시 보호막 50% 나태 피해 (스킬당 2회, 최대 100). [충전 인격]은 100%, 3회
+    # 보호막이 가장 많은 인격: 손전등 역장(편성 1~3번)이 같으면 편성 순서 -> 편성 1번 (가정). 보호막 = 역장 x 3 (W사 x 5) + 자기 [보호막]
+    if R.slot != 1:
+        return {}
+    ch = chg_ident(R)
+    w = 5 if "W사" in R.assoc else 3
+    b9134 = R.L(9134)
+
+    def hit(s, i, head, crit, d):
+        n = R.k.get(g, 0)
+        if n >= (3 if ch else 2):
+            return None
+        R.k[g] = n + 1
+        sh = w * (((2, 3, 4)[b9134] if b9134 is not None else 0) + (7 if R.turn == 0 and R.L(9100) is not None and R.n5("충전획득") else 0)
+                  + ((3, 5, 7)[R.L(9099)] if R.turn == 0 and R.L(9099) is not None else 0)) + R.me.get("보호막")
+        return float(min(100, int(sh * (1.0 if ch else 0.5)))), 0.0
+    return {"hit": hit}
 
 
 @reg(9288)
@@ -2925,7 +3010,7 @@ def g9288(R, lv, g):   # 바느질의 왕의 시침핀: 적에게 [바느질의 
 def g9289(R, lv, g):   # 연골 (시지프): 충전 소모 스킬 +(충전 위력 x 2)% (최대 10%), 소모한 턴 다음 턴 [신속] 1, 느린 대상 합 +1 (시지프 최종 +1)
     def mods(s, o, turn):
         if R.tag(s, "충전소모"):
-            o["dmg"] += min(0.1, R.me.get("Charge") * 0.02)
+            o["dmg"] += min(0.1, R.me.get(R.CH) * 0.02)
             R.me.add("신속", 1, nxt=True)
         if R.spd_diff() > 0:
             o["final" if "시지프" in R.assoc else "clash"] += 1
@@ -2936,7 +3021,7 @@ def g9289(R, lv, g):   # 연골 (시지프): 충전 소모 스킬 +(충전 위�
 def g9290(R, lv, g):   # 담요: 수비 스킬을 낀 인격 (30%, 가정) 이 충전 인격이면 다음 턴 [공격 레벨 증가] 2, 시지프면 [위력 증가] 1
     def end(turn):
         if R.rnd.random() < 0.3:
-            if R.ia.get("충전획득") or R.ia.get("충전소모"):
+            if chg_ident(R):
                 R.me.add("공격 레벨 증가", 2, nxt=True)
             if "시지프" in R.assoc:
                 R.me.add("공격 위력 증가", 1, nxt=True)
@@ -2944,47 +3029,68 @@ def g9290(R, lv, g):   # 담요: 수비 스킬을 낀 인격 (30%, 가정) 이 �
 
 
 @reg(9291)
-def g9291(R, lv, g):   # 꽃가위 (편성 1번): 시지프·충전 인격 기본 스킬 마지막 코인 적중 시 그 코인 피해의 5/10/15% 참격 피해
-    if R.slot != 1 or not ("시지프" in R.assoc or R.ia.get("충전획득") or R.ia.get("충전소모")):
+def g9291(R, lv, g):   # 꽃가위 (편성 1번): 시지프·충전 인격 기본 스킬 마지막 코인 적중 시 그 코인 피해의 5/10/15% 참격 피해 (스킬당 1회)
+    if R.slot != 1 or not ("시지프" in R.assoc or chg_ident(R)):
         return {}
 
     def hit(s, i, head, crit, d):
-        if basic(s) and i == len(s["coins"]) - 1:
+        if basic(s) and i == len(s["coins"]) - 1 and not R.k.get(g):
+            R.k[g] = 1
             return d * (0.05, 0.1, 0.15)[lv], 0.0
         return None
     return {"hit": hit}
 
 
+def w_dim(R):
+    """C형 정리 요원 장비: 기본 스킬로 [차원 균열]을 부여하는 W사 밖 인격 1명을 W사로 취급 (편성 순서가 가장 빠른 사람: 그런 인격이 덱에 하나라고 봄)."""
+    return "W사" not in R.assoc and any(basic(s) and "차원 균열" in sdesc(s) for s in R.ident["skills"] if s.get("def_type") == "ATTACK")
+
+
 @reg(9734, 9735, 9841)
-def g9734(R, lv, g):   # E식 차원 단검·휴대용 역장 배터리·C형 정리 요원 장비 (W사): 충전 스킬 1 합 +1/+2/+3, 피해량. 사용 시 충전 횟수 2/4
+def g9734(R, lv, g):   # E식 차원 단검·휴대용 역장 배터리·C형 정리 요원 장비 (W사): 충전 스킬 1 합 +1/+2/+3, 피해량. 사용 시 충전 횟수 2/4·역장 1
+    wsa = "W사" in R.assoc or (g == 9841 and w_dim(R))
+    nw = R.ta.get("W사", 0) + (1 if wsa and "W사" not in R.assoc else 0)
+    w2 = "W사 2등급" in R.name
+
+    def start(turn):
+        if g == 9841 and wsa:
+            if w2:
+                R.me.add("더하기 코인 강화", 1)   # W사 2등급 직원 [더하기 코인 강화] 1
+
     def mods(s, o, turn):
         ch = R.tag(s, "충전획득") or (g == 9841 and R.tag(s, "충전소모"))
         if slot(s) == "S1" and ch:
             o["clash"] += {9734: 1, 9735: 2, 9841: 3}[g]
             o["dmg"] += {9734: 0.125 if nc(s) == 1 else 0.05, 9735: 0, 9841: 0.15}[g]
             if g != 9734 and R.q(g, 1):
-                R.me.add("Charge", 0, 2 if g == 9735 else 4)
+                R.me.add(R.CH, 0, 2 if g == 9735 else 4)
+                barrier(R, 1)
         if g == 9841:
             if R.tag(s, "충전소모"):
-                o["dmg"] += R.form("충전획득") / 100
-            if "W사" in R.assoc:
+                o["dmg"] += R.form("충전인격") / 100   # 충전 얻거나 소모하는 스킬 보유 인격 편성 수 %
+                if wsa and s.get("def_type") == "ATTACK":
+                    o["dmg"] += 0.05 * min(2, nw // 3)   # [부하] (W사 인원/3, 최대 2): 충전 소모 공격 스킬 W사 +5%/1
+            if wsa:
                 if slot(s) == "S2":
                     o["clash"] += 3
                     o["dmg"] += 0.15
                 if slot(s) == "S3":
-                    o["dmg"] += R.ta.get("W사", 0) * 0.0625
-    return {"mods": mods}
+                    o["dmg"] += nw * 0.0625
+
+    def end(turn):
+        barrier_end(R)
+    return {"start": start, "mods": mods, "end": end}
 
 
 @reg(9736)
 def g9736(R, lv, g):   # 생체 발전형 배터리: 충전 보유 아군 합 횟수만큼 공격 레벨 (최대 6), 턴 종료 충전 10 이상 [신속] 1, 18 이상 [공격 레벨 증가] 3
     def post(s, rounds, left):
-        if R.me.get("Charge", True) and rounds:
+        if R.me.get(R.CH, True) and rounds:
             return 0.0, min(6, rounds)
         return None
 
     def end(turn):
-        c = R.me.get("Charge", True)
+        c = R.me.get(R.CH, True)
         if c >= 10:
             R.me.add("신속", 1, nxt=True)
         if c >= 18:
@@ -2993,36 +3099,44 @@ def g9736(R, lv, g):   # 생체 발전형 배터리: 충전 보유 아군 합 �
 
 
 @reg(9738)
-def g9738(R, lv, g):   # 의체관절 서보모터: 충전 얻는 기본 공격 스킬을 쓴 수만큼 다음 턴 [신속]·충전 횟수 (최대 2). 멀티크랙은 충전 얻거나 쓸 때 횟수 1 더
+def g9738(R, lv, g):   # 의체관절 서보모터: 아군이 충전 얻는 기본 공격 스킬을 쓴 횟수만큼 다음 턴 [신속]·충전 횟수 (최대 2). 멀티크랙은 충전 얻거나 쓸 때 횟수 1 더 (최대 2)
+    nch = R.T.get("충전획득", 0)   # 아군 전체 횟수: 충전 얻는 인격이 매 턴 그런 스킬을 쓴다고 (가정)
+
+    def start(turn):
+        if turn and nch:
+            R.me.add("신속", min(2, nch))
+            R.me.add(R.CH, 0, min(2, nch))
+
     def use(s):
-        if basic(s) and R.tag(s, "충전획득"):
-            R.me.add("신속", 1, nxt=True)
-            R.me.add("Charge", 0, 1, nxt=True)
-            if "멀티크랙 사무소" in R.assoc:
-                R.me.add("Charge", 0, 1)
-    return {"use": use}
+        if "멀티크랙 사무소" in R.assoc and basic(s) and (R.tag(s, "충전획득") or R.tag(s, "충전소모")):
+            R.me.add(R.CH, 0, 1)
+    return {"start": start, "use": use}
 
 
 @reg(9742, 9743)
-def g9742(R, lv, g):   # 영구동력 서보모터·하츠 파워드 쥬얼 (충전 5인): 충전 소모 더하기 기본 스킬 코인 +1, +(소모 x 4)% (최대 40%)
+def g9742(R, lv, g):   # 영구동력 서보모터·하츠 파워드 쥬얼 (충전 5인): 충전 소모 더하기 기본 스킬 코인 +1, +(소모 x 4)% (최대 40%, 코인마다 그때까지 소모)
     if not R.n5("충전획득"):
         return {}
 
     def mods(s, o, turn):
         if basic(s) and R.tag(s, "충전소모"):
             pw(o, s, 1, 4)
-            o["dmg"] += min(0.4, 0.04 * R.used_charge())
-        if g == 9742 and basic(s) and R.me.get("Charge", True):
+        if g == 9742 and basic(s) and R.me.get(R.CH, True):
             o["clash"] += 1
             o["lvl"] += min(6, 2 * R.v.get("w9742", 0))
 
+    def coin(s, i):
+        if basic(s) and R.tag(s, "충전소모"):
+            return min(0.4, 0.04 * R.used_charge())
+        return 0.0
+
     def clash(won, rounds):
-        if g == 9742 and won and rounds and R.me.get("Charge", True):
+        if g == 9742 and won and rounds and R.me.get(R.CH, True):
             R.v["w9742"] = R.v.get("w9742", 0) + 1
 
     def aend(s):   # 쥬얼: 충전 15 이상에서 충전 소모 스킬 3 -> 남은 횟수 전부 소모, 입힌 피해 x (소모 x 7.5)% (최대 75%)
         if g == 9743 and slot(s) == "S3" and R.tag(s, "충전소모"):
-            v = R.me.st.get("Charge")
+            v = R.me.st.get(R.CH)
             if v and v[1] + R.used_charge() >= 15 and v[1]:
                 n = v[1]
                 v[1] = 0
@@ -3030,29 +3144,30 @@ def g9742(R, lv, g):   # 영구동력 서보모터·하츠 파워드 쥬얼 (충
         return 0.0
 
     def begin():
-        if g == 9743:
+        if g == 9743:   # "[충전] 횟수 최대치 +5": 특수 충전 최댓값(20)은 그대로 (원문에 특수 충전 포함이 없음)
             R.me.caps["Charge#횟수"] = R.me.caps.get("Charge#횟수", 20) + 5
-    return {"mods": mods, "clash": clash, "aend": aend, "begin": begin}
+    return {"mods": mods, "coin": coin, "clash": clash, "aend": aend, "begin": begin}
 
 
 @reg(9745)
-def g9745(R, lv, g):   # 어긋난 트랜지스터: 기본 공격 스킬 소모 충전 절반 더 소모, 소모 1당 +2% (최대 20%)
-    def mods(s, o, turn):
+def g9745(R, lv, g):   # 어긋난 트랜지스터: 기본 공격 스킬 소모 충전 절반 더 소모, 소모 1당 +2% (최대 20%, 코인마다 그때까지 소모)
+    def coin(s, i):
         if basic(s) and R.tag(s, "충전소모"):
-            o["dmg"] += min(0.2, 0.02 * R.used_charge() * 1.5)
+            return min(0.2, 0.02 * R.used_charge() * 1.5)
+        return 0.0
 
     def aend(s):
         u = R.used_charge()
-        v = R.me.st.get("Charge")
+        v = R.me.st.get(R.CH)
         if basic(s) and u and v:
             v[1] = max(0, v[1] - u // 2)
         return 0.0
-    return {"mods": mods, "aend": aend}
+    return {"coin": coin, "aend": aend}
 
 
 @reg(9802)
-def g9802(R, lv, g):   # 전격부: 충전 소모 스킬 적중 [파열] 1 (스킬 3회). 편성 6인 이상 파열 피해 시 충전 횟수 1, 8인 이상 파열 횟수 1
-    f = R.form("파열부여") + R.form("충전획득")
+def g9802(R, lv, g):   # 전격부: 충전 소모 스킬 적중 [파열] 1 (스킬 3회). 파열·충전 인격 편성 6인 이상 파열 피해 시 충전 횟수 1, 8인 이상 파열 횟수 1
+    f = R.form("파열충전")   # 파열이나 충전을 부여·획득하는 인격 수 (둘 다인 인격은 한 번, 전에는 파열 + 충전 인원으로 두 번 셈)
 
     def hit(s, i, head, crit, d):
         if R.tag(s, "충전소모") and R.k.get(g, 0) < 3:
@@ -3062,33 +3177,49 @@ def g9802(R, lv, g):   # 전격부: 충전 소모 스킬 적중 [파열] 1 (스�
                 R.raw("Burst", 0, 1)
         if f >= 6 and R.tg.get("Burst") and R.k.get((g, 1), 0) < 3:
             R.k[(g, 1)] = R.k.get((g, 1), 0) + 1
-            R.me.add("Charge", 0, 1)
+            R.me.add(R.CH, 0, 1)
     return {"hit": hit}
 
 
 @reg(9809)
-def g9809(R, lv, g):   # 다한 쓸모, 맺힌 증오: 공격 스킬로 충전 횟수 소모하면 다음 턴 (소모/2) [공격 레벨 증가] (최대 10)
+def g9809(R, lv, g):   # 다한 쓸모, 맺힌 증오: 공격 스킬로 충전 횟수 소모하면 다음 턴 (소모/2) [공격 레벨 증가] (최대 10). 정신력이 줄면 다음 턴 [공격 위력 증가] 1
+    def start(turn):
+        R.v[("sp", g)] = R.me.sp
+
     def aend(s):
         u = R.used_charge()
         if u >= 2:
             R.next_cap("공격 레벨 증가", u // 2, 10)
         return 0.0
-    return {"aend": aend}
+
+    def end(turn):
+        if R.me.sp < R.v.get(("sp", g), R.me.sp):
+            R.me.add("공격 위력 증가", 1, nxt=True)   # [취약] 1 은 받는 피해라 시뮬 밖
+    return {"start": start, "aend": aend, "end": end}
 
 
 @reg(9818)
-def g9818(R, lv, g):   # 남겨진 차원 건틀릿: 충전 소모 스킬 피해 -> 이번 턴 적의 가장 낮은 물리 내성 +0.1 (턴 1/1/2회), + 질투 (++ 우울) 내성 약화 1
-    def aend(s):
-        if R.tag(s, "충전소모") and R.q(g, 2 if lv == 2 else 1):
+def g9818(R, lv, g):   # 남겨진 차원 건틀릿: 충전 소모 스킬로 피해 -> 이번 턴 그 적의 가장 낮은 물리 내성 +0.1 (턴 1/1/2회), + 질투 (++ 우울) 내성 약화
+    # 대상은 하나라 먼저 친 팀원이 건 것도 이 인격이 받는다: 충전 소모 팀원마다 이 인격보다 먼저 칠 확률 절반 (가정).
+    # 내 스킬로 걸면 그 스킬의 남은 코인부터. 가장 낮은 물리 내성 하나라 내 공격 유형과 맞을 확률 1/3 (적 물리 내성이 모두 같음)
+    cap_ = 2 if lv == 2 else 1
+    mates = max(0, R.T.get("충전소모", 0) - (1 if R.ia.get("충전소모") else 0))
+
+    def start(turn):
+        R.t["phys"] = min(cap_, sum(1 for _ in range(mates) if R.rnd.random() < 0.5))
+
+    def hit(s, i, head, crit, d):
+        if R.tag(s, "충전소모") and d > 0 and not R.k.get(g) and R.t.get("phys", 0) < cap_:
+            R.k[g] = 1
             R.t["phys"] = R.t.get("phys", 0) + 1
-        return 0.0
+        return None
 
     def static(s):
         r = 0.1 * R.t.get("phys", 0) / 3
         if lv and R.t.get("phys") and (sin(s) == "질투" or (lv == 2 and sin(s) == "우울")):
             r += 0.1
         return r
-    return {"aend": aend, "static": static}
+    return {"start": start, "hit": hit, "static": static}
 
 
 # ══ 공격 유형 ══
