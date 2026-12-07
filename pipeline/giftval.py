@@ -82,6 +82,7 @@ def ident_attr(x):
     a["색욕탐식"] = int(bool(a["죄악:색욕"] or a["죄악:탐식"]))
     a["충전인격"] = int(bool(a["충전획득"] or a["충전소모"]))
     a["파열충전"] = int(bool(a["파열"] or a["충전획득"]))
+    a["파열호흡"] = int(bool(a["파열부여"] or a["호흡획득"]))   # 물 속의 달 "[파열], [호흡]을 부여하거나 획득하는 … 인격" (한 사람은 한 번)
     t = " ".join(sdesc(s) for s in x["skills"]) + json.dumps(x.get("passives", []), ensure_ascii=False)
     a["보호막인격"] = int(bool(re.search(r"보호막[^\n]{0,8}(얻|부여)", t)))
     for z in x.get("associations_kr") or []:
