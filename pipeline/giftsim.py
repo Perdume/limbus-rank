@@ -181,7 +181,8 @@ KW_ATTRS = {a for at in FAM.values() for a in at}
 
 
 def solo_ctx(i):
-    """단독 맥락 (T, ta, sup): 키워드 속성(FAM)만 5명 몫(자기 키워드 덱 가정, 기본 시뮬의 같은 키워드 팀원 4명과 같은 뜻), 그 밖의 덱 속성·소속 인원은 자기 하나.
+    """단독 맥락 (T, ta, sup): 키워드 속성(FAM)은 5명 몫(자기 키워드 덱 가정, 기본 시뮬의 같은 키워드 팀원 4명과 같은 뜻), 자기 소속도 5명
+    (인격 기본 점수가 소속 의존 줄을 충족으로 세고 덱에서만 할인하는 것과 같은 뜻, score.py dep_score), 그 밖의 덱 속성은 자기 하나.
     팀 키워드 공급은 같은 키워드 팀원 4명 (supply_for 의 4/4 = 1배)."""
     T = collections.Counter(W["GV"].deck_attr(parts(i)))
     for a in KW_ATTRS:
@@ -191,7 +192,7 @@ def solo_ctx(i):
     own = {S.KW[k] for k in (W["idx"][i].get("keywords_kr") or []) if S.KW.get(k) in S5}
     sup = {k: 1.0 for k in S5 if any(IA.get(i, {}).get(a) for a in ATTR[k])
            and (k in own or k in ("Burst", "Sinking") or (k == "Vibration" and IA.get(i, {}).get("진동폭발")))}
-    return dict(T), team_assoc(parts(i)), sup
+    return dict(T), {a: 5 for a in team_assoc(parts(i))}, sup
 
 
 def seats(team):
@@ -320,7 +321,7 @@ def main():
         b = all_in(fm, [i], T, ta, W["dead"].setdefault(nm, []))
         ctx[nm] = ([i], b, T, None, ta, fm)
         W["sup_ctx"][nm] = sup
-        home[i] = (nm, "단독 (자기 키워드 덱 가정: 자기 키워드 기프트 + 범용·공격 유형, 같은 키워드 팀원 4명 공급, 소속 인원은 자기뿐, 편성 번호 1~7 평균)")
+        home[i] = (nm, "단독 (자기 키워드 덱 가정: 자기 키워드 기프트 + 범용·공격 유형, 같은 키워드 팀원 4명 공급, 자기 소속 5명, 편성 번호 1~7 평균)")
     # 편성 순서: 맥락마다 묶음(전부, 범용만)별로 자리 x 번호(x 가장 느린 해결사인가) 8턴 피해를 SEARCH_TRIALS 로 재고 합이 가장 큰 순서
     pool = multiprocessing.Pool(max(1, min(8, (os.cpu_count() or 2))))
     sjobs, sidx = {}, collections.defaultdict(dict)
