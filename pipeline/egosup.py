@@ -142,7 +142,8 @@ def line_points(line, C):
         if m and not re.search(r"자신의 정신력\s*\d+\s*회복", line):
             h = int(m.group(1))
             items.append((f"정신력 {h} 회복 x {n_ally}명", h / 10 * C["sp_per10"] * sp_turns(h, C.get("sp_gain")) * n_ally))
-        m = re.search(r"최대 체력(?:의)?\s*(\d+)\s*%\s*(?:만큼)?\s*(?:대상의\s*)?(?:체력\s*)?회복", line) or re.search(r"체력을 최대 체력의\s*(\d+)\s*%", line)
+        m = re.search(r"최대 체력(?:의)?\s*(\d+)\s*%\s*(?:만큼)?\s*(?:대상의\s*)?(?:체력\s*)?회복", line) or re.search(r"체력을 최대 체력의\s*(\d+)\s*%", line) \
+            or re.search(r"최대 체력(?:의)?\s*\((\d+)\s*\+[^%]*\)\s*%\s*만큼\s*(?:대상의\s*)?(?:체력\s*)?회복", line)   # "(10 + (…) / 3)%만큼 체력 회복": 식의 고정 몫만 (2026-12-07)
         if m:
             items.append((f"체력 {m.group(1)}% 회복 x {n_ally}명", int(m.group(1)) / 10 * C["hp_per10"] * n_ally))
         m = re.search(r"최대 체력\s*(?:의\s*)?\(?(\d+)[^%]{0,20}%\s*만큼\s*보호막", line)
