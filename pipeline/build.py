@@ -274,10 +274,18 @@ def main():
         support = [build_passive(x, static_passive, L["pa_kr"], L["pa_en"], kw) for x in pick(ps.get("supporterPassiveList"))]
         res = {r["type"]: r["value"] for r in p.get("resistInfo", {}).get("atkResistList", [])}
         init_buffs = []   # 전투를 이 버프를 가지고 시작 (initBuffList, 동기화 단계별: 특수 탄환·[보존] 등)
+        init_zero = []    # 수치 0 으로 붙은 채 시작하는 버프 (정의가 0 에서 안 사라지는 계수기: [시[始]], [집중【저격】] 등, 2026-12-07)
         for e in p.get("initBuffList") or []:
             if e.get("level", 1) <= U:
                 init_buffs = [{"buff": b["buff"], "stack": b.get("stack", 0) or 0, "turn": b.get("turn", 0) or 0}
                               for b in e.get("list", []) if (b.get("stack") or b.get("turn"))]
+                init_zero = [b["buff"] for b in e.get("list", []) if not (b.get("stack") or b.get("turn"))]
+        # 정신력 증감 조건 (mentalConditionInfo, 인격마다 다름: 합 승리·합 패배·처치·아군 사망, 2026-12-07 Gemini 가정 검증)
+        mental = {}
+        for side in ("add", "min"):
+            for e in (p.get("mentalConditionInfo") or {}).get(side) or []:
+                if e.get("level", 1) <= U:
+                    mental[side] = [c["conditionID"] for c in e.get("conditionIDList", [])]
         season = p.get("season")
         hp = p.get("hp", {})
         idx = min(U, len(p.get("minSpeedList", [1]))) - 1
@@ -301,7 +309,8 @@ def main():
             "associations_kr": [assoc.get(a, a) for a in p.get("associationList", [])],
             "unit_keywords": p.get("unitKeywordList", []),
             "skills": slots, "extra_skills": extra, "defense_skills": defense,
-            "passives": battle, "support_passives": support, "init_buffs": init_buffs,
+            "passives": battle, "support_passives": support, "init_buffs": init_buffs, "init_zero": init_zero,
+            "mental": mental,
         })
 
     T = A["threadspin"]
