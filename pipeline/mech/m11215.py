@@ -11,14 +11,21 @@ NOTE = ("[충전] 위력은 패시브 '전투 중 누적으로 자신의 [충전
         "가정: E.G.O 패시브는 코인의 [적중시] 효과 뒤에 판정한다. 체력·보호막 4 지불과 [광전](한 턴 스킬 하나라 자신이 다시 맞히지 못함)·수비 스킬 외피는 피해에 안 들어가 뺀다. "
         "결과(200 시행): 시행당 소모 43 (설명문 26, E.G.O 17, 전투 종료 0.6), 턴 시작 [충전] 평균 0·0.3·0.7·1.0·1.5·2.0·2.6·3.2, 5 이상은 8번째 턴에 2.5% 시행뿐. "
         "REAL: S3 의 '[충전] 5 이상'은 [충전] 3 이상이면 S3 가 '출력 최대'로 바뀌므로(한 턴 스킬 하나) 구조상 못 채우고, "
-        "S1·S2 의 '5 이상'은 마지막 턴에 S1·S2 사용의 0.3~1% 만 채운다 (시드에 따라 0 번이 될 수 있어 절반으로 돌리지 않는다)")
+        "S1·S2 의 '5 이상'은 마지막 턴에 S1·S2 사용의 0.3~1% 만 채운다 (시드에 따라 0 번이 될 수 있어 절반으로 돌리지 않는다). "
+        "2026-12-07 그레고르 점검: [전하침]이 장부에 한 번도 안 들어왔다 (S3·출력 최대 3코인 부여 줄을 공통 규칙이 못 읽음). "
+        "3코인 적중 시 자신의 [충전]만큼 다음 턴에 대상 [전하침] (최대 5), [충전] 5 이상이면 대신 이번 턴과 다음 턴에 5 (턴당 1회). "
+        "정의: [충전] 횟수를 얻거나 소모하는 스킬로 받는 피해량 수치당 4% (최대 20%), 질투 스킬이면 8% (최대 40%), 최댓값 5, 턴 종료 시 1 감소. "
+        "이 인격의 공격 스킬은 모두 [충전] 횟수를 얻거나 쓰므로 코인 적중마다 그 코인 피해(me.state['_hit'])에 비율을 곱해 더한다. "
+        "가정: 감소는 턴 종료 1 만 센다 (팀원의 충전 스킬로 맞을 때의 감소는 모형 밖)")
 CH, EXO = "Charge", "고전압 외피"
 CUM_LINE = "전투 중 누적으로 자신의 [충전] 횟수 10을 소모할 때마다 [충전] 1 얻음"
 SOURCES = {"me": {EXO}}
 REAL = {f"r|{s}|None|[사용시] 자신의 [충전]이 5 이상이면, 코인 위력 +1" for s in (1121501, 1121502, 1121503)}
 EGO_FREE, EGO_HP = 12, 25     # 교류 방출 지원: 횟수 12 이하·체력 25% 이상이면 횟수 대신 체력
 OVER, OVER_MAX, OFF_AT = 12, 8, 3   # 전투 종료: 12 초과분 최대 8 소모, [충전] 3 이상이면 꺼짐
-S3_IDS = (1121503, 1121505)   # 고압 전류 방전 (출력 최대로 바뀌어도 [전투 시작시]는 S3 슬롯의 것)
+S3_IDS = (1121503, 1121505)
+STING = "전하침"
+STING_PCT = {"질투": (0.08, 0.40)}   # 그 밖 속성: (0.04, 0.20)   # 고압 전류 방전 (출력 최대로 바뀌어도 [전투 시작시]는 S3 슬롯의 것)
 
 
 def TEXT(ident):
@@ -50,6 +57,25 @@ def skill_use(cx, skill):
 
 
 def coin_hit(cx, skill, i, head, crit):
+    t = cx.tg
+    extra = 0.0
+    st = t.get(STING)
+    if st:   # [전하침]: 이 스킬(충전 스킬)로 받는 피해량 증가
+        per, cap = STING_PCT.get(skill.get("sin_kr"), (0.04, 0.20))
+        extra = cx.me.state.get("_hit", 0.0) * min(cap, per * st)
+    if skill["id"] in S3_IDS and i == 2:
+        ch = cx.me.get(CH)
+        if ch >= 5 and cx.mem.get("sting_turn") != cx.turn:
+            cx.mem["sting_turn"] = cx.turn
+            t.add(STING, 5)
+            t.add(STING, 5, nxt=True)
+        elif ch and ch < 5:
+            t.add(STING, min(5, ch), nxt=True)
+    _ego(cx, head)
+    return extra
+
+
+def _ego(cx, head):
     if not head:
         return
     u = cx.me
@@ -61,6 +87,8 @@ def coin_hit(cx, skill, i, head, crit):
 
 
 def turn_end(cx):
+    if cx.tg.get(STING):
+        cx.tg.add(STING, -1)
     u = cx.me
     c = u.get(CH, True)
     if c > OVER and u.get(CH) < OFF_AT:
