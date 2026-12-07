@@ -928,14 +928,14 @@ def g9701(R, lv, g):   # 뜨거운 육즙 다리살·목이 뻑뻑 가슴살: �
     kw = "Combustion" if g == 9701 else "Burst"
 
     def add(k, pot, cnt, s, reps):
-        if k == kw and R.q(g, 3):
-            cnt += 3
+        if k == kw:   # 팀원 공급(reps 명이 한 번씩 건 것)도 한 번마다 턴당 3회에서 씀
+            cnt += 3 * sum(1 for _ in range(reps) if R.q(g, 3))
         return pot, cnt
     return {"add": add}
 
 
 @reg(9772, 9773)
-def g9772(R, lv, g):   # 점화 장갑·가시 전투화: 화상/파열 기본 공격 스킬 레벨 +(편성 수, 최대 3) (+2 if 3장). 합 승리 시 위력 2 (2회) / 횟수 +2·+3
+def g9772(R, lv, g):   # 점화 장갑·가시 전투화: 화상/파열 기본 공격 스킬 레벨 +(편성 수, 최대 3) (+2 if 3장). 합 승리 시 위력 2 (2회) / 횟수 +2·+3. 전투화: 대상에 [파열]이 없으면 위력 부여 대신 횟수 (최대 4, 턴당 2회)
     kr, en = ("화상", "Combustion") if g == 9772 else ("파열", "Burst")
 
     def mods(s, o, turn):
@@ -955,7 +955,15 @@ def g9772(R, lv, g):   # 점화 장갑·가시 전투화: 화상/파열 기본 �
         has_p = any(b.get("potency") for b in bs) or any(b["keyword"] in SPECIAL_ST["화상"] for b in s.get("buffs", [])) or not has_c
         if g == 9772 and has_p and R.q(g, 2):
             R.raw(en, 2, 0)
-    return {"mods": mods, "clash": clash}
+
+    def add(k, pot, cnt, s, reps):
+        if k == "Burst" and s is not None and pot > 0 and not R.tg.get("Burst") and R.q((g, 2), 2):
+            pot, cnt = 0, cnt + min(4, pot)
+        return pot, cnt
+    out = {"mods": mods, "clash": clash}
+    if g == 9773:
+        out["add"] = add
+    return out
 
 
 @reg(9774)
@@ -1923,7 +1931,7 @@ def g9093(R, lv, g):   # 형광색 램프: 턴 종료 (파열 적 수 + 1/3/3) �
 
 
 @reg(9094)
-def g9094(R, lv, g):   # 황홀경 (파열 5인): 적중 [파열] 5 (파열 스킬 +3, 횟수 +1 스킬당 1회). 파열 횟수가 다하면 위력 10 소모로 대신
+def g9094(R, lv, g):   # 황홀경 (파열 5인): 적중 [파열] 5 (파열 스킬 +3, 횟수 +1 스킬당 1회). 파열 횟수가 다하면 위력 10 소모로 대신. 대상 횟수 3 미만이면 횟수 부여 +1 (전투 3회)
     if not R.n5("파열부여", "파열"):
         return {}
 
@@ -1935,17 +1943,29 @@ def g9094(R, lv, g):   # 황홀경 (파열 5인): 적중 [파열] 5 (파열 스�
 
     def tick(k, n):
         return R.keep_count(k, n, "Burst", 10)
-    return {"hit": hit, "tick": tick}
+
+    def add(k, pot, cnt, s, reps):
+        if k == "Burst" and cnt > 0 and R.tg.get("Burst", True) < 3 and R.v.get(g, 0) < 3:
+            R.v[g] = R.v.get(g, 0) + 1
+            cnt += 1
+        return pot, cnt
+    return {"hit": hit, "tick": tick, "add": add}
 
 
 @reg(9169)
-def g9169(R, lv, g):   # 가시오랏줄 (파열 5인): 파열 횟수가 다하면 위력 20 소모로 대신
+def g9169(R, lv, g):   # 가시오랏줄 (파열 5인): 파열 횟수가 다하면 위력 20 소모로 대신. 대상 횟수 1이면 횟수 부여 +1 (전투 2회)
     if not R.n5("파열부여", "파열"):
         return {}
 
     def tick(k, n):
         return R.keep_count(k, n, "Burst", 20)
-    return {"tick": tick}
+
+    def add(k, pot, cnt, s, reps):
+        if k == "Burst" and cnt > 0 and R.tg.get("Burst", True) == 1 and R.v.get(g, 0) < 2:
+            R.v[g] = R.v.get(g, 0) + 1
+            cnt += 1
+        return pot, cnt
+    return {"tick": tick, "add": add}
 
 
 @reg(9117)
@@ -2027,11 +2047,16 @@ def g9244(R, lv, g):   # 시험 추출 초롱: 파열 공격 스킬 +10%, 잃은
 
 
 @reg(9271, 9272)
-def g9271(R, lv, g):   # 흑수환 묘·암약 (흑수 - 묘): 첫 1/3턴 속도 최소 10, [각력【묘】] 있으면 기본 스킬 합 +1 +10% (암약: 수치당). 암약: 빠르면 파열 부여 +(차이/3), 다음 턴 [신속] 2, 참격 +10% x (차이/3)
-    if "흑수 - 묘" not in R.assoc:
-        return {}
+def g9271(R, lv, g):   # 흑수환 묘·암약: 흑수 - 묘 첫 1/3턴 속도 최소 10, [각력【묘】] 있으면 기본 스킬 합 +1 +10% (암약: 수치당). 암약: 빠르면 파열 부여 +(차이/3), 흑수 - 묘면 다음 턴 [신속] 2, 참격 +10% x (차이/3)
+    # 2026-12-07 파열 점검: 원문에서 흑수 - 묘 소속을 짚는 줄은 속도 최솟값(첫 등장)과 턴 종료 [신속] 2 뿐. [각력【묘】]는 가진 인격만,
+    # 암약의 "빠르면 [파열] 추가 부여"·"빠르거나 일방 공격이면 참격 피해량" 은 누구나 (전에는 기프트 전체를 흑수 - 묘 인격만 받음).
+    myo = "흑수 - 묘" in R.assoc
+    if g == 9271 and not myo:
+        return {}   # 흑수환 - 묘: 속도 최솟값(흑수 - 묘)과 [각력【묘】](흑수 - 묘만 가짐) 뿐
 
     def start(turn):
+        if not myo:
+            return
         if turn < (1 if g == 9271 else 3):
             R.me.state["속도"] = max(10, R.me.state.get("속도", 0))
         if g == 9272:
@@ -2097,28 +2122,40 @@ def g9788(R, lv, g):   # 묘각: 대상보다 빠르면 스킬로 거는 [파열
     return {"add": add}
 
 
+P_JS_TEAM = 0.30   # 팀원(흑수 - 묘)이 건 [주살【신속】]이 스킬 쓰는 때 대상에 있을 확률 (흑수 - 묘 필두 파우스트 10212 시뮬에서 잰 자기 대상 보유 비율, 가정)
+
+
+def team_jusal(R):
+    """대상에 팀원이 건 [주살【신속】]이 있을 확률: 자기 말고 흑수 - 묘 출전 인원이 있으면 P_JS_TEAM, 없으면 0.
+    인격 시뮬은 대상이 따로라 팀원이 건 [주살【신속】]을 모른다 (2026-12-07 파열 점검). [주살【신속】]을 거는 인격 = 흑수 - 묘 셋.
+    기댓값으로 더한다 (난수를 뽑으면 시뮬 난수 흐름이 바뀌어 다른 효과까지 흔들림)."""
+    return P_JS_TEAM if R.ta.get("흑수 - 묘", 0) > (1 if "흑수 - 묘" in R.assoc else 0) else 0.0
+
+
 @reg(9790, 9793)
 def g9790(R, lv, g):   # 새겨넣어진 괴문자·이전칠자 (파열 5인): 파열 대상과 합 위력 +(파열/20) (최대 2), [주살【신속】] 대상 (괴문자: 파열/15 최대 3, 이전칠자: 코인 +(파열/10) 최대 2)
     if g == 9793 and not R.n5("파열부여", "파열"):
         return {}
+    pt = team_jusal(R)
 
     def mods(s, o, turn):
         b = R.tg.get("Burst")
         if not b:
             return
-        if "주살【신속】" in R.tg.st:
+        p = 1.0 if "주살【신속】" in R.tg.st else pt
+        if p:
             if g == 9790:
-                o["clash"] += min(3, b // 15)
+                o["clash"] += p * min(3, b // 15)
             elif addc(s):
-                o["coin"] += min(2, b // 10)
-        else:
-            o["clash"] += min(2, b // 20)
+                o["coin"] += p * min(2, b // 10)
+        if p < 1:
+            o["clash"] += (1 - p) * min(2, b // 20)
     return {"mods": mods}
 
 
 @reg(9803)
 def g9803(R, lv, g):   # 거울 속의 꽃: 매 턴 [파열] 3, 횟수 1. 편성 6인 이상: 파열 피해가 나면 [호흡] 횟수 1 (스킬당 3), 10인 이상: 크리티컬이면 파열 횟수 1
-    f = R.form("파열부여") + R.form("호흡획득")
+    f = R.form("파열호흡")   # [파열]·[호흡]을 부여·획득하는 인격 수 (둘 다인 인격은 한 번, 전에는 두 번 셈)
 
     def start(turn):
         R.raw("Burst", 3, 1)
