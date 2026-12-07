@@ -78,6 +78,9 @@ def main():
     identities = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
     assoc_names = sorted({a for i in identities for a in i["associations_kr"] if "<" not in a and len(a) >= 2}, key=lambda a: (-len(a), a))
     titles = {i["title_kr"]: i["id"] for i in identities}
+    # 띄어쓰기를 빼고 맞춘다: 인격 이름은 '로보토미 E.G.O:: 눈물로 벼려낸 검', 기프트 설명은 '로보토미 E.G.O::눈물로 벼려낸 검'
+    # (2026-12-07 침잠 기프트 점검: 비통이 맺힌 검·오트쿠튀르 기프트가 짚는 인격을 못 찾았음)
+    nospace = lambda t: re.sub(r"\s+", "", t)
 
     gifts = []
     for gid, g in sorted(raw.items()):
@@ -101,7 +104,7 @@ def main():
             "recipes": [[name_of(i) for i in req] for req in recipes.get(gid, [])] , "recipe_note": mixed.get(gid, ""), "recipe_mixed": mixed_req.get(gid, []),
             "used_in": [name_of(i) for i in used_in.get(gid, [])],
             "assoc": [a for a in assoc_names if a in text],
-            "identities": [i for t, i in titles.items() if len(t) >= 4 and t in text],
+            "identities": [i for t, i in titles.items() if len(t) >= 4 and nospace(t) in nospace(text)],
         })
     os.makedirs(D, exist_ok=True)
     meta = {"mirror_dungeon": md, "combine": common.get("egoGiftCombineTierTable", {}), "upgrade_cost": common.get("egoGiftUpgradeCostTable", {})}

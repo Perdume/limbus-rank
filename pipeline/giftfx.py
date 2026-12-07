@@ -37,6 +37,8 @@ ST = {"화상": "Combustion", "진동": "Vibration", "파열": "Burst", "침잠"
 # 2026-12-07 화상 기프트 점검: 흑염만 거는 스킬(마탄 오티스 S3)이 화상 스킬 조건 기프트를 못 받았다
 SPECIAL = SPECIAL_ST
 TEAM_N = 7
+# "대기 인원 포함" 조건용: giftsim 이 덱 맥락 T 에 편성 12명(출전 7 + 대기 5) 속성 수를 이 머리를 붙여 넣는다 (GiftRun.formed)
+FORMED = "편성:"
 # 2026-12-04 사용자 "거울던전에서 상태가 99가 되어도 그 대미지는 주된 대미지가 아니야 / 오히려 기프트를 이용해서 딜을 넣는게 더 유용할테지":
 # 대상은 하나라, 맞을 때 줄어드는 [파열]·[침잠] 횟수와 적 코인마다 줄어드는 [출혈] 횟수는 출전 7명이 같이 줄인다.
 # 인격 시뮬은 자기 타격만 세서, 기프트가 대상에 한 번 건 상태(턴 시작 쾌감 파열 등)를 7명이 각자 다 쓰는 셈이 되어
@@ -82,6 +84,11 @@ def skill_tags(s):
         t.add("탄환")
     if re.search(r"진동\W{0,2}\s?폭발", d):
         t.add("진동폭발")
+    # "[침잠] 위력 또는 특수 침잠을 부여하는 스킬" (가시밭길·덮칠 파도): 횟수만 거는 스킬은 빠진다 (2026-12-07 침잠 기프트 점검)
+    if "침잠" in t and (any(b["keyword"].startswith("Sinking") and b["side"] in ("enemy", "other") and (b.get("potency") or b["keyword"] != "Sinking")
+                             for b in s.get("buffs", []))
+                        or re.search(r"\[침잠\]\s*(?:위력\s*)?\d+\s*(?:을|를)?\s*(?:추가로\s*)?부여|\[침잠\]\s*위력[^\n.]{0,12}(?:부여|증가)|\[[^\]]*침잠[^\]]*\]\s*\d*\s*부여", d)):
+        t.add("침잠위력")
     return t
 
 
@@ -135,14 +142,21 @@ class GiftRun:
         for g, a in ((9783, "흑운회"), (9717, "흑운회"), (9785, "흑운회"), (9719, "검계"), (9720, "검계"), (9283, "엄지"), (9829, "중지")):
             if self.L(g) is not None:   # "… 소속 인격이 3인 이상일 때 발동 (출격 인원 기준)"
                 self.on[g] = self.ta.get(a, 0) >= 3
-        if self.L(9211) is not None:
-            self.on[9211] = max(T.get("침잠부여", 0), T.get("침잠부여2", 0))
+        if self.L(9211) is not None:   # 먹장구름 6인·10인: "대기 인원 포함" (편성 12명)
+            self.on[9211] = self.formed("침잠부여", "침잠부여2")
         self.notes = []
         self.fired = defaultdict(int)   # 팀원에게 주는 효과가 일어난 횟수 (기프트 id -> 시행 전체 합, giftsim 이 팀원 시뮬에 넘김)
         # ── 장부 2 (giftreg) ──
         self.info = info or {}
         txt = " ".join(sdesc(s) for s in ident["skills"]) + json.dumps(ident.get("passives", []), ensure_ascii=False)
         self.heal = bool(re.search(r"체력[^\n.]{0,15}회복", txt))
+        # 남겨진 신탁 [검지 소속 전용]: 처음 등장할 때 [지령의 가호] 6, [해금]을 얻는 인격은 [해금 - II] 더 (begin).
+        # 그 자원을 설명문에 쓰는 인격은 시뮬이 정의문(3당 공격 레벨 +1, 해금 - II 공격 레벨 +2)을 읽으니 자원만 주고, 아니면 공격 레벨 +2 를 직접
+        # [지령 대상]: 검지 지령 인격 패시브가 턴 시작마다 무작위 적(보스 하나)에게 건다. 시뮬이 그 패시브 줄을 못 읽는 인격(10314·10214)도 있어
+        # 기프트의 "[지령 대상]을 보유한 적에게 피해량 +50%" 는 자기 패시브가 거는 인격이면 늘 켠다
+        self.oracle = None
+        if self.L(9257) is not None and "검지" in self.assoc:
+            self.oracle = ("지령의 가호" in txt, "해금" in txt, bool(re.search(r"\[지령 대상\]\s*부여", txt)))
         self.me = self.tg = self.rnd = self.cur = None
         self.guard = False
         self.v, self.t, self.k, self.qc, self.qb = {}, {}, {}, {}, {}
@@ -198,6 +212,11 @@ class GiftRun:
     def form(self, attr):
         """편성 12명(출전 7 + 대기 5) 기준 그 속성 인원: 출전 비율로 늘린 값."""
         return self.T.get(attr, 0) * 12 / TEAM_N
+
+    def formed(self, *attrs):
+        """"대기 인원 포함" 그 속성 인원 (여럿이면 가장 큰 것): 덱 맥락은 giftsim 이 T 에 넣은 실제 편성 12명 수 ("편성:" 열쇠),
+        없으면 (단독 맥락) 출전 비율로 늘린 값 (form). 2026-12-07 침잠 기프트 점검: 먹장구름이 출전 7명만 셌음."""
+        return max(self.T[FORMED + a] if FORMED + a in self.T else self.form(a) for a in attrs)
 
     def next_cap(self, k, v, cap):
         x = self.me.next.setdefault(k, [0, 0])
@@ -346,6 +365,7 @@ class GiftRun:
         self.t, self.k, self.qc, self.qb = {}, {}, {}, {}
         self.turn, self.left, self.spent, self.bleed_m, self.in_skill = 0, 0, {}, 0.0, False
         self.src = None       # "team": 팀원 공급 (부여 가로채기에서 팀원 스킬로 셈)
+        self.in_mcut = False
         self.apps = 1
         self.guard = False
         self.first_burn = self.L(9267) is not None
@@ -435,6 +455,11 @@ class GiftRun:
                                ("이발사 오티스", "핏빛 가위날", 15), ("왕자 뫼르소", "경혈 갑주", 3)):
                 if nm in self.name and "라만차랜드" in self.name:
                     me.add(res, n)
+        if self.oracle:
+            me.add("지령의 가호", 6)
+            if self.oracle[1]:
+                me.add("해금 - II", 1)
+                me.add("해금", 2)
         self._each("begin")
 
     def on_add(self, raw, k, pot, cnt, nxt):
@@ -550,11 +575,15 @@ class GiftRun:
                 self.mate_cut[k] = (n * per * u, n * per * (1 - u))
 
     def _mates_cut(self, part):
-        for k, v in self.mate_cut.items():
-            x = v[part]
-            n = int(x) + (1 if self.rnd.random() < x - int(x) else 0)
-            if n and self.tg.get(k):
-                self.tg.tick(k, n)
+        self.in_mcut = True   # tick 훅이 팀원 몫 감소를 가려 보게 (검은 악보·뒤엉킨 뼛조각: 자기 소모 x 7 로 팀 소모를 셈)
+        try:
+            for k, v in self.mate_cut.items():
+                x = v[part]
+                n = int(x) + (1 if self.rnd.random() < x - int(x) else 0)
+                if n and self.tg.get(k):
+                    self.tg.tick(k, n)
+        finally:
+            self.in_mcut = False
 
     def skill_use(self, s):
         if not self.mate_pre:
@@ -600,8 +629,10 @@ class GiftRun:
             o["dmg"] += 0.3
         if L(9257) is not None:
             o["clash"] += min(5, (tg.get("Sinking") + me.get("Breath")) // 30)
-            if "검지" in self.assoc and tg.get("지령 대상"):
+            if "검지" in self.assoc and (tg.get("지령 대상") or (self.oracle and self.oracle[2])):
                 o["dmg"] += 0.5
+            if self.oracle and not self.oracle[0]:   # [지령의 가호] 6 = 공격 레벨 +2 (정의문을 읽지 않는 인격)
+                o["lvl"] += 2
         if L(9258) is not None and "중지" in self.assoc:
             o["lvl"] += min(12, TEAM_N)   # 장착한 수비 스킬 수 (출전 7명이 하나씩)
             if sin == "질투" and basic:
@@ -618,9 +649,13 @@ class GiftRun:
         if L(9267) is not None and (self.tag(s, "화상")):
             o["dmg"] += (0.2, 0.25, 0.3)[L(9267)]
         if L(9065) is not None:
-            o["dmg"] += (0.35, 0.4, 0.5)[L(9065)] * 0.5   # 정신력 0 미만인 적: 절반의 턴 (가정)
-            if self.tag(s, "침잠"):
-                o["dmg"] += 0.1
+            # 미적 감각: 기본 단계는 정신력 감소로 사기저하·패닉인 적 (정신력 -25 이하로 본다, 파란 별조각과 같은 가정), + 이상은 정신력 0 미만.
+            # 대상 정신력은 tsp 가정 (전에는 절반의 턴으로 고정). 침잠 스킬 +10% 는 "추가로" 라 같은 조건에서만 (전에는 늘)
+            t_ = self.tsp()
+            if (t_ <= -25) if L(9065) == 0 else (t_ < 0):
+                o["dmg"] += (0.35, 0.4, 0.5)[L(9065)]
+                if self.tag(s, "침잠"):
+                    o["dmg"] += 0.1
         if L(9120) is not None and self.slot in (1, 2) and self.tag(s, "파열") and basic:
             if n == 1:
                 o["clash"] += 2; o["lvl"] += 2; o["dmg"] += 0.4
@@ -645,8 +680,13 @@ class GiftRun:
                 o["final"] += 1
         if L(9211) is not None and tg.get("Sinking") + tg.get("Sinking", True) >= 30 and self.tag(s, "침잠") and basic:
             o["final"] += 1
-            if self.on[9211] >= 6:
-                o["dmg"] += 0.2
+            if self.on[9211] >= 6:   # 편성 12명 중 침잠 공격 스킬 인격 6인 이상: +20%, 대상 정신력 -45 면 +10% 더
+                o["dmg"] += 0.2 + (0.1 if self.tsp() <= -45 else 0.0)
+            if self.on[9211] >= 10:   # 10인 이상: 더하기 코인 스킬 코인 위력 +1, 빼기 코인 스킬 기본 위력 +(4/코인 수) (최소 1)
+                if addc:
+                    o["coin"] += 1
+                else:
+                    o["base"] += per_coin(4, n)
         if self.on.get(9171) and self.tag(s, "파열"):
             if addc:
                 o["coin"] += 1
@@ -898,9 +938,16 @@ class GiftRun:
                 dd += (tg.get("Combustion") + tg.get("Vibration")) * self.mult
             if me.state.get("공명", 1) >= 4:
                 dd += d * 0.3
-        if self.L(9296) is not None and self.cur is not None and getattr(self, "_grief", None) != id(self.cur) and self.rnd.random() < 0.5:
-            self._grief = id(self.cur)   # 대상 정신력 -20 이하 (절반, 가정)
+        if self.L(9296) is not None and self.cur is not None and not self.k.get("grief") and self.tsp() <= -20:
+            # 대상 정신력 -20 이하 (tsp 가정, 전에는 절반의 확률). 스킬당 1회 (전에는 스킬 id 로 막아 같은 스킬을 잇달아 쓰면 두 번째부터 빠졌다)
+            self.k["grief"] = 1
             kw += tg.get("Sinking") + (tg.get("Sinking", True) / 2 if s.get("atk_type_kr") == "관통" else 0)
+        if (self.L(9296) is not None and self.owns(9296) and i == len(s["coins"]) - 1 and s.get("skill_type", "SKILL") == "SKILL"
+                and (s.get("atk_weight") or 1) == 1):
+            # 비통이 맺힌 검 [눈물로 벼려낸 검 로쟈 전용]: [깊은 눈물]을 소모한 기본 스킬의 마지막 코인 적중 -> 최종 피해량의 (소모량)% 오만 피해
+            u = self.spent.get("깊은 눈물", 0)
+            if isinstance(u, (int, float)) and u > 0:
+                kw += d * u / 100
         for r in self._each("hit", s, i, head, crit, d):
             if r:
                 dd += r[0]

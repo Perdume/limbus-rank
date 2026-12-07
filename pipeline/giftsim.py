@@ -195,6 +195,15 @@ def solo_ctx(i):
     return dict(T), {a: 5 for a in team_assoc(parts(i))}, sup
 
 
+def formed(d, T):
+    """덱 맥락 T 에 편성 12명(출전 + 대기) 키워드 속성 수를 GF.FORMED 머리로 더한다: "대기 인원 포함" 조건 (먹장구름 6인·10인, GiftRun.formed).
+    없으면 GiftRun 이 출전 비율로 늘려 본다 (단독 맥락)."""
+    if d.get("bench"):
+        A = W["GV"].deck_attr(list(d["team"]) + list(d["bench"]))
+        T.update({GF.FORMED + a: A.get(a, 0) for a in KW_ATTRS})
+    return T
+
+
 def seats(team):
     """출전 자리: 인격 하나가 한 자리, 짝 인격(두 수감자)은 두 자리 (i, 0), (i, 1)."""
     out = []
@@ -303,7 +312,7 @@ def main():
     floor = [[g, 2] for g in resolve(g for g in W["eff"] if W["kw"][g] == "범용")]
     ctx = {}    # 맥락 이름 -> (team, bundle, T, None, ta, fams); 편성 순서는 아래 best_order 로 정해 slots 에
     for d in decks:
-        T = dict(GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout")))
+        T = formed(d, dict(GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout"))))
         fm = families(d.get("keys"), T)
         ta = team_assoc(d["team"])
         lg = W["dead"].setdefault("deck:" + d["key"], [])
