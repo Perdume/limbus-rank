@@ -360,11 +360,11 @@ def main():
     res = dict(zip(ks, pool.map(job, [jobs[k] for k in ks], chunksize=4)))
     pool.close()
 
-    def pack(kb, kg):
+    def pack(kb, kg, mult=1.0):
         b, g = res[kb], res[kg]
         if not b or not g or b["avg"] <= 0:
             return None
-        hp = g["hp_frac"] / 0.9
+        hp = (g["hp_frac"] / 0.9 + 1) * mult - 1   # mult: 편성 자리 평균 보정 (아래 slot_avg, 인격 표만)
         b8, g8 = sum(b["curve"]), sum(g["curve"]) * (1 + hp)
         return {"base_avg": round(b["avg"], 2), "gift_avg": round(g["avg"] * (1 + hp), 2),
                 "base_last": round(b["curve"][-1], 2), "gift_last": round(g["curve"][-1] * (1 + hp), 2),
@@ -372,10 +372,30 @@ def main():
                 "hp_share": round(hp, 3), "kw_share_base": round(b["kw"] / b["avg"], 3) if b["avg"] else 0,
                 "kw_share_gift": round(g["kw"] / g["avg"], 3) if g["avg"] else 0,
                 "curve_base": [round(v, 1) for v in b["curve"]], "curve_gift": [round(v * (1 + hp), 1) for v in g["curve"]]}
+    def slot_avg(i, c, gift):
+        """인격 표의 기프트 몫은 편성 자리 7개 평균 (2026-12-07): 덱이 정한 자리 하나로 재면 1번 자리 전용 효과([초아광축전] 등)를
+        누가 받았는지에 따라 인격 순위가 크게 오르내린다. 찾기 시뮬(SEARCH_TRIALS)의 자리별 8턴 피해로 평균 / 정한 자리 비율을 구해 곱한다.
+        덱 점수(out_d)는 정한 순서 그대로."""
+        n0 = slots[(c, gift)].get(i)
+        m = sidx[(c, gift)]
+        if not isinstance(n0, int):
+            return 1.0
+        fl = info_fl(i, c, gift)
+        vs = [v8(sres[m[(i, n, fl)]]) for n in range(1, len(seats(ctx[c][0])) + 1) if (i, n, fl) in m]
+        v0 = v8(sres[m[(i, n0, fl)]]) if (i, n0, fl) in m else 0.0
+        return (sum(vs) / len(vs)) / v0 if vs and v0 > 0 else 1.0
+
+    def info_fl(i, c, gift):
+        team = ctx[c][0]
+        fx = [j for j in team if is_fixer(j)]
+        return len(fx) >= 2 and fixer_last(team, slots[(c, gift)]) == i
+
     out_i = {}
     for i, (kb, kg, kf) in plan_i.items():
-        p = pack(kb, kg)
-        f = pack(kb, kf)
+        c_ = home[i][0]
+        sa, sf = slot_avg(i, c_, "deck"), slot_avg(i, c_, "floor")
+        p = pack(kb, kg, sa)
+        f = pack(kb, kf, sf)
         if not p:
             continue
         p["floor_gain"] = f["gain"] if f else None
@@ -383,6 +403,7 @@ def main():
         p["ctx"], p["ctx_note"] = home[i][0].split(":")[1], home[i][1]
         p["fams"] = ctx[home[i][0]][5]
         p["slot"] = slots[(home[i][0], "deck")].get(i)
+        p["slot_avg_x"], p["slot_avg_x_floor"] = round(sa, 3), round(sf, 3)
         out_i[i] = p
     c0 = sum(v["floor_lg"] for v in out_i.values() if v.get("floor_lg") is not None) / max(1, sum(1 for v in out_i.values() if v.get("floor_lg") is not None))
     out_d = {}
