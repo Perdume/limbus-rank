@@ -1996,6 +1996,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         B.update({"lost": 0.0, "raise": 0.0, "k": 1, "stg": 0, "until": -1, "tb": 0.0})
         cx.spent = spent   # 이번 스킬 소모 장부: skill_use 훅이 "소모한 [X]" 값을 넣는다
         if G:
+            G.boss, G.note = B, note_spend   # 흰 목화가 보스 흐트러짐을 풀고, 회전 목마 모형의 추가 소모가 [누적 소모 혈찬]에 든다
             G.begin(me, tg, rnd)
         hook("setup")
         mark_ = tot_dmg + tot_kw

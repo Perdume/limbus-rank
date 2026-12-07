@@ -64,7 +64,7 @@ skip("적 처치·사망·퇴각·대기 해제", 9012, 9030, 9087, 9111, 9154, 
 skip("저주·변하는 기프트", 9227, 9229, 9231, 9294, 9295)
 skip("적 여럿 조건 (시뮬은 보스 하나)", 9173)
 skip("회복·보호막·방어", 9269)
-skip("시뮬에 없는 고유 효과", 9241, 9250, 9297, 9752, 9766, 9805, 9814, 9830, 9223, 9781)
+skip("시뮬에 없는 고유 효과", 9241, 9250, 9297, 9752, 9766, 9805, 9814, 9830, 9781)
 
 
 # ── 공통 ──
@@ -939,9 +939,9 @@ def g9819(R, lv, g):   # 혈염도: 자해 화상 기본 스킬 인격이 첫 �
 
 # ══ 출혈 ══
 @reg(9005)
-def g9005(R, lv, g):   # 상처붙이: 출혈 스킬 (+분노) 적중 시 [출혈] 4/5/5 (++ 횟수 1)
+def g9005(R, lv, g):   # 상처붙이: [출혈] 위력·특수 출혈 부여 스킬 (+분노) 적중 시 [출혈] 4/5/5 (++ 횟수 1). 횟수만 거는 스킬은 아님
     def hit(s, i, head, crit, d):
-        if R.tag(s, "출혈") or (lv and sin(s) == "분노"):
+        if R.tag(s, "출혈위력") or (lv and sin(s) == "분노"):
             R.raw("Laceration", (4, 5, 5)[lv], 1 if lv == 2 else 0)
     return {"hit": hit}
 
@@ -957,12 +957,16 @@ def g9008(R, lv, g):   # 늘어붙은 쇠말뚝: 단일 코인 스킬 적중 [�
 
 
 @reg(9020)
-def g9020(R, lv, g):   # 흰 목화: 턴 시작 흐트러진 적을 풀고 [출혈] (8+4)/(10+5)/(12+6), ++ 이번·다음 턴 [방어 레벨 감소] 같은 수 (적당 전투 1회)
-    def start(turn):
-        if R.tg.state.get("흐트러짐") and not R.v.get(g):
+def g9020(R, lv, g):   # 흰 목화: 턴 시작 흐트러진 적을 풀고 [출혈] (8/10/12 + 흐트러짐 단계 x 4/5/6), ++ 이번·다음 턴 [방어 레벨 감소] 같은 수 (적당 전투 1회)
+    def start(turn):   # 보스 흐트러짐 장부(sim B: stg 단계 1~3)를 풀어서, 흐트러짐 피해 배율과 보스 공격 쉼을 잃는 대가가 셈에 든다
+        B = R.boss
+        stg = (B.get("stg") or 0) if B is not None else (1 if R.tg.state.get("흐트러짐") else 0)
+        if stg and not R.v.get(g):
             R.v[g] = 1
+            if B is not None:
+                B["stg"], B["until"] = 0, -1
             R.tg.state["흐트러짐"] = 0
-            v = (12, 15, 18)[lv]
+            v = (8, 10, 12)[lv] + (4, 5, 6)[lv] * stg
             R.raw("Laceration", v, 0)
             if lv == 2:
                 R.raw("방어 레벨 감소", v)
@@ -1135,19 +1139,75 @@ def g9213(R, lv, g):   # 미니어처 대관람차·퍼레이드의 가면: 혈�
 
 
 @reg(9221)
-def g9221(R, lv, g):   # 열선 무기: 질투 스킬 적중 시 [출혈] 횟수 (없으면 [화상] 횟수) 1 (턴당 3회)
+def g9221(R, lv, g):   # 열선 무기: 질투 스킬 적중 시 [출혈] 횟수 (없으면 [화상] 횟수) 1 (턴당 3회). 반격 스킬은 시뮬 밖
     def hit(s, i, head, crit, d):
         if sin(s) == "질투" and R.q(g, 3):
             R.raw("Laceration" if R.tg.get("Laceration") or not R.tg.get("Combustion") else "Combustion", 0, 1)
-    return {"hit": hit}
+
+    def tick(k, n):   # 적 [출혈] 횟수가 1 아래로 떨어질 때 [화상] 횟수 2 이상이면 [화상] 횟수 대신 감소 (턴당 3회)
+        if k == "Laceration" and R.tg.get("Laceration") and R.tg.get("Laceration", True) - n < 1 \
+                and R.tg.get("Combustion", True) >= 2 and R.q((g, "tick"), 3):
+            R.tg.tick("Combustion", n)
+            return True
+        return False
+    return {"hit": hit, "tick": tick}
 
 
-@reg(9222, 9224)
+@reg(9222)
 def g9222(R, lv, g):   # 새하얀 캔버스·수작: 출혈 15 이상 적에게 더하기 코인 스킬 적중 시 정신력 3 (부정 효과 3개 이상 6), 인격별 턴 1회
     def hit(s, i, head, crit, d):
         if addc(s) and R.tg.get("Laceration") >= 15 and R.q(g, 1):
             R.me.sp = min(45, R.me.sp + (6 if R.tg.get("@부정 효과") >= 3 else 3))
     return {"hit": hit}
+
+
+@reg(9223, 9224)
+def g9224(R, lv, g):
+    """범작·수작: 약지 인격이 [영감]을 얻고, [영감] 약지 인격의 공격 적중 -> 대상 [탐구 대상], 한 번 더 -> [그림 재료].
+    정의: [영감] = [그림 재료] 대상 공격 시 피해량 +10%, [그림 재료] = [출혈]이 있으면 색욕 받는 피해량 +10%.
+    범작은 색욕·참격 스킬만, 다음 턴에 부여. 수작은 공격 스킬, 바로. 둘 다 들면 수작 하나로 (같은 버프).
+    자신이 약지가 아니거나 다른 약지 팀원이 있으면 팀원이 건다고 보고 수작 둘째 턴, 범작 셋째 턴부터 있다고 (가정).
+    처치 조건([훌륭한 미감], [더하기 코인 강화])은 시뮬 밖. 수작의 정신력 줄은 g9222"""
+    out = g9222(R, lv, g) if g == 9224 else {}
+    if R.ta.get("약지", 0) < 1 or (g == 9223 and 9224 in R.lv):
+        return out
+    ring = "약지" in R.assoc
+    mates = R.ta.get("약지", 0) - (1 if ring else 0) >= 1
+    late = 1 if g == 9224 else 2
+
+    def start(turn):
+        if (mates or not ring) and turn >= late:
+            R.v["그림"] = 1
+        p = R.v.pop((g, "pend"), 0)
+        if p:
+            R.v["그림" if R.v.get("탐구") else "탐구"] = 1
+
+    def hit(s, i, head, crit, d):
+        if not ring or R.v.get("그림"):
+            return
+        if g == 9224:
+            R.v["그림" if R.v.get("탐구") else "탐구"] = 1
+        elif sin(s) == "색욕" or at(s) == "참격":
+            R.v[(g, "pend")] = 1
+
+    def mods(s, o, turn):
+        if R.v.get("그림"):
+            if ring:
+                o["dmg"] += 0.1
+            if sin(s) == "색욕" and R.tg.get("Laceration"):
+                o["dmg"] += 0.1
+    out = dict(out)
+    out.update(start=start, mods=mods)
+    if "hit" in out:
+        h0 = out["hit"]
+
+        def hit2(s, i, head, crit, d):
+            h0(s, i, head, crit, d)
+            hit(s, i, head, crit, d)
+        out["hit"] = hit2
+    else:
+        out["hit"] = hit
+    return out
 
 
 @reg(9234, 9233)
@@ -1166,8 +1226,15 @@ def g9234(R, lv, g):   # 부리 모양 목걸이 (출혈)·노이즈 섞인 무�
 
 @reg(9237)
 def g9237(R, lv, g):   # 워킹 베이스 (편성 3 / 3·4번): 턴 시작 [텐션 업] 1 (분노·색욕 +5%), 적중 25% (출혈·화상 스킬 50/75/100%) 로 1 더 (최대 3)
-    if R.slot not in ((3,), (3, 4), (3, 4))[lv]:
-        return {}
+    hold = ((3,), (3, 4), (3, 4))[lv]
+    if R.slot not in hold:
+        # 보유자의 적중이 자신과 무작위 아군 1명 (++ 2명)에게도 [텐션 업] 1: 보유자 턴당 적중 3회, 확률 절반쯤, 아군 6명 중,
+        # 턴 중간에 받아 절반만 쓴다고 본 기대값 (가정). 텐션 업은 턴 종료 소멸
+        e = min(3.0, len(hold) * 3 * 0.5 * (2 if lv == 2 else 1) / 6 * 0.5)
+
+        def coin_m(s, i):
+            return 0.05 * e if sin(s) in ("분노", "색욕") else 0.0
+        return {"coin": coin_m}
 
     def start(turn):
         R.t["tension"] = 1
@@ -1206,7 +1273,26 @@ def g9262(R, lv, g):   # 약지 기프트: 약지 인격 피해량 +10% (수작 
 
     def static(s):   # 기프트마다 자기가 건 내성 약화만 (같은 묶음의 약지 기프트끼리 두 번 세지 않게)
         return 0.1 * (R.t.get(("rw", g), 0) + (R.t.get(("rt", g), 0) if at(s) == typ else 0))
-    return {"mods": mods, "aend": aend, "hit": hit, "static": static}
+    out = {"mods": mods, "aend": aend, "hit": hit, "static": static}
+    if who and who in R.assoc:
+        # 턴 시작 모든 적 [출혈] 위력 합 99 이상이면 [육체미]/[야성미] 1 (턴 종료 소멸): 출혈 20 이상 적에게 기본 스킬 코인 위력 +1, 피해량 +20%.
+        # [야성미]: 공격 시작 시 대상 정신력 15 이하 또는 [침잠] 20 이상이면 다음 턴 [타격 위력 증가] 1 (턴당 1회).
+        # [육체미]의 특수 충전 소모 줄은 신체파 인격에 특수 충전 소모 스킬이 없어 뺀다
+        def start(turn):
+            if R.tg.get("Laceration") >= 99:
+                R.t[("미", g)] = 1
+
+        def mods2(s, o, turn):
+            mods(s, o, turn)
+            if R.t.get(("미", g)) and basic(s):
+                if R.tg.get("Laceration") >= 20:
+                    if addc(s):
+                        o["coin"] += 1
+                    o["dmg"] += 0.2
+                if g == 9264 and (R.tsp() <= 15 or R.tg.get("Sinking") >= 20) and R.q((g, "야"), 1):
+                    R.me.add("타격 위력 증가", 1, nxt=True)
+        out.update(start=start, mods=mods2)
+    return out
 
 
 @reg(9275, 9413)
@@ -1220,17 +1306,12 @@ def g9275(R, lv, g):   # N사 고정팀 가방·못과 망치의 책: 출혈 스
         if g == 9413 and won and rounds and R.cur is not None and R.tag(R.cur, "출혈"):
             R.raw("못", R.rnd.choice((1, 2)))
 
-    def start(turn):
-        n = R.tg.get("못")
-        if n and not R.t.get("못"):   # [못] 효과는 대상에 한 번 (두 기프트가 같이 들어도)
-            R.t["못"] = 1
-            R.raw("Laceration", 1, n)
-            R.tg.st["못"][0] = n // 2 if n > 1 else 1
+    # [못] 정의 (턴 시작 출혈 1·횟수 +수치, 턴 종료 절반)는 giftfx 본체 (NAIL_GIFTS) 가 대상에 한 번 건다
 
-    def mods(s, o, turn):
-        if g == 9413 and "N사 광신도" in R.assoc and R.tg.get("못"):
+    def mods(s, o, turn):   # 못과 망치의 책: N사 광신도 턴 시작 [광신] 1 (못이 있는 대상 최종 위력 +1). 완전함과 같이 들면 완전함 몫
+        if g == 9413 and "N사 광신도" in R.assoc and R.tg.get("못") and 9416 not in R.lv:
             o["final"] += 1
-    return {"hit": hit, "clash": clash, "start": start, "mods": mods}
+    return {"hit": hit, "clash": clash, "mods": mods}
 
 
 @reg(9404)
@@ -1275,18 +1356,20 @@ def g9437(R, lv, g):   # 라만차랜드 자유이용권 (출혈+파열 10 이�
 
 
 @reg(9714)
-def g9714(R, lv, g):   # 조각난 칼날: 전투 중 처음 출혈 부여에 횟수 2 더 (흑운회: 처음 피해에 [출혈] 4, 횟수 4)
+def g9714(R, lv, g):   # 조각난 칼날: 전투 중 처음 출혈 부여에 횟수 2 더 (흑운회: 효과가 강화되어 대신 처음 피해에 [출혈] 4, 횟수 4)
+    if "흑운회" in R.assoc:
+        def hit(s, i, head, crit, d):
+            if not R.v.get((g, 1)):
+                R.v[(g, 1)] = 1
+                R.raw("Laceration", 4, 4)
+        return {"hit": hit}
+
     def add(k, pot, cnt, s, reps):
         if k == "Laceration" and s is not None and pot > 0 and not R.v.get(g):
             R.v[g] = 1
             cnt += 2
         return pot, cnt
-
-    def hit(s, i, head, crit, d):
-        if "흑운회" in R.assoc and not R.v.get((g, 1)):
-            R.v[(g, 1)] = 1
-            R.raw("Laceration", 4, 4)
-    return {"add": add, "hit": hit}
+    return {"add": add}
 
 
 @reg(9744)
@@ -1319,24 +1402,49 @@ def g9795(R, lv, g):   # 떨어진 한 방울 (혈찬 3인): 대상 [출혈] 30 
 
 
 @reg(9798)
-def g9798(R, lv, g):   # 탐하는 가시: 첫 턴 [혈찬] 100, 출혈 걸린 적에게 [탐식극] 2 (모든 적이면 4): 턴 종료 색욕 공명 수만큼 출혈 횟수 (최대 5)
+def g9798(R, lv, g):
+    """탐하는 가시: 스테이지 시작 [혈찬] 100. 턴 시작 [출혈]이 있는 적에게 [탐식극] 2 (모든 적이면 4, 보스 하나라 4).
+    정의 [탐식극] (최대 9): 턴 종료 색욕 공명 수만큼 [출혈] 횟수 증가 (최대 5), 1 감소.
+    지닌 채로 [출혈] 위력이 99 를 넘게 부여되면 넘친 만큼 [혈찬], 다음 턴 그만큼 [방어 레벨 감소] (최대 5).
+    색욕 공명 수: 공명 확률(resp)로 공명이 나면 2, 같은 확률로 1 더 (가정)"""
     def start(turn):
         if turn == 0:
             R.me.add("혈찬", 100)
         if R.tg.get("Laceration"):
-            R.t["thorn"] = 1
+            R.v["thorn"] = min(9, R.v.get("thorn", 0) + 4)
+        dl = R.v.pop(("thorn_dl", turn), 0)
+        if dl:
+            R.raw("방어 레벨 감소", dl)
+
+    def add(k, pot, cnt, s, reps):   # 부여 가로채기 안이라 대상 next 를 바로 건드리지 않고 다음 턴 시작에 건다 (턴 시작 next 적용 중일 수 있음)
+        if k == "Laceration" and pot > 0 and R.v.get("thorn"):
+            over = R.tg.get("Laceration") + pot - 99
+            if over > 0:
+                if R.ia.get("혈찬소모"):
+                    R.me.add("혈찬", over)
+                key = ("thorn_dl", R.turn + 1)
+                R.v[key] = min(5, R.v.get(key, 0) + over)
+        return pot, cnt
 
     def end(turn):
-        if R.t.get("thorn"):
-            R.raw("Laceration", 0, min(5, 1 + int(R.resp("색욕") * 3)))
-    return {"start": start, "end": end}
+        if R.v.get("thorn"):
+            p = R.resp("색욕")
+            n = (2 + (R.rnd.random() < p)) if R.rnd.random() < p else 0
+            if n and R.tg.get("Laceration"):
+                R.raw("Laceration", 0, min(5, n))
+            R.v["thorn"] -= 1
+        return 0.0
+    return {"start": start, "add": add, "end": end}
 
 
 @reg(9842)
 def g9842(R, lv, g):   # 피로 된 살점: 혈찬 인격 편성 수 N: 첫 턴 [혈찬] N x 20 (최대 100), [출혈] 3/3. 적이 받는 출혈 피해 +N x 5% (최대 20%)
     n = R.form("혈찬소모")
-    if n < 1:
-        return {}
+    if n < 1:   # 편성 0명이어도 첫 턴 [출혈] 3, 횟수 3 은 준다
+        def start0(turn):
+            if turn == 0:
+                R.raw("Laceration", 3, 3)
+        return {"start": start0}
 
     def begin():
         R.bleed_m += min(0.2, 0.05 * n)

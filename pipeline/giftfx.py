@@ -50,6 +50,11 @@ COVERED = ENCODED | set(GR.REG)   # 시뮬에 효과가 있는 기프트
 SKIP = GR.SKIP                    # 시뮬 밖 (사유)
 
 
+BLEED_POT = r"\[?출혈\]?\s*(?:위력\s*(?:을|를)?\s*)?\d+\s*(?:을|를)?\s*(?:부여|증가)|\[?출혈\]?\s*위력[^\n.]{0,12}(?:부여|증가|얻)"
+# [못] (특수 출혈, 정의: 턴 시작 시 출혈 1, 출혈 횟수 +수치. 턴 종료 시 수치 절반, 버림)을 다루는 기프트: 이 중 하나라도 들면 대상 [못]을 정의대로 굴린다
+NAIL_GIFTS = (9252, 9275, 9413, 9416)
+
+
 def coverage(ids):
     """ids 중 ENCODED·REG·SKIP 어디에도 없는 기프트 (빠짐)."""
     return sorted(set(ids) - COVERED - set(SKIP))
@@ -65,6 +70,10 @@ def skill_tags(s):
             t.add(kr)
     if any(k in BL and sd == "enemy" for k, sd in bk):
         t.add("출혈")
+    # "[출혈] 위력 또는 특수 출혈을 부여하는 스킬" (횟수만 거는 스킬은 아님): 특수 출혈 키워드, 또는 설명문 "[출혈] N 부여"·"[출혈] 위력"
+    # (2026-12-07 출혈 기프트 점검: 상처붙이 조건)
+    if any(k in BL and k != "Laceration" and sd == "enemy" for k, sd in bk) or re.search(BLEED_POT, d):
+        t.add("출혈위력")
     if any(k in CH and sd in ("self", "ally") for k, sd in bk):
         t.add("충전획득")
     if re.search(CHRE, d):
@@ -134,6 +143,9 @@ class GiftRun:
         self.fired = defaultdict(int)   # 팀원에게 주는 효과가 일어난 횟수 (기프트 id -> 시행 전체 합, giftsim 이 팀원 시뮬에 넘김)
         # ── 장부 2 (giftreg) ──
         self.info = info or {}
+        self.nail = any(g in self.lv for g in NAIL_GIFTS)
+        self.boss = None   # sim.run_identity 가 넘기는 보스 흐트러짐 장부 (stg 단계, until): 흰 목화가 흐트러짐을 푼다
+        self.note = None   # sim.run_identity 의 소모 장부 (note_spend): 기프트가 더 소모한 공용 자원도 [누적 소모 X]에 든다
         txt = " ".join(sdesc(s) for s in ident["skills"]) + json.dumps(ident.get("passives", []), ensure_ascii=False)
         self.heal = bool(re.search(r"체력[^\n.]{0,15}회복", txt))
         self.me = self.tg = self.rnd = self.cur = None
@@ -316,6 +328,8 @@ class GiftRun:
         self.first_hit = False
         self.capo = 0
         self.dealt = 0.0
+        self.faith = 0        # 기프트가 준 이번 턴 [광신] (완전함·못과 망치)
+        self.n_res = False    # 이전 턴 색욕 공명 3 이상 (완전함 [피해량 증가] 3 조건, 확률)
         me.caps = dict(me.caps)
         tg.caps = dict(tg.caps)
         CH = self.CH
@@ -372,6 +386,8 @@ class GiftRun:
             tg.tick = tick
         if self.L(9075) is not None:   # 충전식 장갑: 스테이지 시작 시 [충전] 횟수
             me.add(CH, 0, (5, 6, 8)[self.L(9075)])
+        if self.L(9252) is not None:   # 못과 망치: 스테이지 시작 시 모든 적에게 [못] 2
+            self.raw("못", 2)
         if self.L(9253) is not None:   # 회전 목마: 라만차랜드 인격별 자원 15
             for nm, res, n in (("실장 돈키호테", "경혈", 15), ("공주 로쟈", "피어나는 가시", 15), ("신부 그레고르", "피로 물든 손", 15),
                                ("이발사 오티스", "핏빛 가위날", 15), ("왕자 뫼르소", "경혈 갑주", 3)):
@@ -388,6 +404,8 @@ class GiftRun:
             r = f(k, pot, cnt, s, reps)
             if r:
                 pot, cnt = r
+        if k == "못" and s is not None and self.L(9416) is not None and "N사 광신도" in self.assoc and (pot or cnt):
+            pot, cnt = (pot + 1, cnt) if pot else (pot, cnt + 1)   # 완전함: N사 광신도 공격 스킬의 [못] 부여량 +1
         if self.L(9259) is not None and "약지" in self.assoc and s is not None and k in ST.values() and tg.get("@부정 효과") >= 6:
             pot, cnt = pot + (1 if pot else 0), cnt + (1 if cnt else 0)
         if k == "Laceration" and pot > 0:
@@ -475,6 +493,21 @@ class GiftRun:
         if turn == 0 and self.on.get(9729):
             p = max(6, 12 - tg.state.get("속도", 6))
             self.raw("Vibration", p, math.ceil(p / 2))
+        if self.nail and tg.get("못"):   # [못] 정의: 턴 시작 시 [출혈] 1, [출혈] 횟수 +수치 (대상 하나에 한 번)
+            self.raw("Laceration", 1, tg.get("못"))
+        nsa = "N사 광신도" in self.assoc
+        # [광신] (정의: 이번 턴 동안 [못]이 있는 대상 공격 시 최종 위력 +수치). 완전함·못과 망치의 책: N사 광신도 턴 시작 [광신] 1.
+        # 못과 망치: N사 광신도가 [광신]을 얻으면 모든 N사 광신도도 같은 만큼 (턴당 1회, 본인 포함, 색욕 완전 공명이면 3배):
+        # 턴 시작 [광신] 1 이 그 턴 처음 얻는 [광신]이라 한 번 더 1 (색욕 완전 공명이면 3). 기프트 밖 [광신]은 시뮬 본체 몫이라 공유에 넣지 않는다.
+        # 색욕 완전 공명·색욕 공명 3 이상은 resp (다른 기프트와 같은 (완전) 공명 확률 가정)
+        self.faith = 0
+        if nsa and (self.L(9416) is not None or self.L(9413) is not None):
+            self.faith = 1 if self.L(9416) is not None else 0   # 못과 망치의 책의 [광신] 1 은 장부(giftreg g9275)가 센다
+            if self.L(9252) is not None:
+                self.faith += 3 if rnd.random() < self.resp("색욕") else 1
+        # 완전함 [피해량 증가] 3: 정신력이 최대이거나 이전 턴에 색욕 공명을 3 이상
+        self.n_res = bool(turn) and self.L(9416) is not None and nsa and rnd.random() < self.resp("색욕")
+        self.t["hp0"] = getattr(me, "hp", 0)   # 절경: 이번 턴 피해를 받았는가 (턴 종료에 비교)
         kw += self._sum("start", turn)
         self._mates_plan()
         return kw
@@ -672,8 +705,7 @@ class GiftRun:
             o["final"] += k
             o["dmg"] += 0.3 * k
         if L(9827) is not None:
-            if self.tag(s, "출혈") or self.ia.get("출혈부여"):
-                o["final"] += 1 if turn else 0   # 공격 종료 체력 회복 -> 다음 턴 [공격 위력 증가] 1
+            # 출혈 스킬 공격 종료 체력 회복 -> 다음 턴 [공격 위력 증가] 1 (최대 2): attack_end 에서 공용 버프로 (2026-12-07 출혈 기프트 점검)
             if self.T.get("혈찬소모", 0) >= 2:
                 o["lvl"] += min(5, turn)   # [공용 누적 소모 혈찬] 50당 1 (턴마다 50쯤 쓴다고, 가정)
             if "라만차랜드" in self.assoc:
@@ -690,12 +722,15 @@ class GiftRun:
                 o["lvl"] += 2; o["dmg"] += 0.3
         if L(9252) is not None and "N사 광신도" in self.assoc and basic:
             o["base"] += 3
-            o["dmg"] += 1.0   # 스테이지 시작 시 모든 적에게 [못] 2
+            if tg.get("못"):   # [못]이 있는 대상에게 기본 스킬 피해량 +100% (스테이지 시작 [못] 2, begin)
+                o["dmg"] += 1.0
         if L(9416) is not None and "N사 광신도" in self.assoc:
-            o["dmg"] += 0.25 + (0.3 if me.sp >= 45 else 0)
+            o["dmg"] += 0.25 + (0.3 if (me.sp >= 45 or self.n_res) else 0)
             o["final"] += 2
             if addc:
                 o["coin"] += 1
+        if self.faith and tg.get("못"):   # 기프트가 준 [광신] (turn_start)
+            o["final"] += self.faith
         if L(9199) is not None and basic:
             lv = L(9199)
             tli = "기술해방연합" in self.assoc
@@ -739,8 +774,13 @@ class GiftRun:
                     v[1] = max(0, v[1] - 6)
         if self.on.get(9741) and won and self.cur is not None and self.cur.get("sin_kr") == "질투" and tg.get("질투 취약") < 3:
             self.raw("질투 취약", 1)
-        if self.L(9252) is not None and "N사 광신도" in self.assoc and rounds:
+        s = self.cur
+        if (self.L(9252) is not None and "N사 광신도" in self.assoc and rounds and tg.get("못") and s is not None
+                and s.get("skill_type", "SKILL") == "SKILL" and not self.k.get(9252)):
+            self.k[9252] = 1   # 못과 망치: [못]이 있는 대상과 기본 스킬로 합 진행 시 [출혈] 3 (스킬당 1회)
             self.raw("Laceration", 3, 0)
+        if self.L(9416) is not None and won and rounds and s is not None and self.tag(s, "출혈"):
+            self.raw("못", self.rnd.choice((2, 3)))   # 완전함: 출혈 스킬로 합 승리 시 [못] 2~3 (아군 누구나)
         kw += self._sum("clash", won, rounds)
         return kw
 
@@ -843,7 +883,20 @@ class GiftRun:
         if self.L(9704) is not None and self.dealt > 0:   # 실과 바늘: 매 턴 처음 피해를 준 스킬 (팀 중 누가 먼저든 비슷한 피해로 보고 이 스킬로)
             if not getattr(self, "_needle", False):
                 self._needle = True
-                self.raw("Laceration", int(self.dealt / 3 / max(1.0, self.mult)), 0)
+                self.raw("Laceration", int(self.dealt / 3), 0)   # 원문 (피해량/3): 내성 배율로 나누지 않는다
+        me = self.me
+        if (self.L(9827) is not None and self.dealt > 0 and self.tag(s, "출혈") and self.t.get(9827, 0) < 2
+                and (me.state.get("체력%", 100) < 100 or getattr(me, "hp", 0) < self.t.get("hp0", 0))):
+            # 가족의 원망: 출혈 스킬 공격 종료 시 체력 회복 (피해의 30%, 최대 20). 회복했으면 다음 턴 [공격 위력 증가] 1 (턴당 최대 2)
+            self.t[9827] = self.t.get(9827, 0) + 1
+            me.add("공격 위력 증가", 1, nxt=True)
+        if self.L(9253) is not None:   # 회전 목마 모형: [혈찬] 소모 스킬은 소모한 만큼 공격 종료 시 더 소모 (있는 만큼)
+            x = self.spent.get("혈찬", 0)
+            x = min(int(x), me.get("혈찬")) if isinstance(x, (int, float)) else 0
+            if x > 0:
+                me.spend("혈찬", x)
+                if self.note is not None:
+                    self.note("혈찬", x)   # sim 의 소모 장부 ([누적 소모 혈찬], 패시브 "누적으로 N 소모할 때마다")
         kw += self._sum("aend", s)
         self.dealt = 0.0
         self.in_skill = False
@@ -877,6 +930,14 @@ class GiftRun:
         self._mates_cut(1)
         self._needle = False
         self._slacks = 0
+        if self.nail:   # [못] 정의: 턴 종료 시 수치가 절반으로 감소 (소수점 버림): 1 이면 사라짐
+            v = tg.st.get("못")
+            if v:
+                v[0] //= 2
+                if not v[0]:
+                    tg.st.pop("못", None)
+        if self.on.get(9783) and "흑운회" in self.assoc and getattr(self.me, "hp", 0) < self.t.get("hp0", 0):
+            self.me.add("신속", 2, nxt=True)   # 절경: 이번 턴 적에게 피해를 받은 흑운회 인격 다음 턴 [신속] 2
         if self.L(9055) is not None:   # 폭우: 턴 종료 [진동 폭발] (++ 2회): 덱 전체에 한 번 -> 출전 인원 몫
             for _ in range(2 if self.L(9055) == 2 else 1):
                 if tg.get("Vibration"):
