@@ -22,13 +22,15 @@ NOTE = ("패시브 '흑수화[묘] / 묘 필두': 아군이 주살 효과를 발
         "발동은 자신의 공격 뒤 (자신이 보스보다 대체로 빠름). 발동하면 [천구성도] 5, 그 뒤 10 이상이면 원호 전용 스킬이 운해현현(반격)으로 바뀌어 "
         "맞으면(0.88) [주살【파】]·[주살【신속】] 부여와 [공격 종료시] 10 소모 (시뮬의 공격 종료 관례대로 합 승리 때만). "
         "패시브 발동 조건(탐식 보유 5)은 시뮬의 다른 패시브 규칙처럼 충족으로 본다. "
-        "넣지 않은 것: 주살 표식의 부수 효과([주살【신속】]의 대상 파열 횟수 +1, [주살【파】]의 [속박], [주살【독】]의 공격·방어 레벨 감소, 0 이 될 때 탐식 피해, "
-        "패시브 '천구성'의 [붕괴 표식]), 원호 운해현현·초속호위의 피해와 그 적중의 주살 발동, 수비 '존명.'의 [원호 방어]")
+        "(2026-12-07 파우스트 점검) 표식 부수 효과: [주살【신속】] 대상 파열 횟수 +1, [주살【파】] 다음 턴 [속박] 1, [주살【독】] 공격·방어 레벨 감소 1 (반반, 턴당 3회), "
+        "0 이 될 때 (파열 위력)만큼 탐식 피해 (자신의 적중이 터뜨린 것만 이 인격 피해로). S3 3코인 '[재사용 적중시] [주살【신속】]'은 재사용 적중만 (데이터 IfRerolled 절반 대신). "
+        "넣지 않은 것: 패시브 '천구성'의 [붕괴 표식], 원호 운해현현·초속호위의 피해와 그 적중의 주살 발동, 수비 '존명.'의 [원호 방어]")
 Z, COVER, HASTE, BIND = "천구성도", "원호 방어", "신속", "속박"
 SPD, PA, DOK = "주살【신속】", "주살【파】", "주살【독】"
 BASE = {SPD: 3, PA: 3, DOK: 5}   # 정의 기본값
 SOURCES = {"me": {Z}, "tg": {SPD, PA, DOK}}
 OWNS = {Z}   # 패시브 '[원호 방어] 효과 발동시 [천구성도] 5' 를 스크립트가 낸다 (설명문 '상시' 이벤트는 빼서 두 번 주지 않게)
+S3ID = 1021203
 UNHAE = 1021205   # S3 의 [사용전] 변환 '흑수 묘 오의 - 운해현현'
 CAP_TURN = 5      # 주살 효과 발동으로 얻는 횟수 (턴당)
 P_COVER = 0.5     # [원호 방어]를 가진 턴에 아군이 일방 공격을 받을 확률 (가정)
@@ -79,15 +81,28 @@ def _count(cx, me_):
 
 
 def _burst(cx, spd, crit, me_):
-    """적중 하나의 파열 발동: 조건이 맞는 주살 표식마다 수치 감소 = 주살 효과 발동 1회."""
+    """적중 하나의 파열 발동: 조건이 맞는 주살 표식마다 수치 감소 = 주살 효과 발동 1회.
+    표식의 부수 효과 (2026-12-07 파우스트 점검): 【신속】 대상 파열 횟수 +1, 【파】 다음 턴 [속박] 1 (다음 턴 속박이 3 이상이면 대신 2 감소),
+    【독】 감소할 때 공격 레벨 감소 1 또는 방어 레벨 감소 1 (턴당 3회, 반반 가정), 0 이 되면 (파열 위력)만큼 탐식 피해 (자신의 적중이 터뜨린 것만 자신의 피해로)."""
     if cx.tg.get("Burst") <= 0:
         return
     have = {k: cx.tg.get(k) for k in (SPD, PA, DOK)}
     for k, ok in ((SPD, spd >= 10), (DOK, crit), (PA, have[SPD] or have[DOK])):
         if have[k] and ok:
             nb = cx.tg.next.get(BIND)
-            _set(cx, k, have[k] - (2 if k == PA and nb and nb[0] >= 3 else 1))
+            two = k == PA and nb and nb[0] >= 3
+            left = have[k] - (2 if two else 1)
+            _set(cx, k, left)
             _count(cx, me_)
+            if k == SPD:
+                cx.tg.add("Burst", 0, 1)
+            elif k == PA and not two:
+                cx.tg.add(BIND, 1, nxt=True)
+            elif k == DOK and cx.mem.get("dok", 0) < 3:
+                cx.mem["dok"] = cx.mem.get("dok", 0) + 1
+                cx.tg.add("방어 레벨 감소" if cx.mem["r"].random() < 0.5 else "공격 레벨 감소", 1)
+            if left <= 0 and me_:
+                cx.mem["pop"] = cx.mem.get("pop", 0.0) + cx.tg.get("Burst")
 
 
 def _hit(cx, m, i, re_):
@@ -140,6 +155,7 @@ def setup(cx):
 def turn_start(cx):
     r = cx.mem["r"]
     cx.mem["n"] = 0
+    cx.mem["dok"] = 0
     my = cx.me.state.get("속도", 0)
     early, late = [], []
     for m in cx.mem["team"]:
@@ -158,11 +174,15 @@ def turn_start(cx):
 
 
 def skill_use(cx, skill):
+    cx.mem["hits"] = set()
     if skill.get("id") == UNHAE and not cx.me.get(COVER):
         cx.me.add(COVER, 1)   # 슬롯의 S3 '[전투 시작시] [원호 방어] 1' 은 [사용전] 변환보다 먼저
 
 
 def coin_hit(cx, skill, i, head, crit):
+    hs = cx.mem.setdefault("hits", set())
+    re_ = i in hs
+    hs.add(i)
     seen, new = cx.mem["seen"], []
     for k in (SPD, PA, DOK):
         v, s = cx.tg.get(k), seen.get(k, 0)
@@ -173,7 +193,11 @@ def coin_hit(cx, skill, i, head, crit):
             seen[k] = v
     _burst(cx, cx.me.state.get("속도", 0), crit, True)
     for k in new:
+        if k == SPD and skill.get("id") == S3ID and i == 2 and not re_:
+            continue   # S3 3코인 '[재사용 적중시] [주살【신속】] 부여': 데이터(IfRerolled)가 첫 적중에도 절반으로 주던 것을 재사용 적중만으로
         _give(cx, k)
+    out, cx.mem["pop"] = cx.mem.get("pop", 0.0), 0.0
+    return out
 
 
 def turn_end(cx):
