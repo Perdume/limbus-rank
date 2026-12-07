@@ -64,8 +64,11 @@ def main():
         for i in req:
             if r["resultEgoGiftId"] not in used_in.setdefault(i, []):
                 used_in[i].append(r["resultEgoGiftId"])
-    mixed = {}
+    mixed, mixed_req = {}, {}
     for r in fixed.get("combineMixed", []):
+        # "다음 중 N개" 조합 (달의 기억 등): [[필요 수, [재료 이름 ...]], ...] (giftsim.resolve 가 결과를 들면 재료를 뺀다, 2026-12-07)
+        mixed_req[r["resultEgoGiftId"]] = [[r["aEgoGiftRequiredNum"], [name_of(i) for i in r["aEgoGiftIds"]]],
+                                           [r["bEgoGiftRequiredNum"], [name_of(i) for i in r["bEgoGiftIds"]]]]
         mixed[r["resultEgoGiftId"]] = (f"다음 중 {r['aEgoGiftRequiredNum']}개: " + ", ".join(name_of(i) for i in r["aEgoGiftIds"])
                                        + f" / 다음 중 {r['bEgoGiftRequiredNum']}개: " + ", ".join(name_of(i) for i in r["bEgoGiftIds"]))
         for i in r["aEgoGiftIds"] + r["bEgoGiftIds"]:
@@ -95,7 +98,7 @@ def main():
             "id": gid, "name": name_of(gid), "keyword": cat.get(key, key), "tier": tier, "sin": SIN_KR.get(g.get("attributeType"), ""),
             "price": g.get("price"), "current": gid in current, "start": gid in start, "hard_only": gid in hard_only,
             "themes": theme_of.get(gid, []), "levels": levels,
-            "recipes": [[name_of(i) for i in req] for req in recipes.get(gid, [])] , "recipe_note": mixed.get(gid, ""),
+            "recipes": [[name_of(i) for i in req] for req in recipes.get(gid, [])] , "recipe_note": mixed.get(gid, ""), "recipe_mixed": mixed_req.get(gid, []),
             "used_in": [name_of(i) for i in used_in.get(gid, [])],
             "assoc": [a for a in assoc_names if a in text],
             "identities": [i for t, i in titles.items() if len(t) >= 4 and t in text],
