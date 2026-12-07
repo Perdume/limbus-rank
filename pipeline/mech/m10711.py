@@ -3,6 +3,8 @@ S3·변형 크리티컬 줄: [호흡] 위력 30 초과분을 최대 10 소모해
 import random
 import re
 
+from . import m10703 as _B
+
 NOTE = ("[집중【저격】] 정의: 최댓값 4, 턴 종료 시 수치 1 증가 (시뮬 정의 효과가 장부에 있는 동안 올린다). "
         "얻는 길은 수비 스킬 '전투 호흡'·'엄폐'의 [턴 종료 시] 다음 턴에 1 얻음 (턴 당 1회, 그 수비를 쓴 턴에만)과 "
         "패시브 '저격'의 대기해제·[후방 지원 배치] 뒤 복귀 시 최대 (대기·퇴각은 모형 밖이라 넣지 않음). "
@@ -14,7 +16,12 @@ NOTE = ("[집중【저격】] 정의: 최댓값 4, 턴 종료 시 수치 1 증�
         "'[호흡] 위력을 얻고' = [호흡] (위력) 얻음 -> 소모 이벤트, (소모량 x 2) [호흡] 획득 이벤트, 피해량 +(소모량 x 12.5 / 25)% 규칙. "
         "크리티컬 줄은 '[호흡]을 30을 초과하는 만큼 소모'(공통 규칙 EXCESS_USE_RE, [호흡] 30 초과 조건은 그대로 판정)로 바꾸고 "
         "꼬리표 없는 코인 줄로 써서 이번 적중 피해 판정 전에 소모되게 한다. 공통 규칙의 초과분 소모에는 '최대 10' 상한이 없어 "
-        "10 을 넘게 뺀 몫은 적중 뒤 돌려준다 (피해량은 '(최대 100%)'로 막는다). [호흡] 30 초과는 팀 [호흡] 공급 없이는 시뮬 안에서 드물다")
+        "10 을 넘게 뺀 몫은 적중 뒤 돌려준다 (피해량은 '(최대 100%)'로 막는다). [호흡] 30 초과는 팀 [호흡] 공급 없이는 시뮬 안에서 드물다. "
+        "(2026-12-07 히스클리프 점검) [탄환] 정의 '탄환이 없는 경우 스킬이 취소됨': S1·S2·S3 의 [탄환] 코인을 탄환 없이 굴리면 그 코인부터 공격 취소 "
+        "(m10703 도우미, 탄환 10 은 S1 3·S2 1·S3 1 로 5~6 턴이면 바닥). 패시브 '턴 종료시 자신의 모든 [탄환]이 0이면, [후방 지원 배치] (전투 당 1회)'와 "
+        "'대기해제되었거나 [후방 지원 배치] 이후 다시 전투에 참여했을 때, [집중【저격】] 최대, [관통 위력 증가] 3, [재장전] (전투 당 1회)': "
+        "가정: 퇴각한 다음 턴 한 턴은 자리를 비우고(그 턴 공격 피해 0), 그다음 턴에 돌아와 [탄환] 10 (재장전 = 최대치), [집중【저격】] 4, 그 턴 [관통 위력 증가] 3. "
+        "자리를 비운 턴에도 시뮬은 적에게 맞는 것으로 둔다 (흐트러짐·체력 몫은 작게 남음)")
 F = "집중【저격】"
 S3 = (1071103, 1071105)   # 한 점만 노린다, 로직 아틀리에제 고속분쇄탄 (변형)
 P_DEF = 0.5   # [집중【저격】]이 빈 턴에 수비 스킬로 다시 쌓기 시작할 확률 (가정)
@@ -54,24 +61,48 @@ def setup(cx):
     cx.mem["r"] = random.Random(hash(cx.rnd.getstate()[1]))
 
 
+_BC = {}   # 스킬 id -> [탄환] 코인 번호
+BULLET, SPECIAL, F_MAX, RELOAD = "탄환", "탄환 - 로직 아틀리에", 4, 10
+
+
+def turn_start(cx):
+    if cx.mem.get("back") == cx.turn:   # 후방 지원 배치 뒤 복귀: 재장전, [집중【저격】] 최대, [관통 위력 증가] 3
+        u = cx.me
+        u.st.pop(BULLET, None)
+        u.add(BULLET, RELOAD)
+        u.st.pop(F, None)
+        u.add(F, F_MAX)
+        u.add("관통 위력 증가", 3)
+
+
 def skill_use(cx, skill):
     if skill["id"] in S3:
         cx.mem["s3"] = cx.turn
+    if skill["id"] not in _BC:
+        _BC[skill["id"]] = _B.bullet_coins(skill)
+    _B.bullet_skill_use(cx, skill)
 
 
 def coin_hit(cx, skill, i, head, crit):
+    d = _B.bullet_coin_hit(cx, skill, i, _BC.get(skill["id"], ()))
+    if cx.mem.get("away") == cx.turn and not d:
+        d = -(cx.me.state.get("_hit") or 0)   # 후방 지원 배치로 자리를 비운 턴
     # 초과분 소모 상한 10: 넘게 뺀 몫을 돌려준다 (S3·변형은 코인 하나, [호흡]을 소모하는 줄은 이것뿐)
     if skill["id"] not in S3 or not crit:
-        return
+        return d
     got = cx.spent.get("Breath", 0)
     if got > CAP_USE:
         cx.spent["Breath"] = CAP_USE
         if cx.me.get("Breath", True):   # 크리티컬로 횟수가 0 이 되어 사라졌으면 돌려줄 위력도 없다
             cx.me.add("Breath", got - CAP_USE)
+    return d
 
 
 def turn_end(cx):
     u = cx.me
+    if not cx.mem.get("retreat") and not u.get(BULLET) and not u.get(SPECIAL):
+        cx.mem["retreat"] = True
+        cx.mem["away"], cx.mem["back"] = cx.turn + 1, cx.turn + 2
     if u.get(F) or F in u.next or cx.mem.get("s3") == cx.turn:
         return
     if cx.mem["r"].random() < P_DEF:
