@@ -124,7 +124,7 @@ def state_clause(seg):
     m = HIT_NOW.search(seg)
     if m:   # "대상이 이번 턴에 피해를 받은 상태면": 팀원이 먼저 공격했는가 (시뮬이 속도 순으로 정한다)
         return ([("tg", "@이번 턴 피격", False)], "sum", "lt" if "않" in m.group(1) else "ge", 1.0, 0.0)
-    if STAGGER.search(seg):   # "대상이 흐트러짐 상태면": 보스 체력 문턱(sim_state.boss_stagger)을 넘긴 턴과 그 다음 턴
+    if STAGGER.search(seg):   # "대상이 흐트러짐 상태면": 보스 흐트러짐 모형(sim.py, sim_state.boss_stagger_gap)이 문턱을 넘긴 턴과 그 다음 턴
         return ([("tg", "@흐트러짐", False)], "sum", "ge", 1.0, 0.0)
     if ENEMY_TYPE.search(seg):   # "대상이 <혈귀>, <피주머니>면": 표준 적은 해당 종류가 아니다 (늘 0, '한 번도 안 채워짐' 처리에서 뺌)
         return ([("tg", "@적 종류", False)], "sum", "ge", 1.0, 0.0)
