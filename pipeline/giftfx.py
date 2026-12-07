@@ -298,6 +298,7 @@ class GiftRun:
         self.first_burn = self.L(9267) is not None
         self.prev_add = False
         self.lvl_next = 0.0   # 다음 턴 공격 레벨 증가
+        self.envy_turn = None   # 중지의 규율: 중지 인격이 질투 기본 스킬을 마지막으로 쓴 턴
         self.lvl_now = 0.0
         self.def_next = 0.0   # 다음 턴 대상 방어 레벨 감소
         self.def_now = 0.0
@@ -573,8 +574,13 @@ class GiftRun:
                 o["lvl"] += 6   # 아군 피격 시 다음 턴 모든 아군 [공격 레벨 증가] 2 (턴당 3회: 보스전이면 매 턴 채운다)
             if self.on.get(9829):
                 o["final"] += 1   # 질투 공명 수만큼 [공격 위력 증가] (최대 3): 평균 1 (가정)
-                if "중지" in self.assoc and "질투" in self.sins and at == "타격":
-                    o["dmg"] += 0.2
+                # "중지 소속 인격이 질투 속성 기본 스킬을 사용할 때 … 이번 턴과 다음 턴에 [타격 피해량 증가] 2 얻음": 질투 기본 스킬을 쓴 턴과
+                # 그 다음 턴의 타격 스킬에만 (2026-12-07 타격 점검: 전에는 질투 스킬을 가진 중지 인격이면 늘 +20%)
+                if "중지" in self.assoc:
+                    if sin == "질투" and basic:
+                        self.envy_turn = turn
+                    if at == "타격" and self.envy_turn is not None and turn - self.envy_turn <= 1:
+                        o["dmg"] += 0.2
         if L(9296) is not None:
             if at == "관통" and self.tag(s, "침잠") and basic:
                 o["final"] += 1
@@ -711,6 +717,10 @@ class GiftRun:
             o["lvl"] += min(5, max(0, me.state.get("속도", 0) - tg.state.get("속도", 0)) // 2)
         if addc and me.get("더하기 코인 강화"):   # 기프트가 주는 공용 버프 중 시뮬 본체가 읽지 않는 것
             o["coin"] += me.get("더하기 코인 강화")
+        if not addc and me.get("빼기 코인 약화") and s["coins"]:
+            # [빼기 코인 약화] "이번 턴 동안 빼기 코인 위력 -N": 앞면 빼기 코인이 N 덜 뺀다. 시뮬은 빼기 코인 위력을 양수 크기로 들고 있어
+            # 코인 위력에서 N 을 뺀다 (크기가 0 아래로 가지 않게, 2026-12-07 작. 형. 등장)
+            o["coin"] -= min(me.get("빼기 코인 약화"), min(c["power"] for c in s["coins"]))
         self._each("mods", s, o, turn)
         return o
 

@@ -3625,20 +3625,31 @@ def g9027(R, lv, g):   # 가장 낮은 별: 정신력 0 미만 아군 피해량 
 
 
 @reg(9148)
-def g9148(R, lv, g):   # 동티 (편성 6 / 6 / 4·6번): 타격 합 승리 (+ 사용) 다음 턴 [신속] 1 (최대 2), ++ [타격 피해량 증가] 1
+def g9148(R, lv, g):   # 동티 (편성 6 / 6 / 4·6번): 타격 합 승리 (+ 사용) 다음 턴 [신속] 1 (최대 2), ++ [타격 피해량 증가] 1. 피해를 못 준 턴은 [신속] 3, ++ 피해량 증가 2
     if R.slot not in ((6,), (6,), (4, 6))[lv]:
         return {}
 
     def mods(s, o, turn):
         if lv and at(s) == "타격":
+            R.t[g] = 1
             R.me.add("신속", 1, nxt=True)
             if lv == 2:
                 R.me.add("타격 피해량 증가", 1, nxt=True)
 
     def clash(won, rounds):
         if not lv and won and rounds and R.cur is not None and at(R.cur) == "타격":
+            R.t[g] = 1
             R.me.add("신속", 1, nxt=True)
-    return {"mods": mods, "clash": clash}
+
+    def end(turn):
+        # "턴 종료 시, 이번 턴에 적에게 피해를 주지 못했다면 효과가 강화되어 다음 턴에 [신속] 3 (++ [타격 피해량 증가] 2) 얻음" (2026-12-07 타격 점검):
+        # 합에서 져 코인이 다 깨졌거나 패닉·흐트러짐으로 행동하지 못한 턴. 위에서 이미 받은 1 은 강화된 값으로 바뀌는 것이라 모자란 만큼만 더한다
+        if not R.t.get("dealt_turn"):
+            done = R.t.get(g, 0)
+            R.me.add("신속", 3 - done, nxt=True)
+            if lv == 2:
+                R.me.add("타격 피해량 증가", 2 - done, nxt=True)
+    return {"mods": mods, "clash": clash, "end": end}
 
 
 @reg(9149)
@@ -3646,15 +3657,19 @@ def g9149(R, lv, g):   # 압박 붕대 (편성 5 / 5·6번): 타격 적중마다
     if R.slot not in ((5,), (5, 6), (5, 6))[lv]:
         return {}
 
+    # "3만큼 타격 피해를 추가로 입힘": 타격 피해라 대상의 타격 내성을 받는다고 본다 (2026-12-07 타격 점검, 가정). 시뮬의 적은 내성 보통 1.0,
+    # 달의 기억은 물리 내성을 취약 1.5 로, 중지식 너클은 타격 내성 +0.3. 속성(죄악) 내성은 공격 스킬 피해에만 붙는다고 보고 넣지 않는다
+    res = 1.0 + (0.5 if R.L(9083) is not None else 0.0) + (0.3 if R.L(9265) is not None else 0.0)
+
     def hit(s, i, head, crit, d):
         if at(s) == "타격":
-            return 0.0, (3, 4, 6)[lv]
+            return 0.0, (3, 4, 6)[lv] * res
         return None
     return {"hit": hit}
 
 
 @reg(9150)
-def g9150(R, lv, g):   # 시간 굴레: 타격 스킬 보유 [공격 레벨 증가] 1/2/2, 2개 이상 + [타격 피해량 증가] 1/2/2, 빼기 타격 2개 이상 레벨 2/3/3, 피해량 2/3/3
+def g9150(R, lv, g):   # 시간 굴레: 타격 스킬 보유 [공격 레벨 증가] 1/2/2 (++ [타격 피해량 증가] 1), 2개 이상 레벨 1/2/2·피해량 1/1/2, 빼기 타격 2개 이상 레벨 2/3/3·피해량 2/2/3
     nb = n_type(R, "타격")
     nsub = sum(1 for s in R.ident["skills"] if basic(s) and at(s) == "타격" and s["coins"] and not addc(s))
 
@@ -3663,10 +3678,10 @@ def g9150(R, lv, g):   # 시간 굴레: 타격 스킬 보유 [공격 레벨 증�
             return
         if nsub >= 2:
             R.me.add("공격 레벨 증가", (2, 3, 3)[lv])
-            R.me.add("타격 피해량 증가", (2, 3, 3)[lv])
+            R.me.add("타격 피해량 증가", (2, 2, 3)[lv])   # + 단계는 2 (2026-12-07 타격 점검: 전에는 3)
         elif nb >= 2:
             R.me.add("공격 레벨 증가", (1, 2, 2)[lv])
-            R.me.add("타격 피해량 증가", (1, 2, 2)[lv])
+            R.me.add("타격 피해량 증가", (1, 1, 2)[lv])   # + 단계는 1 (전에는 2)
         else:
             R.me.add("공격 레벨 증가", (1, 2, 2)[lv])
             if lv == 2:
@@ -3676,12 +3691,17 @@ def g9150(R, lv, g):   # 시간 굴레: 타격 스킬 보유 [공격 레벨 증�
 
 @reg(9203)
 def g9203(R, lv, g):   # 차원지각변환체: 타격 스킬 1·2 레벨 +(코인 수 - 1, 최대 2) (버림 스킬: 코인 수, 최대 4). 버림을 쓴 다음 턴 [피해량 증가] 1, 레벨 +등급 (턴 절반, 가정)
+    atk = [x for x in R.ident["skills"] if basic(x) and x.get("def_type") == "ATTACK"]
+    t_share = n_type(R, "타격") / max(1, len({x.get("slot") for x in atk}))
+
     def mods(s, o, turn):
         if at(s) == "타격" and slot(s) in ("S1", "S2"):
             o["lvl"] += min(4, nc(s)) if re.search(r"버림", sdesc(s)) else min(2, nc(s) - 1)
         if R.ia.get("버림") and turn and R.rnd.random() < 0.5:
             o["dmg"] += 0.1
             o["lvl"] += 2
+            if at(s) == "타격":   # "타격 유형 스킬을 버렸다면 타격 피해량 증가 1 추가": 버린 스킬이 타격일 확률 = 기본 공격 중 타격 비율 (2026-12-07)
+                o["dmg"] += 0.1 * t_share
     return {"mods": mods}
 
 
@@ -3701,9 +3721,15 @@ def g9220(R, lv, g):   # 도둑맞은 해결사 잡지: 턴 시작 [타격 위�
 @reg(9270)
 def g9270(R, lv, g):   # 작. 형. 등장: 아군 피격 시 공격자 [출혈] 횟수 4, 피격 아군 [공격 레벨 증가] 3 (스킬당). 중지 기본 스킬 기본 위력 +1, +(30/60/90 / 코인 수)%
     nm = R.ta.get("중지", 0)
+    # "전투 시작 시 반격 스킬을 장착한 아군이 이번 턴에 반격 스킬을 사용하지 못했으면, 턴 종료 시 다음 턴에 [더하기 코인 강화] 1, [빼기 코인 약화] 1":
+    # 시뮬은 수비 스킬을 쓰지 않으므로 반격 수비 스킬을 가진 인격은 매 턴 받는다 (2026-12-07 타격 점검. giftfx.mods 가 두 버프를 읽음)
+    counter = any(x.get("def_type") == "COUNTER" for x in R.ident.get("defense_skills") or [])
 
     def end(turn):
         R.raw("Laceration", 0, 4 * 3)   # 보스 스킬 세 개가 아군을 친다 (가정)
+        if counter:
+            R.me.add("더하기 코인 강화", 1, nxt=True)
+            R.me.add("빼기 코인 약화", 1, nxt=True)
 
     def mods(s, o, turn):
         o["lvl"] += 3 * 0.4   # 이번 턴 공격 전에 피격당했을 확률 (가정)
@@ -3711,6 +3737,38 @@ def g9270(R, lv, g):   # 작. 형. 등장: 아군 피격 시 공격자 [출혈] 
             o["base"] += 2 if nm >= 5 else 1
             o["dmg"] += (0.9 if nm >= 5 else 0.6 if nm >= 3 else 0.3) / nc(s)
     return {"end": end, "mods": mods}
+
+
+@reg(9202)
+def g9202(R, lv, g):   # 포켓 암기 노트: 짧은 케인 소드와 같은 장부(g9194, 자기 합 승리) 위에 팀원 몫 (위 @reg(9194, 9202) 를 이 함수가 덮어씀)
+    """2026-12-07 타격 점검: [방어 레벨 감소]는 대상(보스 하나)에 걸리므로 다른 팀원이 타격 기본 공격으로 합을 이겨 건 감소도 이 인격이 받는다.
+    전에는 이 인격이 직접 이긴 다음 턴에만 받아 타격이 아닌 인격은 0 이었다. "동일한 적에게 중첩 불가": 자기 몫과 팀 몫 중 큰 값 하나.
+    다음 턴에 거는 팀원: 타격 스킬 2개 이상 인격(2), 디에치 협회 인격(모든 유형, 3). 팀원 한 명이 지난 턴 그렇게 이겼을 확률 Q (가정)."""
+    out = dict(g9194(R, lv, g))
+    Q = 0.5
+    mine = "디에치 협회" in R.assoc
+    mt = max(0, R.T.get("타격", 0) - (1 if R.ia.get("타격") else 0))
+    md = max(0, R.ta.get("디에치 협회", 0) - (1 if mine else 0))
+    p3, p2 = 1 - (1 - Q) ** md, 1 - (1 - Q) ** mt
+    clash0 = out["clash"]
+
+    def clash(won, rounds):
+        before = R.qc.get(g, 0)
+        clash0(won, rounds)
+        if R.qc.get(g, 0) > before:   # 자기 몫이 다음 턴에 걸림
+            R.v["own9202"] = (R.turn + 1, 3 if mine else 2)
+
+    def start(turn):
+        # 팀 몫은 기댓값으로 (난수를 쓰지 않아 다른 효과의 난수 흐름을 바꾸지 않음): E[max(자기 몫, 팀 몫)] − 자기 몫
+        if not turn:
+            return
+        own = R.v.get("own9202", (None, 0))
+        own = own[1] if own[0] == turn else 0
+        ev = p3 * max(own, 3) + (1 - p3) * p2 * max(own, 2) + (1 - p3) * (1 - p2) * own
+        if ev > own:
+            R.raw("방어 레벨 감소", ev - own)
+    out.update(clash=clash, start=start)
+    return out
 
 
 @reg(9786, 9792)
@@ -3750,11 +3808,11 @@ def g9789(R, lv, g):   # 의리 사슬: 같은 소속 인격이 피격되면 같
     mid = "중지" in R.assoc
 
     def mods(s, o, turn):
-        if at(s) != "타격" or not a or R.ta.get(a, 0) < 2:
-            return {}
+        if not a or R.ta.get(a, 0) < 2:
+            return
         if mid:
-            o["lvl"] += min(3, hits)
-            o["dmg"] += min(0.3, 0.1 * hits)
-        else:
-            o["dmg"] += min(0.15, 0.05 * hits)
+            o["lvl"] += min(3, hits)   # [공격 레벨 증가] 는 모든 스킬에 (2026-12-07 타격 점검: 전에는 타격 스킬만)
+        if at(s) != "타격":
+            return
+        o["dmg"] += min(0.3, 0.1 * hits) if mid else min(0.15, 0.05 * hits)
     return {"mods": mods}
