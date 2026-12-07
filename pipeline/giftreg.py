@@ -19,6 +19,7 @@ REG[기프트 id](R, lv, g) -> {훅 이름: 함수}. R 은 giftfx.GiftRun (인�
   tick(k, n) -> True 면 기본 감소 대신 처리함
   burn(pot) -> 추가 피해          대상 [화상] 발동
   tburst() -> kw                진동 폭발
+  amp() -> kw                   대상 [진폭 변환]·[진폭 얽힘] (스킬 효과든 기프트 효과든, GiftRun.on_amp)
 셈 규칙 (giftfx 와 같음): 덱 전체에 한 번 생기는 피해는 출전 인원 몫(R.share = 1/7), 대상에게 걸리는 상태는 팀 전체가 건 것으로(대상은 하나),
 "무작위 아군 하나"는 1/7 확률, "편성 N번 전용"은 편성 순서(R.slot). 적 처치·사망·퇴각, 회복·보호막·방어, E.G.O 스킬·자원, 상점·재화는 SKIP.
 """
@@ -123,6 +124,14 @@ def first_turn(turn):
 
 
 KWS = ("화상", "출혈", "진동", "파열", "침잠")
+AMP_SK = re.compile(r"\[진동 - [^\[\]]+\]\s*(?:으)?로\s*\[진폭 (?:변환|얽힘)\]")   # 스킬이 거는 진폭 변환·얽힘 (sim.AMP_RE 와 같은 줄)
+
+
+def amp_skill(s):
+    return bool(AMP_SK.search(sdesc(s)))
+
+
+OWN_VIB = re.compile(r"자신(?:의|이)?\s*(?:보유한\s*)?\[진동\]\s*횟수[^\n.]{0,15}소모")
 
 
 # ══ 범용 ══
@@ -1365,7 +1374,7 @@ def g9843(R, lv, g):   # 경혈식 글레이브: 모든 아군 [주조된 경혈
 def g9015(R, lv, g):   # 고혈: 흐트러진 적에게 +10/12.5/15% (진동 스킬·나태 +20/25/30%)
     def mods(s, o, turn):
         if R.tg.state.get("흐트러짐"):
-            big = R.tag(s, "진동") or R.tag(s, "진동폭발") or sin(s) == "나태"
+            big = R.tag(s, "진동") or R.tag(s, "진동폭발") or amp_skill(s) or sin(s) == "나태"
             o["dmg"] += ((0.2, 0.25, 0.3) if big else (0.1, 0.125, 0.15))[lv]
     return {"mods": mods}
 
@@ -1427,23 +1436,42 @@ def g9091(R, lv, g):   # 진실의 종·연성진동 (진동 5인): 공격 스�
         return {}
 
     def tburst():
-        if R.cur is not None and not R.k.get(g):
+        # "(공격 스킬을 사용하여 진동 폭발 부여 시, 스킬 당 최대 1회)": 스킬 중 폭발은 스킬당 1회, 턴 종료 폭우 같은 폭발은 제한 없음
+        if R.in_skill:
+            if R.k.get(g):
+                return 0.0
             R.k[g] = 1
-            if g == 9092:
-                R.raw("Vibration", 5, 0)
-                R.raw("취약", 2)
-                R.raw("취약", 2, nxt=True)
-            else:
-                v = 2 if lv == 2 else 1
-                R.raw("취약", v)
-                if lv:
-                    R.raw("취약", v, nxt=True)
+        if g == 9092:   # 이번 턴과 다음 턴 [진동] 위력 5, [취약] 2
+            R.raw("Vibration", 5, 0)
+            R.raw("Vibration", 5, 0, nxt=True)
+            R.raw("취약", 2)
+            R.raw("취약", 2, nxt=True)
+        else:
+            v = 2 if lv == 2 else 1
+            R.raw("취약", v)
+            if lv:
+                R.raw("취약", v, nxt=True)
         return 0.0
 
     def start(turn):
         if g == 9092 and turn == 0:
             R.raw("Vibration", 5, 5)
-    return {"tburst": tburst, "start": start}
+
+    def amp():   # 연성진동: [진폭 변환]·[진폭 얽힘] 시 [취약] 1 (턴당 3회)
+        if g == 9092 and R.q((g, "amp"), 3):
+            R.raw("취약", 1)
+        return 0.0
+
+    def end(turn):
+        # 연성진동: 이번 턴 대상에게 진동 폭발 3회 -> 다음 턴 시작 강제 흐트러짐 + 현재 체력 66%·33% 흐트러짐 구간 (전투당 1회, GiftRun.boss_turn).
+        # 대상은 하나라 팀원의 폭발도 센다: 진동 폭발 스킬을 가진 팀원은 턴마다 한 번 폭발한다고 (가정)
+        if g == 9092 and not R.v.get((g, "force")):
+            mates = max(0, R.T.get("진동폭발", 0) - (1 if R.ia.get("진동폭발") else 0))
+            if R.burst_turn + mates >= 3:
+                R.v[(g, "force")] = 1
+                R.force_stg = turn + 1
+        return 0.0
+    return {"tburst": tburst, "start": start, "amp": amp, "end": end}
 
 
 @reg(9112)
@@ -1512,16 +1540,21 @@ def g9163(R, lv, g):   # 보석 진동자·진원점·무진팔방종: 자신의
         if not (won and rounds and s is not None):
             return
         own = consumes(s, "진동")
-        if g == 9167 and (R.tag(s, "진동") or own) and R.left:
+        # 무진팔방종: 진동을 거는·자신의 진동 횟수를 소모하는 스킬로 합 승리 -> 남은 코인만큼 대상 [진동] 위력, 자신의 [진동] 횟수 증가 (스킬당 최대 3),
+        # 대상에게 진동이 없으면 대상 횟수 3. 보석 진동자·진원점은 자신의 진동 횟수를 소모한 스킬만
+        hit = (R.tag(s, "진동") or own) if g == 9167 else own
+        if g == 9167 and hit and R.left:
             R.raw("Vibration", R.left, 0)
-        if own and not R.tg.get("Vibration"):
+            R.me.add("Vibration", 0, min(3, R.left))
+        if hit and not R.tg.get("Vibration"):
             R.raw("Vibration", 0, 3 if (g != 9163 or R.me.state.get("공명", 1) >= 3 and sin(s) == "나태") else 2)
 
     def mods(s, o, turn):
         if g in (9166, 9167):
             o["clash"] += min(3, (1 if g == 9167 else 0) + R.me.get("Vibration", True) // 5)
-        if g == 9167 and basic(s) and (R.tag(s, "진동") or consumes(s, "진동")):
-            used = R.spent.get("Vibration", 0) if isinstance(R.spent.get("Vibration", 0), (int, float)) else 0
+        # 무진팔방종 "스킬의 피해량 +(자신이 소모한 [진동] 횟수 + 적이 보유한 [진동] 위력 + 5)% (E.G.O 스킬 제외, 최대 50%)": 스킬 제한 없음
+        if g == 9167 and basic(s):
+            used = R.spent.get("Vibration", 0) if consumes(s, "진동") and isinstance(R.spent.get("Vibration", 0), (int, float)) else 0
             o["dmg"] += min(0.5, (used + R.tg.get("Vibration") + 5) / 100)
     return {"clash": clash, "mods": mods}
 
@@ -1539,10 +1572,11 @@ def g9165(R, lv, g):   # 감합된 톱니바퀴 (진동 5인): 진폭 변환·�
     if not R.n5("진동부여"):
         return {}
 
-    def use(s):
-        if re.search(r"진폭\W{0,2}\s?(변환|얽힘)", sdesc(s)) and R.q(g, 1):
+    def amp():   # 실제로 진폭 변환·얽힘이 걸릴 때 (스킬 설명에 '진폭' 만 있어도 켜지던 것을 고침). 폭발 6회 흐트러짐 구간은 넣지 않음 (조합 재료)
+        if R.q(g, 1):
             R.raw("취약", 1)
-    return {"use": use}
+        return 0.0
+    return {"amp": amp}
 
 
 @reg(9214)
@@ -1555,7 +1589,12 @@ def g9214(R, lv, g):   # 달궈진 망치: 대상 [진동 - 작열] 이 있으�
             if R.tg.get("진동 - 작열") >= 15 and R.k.get((g, 1), 0) < 2:
                 R.k[(g, 1)] = R.k.get((g, 1), 0) + 1
                 R.raw("Combustion", 0, 1)
-    return {"hit": hit}
+
+    def tburst():   # [화상] 3당 진동 폭발로 인한 흐트러짐 손상 +1% (최대 15%)
+        if "진동 - 작열" in R.tg.st:
+            R.tb_add += R.tg.get("Vibration") * min(0.15, R.tg.get("Combustion") // 3 / 100)
+        return 0.0
+    return {"hit": hit, "tburst": tburst}
 
 
 @reg(9254)
@@ -1565,11 +1604,15 @@ def g9254(R, lv, g):   # 한 잔 더!: 진동·충전 횟수를 소모하는 기
             o["dmg"] += 0.2
 
     def aend(s):
+        # 소모한 횟수의 절반 돌려받음 (최소 1, 특수 충전 포함: 그 인격의 충전 자원 R.CH). [진동]은 자신의 진동 횟수를 소모한 스킬만
+        # (sim 의 소모 장부는 대상 진동 횟수 소모도 같은 이름으로 적어서, 자신에게 돌려주면 없던 자기 진동 횟수가 생겼다)
         if basic(s):
-            for k in ("Charge", "Vibration"):
-                u = R.spent.get(k, 0)
-                if isinstance(u, (int, float)) and u > 0:
-                    R.me.add(k, 0, max(1, int(u) // 2))
+            u = R.used_charge()
+            if u > 0:
+                R.me.add(R.CH, 0, max(1, int(u) // 2))
+            u = R.spent.get("Vibration", 0)
+            if isinstance(u, (int, float)) and u > 0 and OWN_VIB.search(sdesc(s)):
+                R.me.add("Vibration", 0, max(1, int(u) // 2))
         return 0.0
     return {"mods": mods, "aend": aend}
 
@@ -1578,8 +1621,13 @@ def g9254(R, lv, g):   # 한 잔 더!: 진동·충전 횟수를 소모하는 기
 def g9255(R, lv, g):   # 박수 짝짝!: 진동 기본 스킬 합 승리 시 무작위 특수 진동으로 진폭 얽힘 (턴 1회)
     def clash(won, rounds):
         s = R.cur
-        if won and rounds and s is not None and basic(s) and R.tag(s, "진동") and R.q(g, 1) and R.tg.get("Vibration"):
+        if won and rounds and s is not None and basic(s) and (R.tag(s, "진동") or amp_skill(s)) and R.q(g, 1) and R.tg.get("Vibration"):
+            # 특수 진동의 효과(반향·과다출혈·붕괴·사슬)는 엔진 공통 (인격 스킬이 거는 특수 진동도 효과 없음). 여기서는 표식과 진폭 얽힘 반응 기프트만
             R.raw("진동 - " + R.rnd.choice(("작열", "과다출혈", "반향", "붕괴", "사슬")), 1)
+            if "진폭 얽힘" not in R.tg.st:
+                R.raw("진폭 얽힘", 1)
+            return R.on_amp()
+        return 0.0
     return {"clash": clash}
 
 
@@ -1598,7 +1646,10 @@ def g9298(R, lv, g):   # 검은색 트리코른: 합마다 [진동] 2 (스킬당
                 del R.tg.st["Vibration"]
             return 0.0, kw + R.burst_ev()
         return None
-    return {"clash": clash, "hit": hit}
+
+    def crit(s):   # 적이 [진폭 변환] 상태면 크리티컬 피해량 +10% ([진동 - 중첩] 1당 +5% 는 정의가 데이터에 없어 넣지 않음)
+        return 0.1 if basic(s) and "진폭 변환" in R.tg.st else 0.0
+    return {"clash": clash, "hit": hit, "crit": crit}
 
 
 @reg(9299)
@@ -1615,10 +1666,14 @@ def g9407(R, lv, g):   # 오더메이드 (편성 3번)·귀신 들린 신발 (�
     if R.slot != (3 if g == 9407 else 2):
         return {}
 
+    def begin():   # 오더메이드: 스테이지 시작 시 [진동] 횟수 3 획득
+        if g == 9407:
+            R.me.add("Vibration", 0, 3)
+
     def start(turn):
         R.me.add("피해량 증가", 1)
         R.me.add("공격 위력 증가", 1)
-    return {"start": start}
+    return {"begin": begin, "start": start}
 
 
 @reg(9706)
@@ -1635,12 +1690,15 @@ def g9706(R, lv, g):   # 기름때 찌든 스패너: 타격 +10%, 타격 마지�
 
 @reg(9721)
 def g9721(R, lv, g):   # 은빛 시계 케이스: 진동 공격 스킬 피해량 +10%, 이번 턴 처음 진동 폭발이면 다음 턴 [진동] 횟수 2
+    def on(s):   # [진동] 위력·횟수 또는 특수 진동을 부여하는 공격 스킬 (진동 폭발만 있는 스킬은 아님)
+        return s is not None and basic(s) and (R.tag(s, "진동") or amp_skill(s))
+
     def mods(s, o, turn):
-        if basic(s) and (R.tag(s, "진동") or R.tag(s, "진동폭발")):
+        if on(s):
             o["dmg"] += 0.1
 
-    def tburst():
-        if R.cur is not None and R.q(g, 1):
+    def tburst():   # 그 스킬로 이번 턴 처음 진동 폭발 -> 다음 턴 [진동] 횟수 2 (턴 종료 폭우 같은 기프트 폭발 제외)
+        if R.skill_burst() and on(R.cur) and R.q(g, 1):
             R.raw("Vibration", 0, 2, nxt=True)
         return 0.0
     return {"mods": mods, "tburst": tburst}
@@ -1713,12 +1771,11 @@ def g9730(R, lv, g):   # 회중시계 타입 Y (진동 5인): 진동 인격 스�
 
 @reg(9812)
 def g9812(R, lv, g):   # 엇낀 시간: 진폭 변환·얽힘 시 진동 폭발 (인격 턴 1/2/3회)
-    def aend(s):
-        if re.search(r"진폭\W{0,2}\s?(변환|얽힘)", sdesc(s)) and R.tg.get("Vibration") and R.q(g, lv + 1):
-            kw = R.tg.get("Vibration") * 0.5
-            return kw + R.burst_ev()
+    def amp():   # 실제로 걸릴 때마다 (기프트가 거는 박수 짝짝!·예지안 포함. 전에는 스킬 설명에 '진폭' 이 있으면 공격 끝에 한 번)
+        if R.tg.get("Vibration") and R.q(g, lv + 1):
+            return R.tg.get("Vibration") * 0.5 + R.burst_ev()
         return 0.0
-    return {"aend": aend}
+    return {"amp": amp}
 
 
 @reg(9816)

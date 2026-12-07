@@ -1678,6 +1678,11 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             B["k"] += 1
             B["raise"] = 0.0
             n_ += 1
+        for x_ in sorted(B.get("extra") or ()):   # 기프트가 더한 흐트러짐 구간 (잃은 체력 %, 연성진동)
+            if B["lost"] + B["raise"] >= x_:
+                B["extra"].remove(x_)
+                B["raise"] = 0.0
+                n_ += 1
         if n_:
             B["stg"], B["until"] = min(3, B["stg"] + n_), turn + 1
             boss_stg += 1
@@ -1911,6 +1916,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 if u is me:
                     note_spend(e["res"], got)
             elif e["op"] == "set":
+                if G and u is tg and e["res"] in ("진폭 변환", "진폭 얽힘"):   # 기프트의 "[진폭 변환]·[진폭 얽힘] 시" (걸 때마다, 표식이 이미 있어도)
+                    tot_kw += G.on_amp()
                 cur_ = u.get(e["res"], e["cnt"])
                 if e["n"] != cur_ and (not e["raise"] or e["n"] > cur_):
                     kc_ = e["cnt"] and (e["res"] in KW.values() or e["res"] in u.dual)
@@ -2071,6 +2078,9 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 B["stg"] = 0
             B["lost"] += P_B * fast_ / (TEAM_N + 1)
             cross_(turn)
+            if G and G.boss_turn(B, turn):   # 기프트의 강제 흐트러짐 (연성진동): 그 턴과 다음 턴
+                B["stg"], B["until"] = max(1, B["stg"]), max(B["until"], turn + 1)
+                boss_stg += 1
             thp_ = max(1.0, 100 - B["lost"])
             neg_ = rnd.choices(range(len(neg_dist)), weights=neg_dist)[0] if neg_dist else SS["neg_team"]
             tg.state.update({"체력%": thp_, "잃은 체력%": 100 - thp_, "부정 효과+": neg_, "흐트러짐": 1 if B["stg"] else 0})
@@ -2444,6 +2454,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 for k_ in [k_ for k_ in tg.st if k_ in ("진폭 변환", "진폭 얽힘") or k_.startswith("진동 - ")]:
                     del tg.st[k_]
             # 보스 흐트러짐 진행: 나보다 느린 팀원 몫 + 이번 턴 내 문턱 피해(출혈·진동 폭발 환산 제외) + 진동 폭발로 올린 문턱
+            if G:   # 기프트가 일으킨 진동 폭발의 흐트러짐 손상 (폭우 턴 종료, 예지안·카포·트리코른·엇낀 시간 …)
+                B["tb"] += G.take_tb()
             thr_ = tot_dmg + tot_kw - bleed_sum - tb_sum - mark_thr
             thr_sum += thr_
             stg_team += V_STG * (thr_ + B["tb"])
