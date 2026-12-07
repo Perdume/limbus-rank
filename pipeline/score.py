@@ -1015,8 +1015,14 @@ def main():
     simd = {o["id"]: o for o in json.load(open(sim_path, encoding="utf-8"))} if os.path.exists(sim_path) else {}
     for r in id_rows:
         r["sim_w"] = 0.0
+        r["sim_z_surv"] = 0.0
+        r["surv_mix"] = r.get("adj_surv", 0.0)
     if simd and SIM_W:
         import statistics
+        # 팀 자원 (2026-12-07 사용자 결정 "기존 자리에 나눠 넣기"): 보스 흐트러짐으로 팀이 더 주는 피해(sim_stg_team)는 피해 기준에,
+        # 평균과의 차이만 (모두가 흐트러짐 덕을 보니 평균 몫은 순위를 바꾸지 않는다). 진동 폭발 환산 키워드 피해(sim_tb)는 이제 흐트러짐 몫이라 키워드 기준에서 뺀다.
+        # 정신력은 시뮬의 합 승률(데이터 정신력 규칙)로 합 기준에, 생존(sim_surv)은 종합 판단의 생존 보정 자리에.
+        stg_mu = statistics.mean([o.get("sim_stg_team") or 0.0 for o in simd.values()])
 
         def simv(r, k):
             o = simd.get(r["id"])
@@ -1024,10 +1030,21 @@ def main():
                 return None
             if k == "dmg":   # 시뮬은 대상 1명이라 광역 공격은 계산식과 같은 가정값(aoe_value)으로 키운다
                 aoe = 1 + A.get("aoe_value", 0.3) * min(max((r.get("aoe_ratio") or 1) - 1, 0), 2)
-                return math.log1p(o["sim_dmg"] * aoe)
+                return math.log1p(max(0.0, o["sim_dmg"] * aoe + (o.get("sim_stg_team") or 0.0) - stg_mu))
             if k == "kw":
-                return math.log1p(o["sim_kw"])
+                return math.log1p(max(0.0, o["sim_kw"] - (o.get("sim_tb") or 0.0)))
+            if k == "surv":
+                return o.get("sim_surv")
             return ((o["sim_clash"] or 0) + (o["sim_clash_strong"] or 0)) / 2
+        vs_ = {r["id"]: simv(r, "surv") for r in id_rows if simd.get(r["id"]) and simd[r["id"]].get("sim_surv") is not None}
+        if vs_:
+            mu_, sd_ = statistics.mean(vs_.values()), statistics.pstdev(vs_.values()) or 1
+            for r in id_rows:
+                if r["id"] in vs_:
+                    o = simd[r["id"]]
+                    w = SIM_W * (1 - (o.get("sim_unparsed") or 0)) * (0.5 if o.get("sim_shared") else 1)
+                    r["sim_z_surv"] = round(max(-2.5, min(2.5, (vs_[r["id"]] - mu_) / sd_)), 3)
+                    r["surv_mix"] = round((1 - w) * r.get("adj_surv", 0.0) + w * r["sim_z_surv"], 4)
         for k, c in (("dmg", "c_damage"), ("kw", "c_keyword"), ("clash", "c_clash")):
             vals = {r["id"]: simv(r, k) for r in id_rows if simd.get(r["id"])}
             mu, sd = statistics.mean(vals.values()), statistics.pstdev(vals.values()) or 1
@@ -1073,8 +1090,8 @@ def main():
         # 직접 읽은 생존 보정(회복·보호막·자해 위험)도 종합 판단에 넣는다 (사용자 지시 2026-12-02 "넣어야지").
         # 다른 보정처럼 기준 하나의 z 단위로 보고, 기준 평균 가중치(0.2)만큼 더한다.
         SURV_W = cfg.get("assumptions", {}).get("surv_adj_weight", 0.2)
-        for r in id_rows:
-            r["score_holistic"] = round(r["score_holistic"] + SURV_W * r.get("adj_surv", 0.0), 4)
+        for r in id_rows:   # 생존 보정 자리 = (1 - 시뮬 비중) x 직접 읽은 생존 보정 + 시뮬 비중 x 시뮬 생존 z (2026-12-07)
+            r["score_holistic"] = round(r["score_holistic"] + SURV_W * r.get("surv_mix", r.get("adj_surv", 0.0)), 4)
         for rank, r in enumerate(sorted(id_rows, key=lambda r: -r["score_holistic"]), 1):
             r["rank_holistic"] = rank
         for r in id_rows:
@@ -1084,7 +1101,7 @@ def main():
     hw = {k: v for k, v in cfg["presets"]["holistic"]["weights"].items() if k != "c_cohesion"}
     hz = {k: Z(k) for k in hw}
     for r in id_rows:
-        r["score_solo"] = round(sum(w * hz[k].get(r["id"], 0.0) for k, w in hw.items()) / sum(hw.values()) + SURV_W * r.get("adj_surv", 0.0), 4)
+        r["score_solo"] = round(sum(w * hz[k].get(r["id"], 0.0) for k, w in hw.items()) / sum(hw.values()) + SURV_W * r.get("surv_mix", r.get("adj_surv", 0.0)), 4)
     # 출전 점수 score_deck = score_solo 에서 지원 기준의 서포트 패시브 몫을 뺀 값 (서포트 패시브는 대기 서포트로 따로 센다)
     z_nos = Z("c_support_nos")
     for r in id_rows:
