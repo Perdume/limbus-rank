@@ -2080,34 +2080,46 @@ def strip_lines(ident, pred):
     return j
 
 
-def coverage(ids, rows, defs, trials=60):
-    """'점수에 반영되지 않은 효과'(audit.py 분류)마다 그 줄을 지우고 다시 돌려, 시뮬레이터가 그 효과를 실제로 쓰는지와 몫을 잰다.
-    같은 시드라 효과를 안 쓰면 결과가 똑같이 나온다. d = 턴당 피해(직접+키워드) 중 그 효과의 몫, c = 합 승률 차이."""
+def coverage_one(i, r, defs, text, tcount, trials=60):
+    """coverage() 의 인격 하나 몫 (병렬 실행용)."""
+    import audit
+    full = run_identity(i, r, "boss", defs, seed=i["id"], trials=trials)
+    if not full:
+        return None
+    own = {t for t in re.findall(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", text) if tcount.get(t, 0) <= 10}
+    cats = [(n, rx.search) for n, _, rx in audit.CATS]
+    if own:
+        cats.append(("고유 자원·전용 효과", lambda l, own=own: any(f"[{t}]" in l for t in own)))
+    res = {}
+    for n, hit in cats:
+        if not any(hit(l) for _, l in audit.lines_of(i)):
+            continue
+        ab = run_identity(strip_lines(i, lambda l, hit=hit: bool(hit(l))), r, "boss", defs, seed=i["id"], trials=trials)
+        same = all(ab[k] == full[k] for k in ("sim_dmg", "sim_kw", "sim_clash"))
+        res[n] = {"used": not same, "d": round((full["sim_total"] - ab["sim_total"]) / max(full["sim_total"], 0.01), 3),
+                  "c": round((full["sim_clash"] or 0) - (ab["sim_clash"] or 0), 3)}
+    return res
+
+
+def cover_texts(ids):
     import audit
     texts = {i["id"]: " ".join(l for _, l in audit.lines_of(i)) for i in ids}
     tcount = {}
     for tx in texts.values():
         for t in set(re.findall(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", tx)):
             tcount[t] = tcount.get(t, 0) + 1
+    return texts, tcount
+
+
+def coverage(ids, rows, defs, trials=60):
+    """'점수에 반영되지 않은 효과'(audit.py 분류)마다 그 줄을 지우고 다시 돌려, 시뮬레이터가 그 효과를 실제로 쓰는지와 몫을 잰다.
+    같은 시드라 효과를 안 쓰면 결과가 똑같이 나온다. d = 턴당 피해(직접+키워드) 중 그 효과의 몫, c = 합 승률 차이."""
+    texts, tcount = cover_texts(ids)
     out = {}
     for i in ids:
-        r = rows.get(i["id"], {})
-        full = run_identity(i, r, "boss", defs, seed=i["id"], trials=trials)
-        if not full:
-            continue
-        own = {t for t in re.findall(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", texts[i["id"]]) if tcount[t] <= 10}
-        cats = [(n, rx.search) for n, _, rx in audit.CATS]
-        if own:
-            cats.append(("고유 자원·전용 효과", lambda l, own=own: any(f"[{t}]" in l for t in own)))
-        res = {}
-        for n, hit in cats:
-            if not any(hit(l) for _, l in audit.lines_of(i)):
-                continue
-            ab = run_identity(strip_lines(i, lambda l, hit=hit: bool(hit(l))), r, "boss", defs, seed=i["id"], trials=trials)
-            same = all(ab[k] == full[k] for k in ("sim_dmg", "sim_kw", "sim_clash"))
-            res[n] = {"used": not same, "d": round((full["sim_total"] - ab["sim_total"]) / max(full["sim_total"], 0.01), 3),
-                      "c": round((full["sim_clash"] or 0) - (ab["sim_clash"] or 0), 3)}
-        out[i["id"]] = res
+        res = coverage_one(i, rows.get(i["id"], {}), defs, texts[i["id"]], tcount, trials)
+        if res is not None:
+            out[i["id"]] = res
     return out
 
 
@@ -2199,12 +2211,13 @@ def load_defs():
     return defs
 
 
-def measure_team_supply(ids, rows, defs, mates, trials=60):
-    """같은 키워드 팀원 한 명이 턴마다 대상 주 키워드에 더하는 순 위력·횟수 (키워드 인격 평균) x mates.
-    팀 공급 없이(supply=[]) 돌리며 대상 장부의 더하기와 자기 타격 감소(파열·침잠·진동)를 센다.
-    출혈(적 코인)·화상(턴 종료) 감소는 팀원 몫이 아니라 적·시간 몫이라 빼지 않는다."""
-    acc = {}
-    cur = {"kw": None, "p": 0.0, "c": 0.0}
+def _ts_one(i):
+    """measure_team_supply 의 인격 하나 몫: 팀 공급 없이 돌리며 대상 주 키워드의 더하기와 자기 타격 감소를 센다."""
+    kws = [KW[k] for k in (i.get("keywords_kr") or []) if KW.get(k) in KW5]
+    if not kws:
+        return None
+    trials = _P["ts_trials"]
+    cur = {"kw": kws[0], "p": 0.0, "c": 0.0}
     o_add, o_tick = Unit.add, Unit.tick
 
     def add2(u, k, pot=0, cnt=0, nxt=False):
@@ -2219,16 +2232,22 @@ def measure_team_supply(ids, rows, defs, mates, trials=60):
         return o_tick(u, k, n)
     Unit.add, Unit.tick = add2, tick2
     try:
-        for i in ids:
-            kws = [KW[k] for k in (i.get("keywords_kr") or []) if KW.get(k) in KW5]
-            if not kws:
-                continue
-            cur.update(kw=kws[0], p=0.0, c=0.0)
-            if run_identity(i, rows.get(i["id"], {}), "boss", defs, seed=i["id"], trials=trials, supply=[]) is None:
-                continue
-            acc.setdefault(kws[0], []).append((cur["p"] / (trials * 8), cur["c"] / (trials * 8)))
+        if run_identity(i, _P["rows"].get(i["id"], {}), "boss", _P["defs"], seed=i["id"], trials=trials, supply=[]) is None:
+            return None
     finally:
         Unit.add, Unit.tick = o_add, o_tick
+    return kws[0], (cur["p"] / (trials * 8), cur["c"] / (trials * 8))
+
+
+def measure_team_supply(ids, rows, defs, mates, trials=60):
+    """같은 키워드 팀원 한 명이 턴마다 대상 주 키워드에 더하는 순 위력·횟수 (키워드 인격 평균) x mates.
+    팀 공급 없이(supply=[]) 돌리며 대상 장부의 더하기와 자기 타격 감소(파열·침잠·진동)를 센다.
+    출혈(적 코인)·화상(턴 종료) 감소는 팀원 몫이 아니라 적·시간 몫이라 빼지 않는다."""
+    acc = {}
+    _P.update(defs=defs, rows=rows, ts_trials=trials)
+    for res in pmap(_ts_one, ids):
+        if res:
+            acc.setdefault(res[0], []).append(res[1])
     def top(xs):   # 키워드 덱은 그 키워드 인격 중 공급이 많은 쪽을 고른다: 위쪽 절반 평균 (2026-12-02 사용자 답 "4명이면 3~4턴에 횟수 10~20")
         xs = sorted(xs)[len(xs) // 2:]
         return sum(xs) / len(xs)
@@ -2378,6 +2397,39 @@ def measure_neg_team(ids, mates, draws=4000, seed=1):
     return out
 
 
+_P = {}   # 병렬 작업자에게 넘기는 공용 값 (fork 로 물려받음)
+
+
+def pmap(fn, items):
+    """인격마다 독립인 시뮬을 프로세스 여러 개로 나눠 돈다 (2026-12-07). 시드가 인격마다 정해져 결과는 한 줄로 돌릴 때와 같다.
+    fork 가 없는 환경(Windows)이나 SIM_PROCS=1 이면 한 줄로."""
+    import multiprocessing as mp
+    n = int(os.environ.get("SIM_PROCS") or os.cpu_count() or 1)
+    if n <= 1 or len(items) < 2 or "fork" not in mp.get_all_start_methods():
+        return [fn(x) for x in items]
+    with mp.get_context("fork").Pool(n) as pool:
+        return pool.map(fn, items, chunksize=1)
+
+
+def _main_one(i):
+    defs, rows = _P["defs"], _P["rows"]
+    r = rows.get(i["id"], {})
+    b = run_identity(i, r, "boss", defs, seed=i["id"])
+    if not b:
+        return None
+    nev = None
+    if b["sim_never"]:
+        nev = b["sim_never"]
+        NEVER[i["id"]] = set(nev)
+        b = {**run_identity(i, r, "boss", defs, seed=i["id"]), "sim_never": b["sim_never"]}
+    st = run_identity(i, r, "strong", defs, seed=i["id"] + 1)
+    o = {"id": i["id"], "sinner": i["sinner_kr"], "title": i["title_kr"], **b,
+         "sim_clash_strong": st["sim_clash"], "rank_holistic": r.get("rank_holistic")}
+    o["sim_cover"] = coverage_one(i, r, defs, _P["texts"][i["id"]], _P["tcount"]) or {}
+    o["sim_need"] = keyword_need(i, r, defs)
+    return o, nev
+
+
 def main():
     D = os.path.join(ROOT, "data")
     ids = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
@@ -2396,23 +2448,17 @@ def main():
     json.dump({str(k): v for k, v in ALLY_SUP.items()}, open(os.path.join(D, "sim_ally_supply.json"), "w"), ensure_ascii=False)
     print("[sim] 팀원이 주는 자기 버프 (턴당, 인격 수·평균):", {r_: (sum(1 for v in ALLY_SUP.values() if v.get(r_)), round(sum(v[r_]["e"] for v in ALLY_SUP.values() if v.get(r_)) / max(1, sum(1 for v in ALLY_SUP.values() if v.get(r_))), 2))
                                                   for r_ in ALLY_RES})
+    texts, tcount = cover_texts(ids)
+    _P.update(defs=defs, rows=rows, texts=texts, tcount=tcount)
     out = []
-    for i in ids:
-        r = rows.get(i["id"], {})
-        b = run_identity(i, r, "boss", defs, seed=i["id"])
-        if not b:
+    for res in pmap(_main_one, ids):
+        if res is None:
             continue
-        if b["sim_never"]:
-            NEVER[i["id"]] = set(b["sim_never"])
-            b = {**run_identity(i, r, "boss", defs, seed=i["id"]), "sim_never": b["sim_never"]}
-        st = run_identity(i, r, "strong", defs, seed=i["id"] + 1)
-        out.append({"id": i["id"], "sinner": i["sinner_kr"], "title": i["title_kr"], **b,
-                    "sim_clash_strong": st["sim_clash"], "rank_holistic": r.get("rank_holistic")})
-    cov = coverage(ids, rows, defs)
+        o, nev = res
+        if nev:
+            NEVER[o["id"]] = set(nev)
+        out.append(o)
     idx = {i["id"]: i for i in ids}
-    for o in out:
-        o["sim_cover"] = cov.get(o["id"], {})
-        o["sim_need"] = keyword_need(idx[o["id"]], rows.get(o["id"], {}), defs)
     # 짝 인격(편성하면 다른 수감자의 인격이 자동 편성)은 score.py 처럼 한 행으로 합친다: 자리당 평균
     byid = {o["id"]: o for o in out}
     for i in ids:
