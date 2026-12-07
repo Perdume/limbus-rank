@@ -58,6 +58,9 @@ W = {}
 FAM = {"출혈": ("출혈부여",), "화상": ("화상부여",), "진동": ("진동부여",), "파열": ("파열부여", "파열"), "침잠": ("침잠부여", "침잠부여2"),
        "충전": ("충전획득", "충전소모"), "호흡": ("호흡획득",)}
 ALWAYS = ("범용", "참격", "관통", "타격")
+# 묶음에 넣지 않는 기프트: 효과가 덱 피해를 깎아 거울 던전 덱에서 고르지 않는 것 (2026-12-07 출혈 기프트 수정).
+# 흰 목화는 흐트러진 적을 풀어 주는 대신 [출혈]을 주는데, 흐트러짐 피해 배율·보스 공격 쉼(PR #5)을 잃어 출혈 기프트를 드는 덱 19개의 8턴 피해가 4.4~7.6% 준다 (시행 1000회)
+AVOID = {9020: "흰 목화: 흐트러진 적을 풀어 흐트러짐 피해를 잃음"}
 FAM_MIN = 3
 
 
@@ -155,9 +158,10 @@ def resolve(ids, team=None, T=None, ta=None, log=None):
 
 def all_in(fams=None, team=None, T=None, ta=None, log=None):
     """제한 없는 묶음 [[id, 2], ...]: 덱 키워드(fams) + 범용·참격·관통·타격 기프트 중 시뮬에 효과가 있는 것 전부 ++ (개수·등급 제한 없음).
-    fams 가 None 이면 모든 키워드 (2026-12-04~12-07 규칙, 비교용). team 을 주면 이 덱에서 꺼지는 조합 결과는 빼고 재료를 남긴다."""
+    fams 가 None 이면 모든 키워드 (2026-12-04~12-07 규칙, 비교용). team 을 주면 이 덱에서 꺼지는 조합 결과는 빼고 재료를 남긴다.
+    AVOID(덱 피해를 깎는 기프트)는 넣지 않는다."""
     ok = set(ALWAYS) | (set(FAM) if fams is None else set(fams))
-    return [[g, 2] for g in resolve((g for g in W["eff"] if W["kw"][g] in ok), team, T, ta, log)]
+    return [[g, 2] for g in resolve((g for g in W["eff"] if W["kw"][g] in ok and g not in AVOID), team, T, ta, log)]
 
 
 def parts(i):
@@ -514,6 +518,7 @@ def main():
                         "mean_lg_floor": round(sum(m["floor_lg"] for m in ms) / len(ms), 4)}
     json.dump({"c0": round(c0, 4), "trials": TRIALS, "floor": [g for g, _ in floor], "rule": "deck_kw",
                "n_effect": len(W["eff"]), "n_current": len(W["kw"]), "skip": {str(g): GF.SKIP[g] for g in sorted(GF.SKIP) if g in W["kw"]},
+               "avoid": {str(g): r for g, r in AVOID.items()},
                "identities": {str(k): v for k, v in out_i.items()}, "decks": out_d},
               open(os.path.join(D, "gift_sim.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     gs = sorted(v["gain"] for v in out_i.values())
