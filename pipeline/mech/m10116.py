@@ -14,7 +14,10 @@ NOTE = ("사차각 왜곡 시계열 절단 4코인 재사용 '[충전] 위력 5 
         "가정: 아군 5명(sim.TEAM_N)은 턴마다 한 번씩 공격해 늘 적중하고, 속도는 인격 전체 속도 범위에서 따로 굴린다(같으면 반반). "
         "이상보다 빠른 아군 수만큼 이상 스킬 전(턴 시작 훅, [사용전] 전환 판정 전), 느린 아군 수만큼 이상 공격 뒤(턴 종료 훅) 발동, "
         "아군 공격 하나가 [차원 표류] 하나. 발동 스킬은 일방 공격이라 늘 적중하고 [사용시] 효과도 낸다. "
-        "발동 '차원 베기'의 피해·[파열] 부여·발동은 넣지 않는다 (직접 읽은 보정 kit_review 의 '아군 적중마다 차원 베기 추가 공격' 몫). "
+        "발동 '차원 베기'의 피해와 [파열]도 넣는다 (2026-12-07 이상 미반영 점검, 전에는 직접 읽은 보정 몫으로 뺐다): 스킬 1 '차원 베기' 그대로 "
+        "기본 위력 6 + 코인 7 (앞면 확률 0.5 + 정신력/100, 0.05~0.95), '[충전] 횟수와 대상 [파열]·[차원 균열] 합 6당 최종 위력 +1 (최대 3)', "
+        "'[충전] 횟수 2 소모하여 코인 위력 +1', 공격 레벨 보정 3, 적중마다 [파열] 2 부여 후 [파열] 발동 (키워드 피해), 남은 [차원 표류]로 한 번 더. "
+        "한 턴 버프·크리티컬은 넣지 않음. "
         "S1 코인 '[차원 표류]를 1 소모하여 이 코인 재사용'은 공용 재사용 해석기가 조건으로 못 읽어 0.5 가정 그대로 둔다 "
         "(읽게 하면 아군 발동이 [차원 표류]를 먼저 써서 충족률 0.005, 대신 그 [차원 표류]는 발동 '차원 베기' 한 코인이 되므로 "
         "피해는 0.5 가정의 재사용 몫이 대신 맡는 셈). "
@@ -25,6 +28,9 @@ C, DRIFT, FOUR = "Charge", "차원 표류", "사색 차원"
 S3 = 1011603
 CUM = 10          # 누적 소모 10당 [충전] 위력 1
 SLICE_USE, SLICE_GAIN = 2, 6   # '차원 베기' [사용시] 소모, 적중 획득 (스킬당 1회)
+SLICE_BASE, SLICE_COIN, SLICE_FIN_CAP, SLICE_BURST = 6, 7, 3, 2   # '차원 베기' 기본 위력, 코인, 합 6당 최종 위력 상한, 적중 [파열]
+SLICE_LVL = 1 + 3 / (3 + 25)   # 공격 레벨 보정 3 (시뮬 공격 레벨 배율 1 + lvl/(|lvl|+25))
+RIFT = "차원 균열"
 FOUR_CAP, FOUR_BONUS = 4, 3    # [사색 차원] 최댓값, 충전 횟수 +1 단계
 TEAM_N = 5        # sim.TEAM_N
 _SPD = []         # 인격 속도 범위 (sim.TEAM_SPD 와 같은 값, 직접 읽는다)
@@ -87,19 +93,34 @@ def _gain_four(u):
         u.add(FOUR, 1)
 
 
+def _hit(cx, cpow_up):
+    """발동 '차원 베기' 코인 한 번 적중: 직접 피해를 cx.mem["xd"] 에 쌓고, [파열] 2 부여 후 [파열] 발동 (키워드 피해)."""
+    u, tg = cx.me, cx.tg
+    p = max(0.05, min(0.95, 0.5 + u.sp / 100))
+    fin = min(SLICE_FIN_CAP, (u.get(C, True) + tg.get("Burst") + tg.get(RIFT)) // 6)
+    cx.mem["xd"] = cx.mem.get("xd", 0.0) + (SLICE_BASE + fin + (SLICE_COIN + cpow_up) * p) * SLICE_LVL
+    tg.add("Burst", SLICE_BURST, 0)
+    cx.kw += tg.get("Burst")
+    tg.tick("Burst")
+
+
 def _slice(cx):
     """아군 공격 종료시 [차원 표류] 1 소모 -> '차원 베기' 발동 -> [사색 차원] 1. 발동했으면 True."""
     u = cx.me
     if u.get(DRIFT) < 1:
         return False
     u.spend(DRIFT, 1)
+    up = 0
     if u.get(C, True) >= SLICE_USE:   # [사용시] 충전 횟수 2 소모하여 코인 위력 +1 (모자라면 소모 없음)
         u.spend(C, SLICE_USE, True)
         cx.mem["E"] += SLICE_USE
         cx.mem["n"] += 1
+        up = 1
+    _hit(cx, up)
     u.add(C, 0, SLICE_GAIN + (u.get(FOUR) >= FOUR_BONUS))   # 적중: 충전 횟수 6 (+[사색 차원] 3~ 1)
     if u.get(DRIFT) >= 1:   # [차원 표류] 1 소모하여 코인 재사용 (재사용 적중은 충전 획득 없음: 스킬당 1회)
         u.spend(DRIFT, 1)
+        _hit(cx, up)
     _gain_four(u)
     return True
 
@@ -122,6 +143,7 @@ def turn_start(cx):
     while k and _slice(cx):
         k -= 1
     _sync(cx, cx.mem["S"])
+    return cx.mem.pop("xd", 0.0)
 
 
 def skill_use(cx, skill):
@@ -157,6 +179,7 @@ def turn_end(cx):
     while k and _slice(cx):
         k -= 1
     _sync(cx, m["S"])
+    return m.pop("xd", 0.0)
 
 
 # [충전] 위력 5 = 누적 소모 50 (사차각의 15 포함). 한 턴 스킬 하나로는 8턴 끝 무렵 사차각에서만 닿는다:
