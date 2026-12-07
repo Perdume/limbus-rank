@@ -97,6 +97,12 @@ class GiftRun:
         self.share = 1.0 / team_n
         # 턴 종료 [화상] 발동은 대상 하나에 한 번이라, 화상을 같이 거는 팀원이 있으면 그 수로 나눈 몫만 이 인격 피해로 (giftsim 이 정함)
         self.burn_w = 1.0
+        # 충전 기프트가 읽고 쓰는 자원 (2026-12-07 충전 기프트 점검): [보존]·[맥동]·[생체 재료]·[표류 관성]·[사랑/증오] 처럼
+        # "충전 위력 및 횟수를 증가, 감소시키는 효과를 동일하게 적용받음" 특수 충전을 쓰는 인격은 그 자원 (sim 이 set_charge 로 알림).
+        # 기프트 원문은 "특수 충전을 포함" 이라 공급·조건·소모 셈 모두 그 자원으로 한다
+        self.CH = "Charge"
+        self.card_next = None   # 다음 턴 스킬 목록에 더할 스킬 슬롯 (제 5종 영구기관: "S3")
+        self.cho = None         # [초아광축전] 수치 (begin 에서)
         self.sup = None       # 이 시뮬에 들어간 팀 키워드 공급 (giftsim): SHARED 소모를 누구 몫까지 셀지
         self.mate_cut = {}
         self.mate_pre = False
@@ -233,9 +239,24 @@ class GiftRun:
             return True
         return False
 
+    def set_charge(self, alias):
+        """sim.run_identity 가 부름: 이 인격의 특수 충전 (없으면 [충전])."""
+        self.CH = alias or "Charge"
+
+    def take_card(self, base_sk):
+        """sim.run_identity 가 손패를 채운 뒤 부름: 이번 턴 스킬 목록에 더할 스킬 (없으면 None)."""
+        if not self.card_next:
+            return None
+        sl, self.card_next = self.card_next, None
+        return next((s for s in base_sk if s.get("slot") == sl), None)
+
     def used_charge(self):
-        x = self.spent.get("Charge", 0)
-        return x if isinstance(x, (int, float)) else 0
+        """이번 스킬로 소모한 [충전] 횟수 (특수 충전 포함). 코인 적중 때 소모한 것도 그때까지 든다."""
+        t = 0
+        for k in {self.CH, "Charge"}:
+            x = self.spent.get(k, 0)
+            t += x if isinstance(x, (int, float)) else 0
+        return t
 
     def on_bleed(self, pot):
         """대상 [출혈] 발동 한 번: 추가 피해 (적이 받는 출혈 피해 증가)."""
@@ -297,8 +318,14 @@ class GiftRun:
         self.dealt = 0.0
         me.caps = dict(me.caps)
         tg.caps = dict(tg.caps)
+        CH = self.CH
+        self.cho = None   # [초아광축전] 수치 (충전식 장갑 1번 편성)
         if self.L(9075) is not None:
+            # 충전식 장갑 "[충전] 횟수 최대치 +10": 특수 충전 최댓값(20)은 그대로 (원문에 특수 충전 포함이 없음)
             me.caps["Charge#횟수"] = me.caps.get("Charge#횟수", 20) + 10
+            if self.slot == 1:   # [초아광축전] 1/10/20: 충전 횟수 최대치 +10 (정의: "이 버프의 효과는 특수 충전에도 적용됨")
+                self.cho = (1, 10, 20)[self.L(9075)]
+                me.caps[CH + "#횟수"] = me.caps.get(CH + "#횟수", 20) + 10
         cap_b = (30 if self.L(9251) is not None else 0) + ((11, 21, 21)[self.L(9267)] if self.L(9267) is not None else 0)
         if cap_b:
             tg.caps["Combustion"] = tg.caps.get("Combustion", 99) + cap_b
@@ -344,7 +371,7 @@ class GiftRun:
                 return traw(k, n)
             tg.tick = tick
         if self.L(9075) is not None:   # 충전식 장갑: 스테이지 시작 시 [충전] 횟수
-            me.add("Charge", 0, (5, 6, 8)[self.L(9075)])
+            me.add(CH, 0, (5, 6, 8)[self.L(9075)])
         if self.L(9253) is not None:   # 회전 목마: 라만차랜드 인격별 자원 15
             for nm, res, n in (("실장 돈키호테", "경혈", 15), ("공주 로쟈", "피어나는 가시", 15), ("신부 그레고르", "피로 물든 손", 15),
                                ("이발사 오티스", "핏빛 가위날", 15), ("왕자 뫼르소", "경혈 갑주", 3)):
@@ -417,7 +444,13 @@ class GiftRun:
         if self.L(9081) is not None and self.prev_add:   # 믿음: 더하기 코인 스킬을 쓰면 다음 턴 정신력 최대
             me.sp = 45
         if self.L(9075) is not None:
-            me.add("Charge", 0, (2, 3, 4)[self.L(9075)])
+            me.add(self.CH, 0, (2, 3, 4)[self.L(9075)])
+            if self.cho is not None:
+                # [초아광축전] "아군이 충전 위력이나 횟수를 얻을 때, 자신의 충전 횟수 1 증가": 장갑으로 매 턴 얻는 다른 아군 6명 + 충전을 얻는 팀원 스킬
+                me.add(self.CH, 0, TEAM_N - 1 + max(0, self.T.get("충전획득", 0) - (1 if self.ia.get("충전획득") else 0)))
+        if self.L(9069) is not None:   # 손목 보호대: 턴 시작 시 [충전] 횟수 5/3/1 이상이면 [피해량 증가] 1/1/2 (오만 공격 스킬 +1)
+            if me.get(self.CH, True) >= (5, 3, 1)[self.L(9069)]:
+                me.add("피해량 증가", (1, 1, 2)[self.L(9069)] + (1 if "오만" in self.sins else 0))
         if self.poise_next:   # 복주머니: 치명타 다음 턴 모든 아군 [호흡] 7, 7
             me.add("Breath", 7, 7)
             self.poise_next = False
@@ -569,22 +602,19 @@ class GiftRun:
                 o["dmg"] += min(50, tg.get("Vibration")) / 100
         if self.on.get(9729) and self.ia.get("진동부여") and me.state.get("속도", 0) - tg.state.get("속도", 0) >= 2:
             o["dmg"] += min(25, tg.get("Vibration")) / 100
-        for g in (9740, 9741):
+        for g in (9740, 9741):   # 피해량 +(소모 x 4)% 는 코인마다 그때까지 소모한 양으로 (coin_dmg)
             if self.on.get(g) and self.tag(s, "충전소모") and basic:
                 if addc:
                     o["coin"] += 1
                 else:
                     o["base"] += per_coin(4, n)
-                used = spent.get("Charge", 0) if isinstance(spent.get("Charge", 0), (int, float)) else 0
-                o["dmg"] += min(0.4, 0.04 * used)
-        if self.on.get(9740):
-            o["dmg"] += 0.1 * min(3, self.charge_uses)
-            if "멀티크랙 사무소" in self.assoc and me.get("Charge", True) >= 5 and basic and addc:
-                o["coin"] += 1
-        if self.on.get(9741) and me.get("Charge", True) and basic:
+        # 자율 작동식 관절: 멀티크랙 소속이 보유한 [충전](위력) 5 이상이면 기본 공격 코인 위력 +1
+        if self.on.get(9740) and "멀티크랙 사무소" in self.assoc and me.get(self.CH) >= 5 and basic and addc:
+            o["coin"] += 1
+        if self.on.get(9741) and me.get(self.CH, True) and basic:
             o["clash"] += 2
-        if L(9069) is not None and me.get("Charge", True) >= (5, 3, 1)[L(9069)]:
-            o["dmg"] += 0.1 * ((1, 1, 2)[L(9069)] + (1 if "오만" in self.sins else 0))
+        if self.cho:   # [초아광축전] 10당 자신의 스킬 피해량 +10%
+            o["dmg"] += (self.cho // 10) * 0.1
         if L(9828) is not None and self.slot == 1:
             if sin == "분노" and me.state.get("공명", 1) >= 4 and addc:
                 o["coin"] += 2
@@ -700,11 +730,11 @@ class GiftRun:
             self.burn_win = True
             kw += tg.get("Combustion") + self.on_burn(tg.get("Combustion"))
             tg.tick("Combustion")
-        if self.on.get(9741) and rounds and me.get("Charge", True):
+        if self.on.get(9741) and rounds and me.get(self.CH, True):
             if won:
-                me.add("Charge", 0, 3)
+                me.add(self.CH, 0, 3)
             else:
-                v = me.st.get("Charge")
+                v = me.st.get(self.CH)
                 if v:
                     v[1] = max(0, v[1] - 6)
         if self.on.get(9741) and won and self.cur is not None and self.cur.get("sin_kr") == "질투" and tg.get("질투 취약") < 3:
@@ -723,6 +753,8 @@ class GiftRun:
             if self.on.get(9719) and "검계" in self.assoc:
                 m *= 1.5
             c = m - 1 + self._sum("crit", s)
+        if self.cho and not self.tg.state.get("흐트러짐"):   # [초아광축전] 20당 자신의 공격에 한해 적의 모든 내성 +0.1 (최대 0.5, 흐트러짐 제외)
+            c += min(0.5, (self.cho // 20) * 0.1)
         return 1 + self.res + self._sum("static", s) + c
 
     def crit_force(self, s):
@@ -737,6 +769,12 @@ class GiftRun:
                 o += 0.25
             if self.on.get(9785) and s.get("skill_type", "SKILL") == "SKILL":
                 o += (0.8 if "흑운회" in self.assoc else 0.4) / n
+        if s.get("skill_type", "SKILL") == "SKILL" and self.tag(s, "충전소모"):
+            # 자율 작동식 관절·과충전된 배터리: 피해량 +(이 스킬로 소모한 [충전] 횟수 x 4)% (최대 40%).
+            # 코인 적중 때 소모하는 인격(W사 2등급, 장미스패너 …)도 그 코인까지 소모한 양으로 (전에는 [사용시] 소모만)
+            k = sum(1 for g in (9740, 9741) if self.on.get(g))
+            if k:
+                o += k * min(0.4, 0.04 * self.used_charge())
         o += self._sum("coin", s, i)
         return o
 
@@ -790,7 +828,17 @@ class GiftRun:
     def attack_end(self, s):
         tg = self.tg
         kw = 0.0
-        if self.on.get(9740) and self.tag(s, "충전소모"):
+        if self.cho is not None:
+            # [초아광축전]: 자신의 스킬로 충전 횟수를 소모하면 소모량만큼 추가 소모 (부족하면 있는 만큼), 소모한 만큼 수치 증가 (최대 100)
+            u = self.used_charge()
+            if u:
+                v = self.me.st.get(self.CH)
+                extra = min(u, v[1]) if v else 0
+                if extra:
+                    v[1] -= extra
+                    self.spent[self.CH] = self.spent.get(self.CH, 0) + extra
+                self.cho = min(100, self.cho + u + extra)
+        if self.on.get(9740) and self.tag(s, "충전소모") and s.get("skill_type", "SKILL") == "SKILL":
             self.charge_uses += 1
         if self.L(9704) is not None and self.dealt > 0:   # 실과 바늘: 매 턴 처음 피해를 준 스킬 (팀 중 누가 먼저든 비슷한 피해로 보고 이 스킬로)
             if not getattr(self, "_needle", False):
@@ -844,8 +892,11 @@ class GiftRun:
                 self.def_next = max(self.def_next, min(n, (3, 5, 8)[lv]))
         if self.on.get(9098) and not self.poise_next and self.rnd.random() < 0.5:
             self.poise_next = True   # 복주머니: 다른 [호흡] 아군의 치명타 (턴 절반, 가정)
-        if self.on.get(9740) and self.me.get("Charge", True):
-            self.dmg_next += 10 * min(3, self.charge_uses)
+        if self.on.get(9740) and self.me.get(self.CH, True) and self.charge_uses:
+            # 자율 작동식 관절: 이번 전투 충전 소모 기본 공격 횟수만큼 다음 턴 [신속] (최대 2), [피해량 증가] (최대 3)
+            # (예전에는 스킬 위력 때 +10%/회 를 한 번 더 더해 두 번 셌다)
+            self.me.add("신속", min(2, self.charge_uses), nxt=True)
+            self.me.add("피해량 증가", min(3, self.charge_uses), nxt=True)
         if self.L(9067) is not None and not self.stg_seen and tg.state.get("흐트러짐"):
             self.stg_seen = True
             self.vuln_next = 0.2
