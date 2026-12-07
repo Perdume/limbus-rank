@@ -48,6 +48,8 @@ FORMED = "편성:"
 # 적 코인 출혈 발동 MATE_BLEED (보스 한 슬롯 코인 3, 가정). 이 인격이 팀원 중 몇 번째로 치는지는 턴마다 무작위
 # (앞 팀원 몫은 이 인격 스킬 사용 전, 나머지는 턴 종료 효과 전).
 MATE_HITS = 2.3
+# 자신에게 걸린 부정 효과로 세는 것 (튿어진 소매 기술해방연합): 다섯 상태와 공용 디버프
+NEG_SELF = ("Combustion", "Laceration", "Vibration", "Burst", "Sinking", "취약", "속박", "마비", "공격 위력 감소", "공격 레벨 감소", "방어 레벨 감소", "피해량 감소")
 MATE_BLEED = 3
 SHARED = {"Burst": (("파열부여", "파열"), MATE_HITS), "Sinking": (("침잠부여", "침잠부여2"), MATE_HITS), "Laceration": (("출혈부여",), MATE_BLEED)}
 # 효과를 넣은 기프트 (묶음에 이 밖의 기프트가 들면 giftsim 이 이름을 알린다)
@@ -131,6 +133,7 @@ class GiftRun:
         self.para_sub = bool(self.lv.get(9765) is not None and ident["skills"]
                              and all(c["op"] != "ADD" for s in ident["skills"] for c in s.get("coins", [])))
         self.cho = None         # [초아광축전] 수치 (begin 에서)
+        self.tla_lvl = 0        # 튿어진 소매 기술해방연합 턴 시작 [공격 레벨 증가] (turn_start 에서)
         self.sup = None       # 이 시뮬에 들어간 팀 키워드 공급 (giftsim): SHARED 소모를 누구 몫까지 셀지
         self.mate_cut = {}
         self.mate_pre = False
@@ -534,6 +537,12 @@ class GiftRun:
         kw = 0.0
         self.cur = None
         self.turn, self.t, self.qc, self.qb, self.in_skill = turn, {}, {}, {}, False
+        if self.L(9199) is not None and "기술해방연합" in self.assoc:
+            # 튿어진 소매 기술해방연합: 턴 시작 시 자신이 보유한 부정 효과 수 (최대 3) / 수 + 1 (최대 4) / 가장 높은 수치 + 1 (최대 5) 만큼 [공격 레벨 증가].
+            # 2026-12-07 관통 기프트 점검: 전에는 1/2/2 고정 (자기 침잠 6 을 얻는 여우비도 2, 부정 효과가 없는 출렁임·홍적도 2)
+            neg = [me.get(k) for k in NEG_SELF if me.get(k)]
+            lv_ = self.L(9199)
+            self.tla_lvl = (min(3, len(neg)), min(4, len(neg) + 1), min(5, max(neg, default=0) + 1))[lv_]
         self.lvl_now, self.lvl_next = self.lvl_next, 0.0
         self.def_now, self.def_next = self.def_next, 0.0
         self.dmg_now, self.dmg_next = self.dmg_next, 0.0
@@ -848,8 +857,8 @@ class GiftRun:
                 o["lvl"] += 2
                 if n <= 2:
                     o["clash"] += 2 // n
-            if tli:
-                o["lvl"] += (1, 2, 2)[lv]
+            if tli:   # 턴 시작 [공격 레벨 증가]: turn_start 에서 자신의 부정 효과로 정한 값 (tla_lvl)
+                o["lvl"] += self.tla_lvl
                 o["clash"] += 1 if lv == 2 else 0
         if L(9084) is not None and self.statue and me.state.get("속도", 0) >= 10:   # 효과를 받는 아군만 (영문 'the ally gains')
             o["lvl"] += min(5, max(0, me.state.get("속도", 0) - tg.state.get("속도", 0)) // 2)
@@ -988,6 +997,12 @@ class GiftRun:
             u = self.spent.get("깊은 눈물", 0)
             if isinstance(u, (int, float)) and u > 0:
                 kw += d * u / 100
+        if self.L(9200) is not None and "섕크 협회" in self.assoc and s.get("skill_type", "SKILL") == "SKILL" and d > 0 and GR.own_mark(self) \
+                and self.q((9200, "표식"), 1):
+            # 듀엘교본 3권: 섕크 협회 인격이 자신이 부여한 결투 선포·점혈·집중 공격을 보유한 적에게 기본 스킬로 피해를 주면
+            # 다음 턴 [관통 피해량 증가] 2, [신속] 1 (인격 턴당 1회). 2026-12-07 관통 기프트 점검에서 추가
+            me.add("관통 피해량 증가", 2, nxt=True)
+            me.add("신속", 1, nxt=True)
         for r in self._each("hit", s, i, head, crit, d):
             if r:
                 dd += r[0]

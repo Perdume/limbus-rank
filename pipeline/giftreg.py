@@ -4067,10 +4067,27 @@ def g9821(R, lv, g):   # 마음을 닫는 붉은 천 (편성 1번): 다른 아�
 
 @reg(9019)
 def g9019(R, lv, g):   # 끈적거리는 진액: 관통·탐식 적중 [방어 레벨 감소] 2
+    # [방어 레벨 감소]는 그 턴 동안 (VolatileBuff, 정적 데이터 maxStack 없음) 대상에게 남아 같은 턴 뒤에 치는 아군 모두가 받는다.
+    # 2026-12-07 관통 기프트 점검: 자기 코인 적중 몫만 세던 것을, 이번 턴 나보다 먼저 친 팀원의 관통·탐식 적중 몫도 스킬 사용 때 건다.
+    # 팀원 한 명 몫 = 적중 코인 MATE_HITS (2.3) x 그 팀원 기본 공격 스킬 중 관통·탐식 비율 (덱 속성 관통탐식몫, 장수 가중) x 2.
+    # 먼저 친 팀원 수 = 시뮬의 "빠른 팀원" (sim 팀원 TEAM_N 명 중) 을 출전 팀원 수로 늘린 값. 단독 맥락은 팀원 몫 0
+    import giftfx as GF
+    mates = GF.TEAM_N - 1
+    p = max(0.0, R.T.get("관통탐식몫", 0) - R.ia.get("관통탐식몫", 0)) / max(1, mates)
+
+    def use(s):
+        if p <= 0:
+            return
+        n_sim = R.me.state.get("빠른 팀원", 0) + R.me.state.get("느린 팀원", 0)
+        x = 2 * GF.MATE_HITS * p * R.me.state.get("빠른 팀원", 0) * mates / max(1, n_sim)
+        k = int(x) + (1 if R.rnd.random() < x - int(x) else 0)
+        if k:
+            R.raw("방어 레벨 감소", k)
+
     def hit(s, i, head, crit, d):
         if at(s) == "관통" or sin(s) == "탐식":
             R.raw("방어 레벨 감소", 2)
-    return {"hit": hit}
+    return {"use": use, "hit": hit}
 
 
 @reg(9143, 9210)
@@ -4090,33 +4107,62 @@ def g9144(R, lv, g):   # 축복이었던 (편성 6 / 5·6번): 관통 적중 다
         return {}
 
     def hit(s, i, head, crit, d):
-        if at(s) == "관통" and not R.k.get(g) and R.q(g, 2 if lv == 2 else 1):
-            R.k[g] = 1
+        # 적중은 코인마다 (사용자 규칙): ++ 의 "인격 별로 턴 당 2회"는 한 스킬의 두 코인으로도 채운다 (2026-12-07, 전에는 스킬당 1회)
+        if at(s) == "관통" and R.q(g, 2 if lv == 2 else 1):
             R.me.add("신속", 1, nxt=True)
             R.me.add("관통 피해량 증가", 1, nxt=True)
     return {"hit": hit}
 
 
+def refill(R, g, n):
+    """"[탄환]을 전부 소모하였다면 다음 턴 시작 시, [탄환] n 얻음 (인격 별로 전투당 1회)": 턴 시작 훅."""
+    def start(turn):
+        have = R.me.get("탄환")
+        if have > 0:
+            R.v[(g, "had")] = True
+        elif R.v.get((g, "had")) and not R.v.get((g, "refill")):
+            R.v[(g, "refill")] = True
+            R.me.add("탄환", n)
+    return start
+
+
 @reg(9145)
-def g9145(R, lv, g):   # 찢어진 밴돌리어: 관통 공격 합 +1 (+5/10%), [탄환] 소모 스킬 +(40/50/60 / 코인 수)%
+def g9145(R, lv, g):   # 찢어진 밴돌리어: 관통 공격 합 +1 (+5/10%), [탄환] 소모 스킬 +(40/50/60 / 코인 수)%, 탄환을 다 쓰면 다음 턴 [탄환] 2 (전투당 1회)
     def mods(s, o, turn):
         if at(s) == "관통":
             o["clash"] += 1
             o["dmg"] += (0, 0.05, 0.1)[lv]
         if R.tag(s, "탄환"):
             o["dmg"] += (0.4, 0.5, 0.6)[lv] / nc(s)
-    return {"mods": mods}
+    return {"mods": mods, "start": refill(R, g, 2)}
+
+
+MARKS = ("결투 선포", "점혈", "집중 공격")   # 섕크 협회 인격이 대상에게 거는 표식 (시뮬 대상 장부 이름 "결투 선포 - 돈키호테" 등)
+
+
+def own_mark(R):
+    """대상이 이 인격이 건 결투 선포·점혈·집중 공격을 가졌는가 (인격 시뮬이라 대상의 표식은 모두 자기 것)."""
+    return any(k.startswith(MARKS) and R.tg.get(k) for k in list(R.tg.st))
 
 
 @reg(9198)
-def g9198(R, lv, g):   # 증명의 깃털: 관통 기본 공격 합 승리 뒤 적중 다음 턴 [속박] 1 (인격 턴 1), 섕크 협회 다음 턴 [신속] 1
+def g9198(R, lv, g):   # 증명의 깃털: 관통 기본 공격 합 승리 뒤 적중 다음 턴 [속박] 1 (인격 턴 1), 섕크 협회 다음 턴 [신속] 1, 표식 대상 [호흡] 위력 2/4/4
+    shank = "섕크 협회" in R.assoc
+
     def clash(won, rounds):
         s = R.cur
+        R.k[g] = bool(won and rounds)
         if won and rounds and s is not None and basic(s) and at(s) == "관통" and R.q(g, 1):
             R.raw("속박", 1, nxt=True)
-            if "섕크 협회" in R.assoc:
+            if shank:
                 R.me.add("신속", 1, nxt=True)
-    return {"clash": clash}
+
+    def hit(s, i, head, crit, d):
+        # 2026-12-07 관통 기프트 점검: "섕크 협회 소속 인격이 각 자신이 부여하는 결투 선포, 점혈 또는 집중 공격을 보유한 적에게 기본 공격 스킬을 사용하여
+        # 합 승리 후 적중 시, 호흡 위력 2/4/4 얻음 (인격 별로 턴 당 1/1/2회)" 가 빠져 있었음
+        if shank and R.k.get(g) and basic(s) and own_mark(R) and R.q((g, "호흡"), 2 if lv == 2 else 1):
+            R.me.add("Breath", (2, 4, 4)[lv], 0)
+    return {"clash": clash, "hit": hit}
 
 
 @reg(9235)
@@ -4129,15 +4175,35 @@ def g9235(R, lv, g):   # 데스페라도: [탄환] 인격 편성 수 2 이상 [�
         if "탄환" in sdesc(s) and R.q(g, 1):
             R.me.add("신속", 2, nxt=True)
             R.me.add("공격 레벨 증가", 4, nxt=True)
+            R.v[(g, "used")] = turn
         if f >= 5:
             o["clash"] += 1
             o["dmg"] += 0.1
             if "탄환" in sdesc(s):
                 o["dmg"] += 1.0 / nc(s)
         if f >= 8 and basic(s):
-            o["clash"] += 1
-            o["base"] += 1
-    return {"mods": mods}
+            # [데스페라도] (턴 시작 1, 이전 턴에 [탄환]을 안 썼으면 1 더, 최대 2): 1당 합 위력 +1·기본 위력 +1, 2면 더하기 코인 +1 / 빼기 코인 −1
+            k = R.v.get((g, "stack"), 1)
+            o["clash"] += k
+            o["base"] += k
+            if k >= 2:
+                pw(o, s, 1, max(1, nc(s) // 2) * nc(s))   # 빼기 코인은 앞면 절반만큼 덜 뺌 (구멍난 기억과 같은 셈)
+    out = {"mods": mods}
+    if f >= 5:
+        st5 = refill(R, g, 4)   # [탄환]을 전부 소모했으면 다음 턴 시작 시 [탄환] 4 (전투당 1회)
+
+        def start(turn):
+            st5(turn)
+            R.v[(g, "stack")] = 1 if (turn and R.v.get((g, "used")) == turn - 1) else 2 if turn else 1
+            return 0.0
+        out["start"] = start
+    if f >= 8:
+        def end(turn):
+            # 전투 종료 시 무작위 적 1명에게 (아군 [데스페라도] 합 x 3, 최대 30) 관통 피해, (편성된 수 − 1) 번 반복: 덱 전체 한 번 -> 출전 몫.
+            # 아군 [데스페라도] 합 = 탄환 인격 편성 수 x 이 인격의 이번 턴 중첩 (팀원도 같다고 봄). 시뮬 적은 보스 하나
+            return min(30, 3 * f * R.v.get((g, "stack"), 1)) * f * R.share
+        out["end"] = end
+    return out
 
 
 @reg(9293)
@@ -4149,9 +4215,11 @@ def g9293(R, lv, g):   # 정성껏 나눈 약재: [연] 스킬 피해량 +10% (+
     def mods(s, o, turn):
         if "[연]" in sdesc(s):
             n = R.v[g] = min(5, R.v.get(g, 0) + 1)
-            o["dmg"] += 0.1 + 0.02 * n + 0.1 * min(2, n)
+            # [피해량 증가]·[공격 위력 증가]는 한 턴짜리 (VolatileBuff): [연] 스킬을 쓸 때마다 1 (한 턴에 [연] 스킬 둘이면 최대 2).
+            # 2026-12-07 관통 기프트 점검: 전에는 쓴 횟수를 누적해 두 번째부터 +20%·최종 위력 +2 를 상시로 셈
+            o["dmg"] += 0.1 + 0.02 * n + 0.1
             if dw:
-                o["final"] += min(2, n)
+                o["final"] += 1
     return {"mods": mods}
 
 
@@ -4159,18 +4227,22 @@ def g9293(R, lv, g):   # 정성껏 나눈 약재: [연] 스킬 피해량 +10% (+
 def g9300(R, lv, g):   # 부러진 창날: 관통 기본 크리티컬이면 [박힌 창날] (다른 대상의 관통 기본 크리티컬 피해 +15%, [연] +20%) -> 팀 몫
     def coin(s, i):
         if at(s) == "관통" and basic(s) and R.T.get("관통", 0) >= 2:
-            return 0.15 * min(1.0, R.me.get("Breath") * 0.05) * 0.5
+            # [박힌 창날] (KR_Bufs EmbeddedSpearhead): 크리티컬 피격 +15%, '연' 효과가 있는 스킬이면 +20% 더 (2026-12-07 [연] 몫 추가)
+            return (0.15 + (0.2 if "[연]" in sdesc(s) else 0.0)) * min(1.0, R.me.get("Breath") * 0.05) * 0.5
         return 0.0
     return {"coin": coin}
 
 
 @reg(9767)
 def g9767(R, lv, g):   # 흑염 파이프 (편성 1번): 매 턴 [공격 위력 증가] 2, 방어 레벨 감소 대상이면 공격 전 [호흡] 5. 오만 관통 +(50/코인 수)%
+    # 원문 머리 "[1번 편성 전용 효과]" 가 기프트 전체에 걸린다 (2026-12-07 관통 기프트 점검: 오만 관통 피해량 줄이 모든 편성 번호에 붙어 있었음)
+    if R.slot != 1:
+        return {}
+
     def mods(s, o, turn):
-        if R.slot == 1:
-            o["final"] += 2
-            if R.tg.get("방어 레벨 감소") and R.q(g, 1):
-                R.me.add("Breath", 5, 0)
+        o["final"] += 2
+        if R.tg.get("방어 레벨 감소") and R.q(g, 1):
+            R.me.add("Breath", 5, 0)
         if sin(s) == "오만" and at(s) == "관통":
             o["dmg"] += 0.5 / nc(s)
     return {"mods": mods}
