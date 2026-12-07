@@ -24,6 +24,7 @@ CH = {"Charge", "ChargeNoir", "ChargeNoirAlly", "ChargeRouge", "ChargeRougeAlly"
 BL = {"Laceration", "NailPersonality", "RedApricotBlossom", "NiddlePinAlly", "NiddlePinnedAlly"}
 CHRE = r"(충전|보존|맥동|표류 관성|생체 재료|사랑/증오|깊은 눈물|적안|참회)[^\n.]{0,25}소모"
 STATES = (("화상", "Combustion"), ("진동", "Vibration"), ("파열", "Burst"), ("침잠", "Sinking"))
+SPECIAL_ST = {"화상": ("DarkFlame",)}   # 특수 화상 [흑염] 도 "화상을 부여하는" 스킬 (giftfx.SPECIAL 과 같음)
 
 
 def sdesc(s):
@@ -60,7 +61,8 @@ def ident_attr(x):
         if any(c.get("op") == "SUB" for c in s.get("coins", [])): a["빼기코인"] = 1
         if any(k == "Sinking" and sd in ("enemy", "other") for k, sd in bk) or "침잠" in kk: a["침잠부여"] = 1   # 침잠은 키워드만 있어도 셈
         for kr, pref in STATES:
-            if any(k.startswith(pref) and sd in ("enemy", "other") for k, sd in bk) or (kr in kk and re.search(kr + r"\W{0,3}[^\n.]{0,12}(부여|증가)", d)):
+            if any((k.startswith(pref) or k in SPECIAL_ST.get(kr, ())) and sd in ("enemy", "other") for k, sd in bk) \
+                    or (kr in kk and re.search(kr + r"\W{0,3}[^\n.]{0,12}(부여|증가)", d)):
                 a[kr + "부여" if kr != "침잠" else "침잠부여2"] = 1
             if re.search(kr + r"\W{0,2}\s?횟수", d): a[kr + "횟수"] = 1
         if ("Combustion", "self") in bk: a["자해화상"] = 1
@@ -73,13 +75,26 @@ def ident_attr(x):
         if s.get("atk_type_kr") in ("참격", "타격", "관통"): a["_" + s["atk_type_kr"]] += 1
     for t in ("참격", "타격", "관통"):   # 공격 스킬 2개 이상이 그 유형
         a[t] = int(a.pop("_" + t, 0) >= 2)
+    # 기본 공격 스킬 덱 중 관통 또는 탐식 스킬 비율: 끈적거리는 진액(9019)이 팀원 적중으로 거는 [방어 레벨 감소] 몫 (giftreg).
+    # 장수는 기본 덱 S1 3·S2 2·S3 1 로 센다 (거울 던전 스킬 교체 사본 md_ident 로 돌려도 덱 속성 합과 같은 값이 되게)
+    dw_ = {"S1": 3, "S2": 2, "S3": 1}
+    w_ = sum(dw_.get(s.get("slot"), 0) for s in atk)
+    pg_ = sum(dw_.get(s.get("slot"), 0) for s in atk if s.get("atk_type_kr") == "관통" or s.get("sin_kr") == "탐식")
+    if w_ and pg_:
+        a["관통탐식몫"] = round(pg_ / w_, 3)
     if "BLOODFIEND" in (x.get("unit_keywords") or []): a["혈귀"] = 1
     if "FIXER" in (x.get("unit_keywords") or []): a["해결사"] = 1
+    if "EGO_EQUIPMENT" in (x.get("unit_keywords") or []): a["E.G.O장비"] = 1   # "E.G.O 장비를 입은 인격" (누군가 놓쳐버린 사원증)
+    # 스킬 덱 비율 (2026-12-07 범용 기프트 점검): 팀원이 이번 턴 그런 스킬을 쓸 확률 (여우비 "공격 가중치 2 이상", 녹슨 기념 주화 "단일 코인")
+    dk = sum(s.get("deck_count", 0) for s in atk) or 1
+    a["가중치2비율"] = round(sum(s.get("deck_count", 0) for s in atk if (s.get("atk_weight") or 1) >= 2) / dk, 3)
+    a["단일코인비율"] = round(sum(s.get("deck_count", 0) for s in atk if s.get("coin_count") == 1) / dk, 3)
     a["아군출혈원"] = int(bool(a["혈귀"] or a["자해출혈"]))
     a["출혈파열"] = int(bool(a["출혈부여"] or a["파열"]))
     a["색욕탐식"] = int(bool(a["죄악:색욕"] or a["죄악:탐식"]))
     a["충전인격"] = int(bool(a["충전획득"] or a["충전소모"]))
     a["파열충전"] = int(bool(a["파열"] or a["충전획득"]))
+    a["파열호흡"] = int(bool(a["파열부여"] or a["호흡획득"]))   # 물 속의 달 "[파열], [호흡]을 부여하거나 획득하는 … 인격" (한 사람은 한 번)
     t = " ".join(sdesc(s) for s in x["skills"]) + json.dumps(x.get("passives", []), ensure_ascii=False)
     a["보호막인격"] = int(bool(re.search(r"보호막[^\n]{0,8}(얻|부여)", t)))
     for z in x.get("associations_kr") or []:
@@ -202,6 +217,7 @@ class Bundler:
         A["소속최다"] = max(sc.values()) if sc else 0
         fx = collections.Counter(z for i in team if self.IA.get(i, {}).get("해결사") for z in self.assoc.get(i, []))
         A["해결사같은소속"] = max(fx.values()) if fx else 0
+        A["해결사소속수"] = len(fx)   # 해결사 소속이 몇 갈래인가 (롤모델 "해결사이면서 소속이 서로 다른 인격이 3인 이상")
         return A
 
     def ok(self, S):

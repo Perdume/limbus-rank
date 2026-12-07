@@ -58,6 +58,9 @@ W = {}
 FAM = {"출혈": ("출혈부여",), "화상": ("화상부여",), "진동": ("진동부여",), "파열": ("파열부여", "파열"), "침잠": ("침잠부여", "침잠부여2"),
        "충전": ("충전획득", "충전소모"), "호흡": ("호흡획득",)}
 ALWAYS = ("범용", "참격", "관통", "타격")
+# 묶음에 넣지 않는 기프트: 효과가 덱 피해를 깎아 거울 던전 덱에서 고르지 않는 것 (2026-12-07 출혈 기프트 수정).
+# 흰 목화는 흐트러진 적을 풀어 주는 대신 [출혈]을 주는데, 흐트러짐 피해 배율·보스 공격 쉼(PR #5)을 잃어 출혈 기프트를 드는 덱 19개의 8턴 피해가 4.4~7.6% 준다 (시행 1000회)
+AVOID = {9020: "흰 목화: 흐트러진 적을 풀어 흐트러짐 피해를 잃음"}
 FAM_MIN = 3
 
 
@@ -94,14 +97,16 @@ def families(keys, T):
     return sorted((set(keys or ()) & set(FAM)) | {f for f, at in FAM.items() if max(T.get(a, 0) for a in at) >= FAM_MIN})
 
 
-def live(g, team, T, ta):
+def live(g, team, T, ta, held=()):
     """조합 결과 g 가 이 덱에서 효과가 있는가: 출전 인원 중 한 명이라도 장부 효과가 걸리면 참.
     장부 2(giftreg) 기프트는 덱 조건(5인·소속 3인 등)이 안 맞으면 훅을 하나도 내지 않는다. 장부 1(giftfx) 은 on[g] 가 거짓이면 꺼짐.
-    편성 번호 조건으로 꺼질 수도 있어 번호 없이 꺼지면 1~7번을 다 본다."""
+    편성 번호 조건으로 꺼질 수도 있어 번호 없이 꺼지면 1~7번을 다 본다.
+    본국검보(9280)를 같이 들면 S사 인격 하나를 검계로 세므로 (giftfx.GiftRun.bonguk_s) 검계 3인 조건을 그것까지 넣어 본다."""
+    bun = [[g, 2]] + ([[9280, 2]] if 9280 in held and g != 9280 else [])
     if g in GF.ENCODED:
         for i in team:
             for p in parts(i):
-                G = GF.GiftRun(W["idx"][p], [[g, 2]], collections.Counter(T), team_assoc=ta)
+                G = GF.GiftRun(W["idx"][p], bun, collections.Counter(T), team_assoc=ta)
                 if G.on.get(g, True):
                     return True
         return False
@@ -110,8 +115,8 @@ def live(g, team, T, ta):
     for i in team:
         for p in parts(i):
             for sl in (None, 1, 2, 3, 4, 5, 6, 7):
-                G = GF.GiftRun(W["idx"][p], [[g, 2]], collections.Counter(T), slot=sl, team_assoc=ta, info={"fixer_last": False})
-                if any(G.H.values()):
+                G = GF.GiftRun(W["idx"][p], bun, collections.Counter(T), slot=sl, team_assoc=ta, info={"fixer_last": False})
+                if any(G.H.get(nm) for nm in GR.REG[g](G, 2, g) or {}):
                     return True
     return False
 
@@ -127,7 +132,7 @@ def resolve(ids, team=None, T=None, ta=None, log=None):
     held = set(ids)
     if team is not None:
         for r in sorted(r for r in held if r in GV.recipe or r in W["mix"]):
-            if not live(r, team, T, ta):
+            if not live(r, team, T, ta, held):
                 held.discard(r)
                 if log is not None:
                     log.append(r)
@@ -153,9 +158,10 @@ def resolve(ids, team=None, T=None, ta=None, log=None):
 
 def all_in(fams=None, team=None, T=None, ta=None, log=None):
     """제한 없는 묶음 [[id, 2], ...]: 덱 키워드(fams) + 범용·참격·관통·타격 기프트 중 시뮬에 효과가 있는 것 전부 ++ (개수·등급 제한 없음).
-    fams 가 None 이면 모든 키워드 (2026-12-04~12-07 규칙, 비교용). team 을 주면 이 덱에서 꺼지는 조합 결과는 빼고 재료를 남긴다."""
+    fams 가 None 이면 모든 키워드 (2026-12-04~12-07 규칙, 비교용). team 을 주면 이 덱에서 꺼지는 조합 결과는 빼고 재료를 남긴다.
+    AVOID(덱 피해를 깎는 기프트)는 넣지 않는다."""
     ok = set(ALWAYS) | (set(FAM) if fams is None else set(fams))
-    return [[g, 2] for g in resolve((g for g in W["eff"] if W["kw"][g] in ok), team, T, ta, log)]
+    return [[g, 2] for g in resolve((g for g in W["eff"] if W["kw"][g] in ok and g not in AVOID), team, T, ta, log)]
 
 
 def parts(i):
@@ -185,7 +191,7 @@ def solo_ctx(i):
     (인격 기본 점수가 소속 의존 줄을 충족으로 세고 덱에서만 할인하는 것과 같은 뜻, score.py dep_score), 그 밖의 덱 속성은 자기 하나.
     팀 키워드 공급은 같은 키워드 팀원 4명 (supply_for 의 4/4 = 1배)."""
     T = collections.Counter(W["GV"].deck_attr(parts(i)))
-    for a in KW_ATTRS:
+    for a in KW_ATTRS | {"파열호흡"}:   # 파열호흡: 물 속의 달 인원 셈 (파열 또는 호흡 인격, giftval.ident_attr)
         if T.get(a):
             T[a] = 5
     IA = W["GV"].IA
@@ -193,6 +199,15 @@ def solo_ctx(i):
     sup = {k: 1.0 for k in S5 if any(IA.get(i, {}).get(a) for a in ATTR[k])
            and (k in own or k in ("Burst", "Sinking") or (k == "Vibration" and IA.get(i, {}).get("진동폭발")))}
     return dict(T), {a: 5 for a in team_assoc(parts(i))}, sup
+
+
+def formed(d, T):
+    """덱 맥락 T 에 편성 12명(출전 + 대기) 키워드 속성 수를 GF.FORMED 머리로 더한다: "대기 인원 포함" 조건 (먹장구름 6인·10인, GiftRun.formed).
+    없으면 GiftRun 이 출전 비율로 늘려 본다 (단독 맥락)."""
+    if d.get("bench"):
+        A = W["GV"].deck_attr(list(d["team"]) + list(d["bench"]))
+        T.update({GF.FORMED + a: A.get(a, 0) for a in KW_ATTRS})
+    return T
 
 
 def seats(team):
@@ -303,7 +318,7 @@ def main():
     floor = [[g, 2] for g in resolve(g for g in W["eff"] if W["kw"][g] == "범용")]
     ctx = {}    # 맥락 이름 -> (team, bundle, T, None, ta, fams); 편성 순서는 아래 best_order 로 정해 slots 에
     for d in decks:
-        T = dict(GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout")))
+        T = formed(d, dict(GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout"))))
         fm = families(d.get("keys"), T)
         ta = team_assoc(d["team"])
         lg = W["dead"].setdefault("deck:" + d["key"], [])
@@ -503,6 +518,7 @@ def main():
                         "mean_lg_floor": round(sum(m["floor_lg"] for m in ms) / len(ms), 4)}
     json.dump({"c0": round(c0, 4), "trials": TRIALS, "floor": [g for g, _ in floor], "rule": "deck_kw",
                "n_effect": len(W["eff"]), "n_current": len(W["kw"]), "skip": {str(g): GF.SKIP[g] for g in sorted(GF.SKIP) if g in W["kw"]},
+               "avoid": {str(g): r for g, r in AVOID.items()},
                "identities": {str(k): v for k, v in out_i.items()}, "decks": out_d},
               open(os.path.join(D, "gift_sim.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     gs = sorted(v["gain"] for v in out_i.values())

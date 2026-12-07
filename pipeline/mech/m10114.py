@@ -9,8 +9,16 @@ NOTE = ("패시브 '흑풍마각': 아래 조건마다 [적진 주파] 1 (턴당
         "가정: 보호막은 자신의 공격 때까지 깎이지 않음 (합에서 이기면 적 코인이 다 깨지고, 먼저 오는 다른 적 일방 공격은 없다고 봄). "
         "가정: '흑풍마각월참'의 [진동 폭발]은 2회 셈에도 넣지 않음. "
         "가정(HASTE): [각력【오】] 정의 '턴 종료 시 다음 턴에 신속 2' 를 공통 규칙이 못 읽어 스크립트가 넣는다 (턴 종료 1 감소 전 보유 기준). "
-        "[각력【오】]의 '공격 시작 전 진동 부여'·도발치, [적진 주파] 3 이상 [파괴 불가 코인], 패시브의 보호막 방어 레벨은 넣지 않음")
+        "[각력【오】] 정의 '공격 시작 전 진동 위력을 수치만큼 메인 타겟에게 부여 (턴 당 최대 6)' 은 skill_use 에서 준다. "
+        "[뇌진탕] 정의 '파열 피해를 1.2배로 받음 (소수점 버림)': 대상에게 [뇌진탕]이 있을 때 코인 적중 뒤 터지는 [파열] 피해의 늘어난 몫을 키워드 피해로 더한다 "
+        "(진동 폭발 흐트러짐 손상 1.2배는 넣지 않음). 패시브 '필두선봉' '[호령] 부여 시 이번 턴과 다음 턴에 [공격 레벨 증가] 3': "
+        "[호령]은 흑풍마각월참 [사용시] 부여라 그 스킬 사용 때 이번 턴·다음 턴 몫을 준다 (공통 규칙은 이 줄을 '상시'로 두어 발동하지 않았다, "
+        "TEXT 로 지워 두 번 세지 않게 한다) (2026-12-07 이상 미반영 점검). "
+        "도발치, [적진 주파] 3 이상 [파괴 불가 코인], 패시브의 보호막 방어 레벨은 넣지 않음")
 BH, SH, LEG = "적진 주파", "보호막", "각력【오】"
+CONC, LEG_CAP, LEG_MAX = "뇌진탕", 6, 3
+LEG_USE = "[사용시] [각력【오】] 3 얻음"
+HORN_LINE = "[호령] 부여 시 이번 턴과 다음 턴에 [공격 레벨 증가] 3 얻음"
 XNAME = "흑풍마각월참"
 SOURCES = {"me": {BH, SH}}
 OWNS = {BH}       # 패시브 '아래의 조건 만족 시 [적진 주파] 1 얻음' 을 파서가 '상시' 획득으로 읽은 이벤트를 뺀다
@@ -19,6 +27,9 @@ HASTE = True      # 공통 규칙이 [각력【오】] 의 '다음 턴에 신속
 
 
 def TEXT(ident):
+    for p in ident.get("passives", []):
+        if HORN_LINE in p.get("desc_kr", ""):   # 패시브 '필두선봉' 전체 (괄호 줄 포함)를 스크립트가 맡는다
+            p["desc_kr"] = ""
     full = next((s["name_kr"] for s in ident.get("extra_skills", []) if s["name_kr"].startswith(XNAME)), None)
     if not full:
         return ident
@@ -42,20 +53,36 @@ def _gain(cx, n=1):
 def setup(cx):
     cx.mem["vx"] = 0      # 자신의 스킬 [진동 폭발] 누적 발동 수 (2회마다 [적진 주파] 1)
     cx.mem["got"] = 0
+    cx.mem["legv"] = 0    # 이번 턴 [각력【오】]로 준 [진동] 위력 (턴 당 최대 6)
 
 
 def turn_start(cx):
     cx.mem["got"] = 0
+    cx.mem["legv"] = 0
     n = cx.me.get(BH)
     if n:
         cx.me.add(SH, 10 * n)   # 정의: 턴 시작 시 해당 턴 동안 보호막 (수치 x 10). 보호막은 한 턴짜리라 턴 끝에 사라진다
 
 
+def _leg(cx, skill):
+    """[각력【오】] 정의: 공격 시작 전 진동 위력을 수치만큼 메인 타겟에게 부여 (턴 당 최대 6).
+    '공격 시작 전'은 [사용시] 뒤라 이번 스킬의 '[사용시] [각력【오】] 3 얻음' 몫도 들어간다 (최댓값 3)."""
+    lv = LEG_MAX if LEG_USE in (skill.get("desc_kr") or "") else cx.me.get(LEG)
+    v = min(lv, LEG_CAP - cx.mem["legv"])
+    if v > 0:
+        cx.tg.add("Vibration", v, 0)
+        cx.mem["legv"] += v
+
+
 def skill_use(cx, skill):
     u = cx.me
+    _leg(cx, skill)
     cx.mem["vib"] = cx.tg.get("Vibration")
     if _x(skill):
         u.spend(BH)   # [사용전] 전부 소모하여 변환 (변환 판정은 공통 규칙이 했다)
+        # [사용시] 아군에게 [호령] 부여 -> 패시브 '필두선봉': 이번 턴과 다음 턴에 [공격 레벨 증가] 3
+        u.add("공격 레벨 증가", 3)
+        u.add("공격 레벨 증가", 3, nxt=True)
         return
     if u.state.get("속도", 0) - cx.tg.state.get("속도", 0) >= 2:
         _gain(cx)
@@ -64,6 +91,9 @@ def skill_use(cx, skill):
 
 
 def coin_hit(cx, skill, i, head, crit):
+    b = cx.tg.get("Burst")
+    if b and cx.tg.get(CONC):   # 이 뒤에 터지는 [파열] 피해가 1.2배 (소수점 버림): 늘어난 몫
+        cx.kw += int(b * 1.2) - b
     vib0, cx.mem["vib"] = cx.mem.get("vib", 0), cx.tg.get("Vibration")
     if _x(skill):
         return

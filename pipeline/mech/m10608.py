@@ -1,4 +1,5 @@
 """남부 디에치 협회 4과 홍루: [탐구한 지식] = 마지막으로 버린 스킬 등급 (자기 버림), 아군 버림 +1 (패시브 '열쇠 들여다보기')."""
+import copy
 import json
 import os
 import random
@@ -16,8 +17,19 @@ NOTE = ("[탐구한 지식] 정의: '이 효과를 보유한 캐릭터가 마지
         "가정: 패시브 조건(우울 공명 3)은 시뮬의 다른 패시브처럼 늘 켜진 것으로 본다. "
         "결과(200 시행): 아군 버림으로 S3 사용 때 [탐구한 지식] 평균 1.75 (2 이상 62%, 3 이 13%)이지만 S1 은 [사용시] 자기 버림이 등급 1 로 덮어써 적중 때 늘 1 -> "
         "'([탐구한 지식] - 1)만큼 코인 재사용' 은 0 회 (REAL). "
-        "범위 밖: 패시브 첫 줄(버린 등급만큼 [피해량 증가], 공통 규칙이 '상시 1' 로 읽음), S1 합 위력·S2 코인 위력 '([탐구한 지식] - 1)만큼', "
+        "패시브 첫 줄 '자신이 스킬을 버릴 때 버린 스킬의 등급만큼 [피해량 증가]를 얻음. (턴 당 최대 3)': 공통 규칙은 '상시 1 로 설정'으로 읽어 발동하지 않았다 "
+        "(2026-12-07 점검) -> TEXT 가 줄을 빼고 스크립트가 자기 버림(S1·S2 [사용시]) 때 버린 장의 등급만큼 그 턴 [피해량 증가]를 더한다 (턴당 3 까지). "
+        "범위 밖: S1 합 위력·S2 코인 위력 '([탐구한 지식] - 1)만큼', "
         "S3 '[탐구한 지식]만큼 코인 위력' (공통 규칙이 값 0 으로 버림)")
+PSV = "자신이 스킬을 버릴 때 버린 스킬의 등급만큼 [피해량 증가]를 얻음. (턴 당 최대 3)"
+DMG_CAP = 3
+
+
+def TEXT(ident):
+    j = copy.deepcopy(ident)
+    for p in j["passives"]:
+        p["desc_kr"] = "\n".join(x for x in p["desc_kr"].split("\n") if x.strip() != PSV)
+    return j
 KE = "탐구한 지식"
 S1, S2 = 1060801, 1060802
 P_S2_ALT2 = 0.033   # 시뮬 손패 규칙(덱 S1 3·S2 2·S3 1, 두 장 중 높은 등급 사용)에서 S2 를 쓸 때 남은 장이 S2 인 비율 (20000 시행 계산값)
@@ -83,8 +95,21 @@ def turn_start(cx):
     cx.mem["late"] = late
 
 
+def _gain_dmg(cx, tier):
+    """패시브: 버린 스킬 등급만큼 [피해량 증가] (턴당 최대 3)."""
+    if cx.mem.get("dmg_turn") != cx.turn:
+        cx.mem["dmg_turn"], cx.mem["dmg_n"] = cx.turn, 0
+    n = min(tier, DMG_CAP - cx.mem["dmg_n"])
+    if n > 0:
+        cx.mem["dmg_n"] += n
+        cx.me.add("피해량 증가", n)
+
+
 def skill_use(cx, skill):
     if skill["id"] == S1:   # 가장 높은 등급 1개: 남은 한 장은 늘 S1
         _set(cx.me, 1)
+        _gain_dmg(cx, 1)
     elif skill["id"] == S2:   # 무작위 2개(한 장): 남은 한 장의 등급
-        _set(cx.me, 2 if cx.mem["r"].random() < P_S2_ALT2 else 1)
+        t = 2 if cx.mem["r"].random() < P_S2_ALT2 else 1
+        _set(cx.me, t)
+        _gain_dmg(cx, t)

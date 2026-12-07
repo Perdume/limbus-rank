@@ -19,13 +19,14 @@ REG[기프트 id](R, lv, g) -> {훅 이름: 함수}. R 은 giftfx.GiftRun (인�
   tick(k, n) -> True 면 기본 감소 대신 처리함
   burn(pot) -> 추가 피해          대상 [화상] 발동
   tburst() -> kw                진동 폭발
+  amp() -> kw                   대상 [진폭 변환]·[진폭 얽힘] (스킬 효과든 기프트 효과든, GiftRun.on_amp)
 셈 규칙 (giftfx 와 같음): 덱 전체에 한 번 생기는 피해는 출전 인원 몫(R.share = 1/7), 대상에게 걸리는 상태는 팀 전체가 건 것으로(대상은 하나),
 "무작위 아군 하나"는 1/7 확률, "편성 N번 전용"은 편성 순서(R.slot). 적 처치·사망·퇴각, 회복·보호막·방어, E.G.O 스킬·자원, 상점·재화는 SKIP.
 """
 import math
 import re
 
-from giftval import sdesc
+from giftval import SPECIAL_ST, sdesc
 
 REG = {}
 SKIP = {}
@@ -61,10 +62,12 @@ skip("E.G.O 자원·E.G.O 스킬", 9002, 9006, 9021, 9037, 9058, 9068, 9105, 911
 skip("회복·보호막·방어", 9004, 9017, 9028, 9039, 9071, 9076, 9077, 9118, 9133, 9192, 9209, 9232, 9284, 9707, 9733, 9737, 9739, 9754,
      9756, 9777, 9794, 9801, 9808, 9810, 9822, 9824, 9226, 9840)
 skip("적 처치·사망·퇴각·대기 해제", 9012, 9030, 9087, 9111, 9154, 9181, 9236, 9273, 9438, 9758, 9769, 9779, 9787, 9811, 9432)
-skip("저주·변하는 기프트", 9227, 9229, 9231, 9294, 9295)
+skip("저주·변하는 기프트", 9227, 9229, 9231, 9294)   # 기사의 긍지 9295 는 볼품없는 긍지가 바뀐 뒤의 좋은 기프트라 아래 장부에 (2026-12-07 범용 점검)
 skip("적 여럿 조건 (시뮬은 보스 하나)", 9173)
 skip("회복·보호막·방어", 9269)
-skip("시뮬에 없는 고유 효과", 9241, 9250, 9297, 9752, 9766, 9805, 9814, 9830, 9223, 9781)
+# 2026-12-07 범용 점검: 거짓 광배 9752 [참선], 묵시적 계약 갱신 9766 [의뢰 대상], 꼬미의 작은 선물 9830 [배고픔]·[비상용 사탕],
+# 아직 따뜻한 커피 9241 은 효과 정의가 원본 데이터(KR_Bufs*.json)에 있어 장부로 옮겼다
+skip("시뮬에 없는 고유 효과", 9250, 9297, 9805, 9814, 9781)   # 범작 9223 은 2026-12-07 출혈 점검에서 장부로 옮김
 
 
 # ── 공통 ──
@@ -123,6 +126,15 @@ def first_turn(turn):
 
 
 KWS = ("화상", "출혈", "진동", "파열", "침잠")
+AMP_SK = re.compile(r"\[진동 - [^\[\]]+\]\s*(?:으)?로\s*\[진폭 (?:변환|얽힘)\]")   # 스킬이 거는 진폭 변환·얽힘 (sim.AMP_RE 와 같은 줄)
+
+
+def amp_skill(s):
+    return bool(AMP_SK.search(sdesc(s)))
+
+
+OWN_VIB = re.compile(r"자신(?:의|이)?\s*(?:보유한\s*)?\[진동\]\s*횟수[^\n.]{0,15}소모")
+KWK = {"화상": "Combustion", "출혈": "Laceration", "진동": "Vibration", "파열": "Burst", "침잠": "Sinking"}
 
 
 # ══ 범용 ══
@@ -154,16 +166,22 @@ def g9010(R, lv, g):   # 블러디 가젯: 무작위 아군 1 (++ 2) [피해량 
 
 
 @reg(9011)
-def g9011(R, lv, g):   # 여우비: 가중치 2 이상 스킬을 쓰는 턴 아군 전체 스킬 위력 +2 (팀원 누가 써도: 내 스킬이 아니면 60%, 가정)
+def g9011(R, lv, g):   # 여우비: 나태 완전 공명을 일으키거나 가중치 2 이상 스킬을 쓰면 전투 시작 아군 전체 스킬 위력 +2
+    # 2026-12-07 범용 점검: 내 스킬이 아니면 60% (가정) 대신, 팀원이 이번 턴 가중치 2 이상 스킬을 쓸 확률(스킬 덱 비율, 팀원 합)과
+    # 나태 공명 확률(R.resp). 가중치 2 이상 공격 스킬은 데이터에 7개(인격 6명)뿐이라 대개 공명 쪽이다
+    p = 1 - (1 - R.resp("나태")) * math.exp(-R.mates("가중치2비율"))
+
     def mods(s, o, turn):
-        if (s.get("atk_weight") or 1) >= 2 or R.t.setdefault("w2", R.rnd.random() < 0.6):
+        if (s.get("atk_weight") or 1) >= 2 or R.t.setdefault("w2", R.rnd.random() < p):
             o["final"] += 2
     return {"mods": mods}
 
 
 @reg(9014)
-def g9014(R, lv, g):   # 녹슨 기념 주화: 턴에 처음 쓰인 아군 단일 코인 공격 스킬을 한 번 더 (팀 단일 코인 인격 중 내가 먼저일 확률)
-    p = 1 / max(1, R.T.get("단일코인", 1))
+def g9014(R, lv, g):   # 녹슨 기념 주화: 턴에 처음 쓰인 아군 단일 코인 공격 스킬을 한 번 더
+    # 내가 처음일 확률 = 팀원마다 (이번 턴 단일 코인 스킬을 내 앞에서 쓰지 않을 확률) 의 곱: 단일 코인 스킬 덱 비율 x 먼저 칠 확률 0.5 (가정).
+    # 전에는 1/(단일 코인 스킬이 있는 인격 수) 라 팀원이 그 턴에 단일 코인 스킬을 안 쓰는 경우가 빠져 낮았다 (2026-12-07 범용 점검)
+    p = math.exp(-0.5 * R.mates("단일코인비율"))
 
     def mods(s, o, turn):
         if nc(s) == 1 and R.rnd.random() < p:
@@ -192,10 +210,9 @@ def g9025(R, lv, g):   # 잿빛 코트: 가중치 2 이상 스킬 적중 피해�
 
 
 @reg(9026)
-def g9026(R, lv, g):   # 대기만성형 타투: 단일 코인 또는 오만 스킬 적중 -> 다음 턴 [공격 레벨 증가] 2 (최대 5)
+def g9026(R, lv, g):   # 대기만성형 타투: 단일 코인 또는 오만 스킬 적중(코인마다) -> 다음 턴 [공격 레벨 증가] 2 (최대 5). [방어 레벨 증가] 는 방어
     def hit(s, i, head, crit, d):
-        if (nc(s) == 1 or sin(s) == "오만") and not R.k.get(g):
-            R.k[g] = 1
+        if len(s["coins"]) == 1 or sin(s) == "오만":
             R.next_cap("공격 레벨 증가", 2, 5)
     return {"hit": hit}
 
@@ -218,9 +235,10 @@ def g9038(R, lv, g):   # 환상 사냥: 집중 전투 입장 시 아군 전체 [
 
 
 @reg(9085)
-def g9085(R, lv, g):   # 비밀 유지 서약서: 무작위 아군 하나 피해량 +10%, 적중마다 +10% (최대 40%) -> 평균 25% x 1/7
+def g9085(R, lv, g):   # 비밀 유지 서약서: 무작위 아군 하나 피해량 +10%, 적중마다 +10% (최대 40%) x 1/7.
+    # 효과가 풀리면 쌓인 피해량째 다음 아군에게 넘어가므로 첫 턴(10 -> 40, 평균 25%) 뒤로는 40% (2026-12-07 범용 점검)
     def mods(s, o, turn):
-        o["dmg"] += 0.25 * R.share
+        o["dmg"] += (0.25 if turn == 0 else 0.4) * R.share
     return {"mods": mods}
 
 
@@ -301,34 +319,119 @@ def g9285(R, lv, g):   # 탄산 음료: 스스로 회복을 시도한 다음 턴
     return {"mods": mods}
 
 
+EMU_WIN = 0.55   # 롤모델: 팀원이 한 턴에 기본 공격 스킬로 합에서 이길 확률 (가정)
+
+
 @reg(9292)
-def g9292(R, lv, g):   # 롤모델: 해결사 2인 이상, 편성 순서가 가장 느린 해결사가 [본받는 자세] (기본 공격 스킬 피해량 +1%/수치, 턴마다 4쯤 쌓임)
-    if not R.info.get("fixer_last"):
-        return {}
+def g9292(R, lv, g):   # 롤모델: 해결사 2인 이상. 편성 순서가 가장 느린 해결사가 [본받는 자세], 해결사 2명당 턴 시작 아군 해결사 정신력 2
+    # 2026-12-07 범용 점검: [본받는 자세] 정의(KR_Bufs-walpu10 Emulation)대로 쌓고(자기 합 승리 2, 기본 공격 적중 1,
+    # 팀원 기본 공격 합 승리 2 / 같은 소속이면 4, 최대 30) 10·20 문턱(합 위력·코인 위력 +1)을 넣었다.
+    # '서로 다른 소속 3인 이상' 효과는 해결사 소속이 세 갈래 이상일 때만 (전에는 같은 소속 3인이 아니면 다 줬다)
     nf = R.T.get("해결사", 0)
+    if nf < 2:
+        return {}
+    h = {}
+    if R.ia.get("해결사"):
+        def start0(turn):
+            R.me.sp = min(45, R.me.sp + 2 * (nf // 2))
+        h["start"] = start0
+    if not R.info.get("fixer_last"):
+        return h
     same = R.T.get("해결사같은소속", 0) >= 3
+    diff = R.T.get("해결사소속수", 0) >= 3
+    m = min(6, max([R.ta.get(a, 0) for a in R.assoc] or [1]) - 1)   # 같은 소속 팀원 수
+    team_gain = EMU_WIN * (2 * (6 - m) + 4 * m)
+
+    def emu(v):
+        R.v["emu"] = min(30, R.v.get("emu", 0) + v)
+
+    def start(turn):
+        if R.ia.get("해결사"):
+            R.me.sp = min(45, R.me.sp + 2 * (nf // 2))
+        if turn:
+            emu(team_gain)   # 지난 턴 팀원 합 승리 몫
+
+    def clash(won, rounds):
+        if won and rounds:
+            emu(2)
 
     def mods(s, o, turn):
         if not basic(s):
             return
-        o["dmg"] += min(0.3, 0.04 * (turn + 1))
+        e = R.v.get("emu", 0)
+        o["dmg"] += min(0.3, 0.01 * e)
+        if e >= 10:
+            o["clash"] += 1
+        if e >= 20 and s["coins"][0]["op"] == "ADD":
+            o["coin"] += 1
         if same:
             o["dmg"] += min(0.15, 0.03 * nf)
-        else:
+        if diff and R.q((g, "pw"), 2):
             o["final"] += 1
 
     def hit(s, i, head, crit, d):
-        if not same and R.q(g, 2):
-            R.raw("취약", 1)
-    return {"mods": mods, "hit": hit}
+        if basic(s):
+            emu(1)
+            if diff and R.q(g, 2):
+                R.raw("취약", 1)
+    return {"start": start, "clash": clash, "mods": mods, "hit": hit}
+
+
+@reg(9241)
+def g9241(R, lv, g):   # 아직 따뜻한 커피 [편성 1번 전용]: 공격 스킬을 쓴 턴 종료 정신력 5, 그 뒤 정신력 최대이고 로보토미(L사) 소속이면 다음 턴 [더하기 코인 강화] 1
+    # 2026-12-07 범용 점검: '고유 효과'로 빠져 있었다. 영문 원문은 '최대 체력'이라 다르지만 한국어 원문(정신력)대로
+    if R.slot != 1:
+        return {}
+
+    def use(s):
+        if s.get("def_type") == "ATTACK":
+            R.t[g] = 1
+
+    def end(turn):
+        if R.t.get(g):
+            R.me.sp = min(45, R.me.sp + 5)
+            if R.me.sp >= 45 and "L사" in R.assoc:
+                R.me.add("더하기 코인 강화", 1, nxt=True)
+    return {"use": use, "end": end}
+
+
+@reg(9295)
+def g9295(R, lv, g):   # 기사의 긍지 [편성 1번 전용]: 볼품없는 긍지(저주 9294)가 전투 6승 뒤 바뀌는 기프트. 모든 흐트러짐 구간 제거, [절망을 넘어선 자]:
+    # 턴 시작 [공격 위력 증가] 1 ([보호] 2 는 방어), 합 승리 정신력 5 (턴당 2회), 기본 스킬 종료 시 그 스킬이 준 피해의 10% 오만 피해 (KR_Bufs-walpu10 BeyondDespair).
+    # 2026-12-07 범용 점검: 저주로 분류해 빠져 있었다. 저주 기간(6승 전)은 다른 저주처럼 셈에 없다
+    if R.slot != 1:
+        return {}
+
+    def begin():
+        R.me.thr = []
+
+    def start(turn):
+        R.me.add("공격 위력 증가", 1)
+
+    def clash(won, rounds):
+        if won and rounds and R.q(g, 2):
+            R.me.sp = min(45, R.me.sp + 5)
+
+    def aend(s):
+        return 0.1 * R.k.get("dealt", 0.0) if basic(s) else 0.0
+    return {"begin": begin, "start": start, "clash": clash, "aend": aend}
 
 
 @reg(9302)
-def g9302(R, lv, g):   # 서리 온도: 스킬 3 공격 전 같은 속성 E.G.O 자원 최대 5 소모 -> (소모 x 10)% (3개 쓴다고, 가정)
+def g9302(R, lv, g):   # 서리 온도 [빼기 코인 스킬을 2개 이상 보유한 인격 전용]: 턴 시작 정신력 -15 (-40 아래로는 안 내림),
+    # 스킬 3 공격 전 같은 속성 E.G.O 자원 최대 5 소모 -> (소모 x 10)% (3개 쓴다고, 가정).
+    # 2026-12-07 범용 점검: 스킬 3 피해 증가도 전용 효과 머리말 아래 (영문 원문 같음). 전에는 모든 인격에 줬다
+    if sum(1 for s in R.ident["skills"] if s.get("coins") and any(c.get("op") == "SUB" for c in s["coins"])) < 2:
+        return {}
+
+    def start(turn):
+        if R.me.sp > -40:
+            R.me.sp = max(-40, R.me.sp - 15)
+
     def mods(s, o, turn):
         if slot(s) == "S3":
             o["dmg"] += 0.3
-    return {"mods": mods}
+    return {"start": start, "mods": mods}
 
 
 @reg(9414)
@@ -506,12 +609,35 @@ def g9749(R, lv, g):   # 가시나무 관: 정신력 가장 낮은 아군 (1/7) 
 
 
 @reg(9751)
-def g9751(R, lv, g):   # 뱀 허물: [방어 레벨 증가] 2/4/4 -> (방어 레벨 증가 / 4/3/2) 만큼 공격 레벨
-    v = ((2, 4, 4)[lv]) // ((4, 3, 2)[lv])
+def g9751(R, lv, g):   # 뱀 허물: 턴 시작 모든 아군 [방어 레벨 증가] 2/4/4, 각 아군이 (자신의 [방어 레벨 증가] / 4/3/2) 만큼 공격 레벨 (최대 10)
+    # 2026-12-07 범용 점검: 기프트가 준 몫만이 아니라 자신이 가진 [방어 레벨 증가] 전부 (스킬·팀원 공급·다른 기프트 포함)
+    give, div = (2, 4, 4)[lv], (4, 3, 2)[lv]
 
     def mods(s, o, turn):
-        o["lvl"] += v
+        o["lvl"] += min(10, (R.me.get("방어 레벨 증가") + give) // div)
     return {"mods": mods}
+
+
+@reg(9752)
+def g9752(R, lv, g):   # 거짓 광배: 공격 적중마다 [참선] 1/1/2 (스킬당 2/3/3회), 이번 턴 적 스킬에 피격당한 상태면 +1. [참선] 1당 피해량 +1% (최대 108, 사라지지 않음)
+    # 2026-12-07 범용 점검: [참선](KR_Bufs Zazen) 정의가 원본에 있는데 '고유 효과'로 빠져 있었다.
+    # 내 공격 전에 그 턴 적 스킬에 맞았을 확률 50% (가정: 시뮬은 적의 일방 공격을 내 스킬 뒤에 두어 그대로 읽으면 거의 0)
+    per, cap = ((1, 2), (1, 3), (2, 3))[lv]
+
+    def start(turn):
+        R.t[g] = R.rnd.random() < 0.5
+
+    def use(s):
+        R.k[g] = 0
+
+    def hit(s, i, head, crit, d):
+        if R.k.get(g, 0) < cap:
+            R.k[g] = R.k.get(g, 0) + 1
+            R.v[g] = min(108, R.v.get(g, 0) + per + (1 if R.t.get(g) else 0))
+
+    def mods(s, o, turn):
+        o["dmg"] += R.v.get(g, 0) * 0.01
+    return {"start": start, "use": use, "hit": hit, "mods": mods}
 
 
 @reg(9753)
@@ -546,10 +672,10 @@ def g9760(R, lv, g):   # 불 꺼진 촛대·그림자 괴물: 흐트러진 적�
     v = 1 if g == 9760 else 2
 
     def start(turn):
-        if R.tg.state.get("흐트러짐"):
-            n = sum(1 for _ in range(3) if R.rnd.random() < 0.5)
-            if n:
-                R.raw("방어 레벨 감소", n * v)
+        # 턴 시작 부여는 흐트러진 적마다 한 번 (턴당 최대 3회): 보스 하나면 1회, [공격 레벨 감소] 또는 [방어 레벨 감소] 반반.
+        # 전에는 3번 굴려 평균 1.5 였다 (2026-12-07 범용 점검)
+        if R.tg.state.get("흐트러짐") and R.rnd.random() < 0.5:
+            R.raw("방어 레벨 감소", v)
 
     def hit(s, i, head, crit, d):
         if R.tg.state.get("흐트러짐") and R.q(g, 3) and R.rnd.random() < 0.5 * R.share * 3:
@@ -597,6 +723,14 @@ def g9763(R, lv, g):   # 포장용 끈: 아군 무작위 죄악 피해량 증가
     return {"mods": mods}
 
 
+@reg(9766)
+def g9766(R, lv, g):   # 묵시적 계약 갱신: 생존한 [의뢰 대상]이 없으면 아군이 처음 공격하는 적에게 [의뢰 대상] (참격·관통·타격 중 1.5 이하인 내성 +0.2, KR_Bufs RequestedTarget).
+    # 보스는 하나라 첫 공격부터 끝까지 붙는다. 처치 보상은 시뮬 밖. 2026-12-07 범용 점검: '고유 효과'로 빠져 있었다
+    def static(s):
+        return 0.2
+    return {"static": static}
+
+
 @reg(9780)
 def g9780(R, lv, g):   # 고위험 작전용 장비: 림버스 컴퍼니 스킬 2 레벨 +2 피해 +20%, 스킬 3 레벨 +3 피해 +40%. 대기 인원 림버스 컴퍼니 수만큼 무작위 아군 [공격 레벨 증가] 2
     n_sb = 5 * R.ta.get("림버스 컴퍼니", 0) / 7
@@ -614,14 +748,19 @@ def g9780(R, lv, g):   # 고위험 작전용 장비: 림버스 컴퍼니 스킬 
 
 
 @reg(9797)
-def g9797(R, lv, g):   # 깨어질 화포: 턴마다 [화력] 2, +1씩 (최대 10): 수치당 피해량 +10%. [연약] 은 받는 피해 (방어)
+def g9797(R, lv, g):   # 깨어질 화포: 턴 시작 [화력] 2, 둘째 턴부터 1씩 더 (8번까지): 수치당 피해량 +10% (최대 10). [연약] 은 받는 피해 (방어)
+    # [화력](GiftCannon)은 한 턴짜리(VolatileBuff)라 그 턴에 얻은 값만: 20, 30, … 90%. 전에는 쌓아서 넷째 턴부터 100% 로 셈 (2026-12-07 범용 점검)
     def mods(s, o, turn):
-        o["dmg"] += min(10, 2 * (turn + 1) + turn * (turn + 1) // 2) * 0.1 if turn < 3 else 1.0
+        o["dmg"] += min(10, 2 + min(8, turn)) * 0.1
     return {"mods": mods}
 
 
 @reg(9813)
-def g9813(R, lv, g):   # 긴급 부여형 수사관 배지: T사 직원은 대상 [시간 유예] 가 있으면 피해량 +10/12.5/15%
+def g9813(R, lv, g):   # 긴급 부여형 수사관 배지 [편성 3 / 2·3 / 1·2·3번 전용]: T사 직원은 대상 [시간 유예] 가 있으면 피해량 +10/12.5/15%
+    # (체력 0 버티기와 그 뒤 [공격 위력 증가] 는 사망 조건이라 시뮬 밖). 편성 검사는 2026-12-07 범용 점검
+    if R.slot not in ((3,), (2, 3), (1, 2, 3))[lv]:
+        return {}
+
     def mods(s, o, turn):
         if "T사" in R.assoc and R.tg.get("시간 유예"):
             o["dmg"] += (0.1, 0.125, 0.15)[lv]
@@ -639,13 +778,56 @@ def g9826(R, lv, g):   # 소흥주 (편성 2 / 2·4 / 2·4·6번): 잃은 체력
     return {"mods": mods}
 
 
+
+@reg(9830)
+def g9830(R, lv, g):   # 꼬미의 작은 선물: 첫 턴 [비상용 사탕] 3, 지난 턴 사탕을 안 먹었으면 턴 시작 [배고픔] 1 (KR_Bufs_Mirror6).
+    # [비상용 사탕]: 턴 종료 체력 60% 미만이면 체력 30%·정신력 15 회복, 사탕 1·배고픔 1 감소. [배고픔] (최대 3): 턴 종료 다음 턴 스택만큼
+    # [공격 레벨 증가] 2, [피해량 증가] 1, 3 이면 턴 종료 체력 5% 감소. 사탕을 다 먹으면 주는 [빛나는 포만감]은 생존이라 시뮬 밖.
+    # 2026-12-07 범용 점검: '고유 효과'로 빠져 있었다
+    def begin():
+        R.v[g] = {"candy": 3, "hunger": 0, "ate": True, "hpmax": R.me.hp}
+
+    def start(turn):
+        c = R.v[g]
+        if turn and not c["ate"]:
+            c["hunger"] = min(3, c["hunger"] + 1)
+        c["ate"] = False
+
+    def end(turn):
+        c = R.v[g]
+        hm = c["hpmax"]
+        if c["candy"] and R.me.hp < 0.6 * hm:
+            R.me.hp = min(hm, R.me.hp + 0.3 * hm)
+            R.me.sp = min(45, R.me.sp + 15)
+            c["candy"] -= 1
+            c["hunger"] = max(0, c["hunger"] - 1)
+            c["ate"] = True
+        h = c["hunger"]
+        if h:
+            R.me.add("공격 레벨 증가", 2 * h, nxt=True)
+            R.me.add("피해량 증가", h, nxt=True)
+        if h >= 3:
+            R.me.hp = max(1.0, R.me.hp - 0.05 * hm)
+    return {"begin": begin, "start": start, "end": end}
+
 # ══ 화상 ══
+# 2026-12-07 화상 기프트 점검 (limbus-audit/gifts/burn.md) 반영: 일점타격 코인마다·[주민등록 마이크로칩], 진혼 팀원 부여 +1·빼기 코인 최종 위력,
+# 울화통 팀 턴당 한도, 불빛꽃 분노 완전 공명, 먼지에서 먼지로 + 단계, 편광 음수 정신력, 로열 젤리 [페로몬], 홍염살 스킬 단위,
+# 날개 모양 양초 [새벽맞이] 기본 위력·[전투 감각]·싱클레어 정신력, 점화 장갑 위력·횟수 둘 다, 재점화 플러그 팀원 횟수, 잔불 조건 없음, 혈염도 흑수 - 유 체력.
+BURN = ("Combustion",) + SPECIAL_ST["화상"]
+
+
+def burned(R):
+    """대상이 [화상] 또는 특수 화상에 걸려 있음."""
+    return any(R.tg.get(k) for k in BURN)
+
+
 @reg(9001)
 def g9001(R, lv, g):   # 지옥나비의 꿈: 화상 걸린 적에게 스킬로 [화상] 부여 시 [화상] 3/4/5 더. 분노 완전 공명이면 전투 시작 [화상] 5/6/8
     p = R.resp("분노") * (1.3 if lv == 2 else 1)
 
     def add(k, pot, cnt, s, reps):
-        if k == "Combustion" and pot > 0 and R.tg.get("Combustion"):
+        if k in BURN and pot > 0 and burned(R):
             R.raw("Combustion", (3, 4, 5)[lv] * reps, 0)
         return pot, cnt
 
@@ -664,28 +846,33 @@ def g9003(R, lv, g):   # 재에서 재로: 전투 시작 화상 걸린 적 (++ �
 
 
 @reg(9034)
-def g9034(R, lv, g):   # 일점타격논리회로: 화상 부여 또는 질투 스킬 적중 시 코인 수 절반 (올림) [화상] 더 (스킬당 1회로 봄)
+def g9034(R, lv, g):   # 일점타격논리회로: 화상 부여 또는 질투 스킬 적중 시 (코인마다, 사용자 규칙 "적중 시는 코인마다") 코인 수 절반 (올림) [화상] 더.
+    # 적중 시 대상 [화상] 위력이 99면 [주민등록 마이크로칩] 1 (적당 1회, 턴당 3회. 정의: 최댓값 2, 분노·질투 속성으로 피격 시 받는 피해량 +10%, 턴 종료 1 감소).
+    # 대상은 하나라 팀원이 먼저 쳐도 걸리고, 턴당 1 이 걸려 턴 종료에 1 감소하므로 그 턴만: 대상 화상 99 이상인 턴의 분노·질투 스킬 +10%
     def hit(s, i, head, crit, d):
-        if (R.tag(s, "화상") or sin(s) == "질투") and not R.k.get(g):
-            R.k[g] = 1
+        if R.tag(s, "화상") or sin(s) == "질투":
             R.raw("Combustion", math.ceil(nc(s) / 2), 0)
-    return {"hit": hit}
+
+    def mods(s, o, turn):
+        if sin(s) in ("분노", "질투") and R.tg.get("Combustion") >= 99:
+            o["dmg"] += 0.1
+    return {"hit": hit, "mods": mods}
 
 
 @reg(9053)
-def g9053(R, lv, g):   # 먼지에서 먼지로: 웨이브 첫 턴 [화상] 5/6/8, 횟수 3/4/3. 나태 완전 공명이면 전투 시작 [화상] 3/4, 횟수 2/3
+def g9053(R, lv, g):   # 먼지에서 먼지로: 웨이브 첫 턴 [화상] 5/6/8, 횟수 3. 나태 완전 공명(++ 공명)이면 전투 시작 [화상] 3/4/4, 횟수 2/2/3
     p = R.resp("나태") * (1.3 if lv == 2 else 1)
 
     def start(turn):
         if turn == 0:
-            R.raw("Combustion", (5, 6, 8)[lv], (3, 4, 3)[lv])
+            R.raw("Combustion", (5, 6, 8)[lv], 3)
         if R.rnd.random() < p:
-            R.raw("Combustion", (3, 3, 4)[lv], (2, 2, 3)[lv])
+            R.raw("Combustion", (3, 4, 4)[lv], (2, 2, 3)[lv])
     return {"start": start}
 
 
 @reg(9088)
-def g9088(R, lv, g):   # 진혼 (화상 5인): 첫 턴 [화상] 횟수 6, 위력 15. 화상 더하기 코인 스킬 최종 +1 코인 +1 (빼기 기본 +4/n), 화상 부여 +1/+1, 합 승리 (남은 코인 + 1) [화상]
+def g9088(R, lv, g):   # 진혼 (화상 5인): 첫 턴 [화상] 횟수 6, 위력 15. 화상 스킬 최종 +1, 코인 +1 (빼기 기본 +4/n), 화상 부여 +1/+1 (팀원 포함), 합 승리 (남은 코인 + 1) [화상]
     if not R.n5("화상부여"):
         return {}
 
@@ -693,15 +880,15 @@ def g9088(R, lv, g):   # 진혼 (화상 5인): 첫 턴 [화상] 횟수 6, 위력
         if turn == 0:
             R.raw("Combustion", 15, 6)
 
-    def mods(s, o, turn):
+    def mods(s, o, turn):   # "더하기 코인 스킬의 최종 위력 +1, 코인 위력 +1 … 빼기 코인 스킬일 경우, 코인 위력 대신 기본 위력": 최종 위력 +1 은 둘 다
         if R.tag(s, "화상"):
-            if addc(s):
-                o["final"] += 1
+            o["final"] += 1
             pw(o, s, 1, 4)
 
-    def add(k, pot, cnt, s, reps):
-        if k == "Combustion" and s is not None:
-            pot, cnt = pot + (1 if pot else 0), cnt + (1 if cnt else 0)
+    def add(k, pot, cnt, s, reps):   # 화상 위력·횟수 부여값 +1: 팀원 공급(s None)은 팀원 reps 명이 한 번씩 건 것
+        if k == "Combustion":
+            r = 1 if s is not None else reps
+            pot, cnt = pot + (r if pot else 0), cnt + (r if cnt else 0)
         return pot, cnt
 
     def clash(won, rounds):
@@ -729,19 +916,27 @@ def g9101(R, lv, g):   # 융해된 파라핀·요리 비법 전서: 화상 스�
 
 @reg(9102)
 def g9102(R, lv, g):   # 편광: 정신력이 대상보다 30/25/15 높으면 화상 스킬 피해량 +7.5/12.5/20% (적 정신력 추정치)
-    def mods(s, o, turn):
-        if R.tag(s, "화상") and R.me.sp - max(0, R.tsp()) >= (30, 25, 15)[lv]:
+    def mods(s, o, turn):   # 보스는 정신력이 있는 적이라 추정치가 음수면 그대로 (원문 0 처리는 정신력이 없는 적만)
+        if R.tag(s, "화상") and R.me.sp - R.tsp() >= (30, 25, 15)[lv]:
             o["dmg"] += (0.075, 0.125, 0.2)[lv]
     return {"mods": mods}
 
 
 @reg(9103)
-def g9103(R, lv, g):   # 울화통: 화상 걸린 적에게 스킬로 화상 부여 -> 다음 턴 [신속] 1 (이미 신속이면 +[공격 레벨 증가] 2, ++ [신속] 2 [피해량 증가] 2), 턴당 2/3/3회
+def g9103(R, lv, g):   # 울화통: 화상 걸린 적에게 스킬로 화상 부여 -> 다음 턴 [신속] 1 (이미 신속이면 [신속] 1/2/2, [공격 레벨 증가] 2, ++ [피해량 증가] 2)
+    # (스킬 당 1회, 턴 당 최대 2/3/3회): 턴당 한도는 기프트 하나의 한도라 화상을 거는 팀원 수로 나눈 확률로 이 인격이 받는다
+    p = min(1.0, (2, 3, 3)[lv] / max(1, R.T.get("화상부여", 0)))
+
     def add(k, pot, cnt, s, reps):
-        if k == "Combustion" and s is not None and R.tg.get("Combustion") and not R.k.get(g) and R.q(g, (2, 3, 3)[lv]):
+        if k in BURN and s is not None and burned(R) and not R.k.get(g):
             R.k[g] = 1
+            if R.v.get((g, "t")) == R.turn:
+                return pot, cnt
+            R.v[(g, "t")] = R.turn
+            if R.rnd.random() >= p:
+                return pot, cnt
             if R.me.get("신속"):
-                R.me.add("신속", 2 if lv == 2 else 1, nxt=True)
+                R.me.add("신속", 1 if lv == 0 else 2, nxt=True)
                 R.me.add("공격 레벨 증가", 2, nxt=True)
                 if lv == 2:
                     R.me.add("피해량 증가", 2, nxt=True)
@@ -752,13 +947,14 @@ def g9103(R, lv, g):   # 울화통: 화상 걸린 적에게 스킬로 화상 부
 
 
 @reg(9104)
-def g9104(R, lv, g):   # 불빛꽃: 분노 공명 3 이상이면 화상 스킬 합 위력 +1 (완전 공명 3 또는 공명 6 이면 +2). 편성 1·2번: 대상 체력% <= 대상 [화상] 이면 화상 공격 +50%
+def g9104(R, lv, g):   # 불빛꽃: 분노 공명 3 이상이면 화상 스킬 합 위력 +1 (분노 완전 공명 3 또는 분노 공명 6 이면 +2). 편성 1·2번: 대상 체력% <= 대상 [화상] 이면 화상 공격 +50%
     p = R.resp("분노")
 
     def mods(s, o, turn):
         if R.tag(s, "화상"):
             if R.rnd.random() < p:
-                o["clash"] += 2 if R.me.state.get("완전 공명", 1) >= 3 else 1
+                # 공명 단계(sim state)는 이 스킬 죄악 기준이라 분노 스킬일 때만 +2 판정에 쓴다
+                o["clash"] += 2 if sin(s) == "분노" and (R.me.state.get("완전 공명", 1) >= 3 or R.me.state.get("공명", 1) >= 6) else 1
             if R.slot in (1, 2) and R.tg.state.get("체력%", 100) <= R.tg.get("Combustion"):
                 o["dmg"] += 0.5
     return {"mods": mods}
@@ -819,40 +1015,73 @@ def g9216(R, lv, g):   # 제식 복장 - 리우 협회 (화상 5인)
     return {"mods": mods}
 
 
+PHEROMONE_HITS = 2   # [페로몬] 도발치 +10 인 편성 6번을 보스가 턴마다 치는 코인 수 (가정)
+
+
 @reg(9240)
 def g9240(R, lv, g):   # 로열 젤리 퍼퓸 (편성 6번): [페로몬 표식] 대상은 [화상] 3당 받는 피해 +1% (최대 20%), 턴마다 자신에게 가장 많이 피해 준 적 (보스)
+    # 스테이지 시작 [페로몬] (정의 QueenBeepheromone: 도발치 10 증가, 피격 시 대상에게 화상 3 부여): 대상은 하나라 모든 인격 시뮬의 보스에
     def mods(s, o, turn):
         if turn:
             o["dmg"] += min(0.2, R.tg.get("Combustion") / 300)
-    return {"mods": mods}
+
+    def start(turn):
+        R.raw("Combustion", 3 * PHEROMONE_HITS, 0)
+    return {"mods": mods, "start": start}
 
 
 @reg(9243)
-def g9243(R, lv, g):   # 시험 추출 홍염살: 화상 공격 스킬 피해량 +10%, 자해 화상 스킬 합 위력 +1, 잃은 체력 2%당 +1% (최대 15%)
+def g9243(R, lv, g):   # 시험 추출 홍염살: 화상 공격 스킬 피해량 +10%, 자신의 화상 횟수를 증가하는 스킬이면 합 위력 +1, 잃은 체력 2%당 +1% (최대 15%)
+    def self_cnt(s):   # 그 스킬이 자신의 [화상] 횟수를 올림 (스킬 단위, 전에는 자해 화상 스킬이 하나라도 있는 인격의 화상 스킬 전부)
+        return any(b["keyword"] == "Combustion" and b["side"] == "self" and b.get("count") for b in s.get("buffs", [])) \
+            or bool(re.search(r"자신[^\n.]{0,6}\[?화상\]?\s?횟수[^\n.]{0,8}(증가|얻)", sdesc(s)))
+
     def mods(s, o, turn):
         if R.tag(s, "화상"):
             o["dmg"] += 0.1 + min(0.15, R.me.state.get("잃은 체력%", 0) / 200)
-            if R.ia.get("자해화상"):
+            if self_cnt(s):
                 o["clash"] += 1
     return {"mods": mods}
 
 
 @reg(9282)
-def g9282(R, lv, g):   # 날개 모양 양초 (새벽 사무소 3인): 첫 턴 아군 [새벽맞이] 2 (화상 기본 스킬 +10%, 합 +1). 새벽 사무소 기본 스킬 적중 [화상] 2, [진동] 2 (스킬당 1회)
+def g9282(R, lv, g):   # 날개 모양 양초 (새벽 사무소 3인): 첫 턴 아군 [새벽맞이] 2 (화상 기본 스킬 +10%, 분노 +15%, 합 +1, 새벽 사무소는 대신 기본 위력 +1).
+    # 새벽 사무소 기본 스킬 적중 [화상] 2, [진동] 2 (스킬당 1회). 새벽 사무소 해결사 싱클레어 전투 시작 정신력 10 (밀랍날개 정신력 조건 25 는 엔진에 상태 없음).
+    # 새벽 사무소 해결사 파우스트 [전투 감각] 1 (정의 Firstlight: 속도 +2, 기본 스킬 화상 위력·횟수 부여 +1, '사출' +5%, '사출-정오'·'정오의 해체' +10%)
     if R.ta.get("새벽 사무소", 0) * 12 / 7 < 3:
         return {}
+    dawn = "새벽 사무소" in R.assoc
+    sinclair = dawn and R.ident.get("sinner_kr") == "싱클레어" and "해결사" in (R.ident.get("title_kr") or "")
+    faust = dawn and R.ident.get("sinner_kr") == "파우스트" and "해결사" in (R.ident.get("title_kr") or "")
 
     def mods(s, o, turn):
         if turn <= 1 and basic(s) and R.tag(s, "화상"):
             o["dmg"] += 0.15 if sin(s) == "분노" else 0.1
-            o["clash"] += 1
+            if dawn:
+                o["base"] += 1
+            else:
+                o["clash"] += 1
+        if faust:
+            nm = s.get("name_kr") or ""
+            o["dmg"] += 0.05 if nm == "사출" else 0.1 if nm in ("사출-정오", "정오의 해체") else 0.0
+
+    def start(turn):
+        if sinclair:
+            R.me.sp = min(45, R.me.sp + 10)
+        if faust:
+            R.me.state["속도"] = R.me.state.get("속도", 0) + 2
+
+    def add(k, pot, cnt, s, reps):
+        if faust and k == "Combustion" and s is not None and basic(s):
+            pot, cnt = pot + (1 if pot else 0), cnt + (1 if cnt else 0)
+        return pot, cnt
 
     def hit(s, i, head, crit, d):
-        if "새벽 사무소" in R.assoc and basic(s) and not R.k.get(g):
+        if dawn and basic(s) and not R.k.get(g):
             R.k[g] = 1
             R.raw("Combustion", 2, 0)
             R.raw("Vibration", 2, 0)
-    return {"mods": mods, "hit": hit}
+    return {"mods": mods, "hit": hit, "start": start, "add": add}
 
 
 @reg(9701, 9702)
@@ -860,14 +1089,14 @@ def g9701(R, lv, g):   # 뜨거운 육즙 다리살·목이 뻑뻑 가슴살: �
     kw = "Combustion" if g == 9701 else "Burst"
 
     def add(k, pot, cnt, s, reps):
-        if k == kw and R.q(g, 3):
-            cnt += 3
+        if k == kw:   # 팀원 공급(reps 명이 한 번씩 건 것)도 한 번마다 턴당 3회에서 씀
+            cnt += 3 * sum(1 for _ in range(reps) if R.q(g, 3))
         return pot, cnt
     return {"add": add}
 
 
 @reg(9772, 9773)
-def g9772(R, lv, g):   # 점화 장갑·가시 전투화: 화상/파열 기본 공격 스킬 레벨 +(편성 수, 최대 3) (+2 if 3장). 합 승리 시 위력 2 (2회) / 횟수 +2·+3
+def g9772(R, lv, g):   # 점화 장갑·가시 전투화: 화상/파열 기본 공격 스킬 레벨 +(편성 수, 최대 3) (+2 if 3장). 합 승리 시 위력 2 (2회) / 횟수 +2·+3. 전투화: 대상에 [파열]이 없으면 위력 부여 대신 횟수 (최대 4, 턴당 2회)
     kr, en = ("화상", "Combustion") if g == 9772 else ("파열", "Burst")
 
     def mods(s, o, turn):
@@ -879,12 +1108,23 @@ def g9772(R, lv, g):   # 점화 장갑·가시 전투화: 화상/파열 기본 �
         s = R.cur
         if not (won and rounds and s is not None and basic(s) and R.tag(s, kr)):
             return
-        if cnt_kw(s, kr):
-            if R.q((g, 1), 3 if g == 9772 else 2):
-                R.raw(en, 0, 2 if g == 9772 else 3)
-        elif g == 9772 and R.q(g, 2):
+        bs = [b for b in s.get("buffs", []) if b["keyword"].startswith(en) and b["side"] in ("enemy", "other")]
+        has_c = any(b.get("count") for b in bs) or cnt_kw(s, kr)
+        if has_c and R.q((g, 1), 3 if g == 9772 else 2):
+            R.raw(en, 0, 2 if g == 9772 else 3)
+        # 점화 장갑: 위력(또는 특수 화상)을 거는 스킬은 위력 2 도 (위력·횟수를 같이 거는 스킬은 둘 다. 전에는 횟수 스킬이면 위력을 못 받음)
+        has_p = any(b.get("potency") for b in bs) or any(b["keyword"] in SPECIAL_ST["화상"] for b in s.get("buffs", [])) or not has_c
+        if g == 9772 and has_p and R.q(g, 2):
             R.raw(en, 2, 0)
-    return {"mods": mods, "clash": clash}
+
+    def add(k, pot, cnt, s, reps):
+        if k == "Burst" and s is not None and pot > 0 and not R.tg.get("Burst") and R.q((g, 2), 2):
+            pot, cnt = 0, cnt + min(4, pot)
+        return pot, cnt
+    out = {"mods": mods, "clash": clash}
+    if g == 9773:
+        out["add"] = add
+    return out
 
 
 @reg(9774)
@@ -897,9 +1137,9 @@ def g9774(R, lv, g):   # 재점화 플러그: 화상 횟수 기본 공격 스킬
         if allb:
             o["lvl"] += min(5, turn)
 
-    def add(k, pot, cnt, s, reps):
-        if k == "Combustion" and s is not None and cnt > 0 and basic(s):
-            cnt += 1
+    def add(k, pot, cnt, s, reps):   # 횟수 부여 +1: 팀원 공급(s None)은 팀원 reps 명의 기본 공격 스킬이 한 번씩 건 것
+        if k == "Combustion" and cnt > 0 and (s is None or basic(s)):
+            cnt += 1 if s is not None else reps
         return pot, cnt
 
     def hit(s, i, head, crit, d):
@@ -912,9 +1152,8 @@ def g9774(R, lv, g):   # 재점화 플러그: 화상 횟수 기본 공격 스킬
 def g9776(R, lv, g):   # 잔불: 턴 시작 [화상] 횟수 1~2, 화상 스킬 5회 적중마다 [화상] 1회 발동 (적당 턴당 2회, 팀 화상 인원 x 2.5 적중)
     n = min(2, int(R.T.get("화상부여", 0) * 2.5 // 5))
 
-    def start(turn):
-        if R.tg.get("Combustion"):
-            R.raw("Combustion", 0, R.rnd.choice((1, 2)))
+    def start(turn):   # 원문에 조건 없음 (전에는 대상에 화상이 있을 때만): 없던 화상이면 위력 1 로 생긴다 (sim.Unit.add)
+        R.raw("Combustion", 0, R.rnd.choice((1, 2)))
 
     def end(turn):
         kw = 0.0
@@ -926,22 +1165,29 @@ def g9776(R, lv, g):   # 잔불: 턴 시작 [화상] 횟수 1~2, 화상 스킬 5
 
 
 @reg(9819)
-def g9819(R, lv, g):   # 혈염도: 자해 화상 기본 스킬 인격이 첫 턴 자신 [화상] 5, 정신력 8
-    if not R.ia.get("자해화상"):
+def g9819(R, lv, g):   # 혈염도: 자해 화상 기본 스킬 인격이 첫 턴 자신 [화상] 5, 정신력 8.
+    # 흑수 - 유 인격: 최대 체력 상한 49% 고정, 받는 피해량·받는 회복량 50% 감소. 시뮬 체력(sim lose_hp)은 그대로 두고 (유효 체력 0.49/0.5 ≈ 같음)
+    # 체력 조건 값만 실제 체력으로: 실제 비율 = 0.49 − 0.5 x 잃은 비율 = 0.5 x 시뮬 체력% − 1 ("체력 50% 미만" 코인 재사용·파괴 불가, 잃은 체력 비례 효과)
+    you = "흑수 - 유" in R.assoc
+    burn = R.ia.get("자해화상")
+    if not (you or burn):
         return {}
 
     def start(turn):
-        if turn == 0:
+        if burn and turn == 0:
             R.me.add("Combustion", 5)
             R.me.sp = min(45, R.me.sp + 8)
+        if you:
+            hp = max(1.0, 0.5 * R.me.state.get("체력%", 100) - 1)
+            R.me.state.update({"체력%": hp, "잃은 체력%": 100 - hp})
     return {"start": start}
 
 
 # ══ 출혈 ══
 @reg(9005)
-def g9005(R, lv, g):   # 상처붙이: 출혈 스킬 (+분노) 적중 시 [출혈] 4/5/5 (++ 횟수 1)
+def g9005(R, lv, g):   # 상처붙이: [출혈] 위력·특수 출혈 부여 스킬 (+분노) 적중 시 [출혈] 4/5/5 (++ 횟수 1). 횟수만 거는 스킬은 아님
     def hit(s, i, head, crit, d):
-        if R.tag(s, "출혈") or (lv and sin(s) == "분노"):
+        if R.tag(s, "출혈위력") or (lv and sin(s) == "분노"):
             R.raw("Laceration", (4, 5, 5)[lv], 1 if lv == 2 else 0)
     return {"hit": hit}
 
@@ -957,12 +1203,16 @@ def g9008(R, lv, g):   # 늘어붙은 쇠말뚝: 단일 코인 스킬 적중 [�
 
 
 @reg(9020)
-def g9020(R, lv, g):   # 흰 목화: 턴 시작 흐트러진 적을 풀고 [출혈] (8+4)/(10+5)/(12+6), ++ 이번·다음 턴 [방어 레벨 감소] 같은 수 (적당 전투 1회)
-    def start(turn):
-        if R.tg.state.get("흐트러짐") and not R.v.get(g):
+def g9020(R, lv, g):   # 흰 목화: 턴 시작 흐트러진 적을 풀고 [출혈] (8/10/12 + 흐트러짐 단계 x 4/5/6), ++ 이번·다음 턴 [방어 레벨 감소] 같은 수 (적당 전투 1회)
+    def start(turn):   # 보스 흐트러짐 장부(sim B: stg 단계 1~3)를 풀어서, 흐트러짐 피해 배율과 보스 공격 쉼을 잃는 대가가 셈에 든다
+        B = R.boss
+        stg = (B.get("stg") or 0) if B is not None else (1 if R.tg.state.get("흐트러짐") else 0)
+        if stg and not R.v.get(g):
             R.v[g] = 1
+            if B is not None:
+                B["stg"], B["until"] = 0, -1
             R.tg.state["흐트러짐"] = 0
-            v = (12, 15, 18)[lv]
+            v = (8, 10, 12)[lv] + (4, 5, 6)[lv] * stg
             R.raw("Laceration", v, 0)
             if lv == 2:
                 R.raw("방어 레벨 감소", v)
@@ -1135,19 +1385,75 @@ def g9213(R, lv, g):   # 미니어처 대관람차·퍼레이드의 가면: 혈�
 
 
 @reg(9221)
-def g9221(R, lv, g):   # 열선 무기: 질투 스킬 적중 시 [출혈] 횟수 (없으면 [화상] 횟수) 1 (턴당 3회)
+def g9221(R, lv, g):   # 열선 무기: 질투 스킬 적중 시 [출혈] 횟수 (없으면 [화상] 횟수) 1 (턴당 3회). 반격 스킬은 시뮬 밖
     def hit(s, i, head, crit, d):
         if sin(s) == "질투" and R.q(g, 3):
             R.raw("Laceration" if R.tg.get("Laceration") or not R.tg.get("Combustion") else "Combustion", 0, 1)
-    return {"hit": hit}
+
+    def tick(k, n):   # 적 [출혈] 횟수가 1 아래로 떨어질 때 [화상] 횟수 2 이상이면 [화상] 횟수 대신 감소 (턴당 3회)
+        if k == "Laceration" and R.tg.get("Laceration") and R.tg.get("Laceration", True) - n < 1 \
+                and R.tg.get("Combustion", True) >= 2 and R.q((g, "tick"), 3):
+            R.tg.tick("Combustion", n)
+            return True
+        return False
+    return {"hit": hit, "tick": tick}
 
 
-@reg(9222, 9224)
+@reg(9222)
 def g9222(R, lv, g):   # 새하얀 캔버스·수작: 출혈 15 이상 적에게 더하기 코인 스킬 적중 시 정신력 3 (부정 효과 3개 이상 6), 인격별 턴 1회
     def hit(s, i, head, crit, d):
         if addc(s) and R.tg.get("Laceration") >= 15 and R.q(g, 1):
             R.me.sp = min(45, R.me.sp + (6 if R.tg.get("@부정 효과") >= 3 else 3))
     return {"hit": hit}
+
+
+@reg(9223, 9224)
+def g9224(R, lv, g):
+    """범작·수작: 약지 인격이 [영감]을 얻고, [영감] 약지 인격의 공격 적중 -> 대상 [탐구 대상], 한 번 더 -> [그림 재료].
+    정의: [영감] = [그림 재료] 대상 공격 시 피해량 +10%, [그림 재료] = [출혈]이 있으면 색욕 받는 피해량 +10%.
+    범작은 색욕·참격 스킬만, 다음 턴에 부여. 수작은 공격 스킬, 바로. 둘 다 들면 수작 하나로 (같은 버프).
+    자신이 약지가 아니거나 다른 약지 팀원이 있으면 팀원이 건다고 보고 수작 둘째 턴, 범작 셋째 턴부터 있다고 (가정).
+    처치 조건([훌륭한 미감], [더하기 코인 강화])은 시뮬 밖. 수작의 정신력 줄은 g9222"""
+    out = g9222(R, lv, g) if g == 9224 else {}
+    if R.ta.get("약지", 0) < 1 or (g == 9223 and 9224 in R.lv):
+        return out
+    ring = "약지" in R.assoc
+    mates = R.ta.get("약지", 0) - (1 if ring else 0) >= 1
+    late = 1 if g == 9224 else 2
+
+    def start(turn):
+        if (mates or not ring) and turn >= late:
+            R.v["그림"] = 1
+        p = R.v.pop((g, "pend"), 0)
+        if p:
+            R.v["그림" if R.v.get("탐구") else "탐구"] = 1
+
+    def hit(s, i, head, crit, d):
+        if not ring or R.v.get("그림"):
+            return
+        if g == 9224:
+            R.v["그림" if R.v.get("탐구") else "탐구"] = 1
+        elif sin(s) == "색욕" or at(s) == "참격":
+            R.v[(g, "pend")] = 1
+
+    def mods(s, o, turn):
+        if R.v.get("그림"):
+            if ring:
+                o["dmg"] += 0.1
+            if sin(s) == "색욕" and R.tg.get("Laceration"):
+                o["dmg"] += 0.1
+    out = dict(out)
+    out.update(start=start, mods=mods)
+    if "hit" in out:
+        h0 = out["hit"]
+
+        def hit2(s, i, head, crit, d):
+            h0(s, i, head, crit, d)
+            hit(s, i, head, crit, d)
+        out["hit"] = hit2
+    else:
+        out["hit"] = hit
+    return out
 
 
 @reg(9234, 9233)
@@ -1166,8 +1472,15 @@ def g9234(R, lv, g):   # 부리 모양 목걸이 (출혈)·노이즈 섞인 무�
 
 @reg(9237)
 def g9237(R, lv, g):   # 워킹 베이스 (편성 3 / 3·4번): 턴 시작 [텐션 업] 1 (분노·색욕 +5%), 적중 25% (출혈·화상 스킬 50/75/100%) 로 1 더 (최대 3)
-    if R.slot not in ((3,), (3, 4), (3, 4))[lv]:
-        return {}
+    hold = ((3,), (3, 4), (3, 4))[lv]
+    if R.slot not in hold:
+        # 보유자의 적중이 자신과 무작위 아군 1명 (++ 2명)에게도 [텐션 업] 1: 보유자 턴당 적중 3회, 확률 절반쯤, 아군 6명 중,
+        # 턴 중간에 받아 절반만 쓴다고 본 기대값 (가정). 텐션 업은 턴 종료 소멸
+        e = min(3.0, len(hold) * 3 * 0.5 * (2 if lv == 2 else 1) / 6 * 0.5)
+
+        def coin_m(s, i):
+            return 0.05 * e if sin(s) in ("분노", "색욕") else 0.0
+        return {"coin": coin_m}
 
     def start(turn):
         R.t["tension"] = 1
@@ -1206,7 +1519,26 @@ def g9262(R, lv, g):   # 약지 기프트: 약지 인격 피해량 +10% (수작 
 
     def static(s):   # 기프트마다 자기가 건 내성 약화만 (같은 묶음의 약지 기프트끼리 두 번 세지 않게)
         return 0.1 * (R.t.get(("rw", g), 0) + (R.t.get(("rt", g), 0) if at(s) == typ else 0))
-    return {"mods": mods, "aend": aend, "hit": hit, "static": static}
+    out = {"mods": mods, "aend": aend, "hit": hit, "static": static}
+    if who and who in R.assoc:
+        # 턴 시작 모든 적 [출혈] 위력 합 99 이상이면 [육체미]/[야성미] 1 (턴 종료 소멸): 출혈 20 이상 적에게 기본 스킬 코인 위력 +1, 피해량 +20%.
+        # [야성미]: 공격 시작 시 대상 정신력 15 이하 또는 [침잠] 20 이상이면 다음 턴 [타격 위력 증가] 1 (턴당 1회).
+        # [육체미]의 특수 충전 소모 줄은 신체파 인격에 특수 충전 소모 스킬이 없어 뺀다
+        def start(turn):
+            if R.tg.get("Laceration") >= 99:
+                R.t[("미", g)] = 1
+
+        def mods2(s, o, turn):
+            mods(s, o, turn)
+            if R.t.get(("미", g)) and basic(s):
+                if R.tg.get("Laceration") >= 20:
+                    if addc(s):
+                        o["coin"] += 1
+                    o["dmg"] += 0.2
+                if g == 9264 and (R.tsp() <= 15 or R.tg.get("Sinking") >= 20) and R.q((g, "야"), 1):
+                    R.me.add("타격 위력 증가", 1, nxt=True)
+        out.update(start=start, mods=mods2)
+    return out
 
 
 @reg(9275, 9413)
@@ -1220,17 +1552,12 @@ def g9275(R, lv, g):   # N사 고정팀 가방·못과 망치의 책: 출혈 스
         if g == 9413 and won and rounds and R.cur is not None and R.tag(R.cur, "출혈"):
             R.raw("못", R.rnd.choice((1, 2)))
 
-    def start(turn):
-        n = R.tg.get("못")
-        if n and not R.t.get("못"):   # [못] 효과는 대상에 한 번 (두 기프트가 같이 들어도)
-            R.t["못"] = 1
-            R.raw("Laceration", 1, n)
-            R.tg.st["못"][0] = n // 2 if n > 1 else 1
+    # [못] 정의 (턴 시작 출혈 1·횟수 +수치, 턴 종료 절반)는 giftfx 본체 (NAIL_GIFTS) 가 대상에 한 번 건다
 
-    def mods(s, o, turn):
-        if g == 9413 and "N사 광신도" in R.assoc and R.tg.get("못"):
+    def mods(s, o, turn):   # 못과 망치의 책: N사 광신도 턴 시작 [광신] 1 (못이 있는 대상 최종 위력 +1). 완전함과 같이 들면 완전함 몫
+        if g == 9413 and "N사 광신도" in R.assoc and R.tg.get("못") and 9416 not in R.lv:
             o["final"] += 1
-    return {"hit": hit, "clash": clash, "start": start, "mods": mods}
+    return {"hit": hit, "clash": clash, "mods": mods}
 
 
 @reg(9404)
@@ -1266,7 +1593,8 @@ def g9437(R, lv, g):   # 라만차랜드 자유이용권 (출혈+파열 10 이�
             R.me.add("Breath", 1, 1)
     out = {"hit": hit}
     if g == 9804:
-        f = R.form("파열부여") + R.form("호흡획득")
+        # "[파열], [호흡]을 부여하거나 획득하는 공격 스킬을 보유한 인격이 편성된 수": 둘 다 가진 인격도 한 명 (전에는 파열 수 + 호흡 수로 12명을 넘었다)
+        f = R.form("파열호흡")
 
         def crit(s):
             return (0.1 + 0.03 * f) if R.tg.get("Burst") >= 20 else 0.0
@@ -1275,18 +1603,20 @@ def g9437(R, lv, g):   # 라만차랜드 자유이용권 (출혈+파열 10 이�
 
 
 @reg(9714)
-def g9714(R, lv, g):   # 조각난 칼날: 전투 중 처음 출혈 부여에 횟수 2 더 (흑운회: 처음 피해에 [출혈] 4, 횟수 4)
+def g9714(R, lv, g):   # 조각난 칼날: 전투 중 처음 출혈 부여에 횟수 2 더 (흑운회: 효과가 강화되어 대신 처음 피해에 [출혈] 4, 횟수 4)
+    if "흑운회" in R.assoc:
+        def hit(s, i, head, crit, d):
+            if not R.v.get((g, 1)):
+                R.v[(g, 1)] = 1
+                R.raw("Laceration", 4, 4)
+        return {"hit": hit}
+
     def add(k, pot, cnt, s, reps):
         if k == "Laceration" and s is not None and pot > 0 and not R.v.get(g):
             R.v[g] = 1
             cnt += 2
         return pot, cnt
-
-    def hit(s, i, head, crit, d):
-        if "흑운회" in R.assoc and not R.v.get((g, 1)):
-            R.v[(g, 1)] = 1
-            R.raw("Laceration", 4, 4)
-    return {"add": add, "hit": hit}
+    return {"add": add}
 
 
 @reg(9744)
@@ -1319,24 +1649,49 @@ def g9795(R, lv, g):   # 떨어진 한 방울 (혈찬 3인): 대상 [출혈] 30 
 
 
 @reg(9798)
-def g9798(R, lv, g):   # 탐하는 가시: 첫 턴 [혈찬] 100, 출혈 걸린 적에게 [탐식극] 2 (모든 적이면 4): 턴 종료 색욕 공명 수만큼 출혈 횟수 (최대 5)
+def g9798(R, lv, g):
+    """탐하는 가시: 스테이지 시작 [혈찬] 100. 턴 시작 [출혈]이 있는 적에게 [탐식극] 2 (모든 적이면 4, 보스 하나라 4).
+    정의 [탐식극] (최대 9): 턴 종료 색욕 공명 수만큼 [출혈] 횟수 증가 (최대 5), 1 감소.
+    지닌 채로 [출혈] 위력이 99 를 넘게 부여되면 넘친 만큼 [혈찬], 다음 턴 그만큼 [방어 레벨 감소] (최대 5).
+    색욕 공명 수: 공명 확률(resp)로 공명이 나면 2, 같은 확률로 1 더 (가정)"""
     def start(turn):
         if turn == 0:
             R.me.add("혈찬", 100)
         if R.tg.get("Laceration"):
-            R.t["thorn"] = 1
+            R.v["thorn"] = min(9, R.v.get("thorn", 0) + 4)
+        dl = R.v.pop(("thorn_dl", turn), 0)
+        if dl:
+            R.raw("방어 레벨 감소", dl)
+
+    def add(k, pot, cnt, s, reps):   # 부여 가로채기 안이라 대상 next 를 바로 건드리지 않고 다음 턴 시작에 건다 (턴 시작 next 적용 중일 수 있음)
+        if k == "Laceration" and pot > 0 and R.v.get("thorn"):
+            over = R.tg.get("Laceration") + pot - 99
+            if over > 0:
+                if R.ia.get("혈찬소모"):
+                    R.me.add("혈찬", over)
+                key = ("thorn_dl", R.turn + 1)
+                R.v[key] = min(5, R.v.get(key, 0) + over)
+        return pot, cnt
 
     def end(turn):
-        if R.t.get("thorn"):
-            R.raw("Laceration", 0, min(5, 1 + int(R.resp("색욕") * 3)))
-    return {"start": start, "end": end}
+        if R.v.get("thorn"):
+            p = R.resp("색욕")
+            n = (2 + (R.rnd.random() < p)) if R.rnd.random() < p else 0
+            if n and R.tg.get("Laceration"):
+                R.raw("Laceration", 0, min(5, n))
+            R.v["thorn"] -= 1
+        return 0.0
+    return {"start": start, "add": add, "end": end}
 
 
 @reg(9842)
 def g9842(R, lv, g):   # 피로 된 살점: 혈찬 인격 편성 수 N: 첫 턴 [혈찬] N x 20 (최대 100), [출혈] 3/3. 적이 받는 출혈 피해 +N x 5% (최대 20%)
     n = R.form("혈찬소모")
-    if n < 1:
-        return {}
+    if n < 1:   # 편성 0명이어도 첫 턴 [출혈] 3, 횟수 3 은 준다
+        def start0(turn):
+            if turn == 0:
+                R.raw("Laceration", 3, 3)
+        return {"start": start0}
 
     def begin():
         R.bleed_m += min(0.2, 0.05 * n)
@@ -1365,7 +1720,7 @@ def g9843(R, lv, g):   # 경혈식 글레이브: 모든 아군 [주조된 경혈
 def g9015(R, lv, g):   # 고혈: 흐트러진 적에게 +10/12.5/15% (진동 스킬·나태 +20/25/30%)
     def mods(s, o, turn):
         if R.tg.state.get("흐트러짐"):
-            big = R.tag(s, "진동") or R.tag(s, "진동폭발") or sin(s) == "나태"
+            big = R.tag(s, "진동") or R.tag(s, "진동폭발") or amp_skill(s) or sin(s) == "나태"
             o["dmg"] += ((0.2, 0.25, 0.3) if big else (0.1, 0.125, 0.15))[lv]
     return {"mods": mods}
 
@@ -1427,23 +1782,42 @@ def g9091(R, lv, g):   # 진실의 종·연성진동 (진동 5인): 공격 스�
         return {}
 
     def tburst():
-        if R.cur is not None and not R.k.get(g):
+        # "(공격 스킬을 사용하여 진동 폭발 부여 시, 스킬 당 최대 1회)": 스킬 중 폭발은 스킬당 1회, 턴 종료 폭우 같은 폭발은 제한 없음
+        if R.in_skill:
+            if R.k.get(g):
+                return 0.0
             R.k[g] = 1
-            if g == 9092:
-                R.raw("Vibration", 5, 0)
-                R.raw("취약", 2)
-                R.raw("취약", 2, nxt=True)
-            else:
-                v = 2 if lv == 2 else 1
-                R.raw("취약", v)
-                if lv:
-                    R.raw("취약", v, nxt=True)
+        if g == 9092:   # 이번 턴과 다음 턴 [진동] 위력 5, [취약] 2
+            R.raw("Vibration", 5, 0)
+            R.raw("Vibration", 5, 0, nxt=True)
+            R.raw("취약", 2)
+            R.raw("취약", 2, nxt=True)
+        else:
+            v = 2 if lv == 2 else 1
+            R.raw("취약", v)
+            if lv:
+                R.raw("취약", v, nxt=True)
         return 0.0
 
     def start(turn):
         if g == 9092 and turn == 0:
             R.raw("Vibration", 5, 5)
-    return {"tburst": tburst, "start": start}
+
+    def amp():   # 연성진동: [진폭 변환]·[진폭 얽힘] 시 [취약] 1 (턴당 3회)
+        if g == 9092 and R.q((g, "amp"), 3):
+            R.raw("취약", 1)
+        return 0.0
+
+    def end(turn):
+        # 연성진동: 이번 턴 대상에게 진동 폭발 3회 -> 다음 턴 시작 강제 흐트러짐 + 현재 체력 66%·33% 흐트러짐 구간 (전투당 1회, GiftRun.boss_turn).
+        # 대상은 하나라 팀원의 폭발도 센다: 진동 폭발 스킬을 가진 팀원은 턴마다 한 번 폭발한다고 (가정)
+        if g == 9092 and not R.v.get((g, "force")):
+            mates = max(0, R.T.get("진동폭발", 0) - (1 if R.ia.get("진동폭발") else 0))
+            if R.burst_turn + mates >= 3:
+                R.v[(g, "force")] = 1
+                R.force_stg = turn + 1
+        return 0.0
+    return {"tburst": tburst, "start": start, "amp": amp, "end": end}
 
 
 @reg(9112)
@@ -1512,16 +1886,21 @@ def g9163(R, lv, g):   # 보석 진동자·진원점·무진팔방종: 자신의
         if not (won and rounds and s is not None):
             return
         own = consumes(s, "진동")
-        if g == 9167 and (R.tag(s, "진동") or own) and R.left:
+        # 무진팔방종: 진동을 거는·자신의 진동 횟수를 소모하는 스킬로 합 승리 -> 남은 코인만큼 대상 [진동] 위력, 자신의 [진동] 횟수 증가 (스킬당 최대 3),
+        # 대상에게 진동이 없으면 대상 횟수 3. 보석 진동자·진원점은 자신의 진동 횟수를 소모한 스킬만
+        hit = (R.tag(s, "진동") or own) if g == 9167 else own
+        if g == 9167 and hit and R.left:
             R.raw("Vibration", R.left, 0)
-        if own and not R.tg.get("Vibration"):
+            R.me.add("Vibration", 0, min(3, R.left))
+        if hit and not R.tg.get("Vibration"):
             R.raw("Vibration", 0, 3 if (g != 9163 or R.me.state.get("공명", 1) >= 3 and sin(s) == "나태") else 2)
 
     def mods(s, o, turn):
         if g in (9166, 9167):
             o["clash"] += min(3, (1 if g == 9167 else 0) + R.me.get("Vibration", True) // 5)
-        if g == 9167 and basic(s) and (R.tag(s, "진동") or consumes(s, "진동")):
-            used = R.spent.get("Vibration", 0) if isinstance(R.spent.get("Vibration", 0), (int, float)) else 0
+        # 무진팔방종 "스킬의 피해량 +(자신이 소모한 [진동] 횟수 + 적이 보유한 [진동] 위력 + 5)% (E.G.O 스킬 제외, 최대 50%)": 스킬 제한 없음
+        if g == 9167 and basic(s):
+            used = R.spent.get("Vibration", 0) if consumes(s, "진동") and isinstance(R.spent.get("Vibration", 0), (int, float)) else 0
             o["dmg"] += min(0.5, (used + R.tg.get("Vibration") + 5) / 100)
     return {"clash": clash, "mods": mods}
 
@@ -1539,10 +1918,11 @@ def g9165(R, lv, g):   # 감합된 톱니바퀴 (진동 5인): 진폭 변환·�
     if not R.n5("진동부여"):
         return {}
 
-    def use(s):
-        if re.search(r"진폭\W{0,2}\s?(변환|얽힘)", sdesc(s)) and R.q(g, 1):
+    def amp():   # 실제로 진폭 변환·얽힘이 걸릴 때 (스킬 설명에 '진폭' 만 있어도 켜지던 것을 고침). 폭발 6회 흐트러짐 구간은 넣지 않음 (조합 재료)
+        if R.q(g, 1):
             R.raw("취약", 1)
-    return {"use": use}
+        return 0.0
+    return {"amp": amp}
 
 
 @reg(9214)
@@ -1555,7 +1935,12 @@ def g9214(R, lv, g):   # 달궈진 망치: 대상 [진동 - 작열] 이 있으�
             if R.tg.get("진동 - 작열") >= 15 and R.k.get((g, 1), 0) < 2:
                 R.k[(g, 1)] = R.k.get((g, 1), 0) + 1
                 R.raw("Combustion", 0, 1)
-    return {"hit": hit}
+
+    def tburst():   # [화상] 3당 진동 폭발로 인한 흐트러짐 손상 +1% (최대 15%)
+        if "진동 - 작열" in R.tg.st:
+            R.tb_add += R.tg.get("Vibration") * min(0.15, R.tg.get("Combustion") // 3 / 100)
+        return 0.0
+    return {"hit": hit, "tburst": tburst}
 
 
 @reg(9254)
@@ -1565,11 +1950,15 @@ def g9254(R, lv, g):   # 한 잔 더!: 진동·충전 횟수를 소모하는 기
             o["dmg"] += 0.2
 
     def aend(s):
+        # 소모한 횟수의 절반 돌려받음 (최소 1, 특수 충전 포함: 그 인격의 충전 자원 R.CH). [진동]은 자신의 진동 횟수를 소모한 스킬만
+        # (sim 의 소모 장부는 대상 진동 횟수 소모도 같은 이름으로 적어서, 자신에게 돌려주면 없던 자기 진동 횟수가 생겼다)
         if basic(s):
-            for k in ("Charge", "Vibration"):
-                u = R.spent.get(k, 0)
-                if isinstance(u, (int, float)) and u > 0:
-                    R.me.add(k, 0, max(1, int(u) // 2))
+            u = R.used_charge()
+            if u > 0:
+                R.me.add(R.CH, 0, max(1, int(u) // 2))
+            u = R.spent.get("Vibration", 0)
+            if isinstance(u, (int, float)) and u > 0 and OWN_VIB.search(sdesc(s)):
+                R.me.add("Vibration", 0, max(1, int(u) // 2))
         return 0.0
     return {"mods": mods, "aend": aend}
 
@@ -1578,8 +1967,13 @@ def g9254(R, lv, g):   # 한 잔 더!: 진동·충전 횟수를 소모하는 기
 def g9255(R, lv, g):   # 박수 짝짝!: 진동 기본 스킬 합 승리 시 무작위 특수 진동으로 진폭 얽힘 (턴 1회)
     def clash(won, rounds):
         s = R.cur
-        if won and rounds and s is not None and basic(s) and R.tag(s, "진동") and R.q(g, 1) and R.tg.get("Vibration"):
+        if won and rounds and s is not None and basic(s) and (R.tag(s, "진동") or amp_skill(s)) and R.q(g, 1) and R.tg.get("Vibration"):
+            # 특수 진동의 효과(반향·과다출혈·붕괴·사슬)는 엔진 공통 (인격 스킬이 거는 특수 진동도 효과 없음). 여기서는 표식과 진폭 얽힘 반응 기프트만
             R.raw("진동 - " + R.rnd.choice(("작열", "과다출혈", "반향", "붕괴", "사슬")), 1)
+            if "진폭 얽힘" not in R.tg.st:
+                R.raw("진폭 얽힘", 1)
+            return R.on_amp()
+        return 0.0
     return {"clash": clash}
 
 
@@ -1598,7 +1992,10 @@ def g9298(R, lv, g):   # 검은색 트리코른: 합마다 [진동] 2 (스킬당
                 del R.tg.st["Vibration"]
             return 0.0, kw + R.burst_ev()
         return None
-    return {"clash": clash, "hit": hit}
+
+    def crit(s):   # 적이 [진폭 변환] 상태면 크리티컬 피해량 +10% ([진동 - 중첩] 1당 +5% 는 정의가 데이터에 없어 넣지 않음)
+        return 0.1 if basic(s) and "진폭 변환" in R.tg.st else 0.0
+    return {"clash": clash, "hit": hit, "crit": crit}
 
 
 @reg(9299)
@@ -1615,10 +2012,16 @@ def g9407(R, lv, g):   # 오더메이드 (편성 3번)·귀신 들린 신발 (�
     if R.slot != (3 if g == 9407 else 2):
         return {}
 
+    def begin():   # 오더메이드: 스테이지 시작 시 [진동] 횟수 3 획득
+        if g == 9407:
+            R.me.add("Vibration", 0, 3)
+
     def start(turn):
         R.me.add("피해량 증가", 1)
         R.me.add("공격 위력 증가", 1)
-    return {"start": start}
+        if g == 9408 and turn == 0:   # 귀신 들린 신발: 스테이지 시작 시 자신 [침잠] 횟수 3 (자신 [침잠]은 시뮬이 셈)
+            R.me.add("Sinking", 0, 3)
+    return {"begin": begin, "start": start}
 
 
 @reg(9706)
@@ -1635,12 +2038,15 @@ def g9706(R, lv, g):   # 기름때 찌든 스패너: 타격 +10%, 타격 마지�
 
 @reg(9721)
 def g9721(R, lv, g):   # 은빛 시계 케이스: 진동 공격 스킬 피해량 +10%, 이번 턴 처음 진동 폭발이면 다음 턴 [진동] 횟수 2
+    def on(s):   # [진동] 위력·횟수 또는 특수 진동을 부여하는 공격 스킬 (진동 폭발만 있는 스킬은 아님)
+        return s is not None and basic(s) and (R.tag(s, "진동") or amp_skill(s))
+
     def mods(s, o, turn):
-        if basic(s) and (R.tag(s, "진동") or R.tag(s, "진동폭발")):
+        if on(s):
             o["dmg"] += 0.1
 
-    def tburst():
-        if R.cur is not None and R.q(g, 1):
+    def tburst():   # 그 스킬로 이번 턴 처음 진동 폭발 -> 다음 턴 [진동] 횟수 2 (턴 종료 폭우 같은 기프트 폭발 제외)
+        if R.skill_burst() and on(R.cur) and R.q(g, 1):
             R.raw("Vibration", 0, 2, nxt=True)
         return 0.0
     return {"mods": mods, "tburst": tburst}
@@ -1713,12 +2119,11 @@ def g9730(R, lv, g):   # 회중시계 타입 Y (진동 5인): 진동 인격 스�
 
 @reg(9812)
 def g9812(R, lv, g):   # 엇낀 시간: 진폭 변환·얽힘 시 진동 폭발 (인격 턴 1/2/3회)
-    def aend(s):
-        if re.search(r"진폭\W{0,2}\s?(변환|얽힘)", sdesc(s)) and R.tg.get("Vibration") and R.q(g, lv + 1):
-            kw = R.tg.get("Vibration") * 0.5
-            return kw + R.burst_ev()
+    def amp():   # 실제로 걸릴 때마다 (기프트가 거는 박수 짝짝!·예지안 포함. 전에는 스킬 설명에 '진폭' 이 있으면 공격 끝에 한 번)
+        if R.tg.get("Vibration") and R.q(g, lv + 1):
+            return R.tg.get("Vibration") * 0.5 + R.burst_ev()
         return 0.0
-    return {"aend": aend}
+    return {"amp": amp}
 
 
 @reg(9816)
@@ -1795,7 +2200,7 @@ def g9093(R, lv, g):   # 형광색 램프: 턴 종료 (파열 적 수 + 1/3/3) �
 
 
 @reg(9094)
-def g9094(R, lv, g):   # 황홀경 (파열 5인): 적중 [파열] 5 (파열 스킬 +3, 횟수 +1 스킬당 1회). 파열 횟수가 다하면 위력 10 소모로 대신
+def g9094(R, lv, g):   # 황홀경 (파열 5인): 적중 [파열] 5 (파열 스킬 +3, 횟수 +1 스킬당 1회). 파열 횟수가 다하면 위력 10 소모로 대신. 대상 횟수 3 미만이면 횟수 부여 +1 (전투 3회)
     if not R.n5("파열부여", "파열"):
         return {}
 
@@ -1807,17 +2212,29 @@ def g9094(R, lv, g):   # 황홀경 (파열 5인): 적중 [파열] 5 (파열 스�
 
     def tick(k, n):
         return R.keep_count(k, n, "Burst", 10)
-    return {"hit": hit, "tick": tick}
+
+    def add(k, pot, cnt, s, reps):
+        if k == "Burst" and cnt > 0 and R.tg.get("Burst", True) < 3 and R.v.get(g, 0) < 3:
+            R.v[g] = R.v.get(g, 0) + 1
+            cnt += 1
+        return pot, cnt
+    return {"hit": hit, "tick": tick, "add": add}
 
 
 @reg(9169)
-def g9169(R, lv, g):   # 가시오랏줄 (파열 5인): 파열 횟수가 다하면 위력 20 소모로 대신
+def g9169(R, lv, g):   # 가시오랏줄 (파열 5인): 파열 횟수가 다하면 위력 20 소모로 대신. 대상 횟수 1이면 횟수 부여 +1 (전투 2회)
     if not R.n5("파열부여", "파열"):
         return {}
 
     def tick(k, n):
         return R.keep_count(k, n, "Burst", 20)
-    return {"tick": tick}
+
+    def add(k, pot, cnt, s, reps):
+        if k == "Burst" and cnt > 0 and R.tg.get("Burst", True) == 1 and R.v.get(g, 0) < 2:
+            R.v[g] = R.v.get(g, 0) + 1
+            cnt += 1
+        return pot, cnt
+    return {"tick": tick, "add": add}
 
 
 @reg(9117)
@@ -1899,11 +2316,16 @@ def g9244(R, lv, g):   # 시험 추출 초롱: 파열 공격 스킬 +10%, 잃은
 
 
 @reg(9271, 9272)
-def g9271(R, lv, g):   # 흑수환 묘·암약 (흑수 - 묘): 첫 1/3턴 속도 최소 10, [각력【묘】] 있으면 기본 스킬 합 +1 +10% (암약: 수치당). 암약: 빠르면 파열 부여 +(차이/3), 다음 턴 [신속] 2, 참격 +10% x (차이/3)
-    if "흑수 - 묘" not in R.assoc:
-        return {}
+def g9271(R, lv, g):   # 흑수환 묘·암약: 흑수 - 묘 첫 1/3턴 속도 최소 10, [각력【묘】] 있으면 기본 스킬 합 +1 +10% (암약: 수치당). 암약: 빠르면 파열 부여 +(차이/3), 흑수 - 묘면 다음 턴 [신속] 2, 참격 +10% x (차이/3)
+    # 2026-12-07 파열 점검: 원문에서 흑수 - 묘 소속을 짚는 줄은 속도 최솟값(첫 등장)과 턴 종료 [신속] 2 뿐. [각력【묘】]는 가진 인격만,
+    # 암약의 "빠르면 [파열] 추가 부여"·"빠르거나 일방 공격이면 참격 피해량" 은 누구나 (전에는 기프트 전체를 흑수 - 묘 인격만 받음).
+    myo = "흑수 - 묘" in R.assoc
+    if g == 9271 and not myo:
+        return {}   # 흑수환 - 묘: 속도 최솟값(흑수 - 묘)과 [각력【묘】](흑수 - 묘만 가짐) 뿐
 
     def start(turn):
+        if not myo:
+            return
         if turn < (1 if g == 9271 else 3):
             R.me.state["속도"] = max(10, R.me.state.get("속도", 0))
         if g == 9272:
@@ -1969,28 +2391,40 @@ def g9788(R, lv, g):   # 묘각: 대상보다 빠르면 스킬로 거는 [파열
     return {"add": add}
 
 
+P_JS_TEAM = 0.30   # 팀원(흑수 - 묘)이 건 [주살【신속】]이 스킬 쓰는 때 대상에 있을 확률 (흑수 - 묘 필두 파우스트 10212 시뮬에서 잰 자기 대상 보유 비율, 가정)
+
+
+def team_jusal(R):
+    """대상에 팀원이 건 [주살【신속】]이 있을 확률: 자기 말고 흑수 - 묘 출전 인원이 있으면 P_JS_TEAM, 없으면 0.
+    인격 시뮬은 대상이 따로라 팀원이 건 [주살【신속】]을 모른다 (2026-12-07 파열 점검). [주살【신속】]을 거는 인격 = 흑수 - 묘 셋.
+    기댓값으로 더한다 (난수를 뽑으면 시뮬 난수 흐름이 바뀌어 다른 효과까지 흔들림)."""
+    return P_JS_TEAM if R.ta.get("흑수 - 묘", 0) > (1 if "흑수 - 묘" in R.assoc else 0) else 0.0
+
+
 @reg(9790, 9793)
 def g9790(R, lv, g):   # 새겨넣어진 괴문자·이전칠자 (파열 5인): 파열 대상과 합 위력 +(파열/20) (최대 2), [주살【신속】] 대상 (괴문자: 파열/15 최대 3, 이전칠자: 코인 +(파열/10) 최대 2)
     if g == 9793 and not R.n5("파열부여", "파열"):
         return {}
+    pt = team_jusal(R)
 
     def mods(s, o, turn):
         b = R.tg.get("Burst")
         if not b:
             return
-        if "주살【신속】" in R.tg.st:
+        p = 1.0 if "주살【신속】" in R.tg.st else pt
+        if p:
             if g == 9790:
-                o["clash"] += min(3, b // 15)
+                o["clash"] += p * min(3, b // 15)
             elif addc(s):
-                o["coin"] += min(2, b // 10)
-        else:
-            o["clash"] += min(2, b // 20)
+                o["coin"] += p * min(2, b // 10)
+        if p < 1:
+            o["clash"] += (1 - p) * min(2, b // 20)
     return {"mods": mods}
 
 
 @reg(9803)
 def g9803(R, lv, g):   # 거울 속의 꽃: 매 턴 [파열] 3, 횟수 1. 편성 6인 이상: 파열 피해가 나면 [호흡] 횟수 1 (스킬당 3), 10인 이상: 크리티컬이면 파열 횟수 1
-    f = R.form("파열부여") + R.form("호흡획득")
+    f = R.form("파열호흡")   # [파열]·[호흡]을 부여·획득하는 인격 수 (둘 다인 인격은 한 번, 전에는 두 번 셈)
 
     def start(turn):
         R.raw("Burst", 3, 1)
@@ -2049,13 +2483,17 @@ def g9049(R, lv, g):   # 가시밭길·덮칠 파도 (침잠 5인): 침잠 스�
     if g == 9176 and not R.n5("침잠부여", "침잠부여2"):
         return {}
     p = max(R.resp("우울"), R.resp("색욕")) * (1.3 if (lv and g == 9049) else 1)
+    # 가시밭길은 "[침잠] 위력 또는 특수 침잠을 부여하는 스킬" (횟수만 거는 스킬 빠짐), 덮칠 파도는 횟수 포함 (2026-12-07 침잠 기프트 점검)
+    tag = "침잠위력" if g == 9049 else "침잠"
+    # "동일한 적에게는 턴 당 1회": 대상 하나에 팀 누구의 적중이든 한 번. 침잠 스킬을 가진 팀원이 있으면 매 턴 그 팀원이 친다고 본다
+    mates = max(R.T.get("침잠부여", 0), R.T.get("침잠부여2", 0)) - (1 if (R.ia.get("침잠부여") or R.ia.get("침잠부여2")) else 0) >= 1
 
     def hit(s, i, head, crit, d):
-        if R.tag(s, "침잠") and d > 0:
+        if R.tag(s, tag) and d > 0:
             R.t[g] = 1
 
     def end(turn):
-        if R.t.get(g):
+        if R.t.get(g) or mates:
             R.raw("Sinking", 4 if g == 9176 else (3, 3, 4)[lv], 3 if g == 9176 else (2, 2, 3)[lv])
 
     def start(turn):
@@ -2076,7 +2514,75 @@ def g9049(R, lv, g):   # 가시밭길·덮칠 파도 (침잠 5인): 침잠 스�
             if R.tsp() <= -45:
                 o["lvl"] += 1
         out.update(aend=aend, mods=mods)
+        # 재료 머나먼 별의 효과 (정신력 5 / 횟수 3) 와 [역류] (2026-12-07 침잠 기프트 점검: 둘 다 빠져 있었음)
+        out = _merge(out, _farstar(R, g, 5, 3), _wave(R, g))
     return out
+
+
+def _merge(*hs):
+    """같은 기프트의 훅 묶음 여럿을 하나로: hit 은 (직접, 키워드) 를 더하고, 나머지는 돌려준 값(키워드 피해)을 더한다."""
+    out = {}
+    for h in hs:
+        for k, f in h.items():
+            out.setdefault(k, []).append(f)
+
+    def comb(k, fs):
+        if len(fs) == 1:
+            return fs[0]
+        if k == "hit":
+            return lambda *a: _pair_sum(*(f(*a) for f in fs))
+        return lambda *a: sum((f(*a) or 0.0) for f in fs)
+    return {k: comb(k, fs) for k, fs in out.items()}
+
+
+def _farstar(R, g, sp, cnt):
+    """머나먼 별 (덮칠 파도에도 같은 문장, 수치만 다름).
+    턴 시작 정신력이 45 가 아니면: [침잠]을 부여하거나 얻는 기본 공격 스킬 적중이 대상 [침잠]을 발동시킬 때마다 턴 종료 시 정신력 sp (인격 턴 2회).
+    45 면 효과가 바뀌어: 기본 공격 스킬(침잠 스킬이 아니어도) 적중이 [침잠]을 발동시킬 때마다 대상 [침잠] 횟수 cnt (인격 턴 2회).
+    (전에는 정신력을 적중 때 바로 올리고, 45 쪽도 침잠 스킬만 셌다)"""
+    def start(turn):
+        R.t[(g, "full")] = R.me.sp >= 45
+
+    def hit(s, i, head, crit, d):
+        if not (basic(s) and R.tg.get("Sinking")):
+            return None
+        if R.t.get((g, "full")):
+            if R.q((g, "cnt"), 2):
+                R.raw("Sinking", 0, cnt)
+        elif R.tag(s, "침잠") and R.q((g, "sp"), 2):
+            R.t[(g, "spv")] = R.t.get((g, "spv"), 0) + sp
+        return None
+
+    def end(turn):
+        v = R.t.pop((g, "spv"), 0)
+        if v:
+            R.me.sp = min(45, R.me.sp + v)
+        return 0.0
+    return {"start": start, "hit": hit, "end": end}
+
+
+def _wave(R, g):
+    """[역류] (덮칠 파도: 턴 시작 무작위 적 하나에게 1, 보스 하나라 그 적에게). 정의: 최댓값 3, 피격 시 수치만큼 [침잠] 위력을 얻음,
+    턴 종료 시 정신력 -30 이하면 (침잠 위력 x 수치) 우울 피해 (다른 대상 둘에게 옮기는 몫은 보스 하나라 없음).
+    피격은 자기 적중과 팀원 적중 (팀원 6명이 턴마다 giftfx.MATE_HITS 번, 턴 종료에 한꺼번에) 모두. 턴 종료 피해는 대상에 한 번이라 출전 몫."""
+    import giftfx as GF
+
+    def start(turn):
+        R.v["wave"] = min(3, R.v.get("wave", 0) + 1)
+
+    def hit(s, i, head, crit, d):
+        w = R.v.get("wave", 0)
+        if w:
+            R.raw("Sinking", w, 0)
+        return None
+
+    def end(turn):
+        w = R.v.get("wave", 0)
+        if not w:
+            return 0.0
+        R.raw("Sinking", int(round(w * GF.MATE_HITS * (round(1 / R.share) - 1))), 0)
+        return R.tg.get("Sinking") * w * R.share if R.tsp() <= -30 else 0.0
+    return {"start": start, "hit": hit, "end": end}
 
 
 @reg(9061)
@@ -2115,7 +2621,9 @@ def g9096(R, lv, g):   # 검은 악보·뒤엉킨 뼛조각 (침잠 5인): 턴 �
         return {}
 
     def tick(k, n):
-        if k == "Sinking" and R.tg.get("Sinking"):
+        # 팀 전체 적중이 소모한 몫 = 자기 적중 소모 x 7 (end). 팀원 몫 감소(_mates_cut)는 그 x 7 에 이미 들어 있어 빼고 센다
+        # (전에는 팀원 몫 감소까지 세고 x 7 해서 두 번 셌다, 2026-12-07 침잠 기프트 점검)
+        if k == "Sinking" and R.tg.get("Sinking") and not R.in_mcut:
             R.t[("sk_used", g)] = R.t.get(("sk_used", g), 0) + n
         return False
 
@@ -2125,12 +2633,13 @@ def g9096(R, lv, g):   # 검은 악보·뒤엉킨 뼛조각 (침잠 5인): 턴 �
             R.raw("Sinking", 0, u // (2 if g == 9096 else 3))
 
     def end(turn):
-        R.v[("sk_used", g)] = R.t.get(("sk_used", g), 0) * 7   # 팀 전체 적중이 소모한 몫 (내 소모 x 7)
+        R.v[("sk_used", g)] = R.t.get(("sk_used", g), 0) * round(1 / R.share)   # 팀 전체 적중이 소모한 몫 (내 소모 x 출전 인원)
         return 0.0
 
     def hit(s, i, head, crit, d):
         kw = 0.0
-        if basic(s) and R.tg.get("Sinking") and (g == 9096 or R.tsp() < 0):
+        # 뼛조각은 "해당 효과는 턴 당 10회": 팀 전체 10회 중 이 인격 몫 (R.qs)
+        if basic(s) and R.tg.get("Sinking") and (g == 9096 or (R.tsp() < 0 and R.qs((g, "bone"), 10 * R.share))):
             kw = max(1, R.tg.get("Sinking") // 10)
         if g == 9096:
             R.raw("Sinking", 5, 0)
@@ -2181,25 +2690,21 @@ def g9124(R, lv, g):   # 장엄 (편성 1·2 / 1~3): 침잠 위력+횟수 10/8/5
     if R.slot not in ((1, 2), (1, 2, 3), (1, 2, 3))[lv]:
         return {}
 
+    def hit(s, i, head, crit, d):   # "피해를 입힐 경우": 이 스킬이 대상에게 피해를 줬는가
+        if d > 0 and R.tg.get("Sinking") + R.tg.get("Sinking", True) >= (10, 8, 5)[lv]:
+            R.k[g] = 1
+
     def aend(s):
-        if R.tag(s, "침잠") and R.tg.get("Sinking") + R.tg.get("Sinking", True) >= (10, 8, 5)[lv] and R.q(g, 2):
-            R.raw("Sinking", (2, 3, 3)[lv], (2, 2, 3)[lv])
+        # 집중 전투는 효과가 바뀜: [침잠] 4/5/5, 횟수 2/2/3, 인격 턴 1회 (2026-12-07 침잠 기프트 점검: 빠져 있었음)
+        if R.tag(s, "침잠") and R.k.get(g) and R.q(g, 1 if R.v["focus"] else 2):
+            R.raw("Sinking", ((4, 5, 5) if R.v["focus"] else (2, 3, 3))[lv], (2, 2, 3)[lv])
         return 0.0
-    return {"aend": aend}
+    return {"hit": hit, "aend": aend}
 
 
 @reg(9125)
-def g9125(R, lv, g):   # 머나먼 별: 침잠 기본 스킬 적중이 침잠을 발동하면 턴 종료 정신력 3 (턴 2회). 턴 시작 정신력 45 면 대신 [침잠] 횟수 2 (턴 2회)
-    def start(turn):
-        R.t["full"] = R.me.sp >= 45
-
-    def hit(s, i, head, crit, d):
-        if basic(s) and R.tag(s, "침잠") and R.tg.get("Sinking") and R.q(g, 2):
-            if R.t.get("full"):
-                R.raw("Sinking", 0, 2)
-            else:
-                R.me.sp = min(45, R.me.sp + 3)
-    return {"start": start, "hit": hit}
+def g9125(R, lv, g):   # 머나먼 별: 침잠 기본 스킬 적중이 침잠을 발동하면 턴 종료 정신력 3 (턴 2회). 턴 시작 정신력 45 면 대신 기본 공격 스킬 적중이 침잠을 발동할 때 [침잠] 횟수 2 (턴 2회)
+    return _farstar(R, g, 3, 2)
 
 
 @reg(9172, 9175)
@@ -2232,8 +2737,9 @@ def g9238(R, lv, g):   # 분홍 꽃잎·꽃잎다발: 침잠 스킬 적중 [분�
     def hit(s, i, head, crit, d):
         if R.tag(s, "침잠"):
             R.v["petal"] = min(30, R.v.get("petal", 0) + (1 if g == 9238 else 2) + min(4, R.tg.get("Sinking") // 5))
-            if R.v["petal"] >= 10 and R.q(g, 2):
-                R.raw("Sinking", 0, 1)
+        if R.v.get("petal", 0) >= 10 and R.q(g, 2):   # [분홍 꽃잎] 정의: 수치 10당 피격 시 [침잠] 횟수 1 (턴당 2회, 어느 스킬로 맞든)
+            R.raw("Sinking", 0, R.v["petal"] // 10)
+        if R.tag(s, "침잠"):
             if g == 9239 and R.v["petal"] >= 10 and R.q((g, 1), 3):
                 R.raw("Vibration", 2, 0)
         if g == 9239 and at(s) == "관통" and R.q((g, 2), 2):
@@ -2242,6 +2748,10 @@ def g9238(R, lv, g):   # 분홍 꽃잎·꽃잎다발: 침잠 스킬 적중 [분�
 
     def coin(s, i):
         return min(0.15, R.v.get("petal", 0) / 100) if sin(s) == "우울" else 0.0
+
+    def tburst():   # [분홍 꽃잎] 정의: 진동 폭발 시 ([침잠] 위력 + 꽃잎 수치)/5 우울 피해
+        v = R.v.get("petal", 0)
+        return (R.tg.get("Sinking") + v) / 5 if v else 0.0
 
     def end(turn):
         R.v["petal"] = max(0, R.v.get("petal", 0) - 1)
@@ -2254,7 +2764,7 @@ def g9238(R, lv, g):   # 분홍 꽃잎·꽃잎다발: 침잠 스킬 적중 [분�
                     R.raw("마비", 1, nxt=True)
             if R.v.get("petal"):
                 R.me.add("공격 위력 증가", 1, nxt=True)
-    return {"hit": hit, "coin": coin, "end": end}
+    return {"hit": hit, "coin": coin, "end": end, "tburst": tburst}
 
 
 @reg(9261)
@@ -2282,7 +2792,68 @@ def g9301(R, lv, g):   # 폭풍이 치는 언덕·굴절 유리관: 정신력 -4
             else:
                 kw += R.tg.get("Sinking") / 2
         return 0.0, kw
-    return {"hit": hit}
+    out = {"hit": hit}
+    if g != 9301:
+        return out
+    # ── 폭풍이 치는 언덕 [와일드헌트 히스클리프 전용 효과] (2026-12-07 침잠 기프트 점검: 전부 빠져 있었음) ──
+    # [우레] (정의: 최댓값 3, 수치 1당 코인 위력 +1, 적에게 가하는 기본 스킬 피해량 +15%): 히스클리프가 턴 시작에 [듀라한]을 새로 얻을 때마다
+    # 워더링하이츠·에드가 가문 소속 인격(히스클리프 자신 포함)에게 1 (전투 중 인격당 3회). 히스클리프 시뮬은 실제로 얻은 횟수,
+    # 팀원 시뮬은 히스클리프가 출전하면 (와일드헌트 소속 1명 이상) 첫 턴 1, 그 뒤 턴마다 0.25 (가정: 히스클리프 단독 시뮬에서
+    # [듀라한]이 사라졌다가 다시 얻는 빈도. 정신력 -25 이하이거나 '비탄하고, 애탄하며, 파탄하라'를 쓴 턴 종료에 사라진다)
+    hc = R.owns(g)
+    storm = bool(R.assoc & {"워더링하이츠", "에드가 가문"}) and (hc or R.ta.get("와일드헌트", 0) >= 1)
+    if not (hc or storm):
+        return out
+    WAIL = "비탄하고, 애탄하며, 파탄하라"
+
+    def thunder():
+        return min(3, R.v.get("storm", 0)) if hc else min(3.0, 1 + 0.25 * R.turn)
+
+    def start(turn):
+        if hc and not R.me.get("듀라한"):   # 턴 시작 [듀라한]이 없으면 1 ([관] 5 이상 2, 10 이상 3)
+            c = R.me.get("관")
+            R.me.add("듀라한", 3 if c >= 10 else 2 if c >= 5 else 1)
+            R.v["storm"] = R.v.get("storm", 0) + 1
+
+    def madd(k, pot, cnt):
+        if hc and k == "관":   # [관]을 획득할 때 2배
+            return pot * 2, cnt * 2
+        return None
+
+    def mods(s, o, turn):
+        u = thunder() if storm else 0
+        if u:
+            if addc(s):
+                o["coin"] += u
+            if basic(s):
+                o["dmg"] += 0.15 * u
+        if hc and s.get("name_kr") == WAIL and not R.k.get((g, "sp")):
+            # 사용시 정신력 감소 15 -> 30, 이 스킬과 기프트로는 -40 미만으로 내려가지 않음
+            R.k[(g, "sp")] = 1
+            R.t[(g, "wail")] = 1
+            R.me.sp = max(min(R.me.sp, -40), R.me.sp - 15)
+
+    def end(turn):
+        # [듀라한]이 사라지는 때 (시뮬이 읽지 못함): '비탄하고, 애탄하며, 파탄하라'의 "[턴 종료 시] [듀라한] 제거",
+        # 정의문 "턴 종료 시 … 자신의 정신력이 -25 이하면 제거". 사라지면 다음 턴 시작에 이 기프트로 다시 얻고 [우레]를 준다
+        if R.t.get((g, "wail")) or R.me.sp <= -25:
+            R.me.st.pop("듀라한", None)
+        return 0.0
+
+    def hit2(s, i, head, crit, d):
+        if hc and s.get("name_kr") == WAIL and i == nc(s) - 1 and R.tg.get("Sinking") >= 20:   # 마지막 코인 적중, 적 [침잠] 20 이상: 그 코인 피해 100% 우울 피해
+            return 0.0, d
+        return None
+    out["mods"] = mods
+    if hc:
+        out.update(start=start, madd=madd, end=end, hit=lambda *a: _pair_sum(hit(*a), hit2(*a)))
+    return out
+
+
+def _pair_sum(*rs):
+    """hit 훅 결과 (직접 피해, 키워드 피해) 여럿을 더한다 (None 은 없음)."""
+    rs = [r for r in rs if r]
+    return (sum(r[0] for r in rs), sum(r[1] for r in rs)) if rs else None
 
 
 @reg(9409)
@@ -2298,6 +2869,7 @@ def g9410(R, lv, g):   # 서릿발 발자국: 첫 턴 적 [침잠] 4, 횟수 8. 
     def start(turn):
         if turn == 0:
             R.raw("Sinking", 4, 8)
+            R.me.add("Sinking", 0, 3)   # 아군 전체가 [침잠] 횟수 3 (자신 [침잠]은 시뮬이 셈)
 
     def mods(s, o, turn):
         if R.tg.get("Sinking"):
@@ -2326,9 +2898,11 @@ def g9746(R, lv, g):   # 정신 오염 가속 가스: 침잠 공격 스킬로 �
 @reg(9747)
 def g9747(R, lv, g):   # 흘러내린 엔케팔린: 적 침잠 횟수 감소 시 (침잠 위력 + 공명 x 2 (최대 12))% 확률로 횟수 1 증가 (우울·질투 공명이면 +1 더), 턴 3회
     def tick(k, n):
-        if k == "Sinking" and R.tg.get("Sinking") and R.q(g, 3):
+        # 턴 당 3회는 발동(성공) 횟수, 최대 공명이 우울·질투 공명이면 횟수 +1 (2026-12-07 침잠 기프트 점검: 시도마다 횟수를 썼고 +1 이 없었음)
+        if k == "Sinking" and R.tg.get("Sinking") and R.qc.get(g, 0) < 3:
             if R.rnd.random() < min(1.0, (R.tg.get("Sinking") + min(12, 2 * R.me.state.get("공명", 1))) / 100):
-                R.raw("Sinking", 0, 1)
+                R.q(g, 3)
+                R.raw("Sinking", 0, 1 + (1 if R.rnd.random() < max(R.resp("우울"), R.resp("질투")) else 0))
         return False
     return {"tick": tick}
 
@@ -2399,6 +2973,12 @@ def g9051(R, lv, g):   # 돌무덤 (스킬로 얻는 호흡 위력 x1.5/x2)·엔
         def end(turn):
             angel_cut(R)
             devil_share(R, (2, 1, 1))
+            # "전투 종료 시, 자신의 [호흡] 위력이 40을 초과하면, [호흡] 위력을 15 소모하여 자신의 모든 스킬 슬롯에서 등급이 가장 낮은
+            # 스킬 1개를 [버림] (캐릭터 당, 턴 당 1회)": 매 턴 전투가 끝날 때 (턴 당 1회). 시뮬은 손에 남은 한 장을 버리고 새로 뽑는다 (take_drop)
+            v = R.me.st.get("Breath")
+            if v and v[0] > 40:
+                v[0] -= 15
+                R.drop_low = True
         out["end"] = end
     return out
 
@@ -2425,8 +3005,11 @@ def devil_share(R, buf):
 
 @reg(9056)
 def g9056(R, lv, g):   # 네잎클로버: 호흡 상태 아군 치명타 -> 다음 턴 [호흡] 5, 횟수 2 (탐식 7/3), 턴 1회
+    # "(턴 당 1회 발동)" 은 명경지수의 "인격 별로 턴 당 1회" 와 달리 팀 전체 1회: 그 턴 처음 치명타를 낸 호흡 아군 하나 -> 호흡 인격 수로 나눈 몫
+    p = 1 / max(1, R.T.get("호흡획득", 1))
+
     def hit(s, i, head, crit, d):
-        if crit and R.q(g, 1):
+        if crit and R.q(g, 1) and R.rnd.random() < p:
             gl = sin(s) == "탐식"
             R.me.add("Breath", 7 if gl else 5, 3 if gl else 2, nxt=True)
     return {"hit": hit}
@@ -2463,10 +3046,12 @@ def g9066(R, lv, g):   # 네뷸라이저: 첫 턴 [호흡] 4/5/5, 횟수 4/4/5. 
 
 
 @reg(9097)
-def g9097(R, lv, g):   # 장식된 편자: 턴 시작 호흡 없는 무작위 아군 1/1/2 에 [호흡] 2/3/3. 모든 아군이 호흡이면 모든 아군 횟수 1/2/3 (호흡 인격 6명 이상을 그 신호로)
-    allb = R.T.get("호흡획득", 0) >= 6
+def g9097(R, lv, g):   # 장식된 편자: 턴 시작 호흡 없는 무작위 아군 1/1/2 에 [호흡] 2/3/3. 모든 아군이 호흡이면 모든 아군 횟수 1/2/3
+    # "모든 아군이 [호흡] 상태": 호흡 인격 6명 이상이면 늘, 아니어도 털방울 모자·기쁜 봉제인형(공격한 아군 모두 다음 턴 호흡 위력)을 들면 2턴째부터
+    every = R.L(9709) is not None or R.L(9765) is not None
 
     def start(turn):
+        allb = R.T.get("호흡획득", 0) >= 6 or (every and turn >= 1)
         if allb and R.me.get("Breath"):
             R.me.add("Breath", 0, (1, 2, 3)[lv])
         elif not R.me.get("Breath") and R.rnd.random() < (1, 1, 2)[lv] / max(1, 7 - R.T.get("호흡획득", 0)):
@@ -2495,13 +3080,22 @@ def g9128(R, lv, g):   # 녹빛 겉날개: 첫 턴 (++ 매 턴) 가장 빠른 �
 
 @reg(9129)
 def g9129(R, lv, g):   # 낡은 목각 인형 (편성 1·2 / 1~3): 치명타마다 다음 턴 [방어 레벨 감소] 1 (인격 턴 3/4/6회)
-    if R.slot not in ((1, 2), (1, 2, 3), (1, 2, 3))[lv]:
-        return {}
+    front = ((1, 2), (1, 2, 3), (1, 2, 3))[lv]
+    cap = (3, 4, 6)[lv]
+    # 대상은 하나라 앞자리 팀원이 건 [방어 레벨 감소] 도 출전 전원이 받는다: 앞자리 팀원 1명당 턴마다 min(상한, 2.5)
+    # (치명타 코인 2.5 개 = 호흡 덱 스킬 평균 코인 수 x 치명타 거의 100%, 가정). 자기 몫은 아래 hit 에서 실제 치명타로
+    mates = len(front) - (1 if R.slot in front else 0)
 
-    def hit(s, i, head, crit, d):
-        if crit and R.q(g, (3, 4, 6)[lv]):
-            R.raw("방어 레벨 감소", 1, nxt=True)
-    return {"hit": hit}
+    def start(turn):
+        if turn and mates:
+            R.raw("방어 레벨 감소", round(mates * min(cap, 2.5)))
+    out = {"start": start}
+    if R.slot in front:
+        def hit(s, i, head, crit, d):
+            if crit and R.q(g, cap):
+                R.raw("방어 레벨 감소", 1, nxt=True)
+        out["hit"] = hit
+    return out
 
 
 @reg(9130)
@@ -2556,6 +3150,14 @@ def g9212(R, lv, g):   # 모든 악의 끝 (피쿼드호 3인)·고래의 심장
             R.me.add("관통 위력 증가", 1, nxt=True)
             if g == 9212 and "피쿼드호" in R.assoc and R.q((g, 2), 1):
                 R.me.add("더하기 코인 강화", 1, nxt=True)
+        # "기본 스킬로 크리티컬 앞면 적중 시 해당 코인으로 부여하는 부정적인 효과의 수치가 1 증가 (턴당 1회)":
+        # 그 스킬이 거는 상태 중 대상에 이미 있는 것 하나에 위력 1 (코인별 부여 대상은 시뮬이 따로 들고 있지 않아 스킬 단위로)
+        if crit and head and basic(s) and R.q((g, 3), 1):
+            for kr in KWS:
+                k = KWK[kr]
+                if R.tag(s, kr) and R.tg.get(k):
+                    R.raw(k, 1, 0)
+                    break
     return {"hit": hit}
 
 
@@ -2573,21 +3175,25 @@ def g9218(R, lv, g):   # 지령의 보살핌: 지난 턴 침잠을 걸었으면 
             else:
                 R.me.add("Breath", 0, 2)
             R.v["sk_n"] = R.v.get("sk_n", 0) + 1
+            if R.v["sk_n"] == 3:   # "이번 전투 동안 해당 효과로 [호흡]을 누적 3회 이상 얻었으면, 다음 턴 부터"
+                R.v["sk_on"] = turn + 1
 
     def crit(s):
-        return 0.3 if R.v.get("sk_n", 0) > 3 else 0.0
+        return 0.3 if R.turn >= R.v.get("sk_on", 99) else 0.0
     return {"add": add, "start": start, "crit": crit}
 
 
 @reg(9274)
 def g9274(R, lv, g):   # 오랏줄: 치명타 다음 턴 [속박] 1 (팀 턴 2), [속박] 대상 적중 [호흡] 1 (인격 턴 2), 모든 적이 속박이면 턴 시작 모든 아군 [호흡] 3
+    # [속박] 은 대상 하나에 팀 전체가 턴당 2회 건다: 이 기프트를 드는 호흡 덱은 팀이 매 턴 치명타를 2번은 낸다고 보고 (가정)
+    # 2턴째부터 대상에 늘 [속박] 2 (전에는 이 인격 치명타가 2/7 확률로 걸 때만이라 다른 팀원이 건 속박을 못 봤다)
     def hit(s, i, head, crit, d):
-        if crit and R.rnd.random() < 2 * R.share:
-            R.raw("속박", 1, nxt=True)
         if R.tg.get("속박") and R.q(g, 2):
             R.me.add("Breath", 1, 0)
 
     def start(turn):
+        if turn:
+            R.raw("속박", 2)
         if R.tg.get("속박"):
             R.me.add("Breath", 3, 0)
     return {"hit": hit, "start": start}
@@ -2694,22 +3300,31 @@ def g9771(R, lv, g):   # 근접 전술 교본: [탄환] 을 얻으면 이번·�
             o["dmg"] += 0.25
         if R.tag(s, "탄환"):
             R.me.add("Breath", 3, 1)
-    return {"mods": mods}
+
+    def aend(s):
+        # "[탄환]을 소모할 수 있는 스킬에서 소모하지 않을 경우, 이번 턴과 다음 턴에 [공격 위력 증가] 1 (턴 당 1회)": 이번 턴 스킬은 끝났으니 다음 턴
+        if R.tag(s, "탄환") and not any("탄" in str(k) and v for k, v in (R.spent or {}).items()) and R.q(g, 1):
+            R.me.add("공격 위력 증가", 1, nxt=True)
+    return {"mods": mods, "aend": aend}
 
 
 @reg(9796)
 def g9796(R, lv, g):   # 애달픈 날숨 (편성 5번): 호흡 인격 5인 이상 (편성) 크리티컬 피해 +60% (+20% / 1인), 호흡 50 이상이면 한 번 앞면 고정·+80%
     f = R.form("호흡획득")
-    if R.slot != 5 or f < 5:
+    if R.slot != 5:
         return {}
+    base = 0.6 + 0.2 * (f - 5) if f >= 5 else 0.0
+
+    def use(s):
+        # 첫 문단은 인원 조건 없음: 호흡 위력+횟수 50 이상이면 그 스킬 (전투 당 1회, E.G.O 제외) 코인 앞면 고정(빼기 코인은 뒷면)과 치명타 피해 +80%
+        # (전에는 +80% 를 첫 치명타 코인 하나에만, 앞면 고정 없이, 호흡 인격 5인 미만이면 이 문단도 꺼졌다)
+        if basic(s) and not R.v.get(g) and R.me.get("Breath") + R.me.get("Breath", True) >= 50:
+            R.v[g] = 1
+            R.k["head_fix"] = 1
 
     def crit(s):
-        c = 0.6 + 0.2 * (f - 5)
-        if R.me.get("Breath") + R.me.get("Breath", True) >= 50 and not R.v.get(g):
-            R.v[g] = 1
-            c += 0.8
-        return c
-    return {"crit": crit}
+        return base + (0.8 if R.k.get("head_fix") else 0.0)
+    return {"use": use, "crit": crit}
 
 
 # ══ 충전 ══
@@ -3223,6 +3838,24 @@ def g9818(R, lv, g):   # 남겨진 차원 건틀릿: 충전 소모 스킬로 피
 
 
 # ══ 공격 유형 ══
+def slash_res(R):
+    """시뮬 적의 참격 내성: 보통 1.0 (달의 기억이면 취약 1.5), 붉은 색술·본국검보 "적의 참격 내성이 1.5 이하인 경우, 참격 내성 +0.3" 을 든 만큼."""
+    r = 1.5 if R.L(9083) is not None else 1.0
+    for g in (9716, 9280):
+        if R.L(g) is not None and r <= 1.5:
+            r += 0.3
+    return r
+
+
+def slash_weak(R):
+    """닳고 닳은 숫돌·본국검보 "참격 내성이 약점(내성 1.0 초과, 흐트러짐 제외)인 적 공격 시, 참격 피해량 +(5+대상의 참격 내성 x10)% (최대 25%)".
+    2026-12-07 참격 기프트 점검: 빠져 있었음. 본국검보 자신의 +0.3 이 보통 적을 1.3 (약점) 으로 만들어 늘 켜진다: +18%, 달의 기억과 같이 1.8 이면 +23%."""
+    if R.tg.state.get("흐트러짐"):
+        return 0.0
+    r = slash_res(R)
+    return min(0.25, 0.05 + 0.1 * r) if r > 1.0 else 0.0
+
+
 @reg(9716, 9768, 9265, 9280)
 def g9716(R, lv, g):   # 붉은 색술·평등·중지식 너클·본국검보: 그 유형 내성 1.5 이하면 +0.3
     t = {9716: "참격", 9768: "관통", 9265: "타격", 9280: "참격"}[g]
@@ -3230,16 +3863,22 @@ def g9716(R, lv, g):   # 붉은 색술·평등·중지식 너클·본국검보: 
     def static(s):
         return 0.3 if at(s) == t else 0.0
     out = {"static": static}
-    if g == 9280:   # 본국검보: 참격 레벨 +2, [호흡] 1당 참격 +1.5% (최대 30%), 검계 3인 이상이면 분노·오만 검계 인격 [본국검 - 격법 전수] (코인 +1, 크리티컬 +15%)
+    if g == 9280:   # 본국검보: 참격 레벨 +2, 약점 적 참격 +(5+내성x10)%, [호흡] 1당 참격 +1.5% (최대 30%), [본국검 - 격법 전수]
+        # [본국검 - 격법 전수] (정의: 더하기 코인 위력 +1, 크리티컬 피해량 +15%, 턴 종료 시 소멸) 는 인격에 붙는 버프라 그 턴의 모든 스킬에
+        # (2026-12-07 참격 기프트 점검: 전에는 분노·오만 스킬에만). 받는 인격: 검계로 취급하는 S사 인격 매 턴 (GiftRun.bonguk_s),
+        # 검계 3인 이상이면 분노·오만 스킬을 장착한 검계 인격 (전투 시작 = 매 턴 전투 시작)
+        sins = {sin(s) for s in R.ident["skills"] if s.get("def_type") == "ATTACK"}
+        gyeok = R.bonguk_s or (R.ta.get("검계", 0) >= 3 and "검계" in R.assoc and bool(sins & {"분노", "오만"}))
+
         def mods(s, o, turn):
             if at(s) == "참격":
                 o["lvl"] += 2
-                o["dmg"] += min(0.3, 0.015 * R.me.get("Breath"))
-            if R.ta.get("검계", 0) >= 3 and "검계" in R.assoc and sin(s) in ("분노", "오만") and addc(s):
+                o["dmg"] += min(0.3, 0.015 * R.me.get("Breath")) + slash_weak(R)
+            if gyeok and addc(s):
                 o["coin"] += 1
 
         def crit(s):
-            return 0.15 if R.ta.get("검계", 0) >= 3 and "검계" in R.assoc and sin(s) in ("분노", "오만") else 0.0
+            return 0.15 if gyeok else 0.0
         out.update(mods=mods, crit=crit)
     return out
 
@@ -3258,7 +3897,8 @@ def g9032(R, lv, g):   # 꿈을 꾸는 전기양: 질투 완전 공명이면 모
 def g9137(R, lv, g):   # 수술용 메스 (편성 4 / 4·5번): 턴 종료 다음 턴 참격 공격 스킬 수 (+1) 만큼 [신속]
     if R.slot not in ((4,), (4,), (4, 5))[lv]:
         return {}
-    n = n_type(R, "참격") + (1 if lv else 0)
+    k = n_type(R, "참격")
+    n = k + (1 if lv else 0) if k else 0   # "참격 공격 스킬을 보유한 인격이": 참격 공격 스킬이 없으면 +1 도 없음 (2026-12-07 참격 기프트 점검)
 
     def end(turn):
         if n:
@@ -3294,11 +3934,19 @@ def g9140(R, lv, g):   # 결의: 참격 스킬 2개 이상 인격 첫 턴 합 +2
     two = n_type(R, "참격") >= 2
     si = "시 협회" in R.assoc
 
+    def begin():
+        # 시 협회: "유지 또는 회복 가능한 최대 체력의 상한선이 75/50/49%로 고정되는 대신 받는 피해량과 자신이 받는 회복량이 50/75/75% 감소
+        # (전투 진입 시 발동)" (2026-12-07 참격 기프트 점검: 생존이라 빼 두었는데, 시 협회 5과 인격의 '체력 50% 미만' 조건을 켜는 효과라 넣음)
+        if si and hasattr(R.me, "hpmax"):
+            R.me.hp_cap = (0.75, 0.5, 0.49)[lv]
+            R.me.taken_mult = R.me.heal_mult = (0.5, 0.25, 0.25)[lv]
+            R.me.hp = min(R.me.hp, R.me.hp_cap * R.me.hpmax)
+
     def start(turn):
         if two and turn:
             R.me.state["속도"] = R.me.state.get("속도", 0) + (1, 2, 2)[lv]
-        if si:
-            R.me.add("참격 위력 증가", 1 if lv < 1 else 2 if lv == 1 else 1)
+        if si:   # 매 턴 시작 참격 위력 증가 1 (세 단계 모두 1, 전에는 + 단계만 2), 참격 피해량 증가 1/2/3
+            R.me.add("참격 위력 증가", 1)
             R.me.add("참격 피해량 증가", (1, 2, 3)[lv])
 
     def mods(s, o, turn):
@@ -3310,7 +3958,7 @@ def g9140(R, lv, g):   # 결의: 참격 스킬 2개 이상 인격 첫 턴 합 +2
             o["final"] += 1
             if at(s) == "참격" and R.me.state.get("속도", 0) >= 7:
                 o["dmg"] += 0.1
-    return {"start": start, "mods": mods}
+    return {"begin": begin, "start": start, "mods": mods}
 
 
 @reg(9141, 9146, 9151)
@@ -3373,6 +4021,8 @@ def g9193(R, lv, g):   # 닳고 닳은 숫돌·고탄성강 신발·차원분리
     def mods(s, o, turn):
         if at(s) == t:
             o["lvl"] += n
+            if g == 9193:   # 닳고 닳은 숫돌: 약점 적 참격 피해량 (slash_weak, 2026-12-07 참격 기프트 점검)
+                o["dmg"] += slash_weak(R)
             if g == 9197 and R.me.get("신속") >= 3:
                 o["dmg"] += min(0.25, 0.1 + 0.03 * R.me.get("신속"))
             if g == 9201 and R.ia.get("버림"):
@@ -3384,23 +4034,41 @@ def g9193(R, lv, g):   # 닳고 닳은 숫돌·고탄성강 신발·차원분리
 def g9194(R, lv, g):   # 짧은 케인 소드 (세븐 협회, 참격)·포켓 암기 노트 (디에치 협회, 타격): 그 유형 기본 공격 합 승리 다음 턴 [방어 레벨 감소] 2 (협회는 모든 유형, 디에치 +1)
     t, a = ("참격", "세븐 협회") if g == 9194 else ("타격", "디에치 협회")
     mine = a in R.assoc
+    seven = g == 9194 and mine
+    weak, cdown = set(), set()   # 짧은 케인 소드 세븐 협회: 대상에게 [약점 분석]·[합 위력 감소] 1 이 걸린 턴
 
     def clash(won, rounds):
         s = R.cur
         if won and rounds and s is not None and basic(s) and (at(s) == t or mine) and R.q(g, 1):
             R.raw("방어 레벨 감소", 3 if (g == 9202 and mine) else 2, nxt=True)
+            if seven and lv >= 1:   # "세븐 협회 소속 인격은 … 약점 분석 (++ 약점 분석, 합 위력 감소 1) 추가로 부여" (다음 턴, 2026-12-07 참격 기프트 점검)
+                weak.add(R.turn + 1)
+                if lv == 2:
+                    cdown.add(R.turn + 1)
 
     def mods(s, o, turn):
-        if g == 9194 and mine and (turn == 0 or lv == 2 or (lv == 1 and turn % 2 == 0)):
+        if seven and (turn == 0 or lv == 2 or (lv == 1 and turn % 2 == 0)):
             o["clash"] += min(2, (R.ta.get(a, 0) - 1) // 2)
+        if seven and turn in cdown:   # 대상 [합 위력 감소] 1 = 이 인격의 합에서 적 합 위력 -1 (시뮬 적 합 위력은 공용 디버프를 읽지 않아 여기서)
+            o["clash"] += 1
         if g == 9202 and mine and R.ia.get("버림"):
             o["lvl"] += min(3 + lv, 2 + lv) * 0.5
 
+    def static(s):
+        """[약점 분석]: 공격 유형 내성 중 '견딤'·'보통'(1.0 이하)인 것 하나를 무작위로 +0.2. 시뮬 적은 보통이라 그 유형일 확률 몫,
+        달의 기억(모두 취약)이면 고를 것이 없어 0, 붉은 색술·본국검보로 참격 내성이 1.0 을 넘으면 참격은 빠짐."""
+        if not seven or R.turn not in weak:
+            return 0.0
+        base = 1.5 if R.L(9083) is not None else 1.0
+        cand = [x for x, r in (("참격", slash_res(R)), ("관통", base), ("타격", base)) if r <= 1.0]
+        return 0.2 / len(cand) if at(s) in cand else 0.0
+
     def post(s, rounds, left):
-        if g == 9194 and lv == 2 and rounds and left:
+        # ++ "합 승리 시 해당 스킬의 피해량 +20%" 는 세븐 협회 문단 안의 효과 (2026-12-07 참격 기프트 점검: 전에는 모든 인격의 모든 스킬)
+        if seven and lv == 2 and rounds and left:
             return 0.2, 0
         return None
-    return {"clash": clash, "mods": mods, "post": post}
+    return {"clash": clash, "mods": mods, "static": static, "post": post}
 
 
 @reg(9195)
@@ -3507,10 +4175,27 @@ def g9821(R, lv, g):   # 마음을 닫는 붉은 천 (편성 1번): 다른 아�
 
 @reg(9019)
 def g9019(R, lv, g):   # 끈적거리는 진액: 관통·탐식 적중 [방어 레벨 감소] 2
+    # [방어 레벨 감소]는 그 턴 동안 (VolatileBuff, 정적 데이터 maxStack 없음) 대상에게 남아 같은 턴 뒤에 치는 아군 모두가 받는다.
+    # 2026-12-07 관통 기프트 점검: 자기 코인 적중 몫만 세던 것을, 이번 턴 나보다 먼저 친 팀원의 관통·탐식 적중 몫도 스킬 사용 때 건다.
+    # 팀원 한 명 몫 = 적중 코인 MATE_HITS (2.3) x 그 팀원 기본 공격 스킬 중 관통·탐식 비율 (덱 속성 관통탐식몫, 장수 가중) x 2.
+    # 먼저 친 팀원 수 = 시뮬의 "빠른 팀원" (sim 팀원 TEAM_N 명 중) 을 출전 팀원 수로 늘린 값. 단독 맥락은 팀원 몫 0
+    import giftfx as GF
+    mates = GF.TEAM_N - 1
+    p = max(0.0, R.T.get("관통탐식몫", 0) - R.ia.get("관통탐식몫", 0)) / max(1, mates)
+
+    def use(s):
+        if p <= 0:
+            return
+        n_sim = R.me.state.get("빠른 팀원", 0) + R.me.state.get("느린 팀원", 0)
+        x = 2 * GF.MATE_HITS * p * R.me.state.get("빠른 팀원", 0) * mates / max(1, n_sim)
+        k = int(x) + (1 if R.rnd.random() < x - int(x) else 0)
+        if k:
+            R.raw("방어 레벨 감소", k)
+
     def hit(s, i, head, crit, d):
         if at(s) == "관통" or sin(s) == "탐식":
             R.raw("방어 레벨 감소", 2)
-    return {"hit": hit}
+    return {"use": use, "hit": hit}
 
 
 @reg(9143, 9210)
@@ -3530,33 +4215,62 @@ def g9144(R, lv, g):   # 축복이었던 (편성 6 / 5·6번): 관통 적중 다
         return {}
 
     def hit(s, i, head, crit, d):
-        if at(s) == "관통" and not R.k.get(g) and R.q(g, 2 if lv == 2 else 1):
-            R.k[g] = 1
+        # 적중은 코인마다 (사용자 규칙): ++ 의 "인격 별로 턴 당 2회"는 한 스킬의 두 코인으로도 채운다 (2026-12-07, 전에는 스킬당 1회)
+        if at(s) == "관통" and R.q(g, 2 if lv == 2 else 1):
             R.me.add("신속", 1, nxt=True)
             R.me.add("관통 피해량 증가", 1, nxt=True)
     return {"hit": hit}
 
 
+def refill(R, g, n):
+    """"[탄환]을 전부 소모하였다면 다음 턴 시작 시, [탄환] n 얻음 (인격 별로 전투당 1회)": 턴 시작 훅."""
+    def start(turn):
+        have = R.me.get("탄환")
+        if have > 0:
+            R.v[(g, "had")] = True
+        elif R.v.get((g, "had")) and not R.v.get((g, "refill")):
+            R.v[(g, "refill")] = True
+            R.me.add("탄환", n)
+    return start
+
+
 @reg(9145)
-def g9145(R, lv, g):   # 찢어진 밴돌리어: 관통 공격 합 +1 (+5/10%), [탄환] 소모 스킬 +(40/50/60 / 코인 수)%
+def g9145(R, lv, g):   # 찢어진 밴돌리어: 관통 공격 합 +1 (+5/10%), [탄환] 소모 스킬 +(40/50/60 / 코인 수)%, 탄환을 다 쓰면 다음 턴 [탄환] 2 (전투당 1회)
     def mods(s, o, turn):
         if at(s) == "관통":
             o["clash"] += 1
             o["dmg"] += (0, 0.05, 0.1)[lv]
         if R.tag(s, "탄환"):
             o["dmg"] += (0.4, 0.5, 0.6)[lv] / nc(s)
-    return {"mods": mods}
+    return {"mods": mods, "start": refill(R, g, 2)}
+
+
+MARKS = ("결투 선포", "점혈", "집중 공격")   # 섕크 협회 인격이 대상에게 거는 표식 (시뮬 대상 장부 이름 "결투 선포 - 돈키호테" 등)
+
+
+def own_mark(R):
+    """대상이 이 인격이 건 결투 선포·점혈·집중 공격을 가졌는가 (인격 시뮬이라 대상의 표식은 모두 자기 것)."""
+    return any(k.startswith(MARKS) and R.tg.get(k) for k in list(R.tg.st))
 
 
 @reg(9198)
-def g9198(R, lv, g):   # 증명의 깃털: 관통 기본 공격 합 승리 뒤 적중 다음 턴 [속박] 1 (인격 턴 1), 섕크 협회 다음 턴 [신속] 1
+def g9198(R, lv, g):   # 증명의 깃털: 관통 기본 공격 합 승리 뒤 적중 다음 턴 [속박] 1 (인격 턴 1), 섕크 협회 다음 턴 [신속] 1, 표식 대상 [호흡] 위력 2/4/4
+    shank = "섕크 협회" in R.assoc
+
     def clash(won, rounds):
         s = R.cur
+        R.k[g] = bool(won and rounds)
         if won and rounds and s is not None and basic(s) and at(s) == "관통" and R.q(g, 1):
             R.raw("속박", 1, nxt=True)
-            if "섕크 협회" in R.assoc:
+            if shank:
                 R.me.add("신속", 1, nxt=True)
-    return {"clash": clash}
+
+    def hit(s, i, head, crit, d):
+        # 2026-12-07 관통 기프트 점검: "섕크 협회 소속 인격이 각 자신이 부여하는 결투 선포, 점혈 또는 집중 공격을 보유한 적에게 기본 공격 스킬을 사용하여
+        # 합 승리 후 적중 시, 호흡 위력 2/4/4 얻음 (인격 별로 턴 당 1/1/2회)" 가 빠져 있었음
+        if shank and R.k.get(g) and basic(s) and own_mark(R) and R.q((g, "호흡"), 2 if lv == 2 else 1):
+            R.me.add("Breath", (2, 4, 4)[lv], 0)
+    return {"clash": clash, "hit": hit}
 
 
 @reg(9235)
@@ -3569,15 +4283,35 @@ def g9235(R, lv, g):   # 데스페라도: [탄환] 인격 편성 수 2 이상 [�
         if "탄환" in sdesc(s) and R.q(g, 1):
             R.me.add("신속", 2, nxt=True)
             R.me.add("공격 레벨 증가", 4, nxt=True)
+            R.v[(g, "used")] = turn
         if f >= 5:
             o["clash"] += 1
             o["dmg"] += 0.1
             if "탄환" in sdesc(s):
                 o["dmg"] += 1.0 / nc(s)
         if f >= 8 and basic(s):
-            o["clash"] += 1
-            o["base"] += 1
-    return {"mods": mods}
+            # [데스페라도] (턴 시작 1, 이전 턴에 [탄환]을 안 썼으면 1 더, 최대 2): 1당 합 위력 +1·기본 위력 +1, 2면 더하기 코인 +1 / 빼기 코인 −1
+            k = R.v.get((g, "stack"), 1)
+            o["clash"] += k
+            o["base"] += k
+            if k >= 2:
+                pw(o, s, 1, max(1, nc(s) // 2) * nc(s))   # 빼기 코인은 앞면 절반만큼 덜 뺌 (구멍난 기억과 같은 셈)
+    out = {"mods": mods}
+    if f >= 5:
+        st5 = refill(R, g, 4)   # [탄환]을 전부 소모했으면 다음 턴 시작 시 [탄환] 4 (전투당 1회)
+
+        def start(turn):
+            st5(turn)
+            R.v[(g, "stack")] = 1 if (turn and R.v.get((g, "used")) == turn - 1) else 2 if turn else 1
+            return 0.0
+        out["start"] = start
+    if f >= 8:
+        def end(turn):
+            # 전투 종료 시 무작위 적 1명에게 (아군 [데스페라도] 합 x 3, 최대 30) 관통 피해, (편성된 수 − 1) 번 반복: 덱 전체 한 번 -> 출전 몫.
+            # 아군 [데스페라도] 합 = 탄환 인격 편성 수 x 이 인격의 이번 턴 중첩 (팀원도 같다고 봄). 시뮬 적은 보스 하나
+            return min(30, 3 * f * R.v.get((g, "stack"), 1)) * f * R.share
+        out["end"] = end
+    return out
 
 
 @reg(9293)
@@ -3589,9 +4323,11 @@ def g9293(R, lv, g):   # 정성껏 나눈 약재: [연] 스킬 피해량 +10% (+
     def mods(s, o, turn):
         if "[연]" in sdesc(s):
             n = R.v[g] = min(5, R.v.get(g, 0) + 1)
-            o["dmg"] += 0.1 + 0.02 * n + 0.1 * min(2, n)
+            # [피해량 증가]·[공격 위력 증가]는 한 턴짜리 (VolatileBuff): [연] 스킬을 쓸 때마다 1 (한 턴에 [연] 스킬 둘이면 최대 2).
+            # 2026-12-07 관통 기프트 점검: 전에는 쓴 횟수를 누적해 두 번째부터 +20%·최종 위력 +2 를 상시로 셈
+            o["dmg"] += 0.1 + 0.02 * n + 0.1
             if dw:
-                o["final"] += min(2, n)
+                o["final"] += 1
     return {"mods": mods}
 
 
@@ -3599,18 +4335,22 @@ def g9293(R, lv, g):   # 정성껏 나눈 약재: [연] 스킬 피해량 +10% (+
 def g9300(R, lv, g):   # 부러진 창날: 관통 기본 크리티컬이면 [박힌 창날] (다른 대상의 관통 기본 크리티컬 피해 +15%, [연] +20%) -> 팀 몫
     def coin(s, i):
         if at(s) == "관통" and basic(s) and R.T.get("관통", 0) >= 2:
-            return 0.15 * min(1.0, R.me.get("Breath") * 0.05) * 0.5
+            # [박힌 창날] (KR_Bufs EmbeddedSpearhead): 크리티컬 피격 +15%, '연' 효과가 있는 스킬이면 +20% 더 (2026-12-07 [연] 몫 추가)
+            return (0.15 + (0.2 if "[연]" in sdesc(s) else 0.0)) * min(1.0, R.me.get("Breath") * 0.05) * 0.5
         return 0.0
     return {"coin": coin}
 
 
 @reg(9767)
 def g9767(R, lv, g):   # 흑염 파이프 (편성 1번): 매 턴 [공격 위력 증가] 2, 방어 레벨 감소 대상이면 공격 전 [호흡] 5. 오만 관통 +(50/코인 수)%
+    # 원문 머리 "[1번 편성 전용 효과]" 가 기프트 전체에 걸린다 (2026-12-07 관통 기프트 점검: 오만 관통 피해량 줄이 모든 편성 번호에 붙어 있었음)
+    if R.slot != 1:
+        return {}
+
     def mods(s, o, turn):
-        if R.slot == 1:
-            o["final"] += 2
-            if R.tg.get("방어 레벨 감소") and R.q(g, 1):
-                R.me.add("Breath", 5, 0)
+        o["final"] += 2
+        if R.tg.get("방어 레벨 감소") and R.q(g, 1):
+            R.me.add("Breath", 5, 0)
         if sin(s) == "오만" and at(s) == "관통":
             o["dmg"] += 0.5 / nc(s)
     return {"mods": mods}
@@ -3625,20 +4365,31 @@ def g9027(R, lv, g):   # 가장 낮은 별: 정신력 0 미만 아군 피해량 
 
 
 @reg(9148)
-def g9148(R, lv, g):   # 동티 (편성 6 / 6 / 4·6번): 타격 합 승리 (+ 사용) 다음 턴 [신속] 1 (최대 2), ++ [타격 피해량 증가] 1
+def g9148(R, lv, g):   # 동티 (편성 6 / 6 / 4·6번): 타격 합 승리 (+ 사용) 다음 턴 [신속] 1 (최대 2), ++ [타격 피해량 증가] 1. 피해를 못 준 턴은 [신속] 3, ++ 피해량 증가 2
     if R.slot not in ((6,), (6,), (4, 6))[lv]:
         return {}
 
     def mods(s, o, turn):
         if lv and at(s) == "타격":
+            R.t[g] = 1
             R.me.add("신속", 1, nxt=True)
             if lv == 2:
                 R.me.add("타격 피해량 증가", 1, nxt=True)
 
     def clash(won, rounds):
         if not lv and won and rounds and R.cur is not None and at(R.cur) == "타격":
+            R.t[g] = 1
             R.me.add("신속", 1, nxt=True)
-    return {"mods": mods, "clash": clash}
+
+    def end(turn):
+        # "턴 종료 시, 이번 턴에 적에게 피해를 주지 못했다면 효과가 강화되어 다음 턴에 [신속] 3 (++ [타격 피해량 증가] 2) 얻음" (2026-12-07 타격 점검):
+        # 합에서 져 코인이 다 깨졌거나 패닉·흐트러짐으로 행동하지 못한 턴. 위에서 이미 받은 1 은 강화된 값으로 바뀌는 것이라 모자란 만큼만 더한다
+        if not R.t.get("dealt_turn"):
+            done = R.t.get(g, 0)
+            R.me.add("신속", 3 - done, nxt=True)
+            if lv == 2:
+                R.me.add("타격 피해량 증가", 2 - done, nxt=True)
+    return {"mods": mods, "clash": clash, "end": end}
 
 
 @reg(9149)
@@ -3646,15 +4397,19 @@ def g9149(R, lv, g):   # 압박 붕대 (편성 5 / 5·6번): 타격 적중마다
     if R.slot not in ((5,), (5, 6), (5, 6))[lv]:
         return {}
 
+    # "3만큼 타격 피해를 추가로 입힘": 타격 피해라 대상의 타격 내성을 받는다고 본다 (2026-12-07 타격 점검, 가정). 시뮬의 적은 내성 보통 1.0,
+    # 달의 기억은 물리 내성을 취약 1.5 로, 중지식 너클은 타격 내성 +0.3. 속성(죄악) 내성은 공격 스킬 피해에만 붙는다고 보고 넣지 않는다
+    res = 1.0 + (0.5 if R.L(9083) is not None else 0.0) + (0.3 if R.L(9265) is not None else 0.0)
+
     def hit(s, i, head, crit, d):
         if at(s) == "타격":
-            return 0.0, (3, 4, 6)[lv]
+            return 0.0, (3, 4, 6)[lv] * res
         return None
     return {"hit": hit}
 
 
 @reg(9150)
-def g9150(R, lv, g):   # 시간 굴레: 타격 스킬 보유 [공격 레벨 증가] 1/2/2, 2개 이상 + [타격 피해량 증가] 1/2/2, 빼기 타격 2개 이상 레벨 2/3/3, 피해량 2/3/3
+def g9150(R, lv, g):   # 시간 굴레: 타격 스킬 보유 [공격 레벨 증가] 1/2/2 (++ [타격 피해량 증가] 1), 2개 이상 레벨 1/2/2·피해량 1/1/2, 빼기 타격 2개 이상 레벨 2/3/3·피해량 2/2/3
     nb = n_type(R, "타격")
     nsub = sum(1 for s in R.ident["skills"] if basic(s) and at(s) == "타격" and s["coins"] and not addc(s))
 
@@ -3663,10 +4418,10 @@ def g9150(R, lv, g):   # 시간 굴레: 타격 스킬 보유 [공격 레벨 증�
             return
         if nsub >= 2:
             R.me.add("공격 레벨 증가", (2, 3, 3)[lv])
-            R.me.add("타격 피해량 증가", (2, 3, 3)[lv])
+            R.me.add("타격 피해량 증가", (2, 2, 3)[lv])   # + 단계는 2 (2026-12-07 타격 점검: 전에는 3)
         elif nb >= 2:
             R.me.add("공격 레벨 증가", (1, 2, 2)[lv])
-            R.me.add("타격 피해량 증가", (1, 2, 2)[lv])
+            R.me.add("타격 피해량 증가", (1, 1, 2)[lv])   # + 단계는 1 (전에는 2)
         else:
             R.me.add("공격 레벨 증가", (1, 2, 2)[lv])
             if lv == 2:
@@ -3676,12 +4431,17 @@ def g9150(R, lv, g):   # 시간 굴레: 타격 스킬 보유 [공격 레벨 증�
 
 @reg(9203)
 def g9203(R, lv, g):   # 차원지각변환체: 타격 스킬 1·2 레벨 +(코인 수 - 1, 최대 2) (버림 스킬: 코인 수, 최대 4). 버림을 쓴 다음 턴 [피해량 증가] 1, 레벨 +등급 (턴 절반, 가정)
+    atk = [x for x in R.ident["skills"] if basic(x) and x.get("def_type") == "ATTACK"]
+    t_share = n_type(R, "타격") / max(1, len({x.get("slot") for x in atk}))
+
     def mods(s, o, turn):
         if at(s) == "타격" and slot(s) in ("S1", "S2"):
             o["lvl"] += min(4, nc(s)) if re.search(r"버림", sdesc(s)) else min(2, nc(s) - 1)
         if R.ia.get("버림") and turn and R.rnd.random() < 0.5:
             o["dmg"] += 0.1
             o["lvl"] += 2
+            if at(s) == "타격":   # "타격 유형 스킬을 버렸다면 타격 피해량 증가 1 추가": 버린 스킬이 타격일 확률 = 기본 공격 중 타격 비율 (2026-12-07)
+                o["dmg"] += 0.1 * t_share
     return {"mods": mods}
 
 
@@ -3701,9 +4461,15 @@ def g9220(R, lv, g):   # 도둑맞은 해결사 잡지: 턴 시작 [타격 위�
 @reg(9270)
 def g9270(R, lv, g):   # 작. 형. 등장: 아군 피격 시 공격자 [출혈] 횟수 4, 피격 아군 [공격 레벨 증가] 3 (스킬당). 중지 기본 스킬 기본 위력 +1, +(30/60/90 / 코인 수)%
     nm = R.ta.get("중지", 0)
+    # "전투 시작 시 반격 스킬을 장착한 아군이 이번 턴에 반격 스킬을 사용하지 못했으면, 턴 종료 시 다음 턴에 [더하기 코인 강화] 1, [빼기 코인 약화] 1":
+    # 시뮬은 수비 스킬을 쓰지 않으므로 반격 수비 스킬을 가진 인격은 매 턴 받는다 (2026-12-07 타격 점검. giftfx.mods 가 두 버프를 읽음)
+    counter = any(x.get("def_type") == "COUNTER" for x in R.ident.get("defense_skills") or [])
 
     def end(turn):
         R.raw("Laceration", 0, 4 * 3)   # 보스 스킬 세 개가 아군을 친다 (가정)
+        if counter:
+            R.me.add("더하기 코인 강화", 1, nxt=True)
+            R.me.add("빼기 코인 약화", 1, nxt=True)
 
     def mods(s, o, turn):
         o["lvl"] += 3 * 0.4   # 이번 턴 공격 전에 피격당했을 확률 (가정)
@@ -3711,6 +4477,38 @@ def g9270(R, lv, g):   # 작. 형. 등장: 아군 피격 시 공격자 [출혈] 
             o["base"] += 2 if nm >= 5 else 1
             o["dmg"] += (0.9 if nm >= 5 else 0.6 if nm >= 3 else 0.3) / nc(s)
     return {"end": end, "mods": mods}
+
+
+@reg(9202)
+def g9202(R, lv, g):   # 포켓 암기 노트: 짧은 케인 소드와 같은 장부(g9194, 자기 합 승리) 위에 팀원 몫 (위 @reg(9194, 9202) 를 이 함수가 덮어씀)
+    """2026-12-07 타격 점검: [방어 레벨 감소]는 대상(보스 하나)에 걸리므로 다른 팀원이 타격 기본 공격으로 합을 이겨 건 감소도 이 인격이 받는다.
+    전에는 이 인격이 직접 이긴 다음 턴에만 받아 타격이 아닌 인격은 0 이었다. "동일한 적에게 중첩 불가": 자기 몫과 팀 몫 중 큰 값 하나.
+    다음 턴에 거는 팀원: 타격 스킬 2개 이상 인격(2), 디에치 협회 인격(모든 유형, 3). 팀원 한 명이 지난 턴 그렇게 이겼을 확률 Q (가정)."""
+    out = dict(g9194(R, lv, g))
+    Q = 0.5
+    mine = "디에치 협회" in R.assoc
+    mt = max(0, R.T.get("타격", 0) - (1 if R.ia.get("타격") else 0))
+    md = max(0, R.ta.get("디에치 협회", 0) - (1 if mine else 0))
+    p3, p2 = 1 - (1 - Q) ** md, 1 - (1 - Q) ** mt
+    clash0 = out["clash"]
+
+    def clash(won, rounds):
+        before = R.qc.get(g, 0)
+        clash0(won, rounds)
+        if R.qc.get(g, 0) > before:   # 자기 몫이 다음 턴에 걸림
+            R.v["own9202"] = (R.turn + 1, 3 if mine else 2)
+
+    def start(turn):
+        # 팀 몫은 기댓값으로 (난수를 쓰지 않아 다른 효과의 난수 흐름을 바꾸지 않음): E[max(자기 몫, 팀 몫)] − 자기 몫
+        if not turn:
+            return
+        own = R.v.get("own9202", (None, 0))
+        own = own[1] if own[0] == turn else 0
+        ev = p3 * max(own, 3) + (1 - p3) * p2 * max(own, 2) + (1 - p3) * (1 - p2) * own
+        if ev > own:
+            R.raw("방어 레벨 감소", ev - own)
+    out.update(clash=clash, start=start)
+    return out
 
 
 @reg(9786, 9792)
@@ -3750,11 +4548,11 @@ def g9789(R, lv, g):   # 의리 사슬: 같은 소속 인격이 피격되면 같
     mid = "중지" in R.assoc
 
     def mods(s, o, turn):
-        if at(s) != "타격" or not a or R.ta.get(a, 0) < 2:
-            return {}
+        if not a or R.ta.get(a, 0) < 2:
+            return
         if mid:
-            o["lvl"] += min(3, hits)
-            o["dmg"] += min(0.3, 0.1 * hits)
-        else:
-            o["dmg"] += min(0.15, 0.05 * hits)
+            o["lvl"] += min(3, hits)   # [공격 레벨 증가] 는 모든 스킬에 (2026-12-07 타격 점검: 전에는 타격 스킬만)
+        if at(s) != "타격":
+            return
+        o["dmg"] += min(0.3, 0.1 * hits) if mid else min(0.15, 0.05 * hits)
     return {"mods": mods}
