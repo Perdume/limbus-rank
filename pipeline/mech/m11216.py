@@ -12,23 +12,35 @@ NOTE = ("[새벽불] 정의: 최댓값 30, 턴당 최대 20 획득, 기본 공�
         "2026-12-07 그레고르 점검: (1) S3 '- [새벽불]이 20 이상이면, [새벽맞이] 1 추가 부여' 는 주어가 없어 공통 규칙이 대상(적)에게 줬다 -> "
         "머리 줄과 같은 '다음 턴에 모든 아군에게' 로 고쳐 쓴다 (TEXT, 자신 몫). "
         "(2) [진동 - 작열]로 [진폭 변환]된 뒤의 진동 폭발: (진동 위력 + 화상 위력)/2 만큼 피해(키워드 피해로 센다)와 대상 [화상] 횟수 1 감소. "
-        "변환된 진동은 대상 [진동]이 사라질 때까지 작열로 본다. 진동 폭발은 코인 줄의 '[진동 폭발]'과 S2 의 추가된 코인(기본 코인 수 넘는 코인 번호) 적중으로 센다")
+        "변환된 진동은 대상 [진동]이 사라질 때까지 작열로 본다. 진동 폭발은 코인 줄의 '[진동 폭발]'과 S2 의 추가된 코인(기본 코인 수 넘는 코인 번호) 적중으로 센다. "
+        "(3) S1·S2 '[새벽불]이 20 이상이면, 스킬의 N코인이 [파괴 불가 코인]으로 1개 추가됨': 공통 규칙에 코인 추가가 없어 한 번도 치지 않았다 -> "
+        "사용 때 [새벽불] 20 이상이면 합에서 이긴 뒤 마지막 코인 다음에 그 코인 사본(위력 4)을 한 번 더 던져 친다. "
+        "피해는 마지막 코인 피해 x (마지막 위력 + 앞면이면 4) / 마지막 위력 (같은 배율), 적중 효과는 사본 코인 줄 (S1 화상 1, S2 화상·진동 횟수 1, "
+        "S2 는 진동 폭발과 진동 횟수 1 감소, 작열이면 위 (2)). 한계: 추가 코인이 합 위력에 더하는 몫과 합에서 졌을 때 파괴 불가로 치는 것은 넣지 않았다 (훅 밖)")
 F, CAP, TURN_CAP = "새벽불", 30, 20
 # 패시브 '[도주 장치] 부여'는 다른 인격(새벽 사무소 해결사 싱클레어)의 체력 조건이고 [도주 장치]는 생존·이탈 효과라 피해와 무관.
 # 시뮬은 그 아군 체력을 보지 않으므로 '한 번도 안 채워짐'을 절반으로 돌리지 않는다
 REAL = {"e|p|턴 시작|도주 장치|- 턴 시작 시 새벽 사무소 해결사 싱클레어의 체력이 50% 미만이면, [도주 장치] 부여 (전투당 1회)"}
 SOURCES = {"me": {F}}
 _GIVES = {}
-S2, S3 = 1121602, 1121603
+S1, S2, S3 = 1121601, 1121602, 1121603
+ADDED = {S1: 1, S2: 2}   # 추가되는 코인이 복사하는 원래 코인 (0부터)
 EXTRA_OLD = "- [새벽불]이 20 이상이면, [새벽맞이] 1 추가 부여"
 EXTRA_NEW = "- [새벽불]이 20 이상이면, 다음 턴에 모든 아군에게 [새벽맞이] 1 부여"
 _BURSTS = {}
+
+
+ADD_LINES = ("[사용시] [새벽불]이 20 이상이면, 스킬의 2코인이 [파괴 불가 코인]으로 1개 추가됨",
+             "[사용시] [새벽불]이 20 이상이면, 다음 효과가 적용됨\n- 스킬의 3코인이 [파괴 불가 코인]으로 1개 추가됨\n- 추가된 코인의 적중 시 [진동 폭발]. [진동] 횟수 1 감소")
 
 
 def TEXT(ident):
     for s_ in ident["skills"]:
         if s_["id"] == S3:
             s_["desc_kr"] = s_["desc_kr"].replace(EXTRA_OLD, EXTRA_NEW)
+        if s_["id"] in ADDED:   # 코인 추가는 이 스크립트가 낸다 (공통 규칙이 '적중 시' 줄을 다시 읽지 않게 뺀다)
+            for l_ in ADD_LINES:
+                s_["desc_kr"] = s_["desc_kr"].replace(l_, "").strip("\n")
 
 
 def _bursts(skill, i):
@@ -46,7 +58,9 @@ def _bursts(skill, i):
 def _gives(skill, i):
     k = (skill["id"], i)
     if k not in _GIVES:
-        d = " ".join(skill["coins"][i].get("desc_kr") or ()) if i < len(skill.get("coins") or ()) else ""
+        n_ = len(skill.get("coins") or ())
+        j = i if i < n_ else ADDED.get(skill["id"], n_)   # 추가된 코인: 복사한 코인 줄
+        d = " ".join(skill["coins"][j].get("desc_kr") or ()) if j < n_ else ""
         _GIVES[k] = (bool(re.search(r"\[화상\]\s*\d+\s*부여", d)), bool(re.search(r"\[화상\]\s*횟수\s*\d+\s*증가", d)))
     return _GIVES[k]
 
@@ -68,8 +82,36 @@ def turn_end(cx):
     cx.me.tick("Combustion")
 
 
+def skill_use(cx, skill):
+    cx.mem["add"] = skill["id"] in ADDED and cx.me.get(F) >= 20
+
+
+def attack_end(cx, skill):
+    """추가된 파괴 불가 코인 한 번: 마지막 코인 다음에 던져 친다."""
+    if not cx.mem.pop("add", False) or not cx.mem.get("lp"):
+        return 0.0
+    u, t = cx.me, cx.tg
+    j = ADDED[skill["id"]]
+    head = cx.rnd.random() < max(0.05, min(0.95, 0.5 + u.sp / 100))
+    power = cx.mem["lp"] + (skill["coins"][j]["power"] if head else 0)
+    d = cx.mem["ld"] * max(0, power) / cx.mem["lp"]
+    for l_ in skill["coins"][j].get("desc_kr") or ():   # 사본 코인의 단순 부여 줄
+        for m in re.finditer(r"\[(화상|진동)\]\s*(?:(횟수)\s*)?(\d+)\s*(부여|증가)", l_):
+            k_ = "Combustion" if m.group(1) == "화상" else "Vibration"
+            if m.group(2):
+                t.add(k_, 0, int(m.group(3)))
+            else:
+                t.add(k_, int(m.group(3)))
+    d += coin_hit(cx, skill, len(skill["coins"]), head, False) or 0.0
+    if skill["id"] == S2:   # '추가된 코인의 적중 시 [진동 폭발]. [진동] 횟수 1 감소' (작열 폭발은 coin_hit 가 냈다)
+        t.tick("Vibration")
+    return d
+
+
 def coin_hit(cx, skill, i, head, crit):
     u, t = cx.me, cx.tg
+    if i < len(skill.get("coins") or ()):   # 추가 코인 피해 배율용: 마지막으로 친 코인의 위력과 피해
+        cx.mem["lp"], cx.mem["ld"] = u.state.get("스킬 위력", 0), u.state.get("_hit", 0.0)
     pot, cnt = _gives(skill, i)
     have = u.get(F)
     if pot and have >= 10:

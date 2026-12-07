@@ -109,3 +109,21 @@ def test_solemn_lament_reuse_needs_sanity_after_loss():
     assert reuse.expected(rules, n, 0.5, 0.0, 0, False, {})[2] == 0.0      # 정신력 0: 첫 적중의 감소로 0 미만
     assert reuse.expected(rules, n, 0.5, 0.0, 45, False, {})[2] == 5.0     # 정신력 45: 5회 모두
     assert 0 < reuse.expected(rules, n, 0.5, 0.0, 10, False, {})[2] < 5
+
+
+def test_11216_added_unbreakable_coin():
+    comp = sim.compile_identity(IDS[11216], sim.load_defs())[0]
+    assert not any("추가된 코인" in e["line"] for e in comp[1121602]["events"])   # 공통 규칙이 다시 읽지 않는다
+    m, cx = MX.get(11216), _cx()
+    s1 = IDS[11216]["skills"][0]
+    m.skill_use(cx, s1)   # [새벽불] 20 미만: 코인 추가 없음
+    cx.me.state["스킬 위력"], cx.me.state["_hit"] = 7, 14.0
+    m.coin_hit(cx, s1, 1, True, False)
+    assert m.attack_end(cx, s1) == 0.0
+    cx.me.add("새벽불", 25)
+    m.skill_use(cx, s1)
+    m.coin_hit(cx, s1, 1, True, False)
+    burn = cx.tg.get("Combustion")
+    d = m.attack_end(cx, s1)
+    assert d >= 14.0   # 마지막 코인 피해 이상 (앞면이면 위력 7 -> 11 배율)
+    assert cx.tg.get("Combustion") > burn   # 사본 코인 '[화상] 1 부여'
