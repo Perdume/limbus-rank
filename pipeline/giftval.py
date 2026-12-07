@@ -73,6 +73,13 @@ def ident_attr(x):
         if s.get("atk_type_kr") in ("참격", "타격", "관통"): a["_" + s["atk_type_kr"]] += 1
     for t in ("참격", "타격", "관통"):   # 공격 스킬 2개 이상이 그 유형
         a[t] = int(a.pop("_" + t, 0) >= 2)
+    # 기본 공격 스킬 덱 중 관통 또는 탐식 스킬 비율: 끈적거리는 진액(9019)이 팀원 적중으로 거는 [방어 레벨 감소] 몫 (giftreg).
+    # 장수는 기본 덱 S1 3·S2 2·S3 1 로 센다 (거울 던전 스킬 교체 사본 md_ident 로 돌려도 덱 속성 합과 같은 값이 되게)
+    dw_ = {"S1": 3, "S2": 2, "S3": 1}
+    w_ = sum(dw_.get(s.get("slot"), 0) for s in atk)
+    pg_ = sum(dw_.get(s.get("slot"), 0) for s in atk if s.get("atk_type_kr") == "관통" or s.get("sin_kr") == "탐식")
+    if w_ and pg_:
+        a["관통탐식몫"] = round(pg_ / w_, 3)
     if "BLOODFIEND" in (x.get("unit_keywords") or []): a["혈귀"] = 1
     if "FIXER" in (x.get("unit_keywords") or []): a["해결사"] = 1
     a["아군출혈원"] = int(bool(a["혈귀"] or a["자해출혈"]))
