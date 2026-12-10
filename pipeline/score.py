@@ -289,6 +289,8 @@ def main():
             "resist_score": sum(1 - x for x in res.values()),
             "stagger": "/".join(str(x) for x in i["stagger_thresholds"]),
             "stagger_score": 1 - sum(i["stagger_thresholds"]) / 100,
+            # 공식 수치 원본에 아직 없어 manual/static 에 위키 수치로 넣은 인격 (2026-12-10 패치 인격, 탐색기에 표시)
+            **({"manual": "수치는 위키 페이지 값을 손으로 넣음 (공식 수치 원본 대기, 영문 이름 ?)"} if i.get("manual") else {}),
         }
         for n, (s, m) in enumerate(deck, 1):
             r[f"s{n}_name"] = s["name_kr"]

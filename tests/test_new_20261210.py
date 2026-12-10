@@ -1,0 +1,82 @@
+"""2026-12-10 패치 새 인격 (원본에 없어 manual/static 수치로 넣음): 꺾쇠 소속 글자 유지, 손으로 넣은 수치, 메커니즘 스크립트."""
+import json
+import os
+import random
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+import build  # noqa: E402
+import sim  # noqa: E402
+import mech as MX  # noqa: E402
+
+IDS = {i["id"]: i for i in json.load(open(os.path.join(ROOT, "data", "identities.json"), encoding="utf-8"))}
+
+
+def _cx():
+    me, tg = sim.Unit({}), sim.Unit({}, is_tg=True)
+    return MX.Ctx(me, tg, random.Random(1))
+
+
+def test_clean_text_keeps_angle_names():
+    # 전에는 꺾쇠 안이 영문자로 시작하면 태그로 보고 지웠다 ("<H사> 소속" -> "소속")
+    assert build.clean_text("<style=\"highlight\">[WhenUse]</style> <H사> 소속 아군", {"WhenUse": "사용시"}) == "[사용시] <H사> 소속 아군"
+    assert build.clean_text("<E.G.O> 장비 <noparse>피해량 증가</noparse>", {}) == "<E.G.O> 장비 피해량 증가"
+    assert build.clean_text("<color=#7d7d7d><s>동부십검</s></color>", {}) == "동부십검"
+
+
+def test_manual_identities_built_from_given_numbers():
+    m, s = IDS[10516], IDS[11018]
+    assert m.get("manual") and s.get("manual")
+    assert int(m["hp_base"] + 65 * m["hp_per_level"]) == 271 and int(s["hp_base"] + 65 * s["hp_per_level"]) == 268
+    assert m["stagger_thresholds"] == [50] and s["stagger_thresholds"] == [55]
+    assert s["resist"] == {"SLASH": 0.5, "PENETRATE": 2, "HIT": 1}
+    jin = next(x for x in s["extra_skills"] if x["id"] == 1101805)
+    assert (jin["base_power"], [c["power"] for c in jin["coins"]], jin["coins"][0]["unbreakable"], jin["atk_weight"]) == (12, [14], True, 3)
+    assert [p["condition"]["req"][0]["num"] if p["condition"] else None for p in s["passives"] + s["support_passives"]] == [2, None, 5]
+    assert any("<H사>" in p["desc_kr"] for p in m["passives"])
+
+
+def test_10516_poison_ledger_feeds_heat():
+    m, cx = MX.get(10516), _cx()
+    m.setup(cx)
+    m.turn_start(cx)
+    s3 = next(x for x in IDS[10516]["skills"] if x["id"] == 1051603)
+    m.coin_hit(cx, s3, 3, True, False)   # C4: 대상의 [주살【독】] 1 감소(없음) -> [주살【독】] 부여 5
+    assert cx.tg.get("주살【독】") == 5 and cx.me.get(m.HEAT) == 0
+    m.coin_hit(cx, s3, 3, True, False)   # 1 감소 -> 4, [패사암야] 1
+    assert cx.tg.get("주살【독】") == 4 and cx.me.get(m.HEAT) == 1
+    cx.tg.add("Burst", 3)
+    m.coin_hit(cx, s3, 2, True, True)    # C3 크리티컬 1 감소 + 정의 크리티컬 파열 발동 1 감소
+    assert cx.tg.get("주살【독】") == 2 and cx.me.get(m.HEAT) == 3
+    cx.me.add("Breath", 0, 5)
+    m.turn_end(cx)                       # 전투 종료 시 호흡 횟수만큼 (최대 3)
+    assert cx.me.get(m.HEAT) == 6
+
+
+def test_11018_discard_sip_and_drunk():
+    m, cx = MX.get(11018), _cx()
+    m.setup(cx)
+    m.turn_start(cx)
+    assert cx.me.get(m.SWORD) == 1
+    s1 = next(x for x in IDS[11018]["skills"] if x["slot"] == "S1")
+    m.skill_use(cx, s1)                  # S1 을 쓰면 버려지는 것도 S1: [호흡] 2, [한 모금(眞)] 3
+    assert cx.me.get(m.SIP) == 3 and cx.me.get("Breath") == 2
+    m.skill_use(cx, s1)                  # 턴당 1회
+    assert cx.me.get(m.SIP) == 3
+    cx.me.st[m.SIP] = [11, 0]
+    m._sip(cx, 4)
+    assert cx.me.get(m.SIP) == 12        # 최댓값 12
+    m.turn_start(cx)
+    assert cx.me.get(m.DRUNK) == 1 and cx.me.get(m.SIP) == 4
+
+
+def test_11018_text_rewrites():
+    ident = json.loads(json.dumps(IDS[11018]))
+    MX.get(11018).TEXT(ident)
+    s2 = next(x for x in ident["skills"] if x["slot"] == "S2")
+    assert "버려지면" not in s2["desc_kr"] and "3 이상 높으면, 합 위력 +1" in s2["desc_kr"] and "피해량 +20%" in s2["desc_kr"]
+    s3 = next(x for x in ident["skills"] if x["id"] == 1101803)
+    assert all(c["unbreakable"] for c in s3["coins"])
+    jin = next(x for x in ident["extra_skills"] if x["id"] == 1101805)
+    assert any("피해량 +50%" in l_ for l_ in jin["coins"][0]["desc_kr"]) and "피해량 +60%" in jin["desc_kr"]

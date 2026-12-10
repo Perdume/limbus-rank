@@ -51,11 +51,18 @@ def load_loc(base, prefix, pattern):
     return out
 
 
+# 게임 서식 태그만 지운다. 소속 표기 <H사>·<E.G.O> 같은 꺾쇠 글자는 태그가 아니라 남긴다
+# (2026-12-10: 전에는 꺾쇠 안이 영문자로 시작하면 다 지워서 "<H사> 소속 아군"이 "소속 아군"이 됐다)
+TAG_RE = re.compile(r"<\s*/?\s*(?:style|color|colour|size|s|u|b|i|sup|sub|br|sprite|link|font|align|alpha|cspace|mspace|voffset|"
+                    r"nobr|noparse|lowercase|uppercase|smallcaps|indent|line-height|margin|mark|pos|width|rotate|gradient|material|"
+                    r"strikethrough|strike|space)(?=[\s=>/])[^<>]*>", re.I)
+
+
 def clean_text(s, kw):
     """<style> 태그 제거, [Keyword] 를 한글 키워드명으로 치환."""
     if not s:
         return ""
-    s = re.sub(r"</?[a-zA-Z][^>]*>", "", s).replace("[TabExplain]", "")
+    s = TAG_RE.sub("", s).replace("[TabExplain]", "")
     return re.sub(r"\[([A-Za-z0-9_]+)\]", lambda m: f"[{kw.get(m.group(1), m.group(1))}]", s).strip()
 
 
@@ -206,6 +213,23 @@ def main():
     static_passive = {p["id"]: p for p in load_static(st, "passive/passive*.json")}
     pp = {p["personalityID"]: p for p in load_static(st, "personality-passive/*.json")}
     seasons = {s["seasonId"]: s for s in load_static(st, "season-info/*.json")}
+    # 원본에 아직 없는 새 인격은 manual/static/*.json 에 원본과 같은 꼴로 손으로 넣은 수치를 쓴다 (2026-12-10 패치 인격).
+    # 원본에 같은 id 가 생기면 원본이 이기므로, 원본이 올라온 뒤에는 이 파일이 저절로 안 쓰인다.
+    manual = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "manual", "static", "*.json"))):
+        for k, v in load_json(f).items():
+            if isinstance(v, list):
+                manual.setdefault(k, []).extend(v)
+    have_p = {p["id"] for p in personalities}
+    for p in manual.get("personality", []):
+        if p["id"] not in have_p:
+            personalities.append(dict(p, manual=True))
+    for s in manual.get("skill", []):
+        skills.setdefault(s["id"], s)
+    for s in manual.get("passive", []):
+        static_passive.setdefault(s["id"], s)
+    for s in manual.get("personality-passive", []):
+        pp.setdefault(s["personalityID"], s)
 
     kw = {k: v.get("name", k) for k, v in load_loc(kr_dir, "KR_", "BattleKeywords*.json").items()}
     for k, v in load_loc(kr_dir, "KR_", "SkillTag*.json").items():
@@ -311,6 +335,7 @@ def main():
             "skills": slots, "extra_skills": extra, "defense_skills": defense,
             "passives": battle, "support_passives": support, "init_buffs": init_buffs, "init_zero": init_zero,
             "mental": mental,
+            **({"manual": True} if p.get("manual") else {}),   # 수치를 manual/static 에서 손으로 넣은 인격 (공식 원본 대기)
         })
 
     T = A["threadspin"]
