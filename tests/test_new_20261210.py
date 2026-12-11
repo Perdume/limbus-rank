@@ -91,15 +91,10 @@ def test_11018_discard_sip_and_drunk():
     m.skill_use(cx, sk["S3"])            # '버려지면' 효과는 턴당 1회 (버림 자체는 늘)
     assert cx.me.get(m.SIP) == 3 and gone[-1] is sk["S2"]
     cx.turn = 1
-    cx.me.state["먼저 치는 팀원"] = 1  # 더 빠른 팀원이 있으면 가장 왼쪽 슬롯이 아님: 버리기만
-    cx.hand = [sk["S2"]]
-    m.skill_use(cx, sk["S3"])
-    assert cx.me.get(m.SIP) == 3 and cx.hand == []
-    cx.turn = 2
-    cx.me.state["먼저 치는 팀원"] = 0
+    cx.me.state["먼저 치는 팀원"] = 1  # 가장 왼쪽 슬롯은 자신의 슬롯 중 가장 왼쪽: 더 빠른 팀원이 있어도 발동 (2026-12-11 Gemini 가정 검토)
     cx.hand = [sk["S2"]]
     m.skill_use(cx, sk["S3"])            # S2 버림: [한 모금(眞)] 4
-    assert cx.me.get(m.SIP) == 7
+    assert cx.me.get(m.SIP) == 7 and cx.hand == []
     jin = next(x for x in IDS[11018]["extra_skills"] if x["id"] == 1101805)
     cx.turn, cx.hand = 3, [sk["S1"]]
     m.skill_use(cx, jin)                 # '진 - 진진종참'에는 [버림] 줄이 없음

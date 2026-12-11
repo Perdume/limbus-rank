@@ -2412,8 +2412,18 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 B["raise"] = 0.0
                 n_ += 1
         if n_:
-            B["stg"], B["until"] = min(3, B["stg"] + n_), turn + 1
-            boss_stg += 1
+            # 흐트러짐+·++ 는 처음 흐트러진 그 턴 안에 문턱을 더 넘길 때만 (게임 튜토리얼 "한 턴 동안 흐트러짐 구간을 추가로 넘어갈 때마다",
+            # 위키 Stagger "within the same Turn they are first Staggered"). 흐트러짐은 그 턴 나머지와 다음 턴으로 정해져 있다.
+            # 흐트러진 다음 턴에 넘긴 문턱은 터지지 않은 채 남고, 흐트러짐이 풀린 뒤 첫 피격에 터진다 (위키 Combat "Being hit while their
+            # current HP is below an untriggered Stagger Threshold"; 가정: 그동안 단계·기간은 그대로). 전에는 다음 턴에 넘겨도 단계가 오르고
+            # 흐트러짐이 한 턴 늘었다 (2026-12-11 Gemini 가정 검토)
+            if B["stg"] and B.get("t0") != turn:
+                B["pend"] += n_
+            else:
+                if not B["stg"]:
+                    B["t0"] = turn
+                B["stg"], B["until"] = min(3, B["stg"] + n_), turn + 1
+                boss_stg += 1
         return n_
 
     def vital(u, kind, v, dmg=None):
@@ -2461,10 +2471,17 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 u.dead = True
                 deaths += 1
         if stg:
-            p0_, p1_ = 100 * before / HPMAX, 100 * u.hp / HPMAX
-            hit_ = [t for t in u.thr if p1_ <= t < p0_]
-            if hit_:
+            # 맞았을 때 체력이 아직 터지지 않은 문턱 아래면 흐트러짐 (위키 Combat "Being hit while their current HP is below an
+            # untriggered Stagger Threshold"). 출혈·체력 소모는 문턱을 넘기지 않지만 그 문턱은 남아 다음 피격에 터진다
+            # (2026-12-11 Gemini 가정 검토. 전에는 이번 피해가 넘긴 문턱만 봐서 출혈로 내려간 문턱은 영영 안 터졌다)
+            p1_ = 100 * u.hp / HPMAX
+            hit_ = [t for t in u.thr if p1_ <= t]
+            # 흐트러짐+·++ 는 처음 흐트러진 그 턴 안에서만 (보스 cross_ 와 같은 규칙). 흐트러진 다음 턴에 넘긴 문턱은 남겨 두어
+            # 흐트러짐이 풀린 뒤 첫 피격에 터진다
+            if hit_ and (not u.stg or getattr(u, "stg_t0", None) == cx.turn):
                 u.thr = [t for t in u.thr if t not in hit_]
+                if not u.stg:
+                    u.stg_t0 = cx.turn
                 u.stg, u.stg_until = min(3, u.stg + len(hit_)), cx.turn + 1
                 my_stg += 1
                 fire(pev, "흐트러짐", u, tg)   # "흐트러짐 상태가 되면, [보호] 4를 얻고 …"
@@ -2808,7 +2825,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         me.hpmax = HPMAX
         cx.hpmax, cx.hurt = HPMAX, False
         B.clear()
-        B.update({"lost": 0.0, "raise": 0.0, "k": 1, "stg": 0, "until": -1, "tb": 0.0, "sd": 0.0})
+        B.update({"lost": 0.0, "raise": 0.0, "k": 1, "stg": 0, "until": -1, "tb": 0.0, "sd": 0.0, "pend": 0})
         cx.spent = spent   # 이번 스킬 소모 장부: skill_use 훅이 "소모한 [X]" 값을 넣는다
         if G:
             G.boss, G.note = B, note_spend   # 흰 목화가 보스 흐트러짐을 풀고, 회전 목마 모형의 추가 소모가 [누적 소모 혈찬]에 든다
@@ -2878,7 +2895,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 s_ = rnd.randint(*rnd.choice(TEAM_SPD))
                 fast_ += s_ > me.state["속도"] or (s_ == me.state["속도"] and rnd.random() < 0.5)
             tg.state["이번 턴 피격"] = 1 if fast_ else 0
-            me.state["먼저 치는 팀원"] = fast_   # 0 이면 조작 패널 가장 왼쪽 슬롯 (속도 순 왼쪽부터, 2026-12-11 m11018 [버림])
+            me.state["먼저 치는 팀원"] = fast_   # 자신보다 먼저 치는 팀원 수 (조작 패널은 속도 순 왼쪽부터)
             if G:   # 기프트의 "가장 빠른 아군", "가장 느린 아군" 조건 (giftfx)
                 me.state["빠른 팀원"], me.state["느린 팀원"] = fast_, TEAM_N - fast_
             # 조작 패널의 다음 스킬: 팀 편성 스킬의 공격 유형 분포에서 뽑는다 (가정)
@@ -2893,15 +2910,20 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             # 보스 체력: 팀 평균 깎임(턴당 P_B) 중 나보다 빠른 팀원 몫을 먼저, 내 몫은 턴 끝에 실제 문턱 피해로
             if B["until"] < turn:
                 B["stg"] = 0
+                if B["pend"]:   # 흐트러져 있는 동안 넘긴 문턱: 풀린 뒤 첫 피격(이번 턴 첫 공격)에 터진다
+                    B["stg"], B["until"], B["t0"], B["pend"] = min(3, B["pend"]), turn + 1, turn, 0
+                    boss_stg += 1
             B["lost"] += P_B * fast_ / (TEAM_N + 1)
             cross_(turn)
             if G and G.boss_turn(B, turn):   # 기프트의 강제 흐트러짐 (연성진동): 그 턴과 다음 턴
+                if not B["stg"]:
+                    B["t0"] = turn
                 B["stg"], B["until"] = max(1, B["stg"]), max(B["until"], turn + 1)
                 boss_stg += 1
             thp_ = max(1.0, 100 - B["lost"])
             neg_ = rnd.choices(range(len(neg_dist)), weights=neg_dist)[0] if neg_dist else SS["neg_team"]
             tg.state.update({"체력%": thp_, "잃은 체력%": 100 - thp_, "부정 효과+": neg_, "흐트러짐": 1 if B["stg"] else 0})
-            mark_thr = tot_dmg + tot_kw - bleed_sum - tb_sum
+            mark_thr = tot_dmg + tot_kw - tb_sum   # 출혈 피해도 체력을 깎아 문턱 아래로 내린다 (아래 thr_)
             mark_hit = tot_dmg
             B["tb"] = 0.0
             B["sd"] = 0.0
@@ -3381,10 +3403,13 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             if "Vibration" not in tg.st:   # 진동이 사라지면 특수 진동 표식도 사라진다
                 for k_ in [k_ for k_ in tg.st if k_ in ("진폭 변환", "진폭 얽힘") or k_.startswith("진동 - ")]:
                     del tg.st[k_]
-            # 보스 흐트러짐 진행: 나보다 느린 팀원 몫 + 이번 턴 내 문턱 피해(출혈·진동 폭발 환산 제외) + 진동 폭발로 올린 문턱
+            # 보스 흐트러짐 진행: 나보다 느린 팀원 몫 + 이번 턴 내 문턱 피해(진동 폭발 환산 제외, 출혈은 2026-12-11 부터 셈) + 진동 폭발로 올린 문턱
             if G:   # 기프트가 일으킨 진동 폭발의 흐트러짐 손상 (폭우 턴 종료, 예지안·카포·트리코른·엇낀 시간 …)
                 B["tb"] += G.take_tb()
-            thr_ = tot_dmg + tot_kw - bleed_sum - tb_sum - mark_thr
+            # 출혈 피해는 그 순간 문턱을 터뜨리지 않지만 체력을 문턱 아래로 내리고, 문턱 아래에서 맞으면 흐트러진다 (위키 Combat
+            # "Being hit while their current HP is below an untriggered Stagger Threshold"). 보스는 한 턴에도 여러 번 맞으므로
+            # 출혈 피해도 문턱 피해로 센다 (2026-12-11 Gemini 가정 검토. 전에는 출혈을 문턱에서 뺐다)
+            thr_ = tot_dmg + tot_kw - tb_sum - mark_thr
             thr_sum += thr_
             stg_team += V_STG * (thr_ + B["tb"] + B["sd"])   # 코인 "흐트러짐 손상"도 문턱 몫 (키워드 몫은 아님)
             # 그중 키워드가 당긴 몫: 상태이상 피해(화상·파열·침잠 …)로 넘긴 문턱 + 진동 폭발로 올린 문턱 (2026-12-07, 키워드 기준으로 간다)
@@ -3406,7 +3431,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             "sim_transform": round(transforms / n, 3), "sim_panic": round(panics / n, 3), "sim_shared": 1 if shared else 0,
             "sim_reuse": round(reuses / n, 3), "sim_curve": [round(c_ / trials, 2) for c_ in curve],
             # 팀 자원 (2026-12-07): 생존(전투 끝 체력/최대, 음수는 사망 뒤 더 맞은 몫), 받은·회복 체력, 흐트러짐, 정신력, 아군 회복,
-            # 보스 흐트러짐 팀 몫(문턱 피해 x V_STG), 문턱 피해(출혈·진동 폭발 환산 제외), 진동 폭발 환산 키워드 피해
+            # 보스 흐트러짐 팀 몫(문턱 피해 x V_STG), 문턱 피해(진동 폭발 환산 제외, 출혈 포함), 진동 폭발 환산 키워드 피해
             "sim_surv": round(surv / trials, 3), "sim_dead": round(deaths / trials, 3), "sim_taken": round(taken / n, 2),
             "sim_heal": round(healed / n, 2), "sim_staggered": round(my_stg / trials, 3), "sim_sp": round(sp_sum / n, 2),
             "sim_ally_sp": round(ally_sp / n, 2), "sim_ally_hp": round(ally_hp / n, 2), "sim_stg_team": round(stg_team / n, 2),
