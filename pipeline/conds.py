@@ -297,7 +297,8 @@ class Parser:
     def parse(self, line, header=None):
         """줄의 조건 전체: {"gates": [...], "per": 조건|None}. 조건이 없으면 None, 일부라도 못 읽으면 False."""
         dash = line.lstrip().startswith("-")
-        text = TAG_RE.sub("", line.lstrip().lstrip("-")).replace("대상(본체)", "대상")
+        # "적(본체)의 체력이 20% 이하면", "적(본체)의 잃은 체력 20%당": 보스 한 명 모형에서 적(본체) = 대상 (2026-12-11 Gemini 대조, 전에는 주어 없음으로 보고 자신 체력으로 읽었다)
+        text = TAG_RE.sub("", line.lstrip().lstrip("-")).replace("대상(본체)", "대상").replace("적(본체)", "대상")
         text = re.sub(r"모든 공격 대상(?:의|에게 부여된)", "대상의", text)   # 공격 대상 1 (보스 한 부위) 모형
         text = re.sub(r"(\d)\s*면(?=[\s,]|$)", r"\1이면", text)   # "[경혈 갑주]가 5면" -> "5이면"
         text = _two_th(text)
@@ -311,7 +312,7 @@ class Parser:
         text = re.sub(r"(?:이 (?:코인|스킬)(?: 효과로|에서|으로)\s*|스킬\s*사용\s*시\s*)?(\[(?:[^\[\]]|\[[^\[\]]*\])+\])(\s*횟수)?\s*(?:을|를)?\s*(?:(\d+)\s*(?:개\s*)?(?:이상\s*)?)?소모(?:하였|했)(?:다면|으면)",
                       lambda m_: f"소모한 {m_.group(1)}{m_.group(2) or ''}이 {m_.group(3) or 1} 이상이면", text)
         if header:
-            header = _two_th(header.replace("대상(본체)", "대상"))   # 머리 줄의 범위·문턱 둘도 둘 다 이어받게 (5차)
+            header = _two_th(header.replace("대상(본체)", "대상").replace("적(본체)", "대상"))   # 머리 줄의 범위·문턱 둘도 둘 다 이어받게 (5차)
             header = re.sub(r"\s*\(턴\s*당\s*(?:최대\s*)?\d+\s*회\)", "", PAIR_RESO.sub("공명 수 2 이상이면,", header))
         text = re.sub(r"\s*\(턴\s*당\s*(?:최대\s*)?\d+\s*회\)", "", PAIR_RESO.sub("공명 수 2 이상이면,", text))
         if header and dash:   # "자신의 속도가 대상보다 높으면," 아래 "- 대상보다 2 이상 높으면": 주어·속도를 머리 줄에서 잇는다

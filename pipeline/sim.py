@@ -171,6 +171,21 @@ def ally_items(line):
 
 
 BURN_SAFE = re.compile(r"\[화상\] 피해로 흐트러짐 상태가 되거나 체력이 1 미만")
+# "[화상] 효과로 받는 피해량 -50% (소수점 버림)" / "- 체력이 50% 미만이면 효과가 강화되어, [화상] 효과로 받는 피해량 -75%":
+# 자기 [화상] 턴 종료 피해를 줄인다 (2026-12-11 Gemini 대조, 11216·10216. 전에는 자기 화상 피해를 그대로 받았다)
+BURN_CUT = re.compile(r"\[화상\] 효과로 받는 피해량\s*-\s*(\d+)\s*%")
+
+
+def burn_cuts(lines):
+    """패시브 줄의 자기 [화상] 피해 감소: [(체력 % 미만 문턱 | None, 감소율)]."""
+    return [(float(t_.group(1)) if t_ else None, int(m_.group(1)) / 100) for l in lines for m_ in [BURN_CUT.search(l)] if m_
+            for t_ in [re.search(r"체력이\s*(\d+)\s*%\s*미만", l)]]
+
+
+def burn_taken(b, cuts, hp_pct):
+    """자기 [화상] 위력 b 가 턴 종료에 주는 피해. 가장 큰 감소율 하나 (체력 문턱 줄은 체력이 그 % 미만일 때), 줄인 피해의 소수점은 버린다 (가정)."""
+    c = max((c_ for t_, c_ in cuts if t_ is None or hp_pct < t_), default=0.0)
+    return int(b * (1 - c)) if c else b
 COST_SAFE = re.compile(r"체력 (?:감소|소모) 효과로 흐트러지거나 체력이 1 미만")
 DEATH_SAVE = re.compile(r"^(?!.*아군)(?:이번 전투에서 )?체력이 0이 되는 피해를 받(?:을|았을) 때")
 # 패시브 '상시' 줄 중 발동 때를 읽을 수 있는 꼴 (2026-12-07, 전에는 '상시'라 한 번도 발동하지 않았다)
@@ -347,10 +362,16 @@ CLAUSE_CUT = re.compile(r"(얻으며|얻고|부여하며|부여하고|증가하�
 PROP_RE = re.compile(r"(?:[가-힣][가-힣 ]*?)에 비례하여\s*(피해량|코인 위력|최종 위력|합 위력)\s*(?:이\s*)?증가\s*\(\s*([^()]*?\d+)\s*당\s*\+?\s*(\d+%?)\s*[.,]\s*(최대\s*\d+%?)\s*\)")
 
 
+# "적(본체)의 잃은 체력 비율만큼 피해량 증가", "메인 타겟의 잃은 체력 비율만큼 피해량이 증가 (최대 100%)" (2026-12-11 Gemini 대조, 전에는 규칙이 없었다)
+LOST_RATIO_RE = re.compile(r"(자신|대상|적\(본체\)|대상\(본체\)|메인 타겟|메인 대상)의\s*잃은 체력 비율만큼\s*피해량(?:이)?\s*증가(?:\s*\(\s*최대\s*(\d+)\s*%\s*\))?")
+
+
 def prop_norm(line):
     """'~에 비례하여 X 증가 (… N 당 +Y. 최대 Z)' 와 '속도가 대상보다 높을수록 … (속도 차이 N 당 …. 최대 M)' 을 'N 당 X +Y (최대 Z)' 꼴로.
-    전에는 위력 줄의 '+1' 두 개를 더해 최대치를 2로 읽었다 ("최대 3" 줄도)."""
+    전에는 위력 줄의 '+1' 두 개를 더해 최대치를 2로 읽었다 ("최대 3" 줄도).
+    'X의 잃은 체력 비율만큼 피해량 증가' 는 'X의 잃은 체력 1%당 피해량 +1% (최대 N%)' 로 (상한 없으면 100%)."""
     line = PROP_RE.sub(lambda m: f"{m.group(2)} 당 {m.group(1)} +{m.group(3)} ({m.group(4)})", line)
+    line = LOST_RATIO_RE.sub(lambda m: f"{'자신' if m.group(1) == '자신' else '대상'}의 잃은 체력 1%당 피해량 +1% (최대 {m.group(2) or 100}%)", line)
     # "합 진행 시 대상의 합 위력 -2": 합에서 적 위력을 깎는 것 = 내 합 위력 +2 (⟨en⟩ 표시: 점수 psv_power 에서 빼지 않는다, 2026-12-07 전에는 버림)
     line = re.sub(r"대상의\s*합 위력\s*-\s*(\d+)", r"합 위력 +\1⟨en⟩", line)
     return CD.SPEED_MORE.sub(r"\1 높으면, \2 (\3)", line)
@@ -398,9 +419,13 @@ ALT_RE = re.compile(r"(면|경우|때)\s*,?\s*(위 두 효과\s*|이 효과\s*|�
 SUPP_RE = re.compile(r"(?:이 스킬(?:에서|의 적중\s*시 효과로)\s*)?((?:\[[^\[\]]+\](?:\s*횟수)?\s*(?:과|와|,)?\s*)+)(?:을|를)\s*부여하지 않는 대신,?\s*")
 
 
-def _gate_of(x):
-    """규칙·이벤트의 판정 조건 (문턱형만, '당'은 빼고): 갈래의 'unless' 로 쓴다."""
+def _gate_of(x, per_ok=False):
+    """규칙·이벤트의 판정 조건 (문턱형만, '당'은 빼고): 갈래의 'unless' 로 쓴다.
+    per_ok: 문턱 + '당' 갈래 ("- 자신에게 [사완]이 있으면, 대신 … 합 5 당 코인 위력 +1 (최대 6)")는 문턱만 떼어 쓴다 (2026-12-11 Gemini 대조,
+    전에는 앞 줄을 끄지 않고 최대치 차이(6-4)만 더해 사완이 있을 때 min(4, 합/8) + min(2, 합/5) 로 읽었다)."""
     sp_ = x.get("spec") or x.get("xspec")
+    if sp_ and sp_.get("gates") and sp_.get("per") and per_ok:
+        return {"gates": sp_["gates"], "per": None}
     return sp_ if sp_ and sp_.get("gates") and not sp_.get("per") else None
 
 
@@ -414,7 +439,7 @@ def link_alt(hist, rules, events):
         b_rules = [r for h in bases for r in rules[h[1]:h[2]]]
         b_evs = [e for h in bases for e in events[h[3]:h[4]]]
         for r in rules[rs:re_]:
-            g_ = _gate_of(r)
+            g_ = _gate_of(r, per_ok=True)
             if g_ and b_rules:
                 for b in b_rules:
                     b.setdefault("unless", []).append(g_)
@@ -2240,6 +2265,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     DL_IN = SS.get("enemy_level_diff", 0) - (ident.get("def_correction") or 0)
     psv_all = [l for p in ident["passives"] for l in p["desc_kr"].split("\n")]
     burn_safe = any(BURN_SAFE.search(l) for l in psv_all)
+    burn_cut = burn_cuts(psv_all)   # 패시브 "[화상] 효과로 받는 피해량 -N%" (2026-12-11)
     cost_safe = any(COST_SAFE.search(l) for l in psv_all)
     death_save = any(DEATH_SAVE.search(l.strip()) for l in psv_all)
     # 보스 흐트러짐: 팀 평균(TEAM_DMG)이면 8턴째에 체력 boss_hp_end 가 되도록 보스 체력 H_B 를 정하고, 체력 GAP% 마다 문턱 (가정)
@@ -3193,7 +3219,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 tot_kw += (tg.get("Combustion") * G.burn_w + G.on_burn(tg.get("Combustion")) * G.burn_w) if G else tg.get("Combustion")
                 tg.tick("Combustion")
             if me.get("Combustion"):   # 자신에게 쌓인 화상도 턴 종료에 발동 (자기 체력 피해, 패시브가 막으면 흐트러짐·1 미만 없음), 횟수 1 감소
-                lose_hp(me, me.get("Combustion"), stg=not burn_safe, floor=1.0 if burn_safe else None)
+                b_ = burn_taken(me.get("Combustion"), burn_cut, 100 * me.hp / HPMAX)   # 패시브 "[화상] 효과로 받는 피해량 -N% (소수점 버림)"
+                lose_hp(me, b_, stg=not burn_safe, floor=1.0 if burn_safe else None)
                 me.tick("Combustion")
             w_ = me.st.get("Breath")
             if w_:   # [호흡]: 턴 종료 시 횟수 1 감소 (게임 정의, 크리티컬 때 감소와 별개, 2026-12-07 전에는 빠짐)
