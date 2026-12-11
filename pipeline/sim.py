@@ -313,6 +313,9 @@ CUMUL2_RE = re.compile(r"소모한\s*(?:자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\]
                        r"(?:자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*얻")
 # 정의문 "턴 종료 시 횟수 1 감소" ([충전]과 특수 충전 자원). 화상·출혈 등 기본 키워드는 따로 처리한다
 TBURST_RE = re.compile(r"\[?진동 폭발\]?\s*(?:(\d+)\s*회)?\s*(?=\.|,|$|발생)")
+# "[진동 폭발]의 흐트러짐 피해량 +15%" (패시브), "(소모한 [충전] 횟수 X 5)% 만큼 [진동 폭발]의 흐트러짐 피해량이 증가함 (최대 50%)" (스킬 코인)
+TBM_RE = re.compile(r"\[진동 폭발\]의\s*흐트러짐 피해량\s*\+\s*(\d+(?:\.\d+)?)%")
+TBX_RE = re.compile(r"\(([^()]+)\)%\s*만큼\s*\[진동 폭발\]의\s*흐트러짐 피해량이\s*증가\S*(?:\s*\(최대\s*(\d+)%\))?")
 DEC_RE = re.compile(r"(자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(\d+)\s*감소")
 DECAY_RE = re.compile(r"턴 종료\s*시,?\s*횟수\s*1\s*감소")
 # "[충전]이 3/5 이상이면, 코인 위력 +1/+2" 처럼 문턱과 수치를 단계로 묶은 줄
@@ -1056,6 +1059,12 @@ def compile_identity(ident, defs):
                 tbs_ = [e_ for e_ in events if e_["op"] == "tburst" and e_["coin"] == coin]
                 if dm_ and tbs_:
                     tbs_[-1]["dec"] = tbs_[-1]["dec"] or int(dm_.group(1))
+                tx_ = TBX_RE.search(line)
+                if tx_ and tbs_:   # 같은 코인의 진동 폭발 흐트러짐 피해 배수 (식). "전부 소모하여 (소모한 [X] 횟수 …)" 는 소모 전 보유량으로 판정
+                    ex_ = re.sub(r"\s[Xx×]\s", " x ", tx_.group(1))
+                    if re.search(r"전부\s*소모", line):
+                        ex_ = ex_.replace("소모한", "자신의")
+                    tbs_[-1]["tbx"] = (ex_, int(tx_.group(2)) if tx_.group(2) else None, P)
             else:
                 for m in DEC_RE.finditer(line):   # "대상의 [화상] 횟수 2 감소"
                     if key(m.group(2)) in KW.values():
@@ -1205,6 +1214,7 @@ def compile_identity(ident, defs):
     # 패시브 이벤트 (자기 자원만)
     pev = []
     prules = []
+    tbm = []   # 패시브 "[진동 폭발]의 흐트러짐 피해량 +N%" (2026-12-11)
     for p in ident["passives"]:
         phdr = shdr = None   # 머리 줄 ("턴 종료 시 [X]가 3 이상이면, 아래 효과 적용"): 뒤따르는 "- …"("· …") 줄의 조건·시점
         hflag = None  # (이 줄 이벤트 시작 위치, 머리 줄 조건을 못 읽었는가): 다음 줄에서 절반 표시
@@ -1305,6 +1315,40 @@ def compile_identity(ident, defs):
                     elif sp_ and (sp_["gates"] or sp_["per"]):
                         r_["spec"] = sp_
                     prules.append(r_)
+            xm_ = None if re.search(r"받는|크리티컬 피해|흐트러짐 피해", line) else (XDMG_A.search(line) or XDMG_B.search(line) or XDMG_C.search(line))
+            if xm_:
+                # 패시브의 계산식 피해량 (2026-12-11 Gemini 대조): "[충전]이 2 이상이면, 피해량이 ([충전] x 3)%만큼 증가 (최대 15%)",
+                # "- 피해량 +(자신의 [보존] 위력 x 2)% (최대 10%)". 전에는 패시브 쪽이 규칙을 만들지 않아 점수 psv_parse 가 '(최대 N%)' 를
+                # 늘 켜진 값으로 넣거나(상한이 있는 줄) 0 이었다(상한이 없는 줄). 스킬 줄(XDMG)처럼 식으로 판정한다.
+                pcap_ = int(xm_.group(2)) if xm_.group(2) else None
+                ppre_ = line[:xm_.start()]
+                pex_ = xm_.group(1)
+                pxs_ = P.parse(ppre_, hdr_) if (COND_HEAD.search(ppre_) or hdr_) else None
+                bad_ = P.expr_value(pex_, Unit({}), Unit({}), {}) is None or "당" in ppre_ or pxs_ is False \
+                    or (COND_HEAD.search(ppre_) and not (pxs_ and pxs_["gates"])) \
+                    or (re.search(r"흐트러", ppre_) and not (pxs_ and pxs_["gates"]))   # "흐트러진 대상에게 가하는": 읽지 못한 대상 조건
+                if pcap_ or not bad_:   # 상한이 없는데 못 읽으면 넣지 않는다 (절반이 +50% 가 된다)
+                    r_ = {"coin": None, "mod": {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": pcap_ / 100 if pcap_ else 1.0},
+                          "line": line, "req": "win" if win_gate(line) else None, "pre": False, "val": 0.0,
+                          "slots": {int(x) for x in re.findall(r"스킬 (\d)", line)} or None, "psv_x": bool(pcap_)}
+                    if bad_:
+                        r_["half"] = True
+                    else:
+                        r_.update({"xdmg": pex_, "xcap": pcap_, "P": P})
+                        if pxs_ and pxs_["gates"]:
+                            r_["xspec"] = pxs_
+                    prules.append(r_)
+            tbm_ = TBM_RE.search(line)
+            if tbm_ and not hskip_:
+                # "[진동 폭발]의 흐트러짐 피해량 +15%" (2026-12-11 Gemini 대조): 진동 폭발이 주는 흐트러짐 피해의 배수. 이전엔 읽지 않았다.
+                # '대신' 갈래는 앞 줄 값을 바꾸고, "[X] 횟수 N을 소모하여" 는 그만큼 있을 때만 붙는다 (소모 자체는 패시브 이벤트 '진동 폭발' 몫)
+                pre_ = line[:tbm_.start()]
+                cnd_ = bool(re.search(r"이면|있으면|없으면", pre_))
+                ts_ = P.parse(pre_, hdr_) if cnd_ else None
+                cm_ = re.search(r"\[([^\[\]]+)\]\s*(횟수)?\s*(\d+)\s*(?:을|를)?\s*소모하여", pre_)
+                tbm.append({"pct": float(tbm_.group(1)) / 100, "spec": ts_ if ts_ and ts_["gates"] else None,
+                            "half": cnd_ and not (ts_ and ts_["gates"]), "instead": bool(palt_) or "대신" in pre_,
+                            "cost": (key(cm_.group(1)), int(cm_.group(3)), bool(cm_.group(2))) if cm_ else None, "line": line})
             if "제거" in line and "얻" in line:
                 continue   # "전부 제거하고 다음 턴에 그만큼 얻음" 같은 이월은 그대로 둔다
             hm_ = HOLD_RE.search(line)
@@ -1532,6 +1576,7 @@ def compile_identity(ident, defs):
                 e["half"] = True
     for C in skills.values():
         C["prules"] = prules
+        C["tbm"] = tbm
         for w_ in C["weight"]:
             if w_["spec"] and not usable(w_["spec"]):
                 w_["spec"], w_["half"] = None, True
@@ -2110,7 +2155,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     psv_pow = row.get("psv_power") or 0
     prules = next(iter(comp.values()))["prules"] if comp else []
     # 시뮬이 판정하는 패시브 규칙의 최대치는 점수의 '조건 충족 최대치'에서 뺀다 (두 번 세지 않게)
-    psv_dmg = max(0.0, psv_dmg - sum(r["mod"]["dmg"] for r in prules if not r.get("crit")))
+    # 상한 없는 계산식 패시브 줄("+([잔향])%")은 psv_parse 가 세지 않으므로 빼지 않는다 (2026-12-11)
+    psv_dmg = max(0.0, psv_dmg - sum(r["mod"]["dmg"] for r in prules if not r.get("crit") and r.get("psv_x", True)))
     psv_pow = max(0.0, psv_pow - sum(r["mod"]["coin"] * 2.5 + r["mod"]["final"] + r["mod"]["clash"] + r["mod"]["base"] for r in prules if "⟨en⟩" not in r["line"]))
     E = ENEMIES[enemy]
     SS = _assume()["sim_state"]
@@ -2351,6 +2397,26 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             p_, c_ = (pot_, cnt_) if u_ is tg else (b["potency"], b["count"])
             u_.add(kk, p_ + (x_ if p_ else 0), c_ + (x_ if not p_ else 0), b["next_turn"])
 
+    TBM = next(iter(comp.values())).get("tbm", []) if comp else []
+
+    def tb_bonus(e, me, tg):
+        """진동 폭발 흐트러짐 피해 배수 (+몫): 패시브 줄(조건·'대신'·소모 가능)과 같은 코인 줄의 식 (2026-12-11)."""
+        tot_ = last_ = 0.0
+        for t in TBM:
+            ok_ = CD.value(t["spec"], me, tg, spent)[0] if t["spec"] else (0.5 if t["half"] else 1.0)
+            if ok_ and t["cost"] and me.get(t["cost"][0], count=t["cost"][2]) < t["cost"][1]:
+                ok_ = 0
+            if t["instead"]:
+                tot_ += ok_ * (t["pct"] - last_)
+            else:
+                tot_ += ok_ * t["pct"]
+                last_ = ok_ * t["pct"]
+        if e.get("tbx"):
+            ex_, cap_, P_ = e["tbx"]
+            v_ = P_.expr_value(ex_, me, tg, spent) or 0.0
+            tot_ += (min(v_, cap_) if cap_ else v_) / 100
+        return tot_
+
     def fire(evs, ph, me, tg, coin=None, head=True, crit=False, won=True, reuse=False, prehit=False):
         nonlocal tot_kw, tb_sum, ally_sp, ally_hp, bleed_sum
         got_ = {}   # 줄 -> (자원, 이 줄에서 소모한 양): "소모한 값만큼" 이 같은 줄의 이번 소모량을 읽게
@@ -2421,9 +2487,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             elif e["op"] == "tburst":   # 진동 폭발: 대상 진동 위력의 절반을 피해로 (흐트러짐 피해 환산), 줄에 적힌 만큼 횟수 감소
                 for _ in range(e["n"]):
                     if tg.get("Vibration"):
-                        tot_kw += tg.get("Vibration") * 0.5
-                        tb_sum += tg.get("Vibration") * 0.5
-                        B["tb"] = B.get("tb", 0.0) + tg.get("Vibration")   # 흐트러짐 손상 = 진동 위력 (KR_BattleKeywords)
+                        m_ = 1.0 + tb_bonus(e, me, tg)   # "[진동 폭발]의 흐트러짐 피해량 +N%" (2026-12-11)
+                        tot_kw += tg.get("Vibration") * 0.5 * m_
+                        tb_sum += tg.get("Vibration") * 0.5 * m_
+                        B["tb"] = B.get("tb", 0.0) + tg.get("Vibration") * m_   # 흐트러짐 손상 = 진동 위력 (KR_BattleKeywords)
                         if evs is not pev:
                             fire(pev, "진동 폭발", me, tg)
                         if G:
