@@ -420,11 +420,14 @@ def link_alt(hist, rules, events):
                         if b["mod"].get(k_):
                             r["mod"][k_] = max(0.0, r["mod"][k_] - b["mod"][k_])
                             r["_alt"] = True
+        alt_use = any(e["op"] in ("use", "all") or re.search(r"소모(?!한)", e["line"]) for e in events[es:ee])   # 갈래도 소모하면 앞 줄 소모를 바꾼다
         for e in events[es:ee]:
             g_ = _gate_of(e)
             same = [b for b in b_evs if b["op"] == e["op"] and b["res"] == e["res"] and b["who"] == e["who"] and bool(b.get("cnt")) == bool(e.get("cnt"))]
             if g_ and b_evs:
                 for b in b_evs:
+                    if b["op"] in ("use", "all") and not alt_use:
+                        continue   # 갈래는 얻는 효과만 바꾼다: 앞 줄의 소모는 그대로 ("… 10 소모. 소모한 만큼 얻음. …면, 대신 (소모한 … x 2)만큼", 2026-12-11)
                     b.setdefault("unless", []).append(g_)
             elif same and isinstance(e.get("n"), int) and isinstance(same[-1].get("n"), int):
                 e["n"], e["_alt"] = max(0, e["n"] - same[-1]["n"]), True
@@ -477,6 +480,26 @@ def alt_line(line):
     if m and not re.search(r"[가-힣\]]\.\s", line[:m.start()]):   # "A 1 얻음. B면, 대신 …" 처럼 한 줄에 본 효과와 갈래가 같이 있으면 모형 밖
         return ("alt", line[:m.start()] + m.group(1) + ", " + line[m.end():], 2 if (m.group(2) or "").startswith("위 두") else 1)
     return None
+
+
+ALT_LEAD = re.compile(r"^\s*-?\s*((?:\[[^\[\]]+\]\s*)*(?:[가-힣 ]{0,12}?(?:적중|사용|종료|시작|승리|패배)\s*시\s+)?)")
+
+
+def split_alt(line):
+    """한 줄에 본 효과와 '대신' 갈래가 같이 있는 줄을 두 줄로 나눈다 (2026-12-11 Gemini 대조, 전에는 스킬 줄이면 통째로 버렸다):
+    "[합 승리시] [호흡] 횟수 10 소모. 소모한 [호흡] 횟수만큼 [호흡]을 얻음. 대상이 …면, 대신 (… x 2)만큼 [호흡]을 얻음"
+    -> 앞 문장들(본 효과) + 앞머리 시점 꼬리표를 물려받은 갈래 줄 ("[합 승리시] 대상이 …면, 대신 …"). 갈래 줄은 alt_line·link_alt 가 앞 줄에 잇는다."""
+    if "대신" not in line or "못했으면" in line or SUPP_RE.search(line):
+        return [line]
+    m = ALT_RE.search(line)
+    cuts = list(re.finditer(r"[가-힣\]]\.\s+", line[:m.start()])) if m else []
+    if not cuts:
+        return [line]
+    c = cuts[-1]
+    head = line[:c.start() + 2]
+    return [head, ALT_LEAD.match(head).group(1) + line[c.end():]]
+
+
 TRANSFORM2_RE = re.compile(r"^\s*['‘](.+?)['’]\s*(?:으)?로\s*(?:발동|변경)")   # 앞 줄 "[사용전] …이면," 에 이어지는 줄
 CAP_DEF_RE = re.compile(r"(?<!횟수 )(?<!횟수)(?:최댓값|최대값|최대치|최대)\s*[:：]\s*(\d+)|(?:^|/|\n)\s*-?\s*최대 (\d+)\s*(?=/|\n|$)")
 
@@ -867,7 +890,7 @@ def compile_identity(ident, defs):
         for ci, c in enumerate(s["coins"]):
             for y in c["desc_kr"]:
                 lines += [(ci, x, k_) for k_, x in enumerate(y.split("\n")) if x.strip()]
-        lines = join_cond(any_blocks([(c_, x2, k_) for c_, x, k_ in lines for x2 in expand_tiers(x)]))
+        lines = join_cond(any_blocks([(c_, x3, k_) for c_, x, k_ in lines for x2 in expand_tiers(x) for x3 in split_alt(x2)]))
         transform = None
         header = {}
         weight = []
@@ -1200,7 +1223,7 @@ def compile_identity(ident, defs):
         hflag = None  # (이 줄 이벤트 시작 위치, 머리 줄 조건을 못 읽었는가): 다음 줄에서 절반 표시
         only_other = False   # "【거미집 중지 제자 이스마엘 전용 효과】" 아래는 다른 인격이 받는 효과
         phist = []   # '대신' 갈래 잇기 (스킬 줄과 같은 처리)
-        for line in [x2 for x in join_cond_txt(join_broken(split_outside(p["desc_kr"], r"\n| / "))) for x2 in expand_tiers(x)] + [""]:
+        for line in [x3 for x in join_cond_txt(join_broken(split_outside(p["desc_kr"], r"\n| / "))) for x2 in expand_tiers(x) for x3 in split_alt(x2)] + [""]:
             if phist:
                 phist[-1][2], phist[-1][4] = len(prules), len(pev)
             if re.match(r"\s*【[^】]*전용 효과】", line):
