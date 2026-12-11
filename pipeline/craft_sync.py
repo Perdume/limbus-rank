@@ -10,7 +10,8 @@
 4단계 값으로 되짚어 공식 점수와 같은지 확인하고, 어긋나면 경고한다 (score.py 식이 바뀌었다는 뜻).
 
 직접 읽은 보정(manual/kit_review.jsonl)은 4단계 원문을 읽고 매긴 값이라, 그 단계에 있는 설명문 줄 비율(숫자 뺀 줄 기준)만큼만 넣는다 (가정).
-덱 결속(c_cohesion)은 편성 관계라 4단계 값을 그대로 쓴다.
+덱 결속(c_cohesion)은 편성 관계라 4단계 값을 그대로 쓴다 (2026-12-11 부터 종합 판단 가중치에 없어 점수에는 안 들어감).
+2026-12-11 main 합치기 때 score.py 식에 맞춤: 시뮬 피해에 직접 피해가 당긴 흐트러짐 몫, 시뮬 키워드는 키워드 값(sim_kwv), 생존 보정 자리는 시뮬 생존과 섞은 값.
 
 사용: python pipeline/craft_sync.py          (1~3단계 실행 후 data/craft_sync.json)
       python pipeline/craft_sync.py --reuse  (작업 폴더의 지난 실행 결과로 점수만 다시)
@@ -103,11 +104,21 @@ class Scale:
         return 0.0 if v is None else (v - mu) / sd
 
     def simv(self, r, o, k):
+        """score.py simv 와 같은 식 (2026-12-11 기준: 직접 피해 + 직접 피해가 당긴 흐트러짐 팀 몫, 키워드 값 sim_kwv, 시뮬 생존)."""
         if k == "dmg":
-            return math.log1p(o["sim_dmg"] * (1 + self.aoe * min(max((r.get("aoe_ratio") or 1) - 1, 0), 2)))
+            aoe = 1 + self.aoe * min(max((r.get("aoe_ratio") or 1) - 1, 0), 2)
+            stg_hit = (o.get("sim_stg_team") or 0.0) - (o.get("sim_stg_kw") or 0.0)
+            return math.log1p(max(0.0, o["sim_dmg"] * aoe + stg_hit))
         if k == "kw":
-            return math.log1p(o["sim_kw"])
+            if "sim_kwv" in o:
+                return math.log1p(max(0.0, o["sim_kwv"]))
+            return math.log1p(max(0.0, o["sim_kw"] - (o.get("sim_tb") or 0.0)))
+        if k == "surv":
+            return o.get("sim_surv")
         return ((o["sim_clash"] or 0) + (o["sim_clash_strong"] or 0)) / 2
+
+    def simw(self, o):
+        return self.sim_w * (1 - (o.get("sim_unparsed") or 0)) * (0.5 if o.get("sim_shared") else 1)
 
     def run(self, rows, sim, fit, adj_f=None, coh=None):
         """rows: {id: metrics 행}. 반환 {id: {c_*, holistic}}. fit=True 면 이 행들로 눈금을 잰다(4단계)."""
@@ -144,10 +155,20 @@ class Scale:
                     self.st["sim_" + k] = (statistics.mean(sv.values()), statistics.pstdev(sv.values()) or 1)
                 mu, sd = self.st["sim_" + k]
                 for i, x in sv.items():
-                    o = sim[i]
                     z = max(-2.5, min(2.5, (x - mu) / sd))
-                    w = self.sim_w * (1 - (o.get("sim_unparsed") or 0)) * (0.5 if o.get("sim_shared") else 1)
+                    w = self.simw(sim[i])
                     out[i][c] = (1 - w) * out[i][c] + w * z
+        # 생존 보정 자리 = (1 - 시뮬 비중) x 직접 읽은 생존 보정 + 시뮬 비중 x 시뮬 생존 z (score.py surv_mix, 2026-12-07)
+        sv = {i: self.simv(R[i], sim[i], "surv") for i in ids if i in sim and sim[i].get("sim_surv") is not None}
+        if fit and sv:
+            self.st["sim_surv"] = (statistics.mean(sv.values()), statistics.pstdev(sv.values()) or 1)
+        for i in ids:
+            adj = (R[i].get("adj_surv") or 0.0) * (adj_f.get(i, 1.0) if adj_f else 1.0)
+            if i in sv and "sim_surv" in self.st:
+                mu, sd = self.st["sim_surv"]
+                w = self.simw(sim[i])
+                adj = (1 - w) * adj + w * max(-2.5, min(2.5, (sv[i] - mu) / sd))
+            out[i]["_surv"] = adj
         for i in ids:
             out[i]["c_cohesion"] = (coh or rows)[i].get("c_cohesion", 0.0) if coh is None or i in coh else 0.0
             out[i]["c_support"] = max(out[i]["c_support"], 0.0)
@@ -157,7 +178,7 @@ class Scale:
                 self._z("fin_" + c, None, True, [out[i][c] for i in ids])
         hw = {c: w for c, w in self.w.items() if c != "c_cohesion"}   # score.py score_solo: 덱 결속을 뺀 인격 점수 (덱 점수의 기본)
         for i in ids:
-            surv = self.surv_w * (R[i].get("adj_surv") or 0.0) * (adj_f.get(i, 1.0) if adj_f else 1.0)
+            surv = self.surv_w * out[i]["_surv"]
             h = sum(w * self._z("fin_" + c, out[i][c], False, None) for c, w in self.w.items()) / tot
             out[i]["holistic"] = h + surv
             out[i]["solo"] = sum(w * self._z("fin_" + c, out[i][c], False, None) for c, w in hw.items()) / sum(hw.values()) + surv
