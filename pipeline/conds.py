@@ -140,6 +140,16 @@ def state_clause(seg):
     return None
 
 
+TAG_WORD = re.compile(r"사용|적중|시작|종료|승리|패배|성공|피격|처치|사망|등장|발동|공격|직전")
+
+
+def tag_name(n):
+    """괄호 안 이름이 시점 태그인가 ("[전투 종료 시]", "[사용시]", "[크리티컬 적중 시]"): 자원이 아니다.
+    인격 설명문에 이 태그가 있으면 괄호 없이 쓴 "전투 종료 시 자신의 [호흡] 위력이 10 이상이면" 의 앞머리를 자원 항으로 읽어
+    조건 전체가 '해석 못 함'(절반)이 되었다 (2026-12-11 Gemini 대조, 10208 10316 10609 10814 11017 11111). [주시]·[화살 - 시] 같은 자원은 남긴다."""
+    return bool(TAG_RE.fullmatch(f"[{n}]")) and bool(TAG_WORD.search(n))
+
+
 class Parser:
     """인격 하나의 자원 이름(괄호 없이 쓰인 것까지)을 알고 조건을 읽는다.
     names: 그 인격 설명문에 [괄호]로 나온 자원 이름. tg_res: 그 인격이 대상에게 부여하는 자원 (주어 없는 조건의 기본 대상)."""
@@ -147,6 +157,7 @@ class Parser:
     def __init__(self, names=(), tg_res=(), cnt_default=()):
         self.tg_res = set(tg_res)
         self.cnt_default = set(cnt_default)
+        names = [n for n in names if not tag_name(n)]
         bare = sorted({n for n in list(KW_KR) + list(BARE_STD) + [n for n in names if len(n) >= 2 and not re.search(r"[\[\]()]", n)]},
                       key=len, reverse=True)
         alt = "|".join(re.escape(n) for n in bare)
