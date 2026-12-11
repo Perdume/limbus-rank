@@ -11,7 +11,7 @@ E.G.O 점수는 피해·합·위력·자원 효율·상태이상만 셌다. 아�
 - 효과: 정신력 N 회복, 최대 체력 N% 회복, 최대 체력 N% 보호막, 아군 버프([피해량 증가], [공격 위력 증가], [보호], [신속] …).
   아군에게 주는 [취약] 등은 뺀다.
 - 적 디버프: 피해 키워드(화상·출혈·진동·파열·침잠)는 상태이상 피해로 이미 세므로 빼고, [취약]·[마비]·[속박]·[공격 위력 감소] 등만.
-  디버프는 그 적을 상대하는 아군 몫으로 `enemy_share`(3명) 배.
+  디버프는 그 적을 상대하는 아군 몫으로 `enemy_share`(3명, 적의 행동을 약하게 하는 것) 또는 `enemy_share_taken`(7명, 받는 피해를 늘리는 것: 2026-12-11) 배.
 - E.G.O 패시브(장착 효과)는 여러 턴 켜지므로 `passive_mult` 배. 침식 스킬은 고르지 않는 스킬이라 뺀다.
 점수 계산식에는 log(1 + 점수)로 넣는다 (많을수록 덜 늘게).
 
@@ -37,9 +37,12 @@ DEFAULT = {
     "enemy": {"취약": 1.0, "공격 위력 감소": 0.6, "위력 감소": 0.6, "합 위력 감소": 0.4, "수비 위력 감소": 0.4, "피해량 감소": 0.6,
               "공격 레벨 감소": 0.2, "방어 레벨 감소": 0.3, "속박": 0.4, "마비": 0.5, "내성 약화": 0.6, "침묵": 0.3, "무장 해제": 0.5},
     "enemy_specific": 0.6,
-    "enemy_share": 3, "team_others": 6, "passive_mult": 2,
+    "enemy_share": 3, "enemy_share_taken": 7, "team_others": 6, "passive_mult": 2,
     "hp_eff": 0.5, "hp_rate": 1.0, "sp_gain": None, "pt_dmg": 1.0,
+    "death_turns": 4,   # 자기 스킬로 죽는 E.G.O 가 잃는 턴 (가정: 대기 편성 standby.turns 8 x entry_time 0.5)
 }
+
+TAKEN = ("취약", "내성 약화", "방어 레벨 감소")   # 받는 피해를 늘리는 적 디버프
 
 _N = r"(\d+)"
 
@@ -119,7 +122,8 @@ def _buff_hits(line, table, spec_mult):
     pre = r"(?:(?:" + "|".join(SINS_KR + ATK_KR) + r"|해당 공명 속성의|가장 높은 공명 속성의|[^\s\[\],]*\s*속성의)\s*)?"
     one = rf"\[?{pre}(?:" + "|".join(re.escape(n) for n in names) + r")\]?"
     res = []
-    for m in re.finditer(rf"((?:{one}\s*(?:,|와|과)\s*)*{one})\s*(?:을|를)?\s*(\d+)(?!\s*%)", line):
+    # '[호흡] 횟수 4 증가', '[호흡] 위력 4' 도 (2026-12-11, 아군 키워드 공급: 착영휘도·구멍 등)
+    for m in re.finditer(rf"((?:{one}\s*(?:,|와|과)\s*)*{one})\s*(?:을|를)?\s*(?:위력|횟수)?\s*(\d+)(?!\s*%)", line):
         spec = False   # 'X 속성의 피해량 증가와 위력 증가' 처럼 앞 이름의 한정어는 뒤 이름에도
         for nm in re.findall(one, m.group(1)):
             nm = nm.strip("[] ")
@@ -135,6 +139,10 @@ def line_points(line, C):
     """한 줄의 서포트 점수와 설명 조각. 조건절('…경우,', '…면,')은 떼고 효과절만 본다
     ('아군이 사망한 경우 모든 적에게 [취약] 부여' 는 적 디버프)."""
     items = []
+    m = SELF_HP.search(line)
+    if m:   # 자기 체력 소모 (2026-12-11): 회복의 넘침 몫(hp_eff)은 빼지 않은 체력 10% 값
+        v = int(m.group(1)) / 10 * C["hp_per10"] / max(1e-9, C.get("hp_eff", 0.5))
+        items.append((f"자신 최대 체력 {m.group(1)}% 소모", -v))
     line = re.split(r"경우\s*,?\s*|(?:이면|다면|면|때)\s*,\s*", line)[-1]
     n_ally = recipients(line, C["team_others"])
     if n_ally:
@@ -154,28 +162,101 @@ def line_points(line, C):
         return items
     if "부여" in line and not re.search(r"자신에게[^,.]*부여", line):
         for name, n, w in _buff_hits(line, C["enemy"], C["enemy_specific"]):
-            items.append((f"적 [{name}] {n}", n * w * C["enemy_share"]))
+            # 받는 피해를 늘리는 디버프는 그 적을 치는 출전 전원(enemy_share_taken), 적의 행동을 약하게 하는 디버프는 그 적과 맞붙는 아군(enemy_share)
+            share = C.get("enemy_share_taken", C["enemy_share"]) if name.endswith(TAKEN) else C["enemy_share"]
+            items.append((f"적 [{name}] {n}", n * w * share))
     return items
 
 
-def ego_support(e, cfg=None, reuse_w=(1.0, 1.0)):
-    """E.G.O 하나의 서포트 점수(각성 + 재사용 평균, 패시브는 passive_mult 배)와 근거 줄."""
+SELF_HP = re.compile(r"자신의 최대 체력의\s*(\d+)\s*%를?\s*소모")
+BLOCK_HEAD = re.compile(r"\[[^\[\]]*효과\]")
+KILL = re.compile(r"사망|처치")
+KILL_OK = re.compile(r"사망하지 않|흐트러")          # '사망하지 않았으면'(보스는 늘 참), '흐트러지거나 사망한 경우'(흐트러짐 갈래)
+SELF_DEATH = re.compile(r"자신(?:이)?\s*사망")
+ONCE = re.compile(r"처음 등장|전투\s*당\s*1\s*회")
+STANDBY = re.compile(r"대기 해제|복귀할 때|복귀 시")
+AFF = re.compile(r"(?:<[^<>]+>|\S+)\s*소속\s*아군")
+
+
+def units(lines):
+    """줄마다 (줄, 머리 줄, 묶음 머리). '- '·'· ' 하위 줄은 바로 위 머리 줄의 조건을 물려받고(빈 줄에서 끊김),
+    '[… 전용 상시 효과]'·'[사용 효과]' 같은 묶음 머리는 다음 묶음 머리까지 간다."""
+    out, head, block = [], "", ""
+    for l in lines:
+        t = l.strip()
+        if not t:
+            head = ""
+            continue
+        if BLOCK_HEAD.fullmatch(t):
+            block, head = t, ""
+            continue
+        if t[0] in "-·":
+            out.append((t, head, block))
+            continue
+        head = t
+        out.append((t, "", block))
+    return out
+
+
+def id_specific(t, head, block, names):
+    """인격 전용 줄인가: '[… 전용 상시 효과]' 묶음 안, 또는 '검계 우두머리 뫼르소면,' 머리 줄과 그 하위 줄."""
+    txt = re.sub(r"\s+", " ", f"{head} {t}")
+    return "전용" in block or any(re.search(rf"{re.escape(n)}(?:이)?면\s*,", txt) for n in names)
+
+
+def line_factor(t, head, block, names, passive, self_dies, C):
+    """(배수, 안 센 까닭). 2026-12-11 사용자 "에고쪽 계산을 다시 해봐": 전에는 조건을 모두 떼고 효과만 셌다.
+    - 인격 전용 효과('[가주 후보 이스마엘 전용 상시 효과]' 묶음, '검계 우두머리 뫼르소면,' 줄): E.G.O 혼자 값에는 안 셈
+      (덱에서 그 인격과 함께 쓰면 synergy.EgoPlan 의 이어짐 점수가 맡는다).
+    - 적 처치·사망 조건: 보스는 죽지 않는다(인격 시뮬과 같은 가정)라 0. 자기 스킬로 죽는 E.G.O(오혈읍루 - 종)의 '자신 사망시' 는 한 번.
+    - '<H사> 소속 아군'·'검계 소속 아군' 처럼 소속을 가리는 효과: 편성에 따라 달라 E.G.O 혼자 값에는 안 셈.
+    - '대기 해제 또는 복귀할 때': 편성 교체 때만이라 0 (인격 시뮬의 '대기' 줄과 같다).
+    - '전투에 처음 등장할 때'·'전투당 1회' 패시브: 여러 턴 켜지는 몫(passive_mult) 대신 한 번."""
+    txt = f"{head} {t}"
+    if id_specific(t, head, block, names):
+        return 0.0, "인격 전용"
+    if KILL.search(txt) and not KILL_OK.search(txt):
+        if self_dies and SELF_DEATH.search(txt):
+            return (1.0 / C["passive_mult"] if passive else 1.0), ""
+        return 0.0, "처치·사망 조건"
+    if AFF.search(txt):
+        return 0.0, "소속 한정"
+    if STANDBY.search(txt):   # 인격 시뮬도 '대기' 줄은 건너뛴다 (sim.py SKIP_WORDS)
+        return 0.0, "대기 해제·복귀 조건"
+    if passive and ONCE.search(txt):
+        return 1.0 / C["passive_mult"], ""
+    return 1.0, ""
+
+
+def ego_support(e, cfg=None, reuse_w=(1.0, 1.0), names=()):
+    """E.G.O 하나의 서포트 점수(각성 + 재사용 평균, 패시브는 passive_mult 배)와 근거 줄.
+    근거 줄 (이름, 값, 원문): 조건 때문에 안 센 줄은 값 0, 이름 끝에 '(안 셈: 까닭)'.
+    names: 그 수감자 인격의 '칭호 수감자' 이름들 ('검계 우두머리 뫼르소면,' 같은 인격 전용 줄 찾기)."""
     C = dict(DEFAULT)
     for k, v in (cfg or {}).items():
         C[k] = {**C[k], **v} if isinstance(v, dict) and isinstance(C.get(k), dict) else v
+    nxt = [x for x in (e.get("awakening_next") or []) if x]
+    self_dies = any(re.search(r"이후 사망", x.get("desc_kr") or "") for x in [e.get("awakening")] + nxt if x)
 
     def skill_lines(s):
-        return [l for l in s["desc_kr"].split("\n") + [d for c in s["coins"] for d in c.get("desc_kr", [])] if l.strip()]
+        return s["desc_kr"].split("\n") + [d for c in s["coins"] for d in c.get("desc_kr", [])]
 
-    def score_lines(ls):
+    def score_lines(ls, passive=False):
         tot, why = 0.0, []
-        for l in ls:
-            for t, v in line_points(l, C):
-                tot += v
-                why.append((t, round(v, 2), l.strip()[:120]))
+        for t, head, block in units(ls):
+            pts = line_points(t, C)
+            if not pts:
+                continue
+            f, skip = line_factor(t, head, block, names, passive, self_dies, C)
+            for name, v in pts:
+                if v < 0:   # 자기 소모는 조건과 상관없이
+                    f_ = 1.0
+                else:
+                    f_ = f
+                tot += v * f_
+                why.append((name + (f" (안 셈: {skip})" if not f_ and skip else ""), round(v * f_, 2), t[:120]))
         return tot, why
 
-    nxt = [x for x in (e.get("awakening_next") or []) if x]
     parts, why = [], []
     if e.get("awakening"):
         t, w = score_lines(skill_lines(e["awakening"]))
@@ -183,9 +264,15 @@ def ego_support(e, cfg=None, reuse_w=(1.0, 1.0)):
         why += w
     if nxt:
         t, w = score_lines(skill_lines(nxt[0]))
+        # 쓰고 나서 죽는 재사용 스킬(오혈읍루 - 종 '이후 사망'): 남은 death_turns 턴 동안 그 수감자의 피해(인격 회전 피해 중앙값 ally_dmg)를 잃는다.
+        # 2026-12-11 사용자 "자신이 죽는 리스크로 발동하는 버프인데 그것만큼 마이너스가 반영 된건지" (전에는 안 뺐다). 대기 인원이 들어오는 몫은 안 셈.
+        if re.search(r"이후 사망", nxt[0].get("desc_kr") or "") and C.get("pt_dmg"):
+            loss = C.get("ally_dmg", 10 * C["pt_dmg"]) * C.get("death_turns", 4) / C["pt_dmg"]
+            t -= loss
+            w = w + [(f"사용 뒤 사망: 남은 {C.get('death_turns', 4)}턴 피해 손해", -round(loss, 2), "이후 사망")]
         parts.append((t, reuse_w[1]))
         why += [(a + " (재사용)", b, c) for a, b, c in w]
     sk = sum(t * w for t, w in parts) / max(1e-9, sum(w for _, w in parts)) if parts else 0.0
-    pt, pw = score_lines([l for p in e.get("passives", []) for l in p["desc_kr"].split("\n") if l.strip()])
+    pt, pw = score_lines([l for p in e.get("passives", []) for l in p["desc_kr"].split("\n") + [""]], passive=True)
     why += [(a + " (패시브)", round(b * C["passive_mult"], 2), c) for a, b, c in pw]
     return round(sk + pt * C["passive_mult"], 2), why
