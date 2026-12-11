@@ -1695,6 +1695,11 @@ def tg_state_fx(defs):
             mc = None if m else re.search(r"(?:정신력이 없는 대상이면,?\s*)?합 위력\s*-\s*(\d+)$", seg)
             if not (m or mc):
                 continue
+            kwe_ = re.search(r"(출혈|파열|진동|화상|침잠) 효과로 받는 피해", seg)
+            if kwe_ and m:   # "[파열] 효과로 받는 피해량 +10%" ([파주]): 그 키워드 피해에만 (2026-12-11, 전에는 직접 피해에 붙었다)
+                fx.append({"kind": "kw", "kw": KW[kwe_.group(1)], "v": float(m.group(2) or 0) / 100, "mul": None, "step": None, "cap": None,
+                           "sin": None, "atk": None, "assoc": None, "who": None})
+                continue
             if mc and not re.match(r"^(?:정신력이 없는 대상이면,?\s*)?합 위력", seg):
                 continue
             f = {"kind": "dmg" if m else "clash", "v": float(m.group(2) or 0) / 100 if m else float(mc.group(1)),
@@ -1713,7 +1718,10 @@ def tg_state_fx(defs):
             if atk_:
                 f["atk"] = set(atk_)
             as_ = re.search(r"([^\s,]+(?:\s[^\s,]+)?) 소속(?: 인격)?에게", pre_)
-            if as_:
+            kid_ = re.findall(r"(출혈|파열|진동|화상|침잠|호흡|충전) 인격", pre_)
+            if kid_ and re.search(r"인격(?:\s*또는\s*\S+ 인격)*에게", pre_):
+                f["kwid"] = set(kid_)   # "파열 인격 또는 호흡 인격에게 받는 피해량 +10%": 키워드 인격이면 (2026-12-11, 전에는 이름 조건으로 읽혀 안 켜졌다)
+            elif as_:
                 f["assoc"] = as_.group(1).split()[-1]
             elif re.search(r"[가-힣]+(?:에게|의 공격에|의 ‘)", pre_) and not re.search(r"(?:기본\s*(?:공격\s*)?)?스킬로|속성", pre_):
                 f["who"] = re.sub(r"^.*?\d+\s*당\s*", "", re.sub(r"\s*(?:에게|의 공격에).*$", "", re.split(r"[.,]\s+", pre_)[-1])).strip()   # "거미집 엄지 아비 로쟈에게", "돈키호테의 공격에" (앞 문장·"시선 1당"은 뺀다)
@@ -1724,6 +1732,11 @@ def tg_state_fx(defs):
             out[key(name)] = fx
     _TGFX[k_] = out
     return out
+
+
+def tg_kw_bonus(fxs, tg, kw):
+    """대상이 가진 고유 상태의 "[파열] 효과로 받는 피해량 +N%" (키워드 피해 배율에 더할 몫)."""
+    return sum(f["v"] for k, lst in fxs.items() if tg.get(k) for f in lst if f["kind"] == "kw" and f["kw"] == kw)
 
 
 def tg_bonus(fxs, ident, s, tg, mres=()):
@@ -1742,6 +1755,10 @@ def tg_bonus(fxs, ident, s, tg, mres=()):
                 continue
             if f["who"] and not all(w in (ident.get("title_kr", "") + " " + ident.get("sinner_kr", "")) for w in f["who"].split()[-2:]):
                 continue
+            if f.get("kwid") and not f["kwid"] & set(ident.get("keywords_kr") or ()):
+                continue
+            if f["kind"] == "kw":
+                continue   # 키워드 피해 몫은 tg_kw_bonus
             if f["kind"] == "clash":
                 clash += f["v"]
                 continue
@@ -2513,6 +2530,13 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         hurt = False
         panic = False
         deck, hand = [], []
+
+        def discard_card(c_):
+            """[버림]: 손에 남은 스킬을 패널에서 빼고 다음 턴에 새로 뽑게 한다 (2026-12-11). 버린 스킬은 쓴 스킬처럼 이번 덱 순환에서 빠지고
+            다음 순환에 다시 나온다 (정의 '버린 스킬은 다음 스킬 목록에서 사라지지 않음': 영구히 빠지지 않는다는 뜻으로 읽음)."""
+            if c_ in hand:
+                hand.remove(c_)
+        cx.discard = discard_card
         for turn in range(turns):
             if turn:   # 턴별 피해 (마지막 턴 피해 = 최종 턴 딜)
                 curve[turn - 1] += tot_dmg + tot_kw - mark_
@@ -2564,6 +2588,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 s_ = rnd.randint(*rnd.choice(TEAM_SPD))
                 fast_ += s_ > me.state["속도"] or (s_ == me.state["속도"] and rnd.random() < 0.5)
             tg.state["이번 턴 피격"] = 1 if fast_ else 0
+            me.state["먼저 치는 팀원"] = fast_   # 0 이면 조작 패널 가장 왼쪽 슬롯 (속도 순 왼쪽부터, 2026-12-11 m11018 [버림])
             if G:   # 기프트의 "가장 빠른 아군", "가장 느린 아군" 조건 (giftfx)
                 me.state["빠른 팀원"], me.state["느린 팀원"] = fast_, TEAM_N - fast_
             # 조작 패널의 다음 스킬: 팀 편성 스킬의 공격 유형 분포에서 뽑는다 (가정)
@@ -2681,6 +2706,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 me0 = Unit(caps, dual)   # 사용시 소모 전 상태 (소모 조건 판정용)
                 me0.st, me0.sp = {k_: v_[:] for k_, v_ in me.st.items()}, me.sp
                 life_tick(life, me, "use", shared, tg, mskip=mres_)
+                cx.hand = hand   # 손에 남은 스킬 (쓴 스킬은 이미 빠짐): [버림]을 짠 스크립트가 cx.discard 로 버린다 (2026-12-11)
                 hook("skill_use", s)
                 fire(evs, "스킬 사용", me, tg)
                 fire(pev, "스킬 사용", me, tg)
@@ -2921,10 +2947,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                             tot_dmg += x_
                             tot_kw += k_
                         if tg.get("Burst"):
-                            tot_kw += tg.get("Burst")
+                            tot_kw += tg.get("Burst") * (1 + tg_kw_bonus(TGFX, tg, "Burst"))
                             tg.tick("Burst")
                         if tg.get("Sinking"):
-                            tot_kw += tg.get("Sinking")
+                            tot_kw += tg.get("Sinking") * (1 + tg_kw_bonus(TGFX, tg, "Sinking"))
                             tg.tick("Sinking")
                             fire(pev, "침잠 발동", me, tg)   # "적이 [침잠] 피해를 받으면 …"
                         return crit

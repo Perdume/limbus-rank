@@ -78,14 +78,32 @@ def test_10516_poison_ledger_feeds_heat():
 
 def test_11018_discard_sip_and_drunk():
     m, cx = MX.get(11018), _cx()
+    gone = []
+    cx.discard = lambda c: (cx.hand.remove(c), gone.append(c))
     m.setup(cx)
     m.turn_start(cx)
     assert cx.me.get(m.SWORD) == 1
-    s1 = next(x for x in IDS[11018]["skills"] if x["slot"] == "S1")
-    m.skill_use(cx, s1)                  # S1 을 쓰면 버려지는 것도 S1: [호흡] 2, [한 모금(眞)] 3
-    assert cx.me.get(m.SIP) == 3 and cx.me.get("Breath") == 2
-    m.skill_use(cx, s1)                  # 턴당 1회
-    assert cx.me.get(m.SIP) == 3
+    sk = {x["slot"]: x for x in IDS[11018]["skills"] if x["slot"] in ("S1", "S2", "S3")}
+    cx.hand = [sk["S1"]]
+    m.skill_use(cx, sk["S2"])            # 손에 남은 S1 이 버려짐: [호흡] 2, [한 모금(眞)] 3
+    assert cx.me.get(m.SIP) == 3 and cx.me.get("Breath") == 2 and gone == [sk["S1"]] and cx.hand == []
+    cx.hand = [sk["S2"]]
+    m.skill_use(cx, sk["S3"])            # '버려지면' 효과는 턴당 1회 (버림 자체는 늘)
+    assert cx.me.get(m.SIP) == 3 and gone[-1] is sk["S2"]
+    cx.turn = 1
+    cx.me.state["먼저 치는 팀원"] = 1  # 더 빠른 팀원이 있으면 가장 왼쪽 슬롯이 아님: 버리기만
+    cx.hand = [sk["S2"]]
+    m.skill_use(cx, sk["S3"])
+    assert cx.me.get(m.SIP) == 3 and cx.hand == []
+    cx.turn = 2
+    cx.me.state["먼저 치는 팀원"] = 0
+    cx.hand = [sk["S2"]]
+    m.skill_use(cx, sk["S3"])            # S2 버림: [한 모금(眞)] 4
+    assert cx.me.get(m.SIP) == 7
+    jin = next(x for x in IDS[11018]["extra_skills"] if x["id"] == 1101805)
+    cx.turn, cx.hand = 3, [sk["S1"]]
+    m.skill_use(cx, jin)                 # '진 - 진진종참'에는 [버림] 줄이 없음
+    assert cx.hand == [sk["S1"]]
     cx.me.st[m.SIP] = [11, 0]
     m._sip(cx, 4)
     assert cx.me.get(m.SIP) == 12        # 최댓값 12
@@ -93,12 +111,145 @@ def test_11018_discard_sip_and_drunk():
     assert cx.me.get(m.DRUNK) == 1 and cx.me.get(m.SIP) == 4
 
 
+def test_11018_discard_refills_hand_in_sim():
+    # 버린 스킬은 손에서 빠져 다음 턴에 2장을 새로 뽑으므로 스킬 3 이 덱 순환당 더 자주 나온다 (2026-12-11 다시 잼)
+    import collections
+    m = MX.get(11018)
+    seen, orig = collections.Counter(), m.skill_use
+    def spy(cx, s):
+        seen["S3" if s["id"] in (1101803, 1101805, 1101806) else "other"] += 1
+        return orig(cx, s)
+    m.skill_use = spy
+    try:
+        defs = sim.load_defs()
+        sim.run_identity(IDS[11018], {}, "boss", defs, seed=11018, trials=40)
+    finally:
+        m.skill_use = orig
+    assert seen["S3"] / (seen["S3"] + seen["other"]) > 0.25   # 버림 없이 손에 두면 약 1/6
+
+
 def test_11018_text_rewrites():
     ident = json.loads(json.dumps(IDS[11018]))
     MX.get(11018).TEXT(ident)
     s2 = next(x for x in ident["skills"] if x["slot"] == "S2")
+    assert "[정신 각성[취기]]가 있으면, 크리티컬 피해량 +20%" in s2["desc_kr"]
     assert "버려지면" not in s2["desc_kr"] and "3 이상 높으면, 합 위력 +1" in s2["desc_kr"] and "피해량 +20%" in s2["desc_kr"]
     s3 = next(x for x in ident["skills"] if x["id"] == 1101803)
     assert all(c["unbreakable"] for c in s3["coins"])
     jin = next(x for x in ident["extra_skills"] if x["id"] == 1101805)
     assert any("피해량 +50%" in l_ for l_ in jin["coins"][0]["desc_kr"]) and "피해량 +60%" in jin["desc_kr"]
+
+
+def test_paju_rupture_effect_and_keyword_identity():
+    # [파주] "파열 효과로 받는 피해량 +10%" 는 파열 피해에만, "파열 인격 또는 호흡 인격에게 받는 피해량 +10%" 는 키워드 인격에게 (2026-12-11)
+    defs = sim.load_defs()
+    fx = sim.tg_state_fx(defs)
+    tg = sim.Unit({}, is_tg=True)
+    tg.add("파주", 1)
+    assert abs(sim.tg_kw_bonus(fx, tg, "Burst") - 0.1) < 1e-9 and sim.tg_kw_bonus(fx, tg, "Laceration") == 0
+    s = {"sin_kr": "오만", "atk_type_kr": "참격"}
+    assert abs(sim.tg_bonus(fx, IDS[11018], s, tg)[0] - 0.1) < 1e-9
+    other = next(i for i in IDS.values() if not {"파열", "호흡"} & set(i.get("keywords_kr") or ()))
+    assert sim.tg_bonus(fx, other, s, tg)[0] == 0
+
+
+# ── 절차탁춘 복각 기프트 9308~9313 (2026-12-11 사용자 "절차탁준 복각 에깊 반영되어있는지 봐바") ──
+import collections  # noqa: E402
+import giftfx as GF  # noqa: E402
+import giftreg as GR  # noqa: E402
+
+
+def _gr(iid, gift, ta=None, T=None):
+    x = IDS[iid]
+    g = GF.GiftRun(x, [(gift, 0)], collections.Counter(T or {}), slot=3, team_assoc=ta or {})
+    me, tg = sim.Unit({}), sim.Unit({}, is_tg=True)
+    g.begin(me, tg, random.Random(1))
+    me.state["속도"], tg.state["속도"] = 5, 5
+    g.turn_start(0)
+    return g, me, tg, {s["id"]: s for s in x["skills"] + x.get("extra_skills", [])}
+
+
+def test_bokgak_gifts_data():
+    G = {g["id"]: g for g in json.load(open(os.path.join(ROOT, "data", "gifts.json"), encoding="utf-8"))["gifts"]}
+    for i in range(9308, 9313):
+        assert G[i]["tier"] == "3" and G[i]["current"] and G[i]["themes"] == ["절차탁춘 BokGak"] and not G[i]["hard_only"] and G[i].get("manual")
+    assert [G[i]["keyword"] for i in range(9308, 9314)] == ["파열", "파열", "진동", "호흡", "호흡", "파열"]
+    assert G[9313]["hard_only"] and sorted(G[9313]["themes"]) == ["넘쳐흐른 탐식", "파죽지세"]
+    assert G[9819]["themes"] == ["절차탁춘", "절차탁춘 BokGak"]   # 원래 절차탁춘 전용 기프트도 복각 테마팩에서 나옴
+    assert G[9312]["identities"] == [11018] and 10516 in G[9311]["identities"]
+    rev = {json.loads(l)["id"] for l in open(os.path.join(ROOT, "data", "gift_review.jsonl"), encoding="utf-8") if l.strip()}
+    assert set(range(9308, 9314)) <= rev and set(range(9308, 9314)) <= set(GR.REG)
+
+
+def test_bokgak_speed_h_and_leader():
+    g, me, tg, S = _gr(11018, 9308, ta={"H사": 5})
+    me.state["속도"] = 9
+    o = g.mods(S[1101803], 0, {})   # 진진종참: 오만 3코인 S3
+    assert abs(o["dmg"] - (0.3 + 0.5 / 3 + 0.2)) < 1e-9
+    o = g.mods(S[1101805], 0, {})   # 진 - 진진종참 (S3 강화, 1코인)
+    assert abs(o["dmg"] - (0.3 + 0.5 + 0.2)) < 1e-9
+    o = g.mods(S[1101801], 0, {})
+    assert abs(o["dmg"] - 0.3) < 1e-9 and o["coin"] == 0   # 싱클레어는 필두가 아님
+    g, me, tg, S = _gr(10516, 9308, ta={"H사": 4})
+    o = g.mods(S[1051601], 0, {})
+    assert o["dmg"] == 0 and o["coin"] == 1   # 느리고 H사 4명: 필두 코인 위력 +1 만
+
+
+def test_bokgak_red_fan_ishmael():
+    g, me, tg, S = _gr(10812, 9309)
+    tg.state["부정 효과+"] = 6
+    o = g.mods(S[1081202], 0, {})
+    assert abs(o["dmg"] - 0.2) < 1e-9 and o["final"] == 2   # 4코인: 8/4
+    tg.add("Burst", 20, 10)
+    g.mate_pre = True   # 팀원 소모(_mates_cut)를 빼고 본다
+    g.skill_use(S[1081203])   # 적춘 (1코인)
+    assert g.coin_hit(S[1081203], 0, True, False, 50.0)[0] == 50.0
+    g, me, tg, S = _gr(10115, 9309)   # 다른 인격은 6개 미만이면 없음
+    assert g.mods(next(iter(S.values())), 0, {})["dmg"] == 0
+
+
+def test_bokgak_bottle_sinclair_and_crit():
+    g, me, tg, S = _gr(11018, 9312, T={"호흡획득": 5})
+    assert me.get("정신 각성[취기]") == 1   # 첫 등장
+    tg.add("Burst", 15, 1)
+    assert g.mods(S[1101802], 0, {})["final"] == 2   # 3코인: 8/3 버림
+    g.skill_use(S[1101801])
+    g.coin_hit(S[1101801], 0, True, True, 10.0)
+    g.turn_start(1)
+    assert abs(g.static(S[1101801], True) - (1.2 + (0.2 if GF.GiftRun.tag(g, S[1101801], "파열") else 0.1))) < 1e-9
+
+
+def test_bokgak_seven_badge():
+    g, me, tg, S = _gr(10115, 9313)
+    tg.add("Burst", 60, 1)
+    assert g.mods(next(iter(S.values())), 0, {})["clash"] == 2
+    g, me, tg, S = _gr(10102, 9313, ta={"세븐 협회": 4})
+    tg.add("Burst", 30, 7)
+    o = g.mods(next(s for s in S.values() if s.get("slot") == "S1"), 0, {})
+    assert (o["clash"], o["final"], o["coin"], o["dmg"]) == (4, 2, 2, 0.0)   # 내성 취약이 아니면 +70% 없음
+
+
+def test_bokgak_snake_scarf_poison():
+    g, me, tg, S = _gr(10912, 9311)
+    me.add("사완", 3)
+    g.turn_start(1)
+    s3 = S[1091203]   # 절명사난: 사용 때 [주살【독】]
+    g.skill_use(s3)
+    assert tg.get("주살【독】") == 5 and g.mods(s3, 1, {})["final"] == 1   # 3코인: 5/3
+    assert abs(g.static(s3, True) - 1.5) < 1e-9   # [사완] 3 -> [크리티컬 피해량 증가] 3
+    g.attack_end(s3)
+    assert tg.get("Burst", True) == 3 and me.get("Breath") == 5 and me.get("Breath", True) == 2
+    m, cx = MX.get(10516), _cx()
+    m.setup(cx)
+    cx.me.state["주살【독】 부여"] = 1
+    m.coin_hit(cx, IDS[10516]["skills"][0], 0, True, False)
+    assert cx.tg.get("주살【독】") == 5   # 스크립트 장부가 기프트가 준 표식을 받음
+
+
+def test_bokgak_black_mask_horse():
+    g, me, tg, S = _gr(10114, 9310)
+    assert me.get("적진 주파") == 3
+    me.state["속도"] = 8
+    assert g.mods(S[1011403], 0, {})["coin"] == 2 and g.mods(S[1011401], 0, {})["coin"] == 0
+    g, me, tg, S = _gr(10115, 9310)
+    assert not g.H   # 다른 인격은 효과 없음 (흐트러짐 내성·회복은 방어)

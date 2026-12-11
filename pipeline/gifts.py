@@ -38,7 +38,9 @@ def main():
     # 원본에 아직 없는 새 기프트는 manual/static/*.json 의 "ego-gift-mirrordungeon"·"mirrordungeon-theme-floor" 를 쓴다
     # (2026-12-10 패치 9303~9307, 연심 저장소에서 옮김). 원본에 같은 id 가 생기면 원본이 이긴다.
     # 드롭 풀·하드 전용 목록은 원본이 없어서, 새 테마팩 전용 기프트는 현재 거울 던전에 나오고 하드 전용이 아니라고 본다 (가정).
-    man_gift, man_theme = set(), []
+    # 2026-12-11 (절차탁춘 복각 9308~9313): 손으로 옮긴 테마팩 전용 풀은 원본에 같은 테마팩이 있어도 더하고 (하드 테마팩 탐식-2·파열-2 에 새 9313),
+    # "hard_only" 목록은 하드 전용에 더한다.
+    man_gift, man_theme, man_hard = set(), [], set()
     for f in sorted(glob.glob(os.path.join(ROOT, "manual", "static", "*.json"))):
         m = build.load_json(f)
         for g in m.get("ego-gift-mirrordungeon", []):
@@ -46,6 +48,7 @@ def main():
                 raw[g["id"]] = g
                 man_gift.add(g["id"])
         man_theme += m.get("mirrordungeon-theme-floor", [])
+        man_hard |= {i for i in m.get("hard_only", []) if i in man_gift}
     common_files = sorted(glob.glob(os.path.join(st, "mirror-dungeon-common-data", "*.json")))
     common = build.load_json(common_files[-1])
     md = common["currentDungeonId"]
@@ -56,12 +59,11 @@ def main():
     current |= man_gift
     start = {i for p in common.get("startEgoGiftPools", []) for i in p["normalpool"] + p.get("buffpool", [])}
     fixed = common["egoGiftCombineFixedTable"]
-    hard_only = set(fixed.get("nonAcquireableInEasyIds", []))
+    hard_only = set(fixed.get("nonAcquireableInEasyIds", [])) | man_hard
     # 테마 팩 전용 기프트
     theme_of = {}
     floors = [t for f in glob.glob(os.path.join(st, "mirrordungeon-theme-floor", "*.json")) for t in build.load_json(f).get("list", [])]
-    have_t = {t["id"] for t in floors}
-    floors += [t for t in man_theme if t["id"] not in have_t]
+    floors += man_theme   # 같은 테마팩이면 이름이 같아 기프트마다 한 번만 붙는다
     for t in floors:
         for i in t.get("specificEgoGiftPool", []):
             name = themes.get(t["id"], t.get("desc", str(t["id"])))
