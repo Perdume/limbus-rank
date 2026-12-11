@@ -131,9 +131,11 @@ def parse_reuse(skill, A=None):
                 m = SP_LOSS_RE.search(line)
                 if m and "대상" not in line[:m.start()] and "재사용" not in line:
                     r["sp_loss"] = (int(m.group(1)) + int(m.group(2) or m.group(1))) / 2
-    # 원본 스크립트가 '수치만큼 재사용'(RerollCoinByValue 등)이면 설명문에 조건이 안 보여도 변동 규칙으로 본다
+    # 원본 스크립트가 '수치만큼 재사용'(RerollCoinByValue 등)이면 설명문에 조건이 안 보여도 변동 규칙으로 본다.
+    # 'Reroll' 로 시작하는 스크립트만: 'GiveBuffOnSAAddTurnByValueIfRerolled'(재사용 때 버프 주기)를 변동 재사용으로 읽어
+    # 약지 점묘파 스튜던트 오티스 '혈묘화'의 확률 재사용이 reuse_cond(0.5)로 한 번 더 깎였다 (같은 문장의 10109 는 안 깎임, 2026-12-11 Gemini 가정 검토 12번)
     for r in rules:
-        if any("Reroll" in x and "ByValue" in x for x in coins[r["coin"]].get("scripts") or []):
+        if any(x.startswith("Reroll") and "ByValue" in x for x in coins[r["coin"]].get("scripts") or []):
             r["var"] = True
     return rules
 
