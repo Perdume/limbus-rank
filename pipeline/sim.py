@@ -1705,6 +1705,8 @@ def def_life(defs):
 
 
 PROB_RE = re.compile(r"(?<!당 )(?<!당)(\d+)\s*%\s*확률로")
+CHOICE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:횟수\s*)?\d+\s*(?:을|를)?\s*(?:부여|얻음|얻고|증가)?\s*또는\s*(?:자신(?:의|에게)\s*|대상(?:의|에게)\s*)?"
+                       r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:횟수\s*)?\d+")
 # "[출혈] 2회 발동", "대상의 [화상] 발동. 대상의 [화상] 횟수 1 감소" (횟수 없으면 1회). "발동 시·발동할 때" 같은 조건은 아니다
 TRIG_RE = re.compile(r"(?:대상의\s*)?\[(출혈|화상)\]\s*(?:(\d+)\s*회\s*)?발동(?!\s*(?:시|할|하|한|된|되|횟수|때|여부|으로|로|했|하였))")
 
@@ -1716,6 +1718,12 @@ def mark_prob(evs):
         ms_ = PROB_RE.findall(e["line"])
         if len(ms_) == 1 and "재사용" not in e["line"] and not re.search(r"당\s*\d+\s*%\s*확률", e["line"]):
             e["prob"] = int(ms_[0]) / 100
+        # "[화상] 1 또는 [진동] 1 부여", "[침잠] 1 부여 또는 [호흡] 1 얻음": 둘 중 하나라 각각 절반 (2026-12-11 전에는 둘 다 냈다)
+        if e.get("op") in ("give", "gain", "expr") and not e.get("prob") and "또는" in e["line"]:
+            for m_ in CHOICE_RE.finditer(e["line"]):
+                if e["res"] in (key(m_.group(1)), key(m_.group(2))):
+                    e["prob"] = 0.5
+                    break
 
 
 _TGFX = {}
