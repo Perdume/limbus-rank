@@ -14,7 +14,7 @@ NOTE = ("패시브 '시들지 않는 꽃' '적에게 부여되는 [잔향]만큼
         "S3 3코인·황홀한 종말 '대상의 [침잠]만큼 우울 피해': 공통 규칙이 읽지 못해 TEXT 로 지우고 키워드 피해로 더한다. "
         "[잔향] 정의: 대상이 [침잠] 피해를 받으면 1 증가, 30 이 되면 [진동] 2 를 얻고 진동 폭발, 자신의 [침잠]만큼 우울 피해, [잔향] 소멸, 그 턴 동안 [잔향]을 얻을 수 없음. "
         "추가 공격은 extra_hit 근사(합 없음, 기프트·흐트러짐 내성 배율 없음). 진동 폭발의 흐트러짐 문턱 올림은 스크립트 공격에선 넣지 않는다. "
-        "'흐트러진 대상에게 피해량 +([잔향])%' 는 엔진 공통 몫. [고독] 정의 효과(턴 종료 [침잠] 횟수 2 증가)는 넣지 않는다")
+        "'흐트러진 대상에게 피해량 +([잔향])%' 는 TEXT 로 기본 공격 스킬 줄에 옮김 (2026-12-11). [고독] 정의 효과(턴 종료 [침잠] 횟수 2 증가)는 넣지 않는다")
 PET, ECHO, AMMO, LONE = "꽃잎", "잔향", "탄환 - 고독", "고독"
 SINK, VIB = "Sinking", "Vibration"
 S1, S3, STORY, END = 1041401, 1041403, 1041405, 1041406
@@ -24,6 +24,11 @@ DROP = ("적에게 부여되는 [잔향]만큼 [꽃잎] 얻음", "자신의 [꽃
         "[탄환 - 고독]이 1 이상일 때, 자신 또는 아군의 공격 종료시", "-40미만이거나 흐트러짐 상태면 '탕. 탕.'",
         "자신의 공격 종료시 [탄환 - 고독]이 0이면")
 SOURCES = {"me": {PET}}
+# 패시브 '흐트러진 대상에게 가하는 피해량 +(대상의 [잔향])%' (2026-12-11 Gemini 대조): 엔진 공통 몫으로 남겼으나 아무도 읽지 않아 0 이었다.
+# 엔진 패시브 계산식 규칙은 '흐트러진 대상에게' 를 조건으로 못 읽어 넣지 않으므로, 기본 공격 스킬 줄로 옮겨 조건 판정이 되는 꼴로 쓴다.
+STG_OLD = "흐트러진 대상에게 가하는 피해량 +(대상의 [잔향])%"
+STG_NEW = "대상이 흐트러짐 상태면, 피해량 +(대상의 [잔향])%"
+BASE_ATK = {1041401, 1041402, 1041403}
 _SK = {}
 
 
@@ -33,7 +38,10 @@ def TEXT(ident):
         for c in s["coins"]:
             c["desc_kr"] = [x for x in c["desc_kr"] if SINK_DMG not in x]
     for p in ident["passives"]:
-        p["desc_kr"] = "\n".join(x for x in p["desc_kr"].split("\n") if not any(d in x for d in DROP))
+        p["desc_kr"] = "\n".join(x for x in p["desc_kr"].split("\n") if not any(d in x for d in DROP) and x.strip() != STG_OLD)
+    for s in ident["skills"]:
+        if s["id"] in BASE_ATK and STG_NEW not in s["desc_kr"]:
+            s["desc_kr"] = (s["desc_kr"] + "\n" if s["desc_kr"] else "") + STG_NEW
     return ident
 
 
