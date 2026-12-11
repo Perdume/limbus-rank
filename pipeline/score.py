@@ -1240,11 +1240,14 @@ def main():
         # 인격별 기프트 효과 (2026-12-07 사용자 "인격표는 혼자서 체급을 측정하는 지표로써 보면 될거같애"): 덱과 상관없는 단독 맥락
         # (자기 키워드 기프트 + 범용·공격 유형, 같은 키워드 팀원 4명 공급, 소속 인원은 자기뿐, giftsim.solo_ctx)으로 잰 평균딜·최종딜.
         # (2026-12-07 전에는 그 인격이 출전하는 거울 던전 최고 덱(없으면 맞는 덱에 바꿔 넣은 편성)의 묶음으로 재서 덱에 따라 갈렸다.)
-        # 기프트 포함 점수 = 거울 던전 점수 + K x ln(덱 묶음 8턴 피해 / 범용만 8턴 피해) (2026-12-04 제한 없는 묶음).
-        # 기프트 없음 대비 배율에서 전체 평균 c0 를 빼던 식은 기프트 없이 시뮬 피해가 아주 작은 인격(범용 기프트만으로 x30 이상)을 크게 올려서,
-        # 인격마다 자기 범용만 배율을 기준으로 삼는다: 범용 기프트는 어느 덱이나 들므로 덱과 인격을 가르는 것은 덱에 맞는 기프트가 더하는 몫.
+        # 기프트 포함 점수 = 거울 던전 점수 + K x (ln(묶음 8턴 피해 / 기프트 없음 8턴 피해) − c0) (2026-12-04 제한 없는 묶음).
+        # c0 = 모든 인격의 범용만 ln 배율 평균: 순위는 바꾸지 않고 기프트 몫을 예전과 같은 크기로 두는 상수.
+        # 2026-12-11 사용자 "그냥 범용으로 나누는거 빼봐": 12-07~12-11 에는 인격마다 자기 범용만 배율로 나눠(키워드 기프트가 범용 위에 더하는 몫만)
+        # 범용 기프트를 잘 받는 인격(취수야객 싱클레어: 범용만 x24, 흑수 - 사 필두 뫼르소 x18)이 그만큼 손해를 봤다.
+        # 키워드 기프트 배율(gift_kit_x, 묶음 / 범용만)은 표에 참고로만 남긴다.
         c0_ = GSIM["c0"]
-        base_lg = lambda v: v["floor_lg"] if v.get("floor_lg") is not None else c0_
+        kit_lg = lambda v: v["floor_lg"] if v.get("floor_lg") is not None else c0_
+        base_lg = lambda v: c0_
         for r in id_rows:
             v = GSIM["identities"].get(str(r["id"]))
             if not v:
@@ -1254,7 +1257,7 @@ def main():
                       "gift_floor_x": round(1 + v["floor_gain"], 2) if v.get("floor_gain") is not None else None,
                       "gift_ctx": v["ctx"], "gift_ctx_note": v["ctx_note"], "gift_curve": [v["curve_base"], v["curve_gift"]],
                       "gift_kw": [v["kw_share_base"], v["kw_share_gift"]], "gift_hp": v["hp_share"],
-                      "gift_kit_x": round(math.exp(v["lg"] - base_lg(v)), 2),
+                      "gift_kit_x": round(math.exp(v["lg"] - kit_lg(v)), 2),
                       "gift_pts_id": round(K_SLOPE * (v["lg"] - base_lg(v)), 3), "score_mirror_gift": round(r["score_mirror"] + K_SLOPE * (v["lg"] - base_lg(v)), 3)})
         rg_ = sorted((r for r in id_rows if "score_mirror_gift" in r), key=lambda r: -r["score_mirror_gift"])
         for n, r in enumerate(rg_):
