@@ -171,6 +171,21 @@ def ally_items(line):
 
 
 BURN_SAFE = re.compile(r"\[화상\] 피해로 흐트러짐 상태가 되거나 체력이 1 미만")
+# "[화상] 효과로 받는 피해량 -50% (소수점 버림)" / "- 체력이 50% 미만이면 효과가 강화되어, [화상] 효과로 받는 피해량 -75%":
+# 자기 [화상] 턴 종료 피해를 줄인다 (2026-12-11 Gemini 대조, 11216·10216. 전에는 자기 화상 피해를 그대로 받았다)
+BURN_CUT = re.compile(r"\[화상\] 효과로 받는 피해량\s*-\s*(\d+)\s*%")
+
+
+def burn_cuts(lines):
+    """패시브 줄의 자기 [화상] 피해 감소: [(체력 % 미만 문턱 | None, 감소율)]."""
+    return [(float(t_.group(1)) if t_ else None, int(m_.group(1)) / 100) for l in lines for m_ in [BURN_CUT.search(l)] if m_
+            for t_ in [re.search(r"체력이\s*(\d+)\s*%\s*미만", l)]]
+
+
+def burn_taken(b, cuts, hp_pct):
+    """자기 [화상] 위력 b 가 턴 종료에 주는 피해. 가장 큰 감소율 하나 (체력 문턱 줄은 체력이 그 % 미만일 때), 줄인 피해의 소수점은 버린다 (가정)."""
+    c = max((c_ for t_, c_ in cuts if t_ is None or hp_pct < t_), default=0.0)
+    return int(b * (1 - c)) if c else b
 COST_SAFE = re.compile(r"체력 (?:감소|소모) 효과로 흐트러지거나 체력이 1 미만")
 DEATH_SAVE = re.compile(r"^(?!.*아군)(?:이번 전투에서 )?체력이 0이 되는 피해를 받(?:을|았을) 때")
 # 패시브 '상시' 줄 중 발동 때를 읽을 수 있는 꼴 (2026-12-07, 전에는 '상시'라 한 번도 발동하지 않았다)
@@ -2147,6 +2162,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     DL_IN = SS.get("enemy_level_diff", 0) - (ident.get("def_correction") or 0)
     psv_all = [l for p in ident["passives"] for l in p["desc_kr"].split("\n")]
     burn_safe = any(BURN_SAFE.search(l) for l in psv_all)
+    burn_cut = burn_cuts(psv_all)   # 패시브 "[화상] 효과로 받는 피해량 -N%" (2026-12-11)
     cost_safe = any(COST_SAFE.search(l) for l in psv_all)
     death_save = any(DEATH_SAVE.search(l.strip()) for l in psv_all)
     # 보스 흐트러짐: 팀 평균(TEAM_DMG)이면 8턴째에 체력 boss_hp_end 가 되도록 보스 체력 H_B 를 정하고, 체력 GAP% 마다 문턱 (가정)
@@ -3066,7 +3082,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 tot_kw += (tg.get("Combustion") * G.burn_w + G.on_burn(tg.get("Combustion")) * G.burn_w) if G else tg.get("Combustion")
                 tg.tick("Combustion")
             if me.get("Combustion"):   # 자신에게 쌓인 화상도 턴 종료에 발동 (자기 체력 피해, 패시브가 막으면 흐트러짐·1 미만 없음), 횟수 1 감소
-                lose_hp(me, me.get("Combustion"), stg=not burn_safe, floor=1.0 if burn_safe else None)
+                b_ = burn_taken(me.get("Combustion"), burn_cut, 100 * me.hp / HPMAX)   # 패시브 "[화상] 효과로 받는 피해량 -N% (소수점 버림)"
+                lose_hp(me, b_, stg=not burn_safe, floor=1.0 if burn_safe else None)
                 me.tick("Combustion")
             w_ = me.st.get("Breath")
             if w_:   # [호흡]: 턴 종료 시 횟수 1 감소 (게임 정의, 크리티컬 때 감소와 별개, 2026-12-07 전에는 빠짐)
