@@ -78,14 +78,32 @@ def test_10516_poison_ledger_feeds_heat():
 
 def test_11018_discard_sip_and_drunk():
     m, cx = MX.get(11018), _cx()
+    gone = []
+    cx.discard = lambda c: (cx.hand.remove(c), gone.append(c))
     m.setup(cx)
     m.turn_start(cx)
     assert cx.me.get(m.SWORD) == 1
-    s1 = next(x for x in IDS[11018]["skills"] if x["slot"] == "S1")
-    m.skill_use(cx, s1)                  # S1 을 쓰면 버려지는 것도 S1: [호흡] 2, [한 모금(眞)] 3
-    assert cx.me.get(m.SIP) == 3 and cx.me.get("Breath") == 2
-    m.skill_use(cx, s1)                  # 턴당 1회
-    assert cx.me.get(m.SIP) == 3
+    sk = {x["slot"]: x for x in IDS[11018]["skills"] if x["slot"] in ("S1", "S2", "S3")}
+    cx.hand = [sk["S1"]]
+    m.skill_use(cx, sk["S2"])            # 손에 남은 S1 이 버려짐: [호흡] 2, [한 모금(眞)] 3
+    assert cx.me.get(m.SIP) == 3 and cx.me.get("Breath") == 2 and gone == [sk["S1"]] and cx.hand == []
+    cx.hand = [sk["S2"]]
+    m.skill_use(cx, sk["S3"])            # '버려지면' 효과는 턴당 1회 (버림 자체는 늘)
+    assert cx.me.get(m.SIP) == 3 and gone[-1] is sk["S2"]
+    cx.turn = 1
+    cx.me.state["먼저 치는 팀원"] = 1  # 더 빠른 팀원이 있으면 가장 왼쪽 슬롯이 아님: 버리기만
+    cx.hand = [sk["S2"]]
+    m.skill_use(cx, sk["S3"])
+    assert cx.me.get(m.SIP) == 3 and cx.hand == []
+    cx.turn = 2
+    cx.me.state["먼저 치는 팀원"] = 0
+    cx.hand = [sk["S2"]]
+    m.skill_use(cx, sk["S3"])            # S2 버림: [한 모금(眞)] 4
+    assert cx.me.get(m.SIP) == 7
+    jin = next(x for x in IDS[11018]["extra_skills"] if x["id"] == 1101805)
+    cx.turn, cx.hand = 3, [sk["S1"]]
+    m.skill_use(cx, jin)                 # '진 - 진진종참'에는 [버림] 줄이 없음
+    assert cx.hand == [sk["S1"]]
     cx.me.st[m.SIP] = [11, 0]
     m._sip(cx, 4)
     assert cx.me.get(m.SIP) == 12        # 최댓값 12
@@ -93,12 +111,43 @@ def test_11018_discard_sip_and_drunk():
     assert cx.me.get(m.DRUNK) == 1 and cx.me.get(m.SIP) == 4
 
 
+def test_11018_discard_refills_hand_in_sim():
+    # 버린 스킬은 손에서 빠져 다음 턴에 2장을 새로 뽑으므로 스킬 3 이 덱 순환당 더 자주 나온다 (2026-12-11 다시 잼)
+    import collections
+    m = MX.get(11018)
+    seen, orig = collections.Counter(), m.skill_use
+    def spy(cx, s):
+        seen["S3" if s["id"] in (1101803, 1101805, 1101806) else "other"] += 1
+        return orig(cx, s)
+    m.skill_use = spy
+    try:
+        defs = sim.load_defs()
+        sim.run_identity(IDS[11018], {}, "boss", defs, seed=11018, trials=40)
+    finally:
+        m.skill_use = orig
+    assert seen["S3"] / (seen["S3"] + seen["other"]) > 0.25   # 버림 없이 손에 두면 약 1/6
+
+
 def test_11018_text_rewrites():
     ident = json.loads(json.dumps(IDS[11018]))
     MX.get(11018).TEXT(ident)
     s2 = next(x for x in ident["skills"] if x["slot"] == "S2")
+    assert "[정신 각성[취기]]가 있으면, 크리티컬 피해량 +20%" in s2["desc_kr"]
     assert "버려지면" not in s2["desc_kr"] and "3 이상 높으면, 합 위력 +1" in s2["desc_kr"] and "피해량 +20%" in s2["desc_kr"]
     s3 = next(x for x in ident["skills"] if x["id"] == 1101803)
     assert all(c["unbreakable"] for c in s3["coins"])
     jin = next(x for x in ident["extra_skills"] if x["id"] == 1101805)
     assert any("피해량 +50%" in l_ for l_ in jin["coins"][0]["desc_kr"]) and "피해량 +60%" in jin["desc_kr"]
+
+
+def test_paju_rupture_effect_and_keyword_identity():
+    # [파주] "파열 효과로 받는 피해량 +10%" 는 파열 피해에만, "파열 인격 또는 호흡 인격에게 받는 피해량 +10%" 는 키워드 인격에게 (2026-12-11)
+    defs = sim.load_defs()
+    fx = sim.tg_state_fx(defs)
+    tg = sim.Unit({}, is_tg=True)
+    tg.add("파주", 1)
+    assert abs(sim.tg_kw_bonus(fx, tg, "Burst") - 0.1) < 1e-9 and sim.tg_kw_bonus(fx, tg, "Laceration") == 0
+    s = {"sin_kr": "오만", "atk_type_kr": "참격"}
+    assert abs(sim.tg_bonus(fx, IDS[11018], s, tg)[0] - 0.1) < 1e-9
+    other = next(i for i in IDS.values() if not {"파열", "호흡"} & set(i.get("keywords_kr") or ()))
+    assert sim.tg_bonus(fx, other, s, tg)[0] == 0

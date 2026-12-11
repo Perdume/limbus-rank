@@ -95,7 +95,7 @@ def main():
     defs = {}
     kr = os.path.join(ROOT, "sources", "story-data", "kr")
     if os.path.isdir(kr):
-        for f in os.listdir(kr):
+        for f in sorted(os.listdir(kr), key=lambda f: (f != "KR_Bufs.json", f)):   # 본편 정의 먼저 (육성 모드판 같은 이름이 가리지 않게, sim.load_defs 와 같다)
             if f.startswith("KR_Bufs"):
                 try:
                     for b in json.load(open(os.path.join(kr, f), encoding="utf-8-sig")).get("dataList", []):
