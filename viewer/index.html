@@ -355,7 +355,7 @@ table.egot td:first-child { white-space: nowrap; }
 <script>
 const SINS = ["분노","색욕","나태","탐식","우울","오만","질투"];
 const LABEL = {
-  score_mirror_gift:"거울 던전 + 기프트 점수", c_damage:"① 피해", c_clash:"② 합", c_keyword:"③ 키워드 기여", c_cohesion:"④ 덱 결속", c_support:"⑤ 패시브·지원", c_versatile:"⑥ 범용성", c_ease:"⑦ 쉬운 운용",
+  score_mirror_gift:"거울 던전 + 기프트 점수", c_damage:"① 피해", c_clash:"② 합", c_keyword:"③ 키워드 기여", c_cohesion:"덱 결속", c_support:"④ 패시브·지원", c_versatile:"⑥ 범용성", c_ease:"⑦ 쉬운 운용",
   rot_dmg_sp45:"회전 평균 피해 (정신력 45)", rot_dmg_sp0:"회전 평균 피해 (정신력 0)", rot_dmg_total_sp45:"회전 평균 광역 피해",
   rot_clash_win_sp45:"합 승률 (정신력 45)", rot_clash_win_sp0:"합 승률 (정신력 0)", rot_max_power:"최대 위력", rot_min_power:"최소 위력",
   rot_exp_power_sp45:"기대 위력", burst_dmg_sp45:"최고 스킬 피해", hp:"체력", resist_score:"내성", stagger_score:"흐트러짐 내구",
@@ -382,7 +382,8 @@ const COLS = {
        ["awk_sp_cost","정신력 소모","n"],["cost_efficiency","자원당 피해","n"],["status_total","상태 부여","n"],["support_pts","서포트","n"],["awk_value_cond","총 효과","n"]]
 };
 const CRIT = [["damage","피해","회전 피해(60%)와 최고 피해(25%, 극단값은 로그로 누름), 조건 없는 기본 피해. 전투 패시브의 자기 강화, 자동 추가 공격, 광역, 치명타 기대값 포함"],["clash","합","합 승률(조건 충족, 정신력 45와 0, 파괴 불가 코인은 져도 남는 것으로 보정), 최대 위력, 전투 패시브의 위력 증가"],
-  ["keyword","키워드 기여","주력 키워드 부여량, 상태이상 환산 피해, 키워드를 조건으로 쓰는 효과 수"],["cohesion","덱 결속","들어가는 덱의 순위, 소속과 팀원을 지목하는 효과 수, 팀과 함께 쓰는 전용 자원 종류. 평균보다 낮아도 종합 점수에서 감점하지 않음"],
+  ["keyword","키워드 기여","주력 키워드 부여량, 상태이상 환산 피해, 키워드를 조건으로 쓰는 효과 수"],
+  // 덱 결속은 2026-12-11 사용자 "덱 결속 빼"로 종합 판단에서 뺐다 (인격은 혼자 체급, 덱은 시너지). 기준별 평가에서도 뺌
   ["support","패시브·지원","아군을 강화하는 패시브와 서포트 패시브, 아군에게 쓰는 지원 스킬([양극성]), 적 약화 종류. 평균보다 낮아도 종합 점수에서 감점하지 않음"]];
 const $ = id => document.getElementById(id);
 const S = { fold: (() => { try { return JSON.parse(localStorage.getItem("limbus-fold") || "{}"); } catch { return {}; } })(), mode: "battle", craft: null, craftView: "cost", tab: "id", deckSort: "overall", gifts: null, deckType: "all", view: "list", sort: "score", dir: -1, open: null, weights: {}, data: null, details: null };
@@ -474,10 +475,10 @@ function rescore() {
 }
 function setPreset(name) {
   const keys = new Set([...Object.values(presets()).flatMap(p => Object.keys(p.weights)), ...EXTRA[S.tab === "ego" ? "ego" : "id"]]);
-  // 비중은 0.1 단위까지 (전에는 정수로 반올림해 덱 결속·패시브·지원 17.5 가 18 이 되어 종합 판단 순위가 score.py 와 어긋남)
+  // 비중은 0.1 단위까지 (전에는 정수로 반올림해 패시브·지원 17.5 가 18 이 되어 종합 판단 순위가 score.py 와 어긋남)
   S.weights = Object.fromEntries([...keys].map(k => [k, Math.round((presets()[name].weights[k]||0)*1000)/10]));
   S.bonus = new Set(presets()[name].bonus || []);
-  // 종합 판단은 기준 5개의 가중 평균에 생존 보정을 더한다 (score.py: score_holistic += surv_adj_weight x surv_mix)
+  // 종합 판단은 기준 4개(피해·합·키워드·패시브·지원)의 가중 평균에 생존 보정을 더한다 (score.py: score_holistic += surv_adj_weight x surv_mix)
   S.add = presets()[name].add || (S.tab !== "ego" && name === "holistic" ? { surv_mix: S.data.assumptions?.surv_adj_weight ?? 0.2 } : {});
   $("weights").innerHTML = [...keys].map(k => `<label class="w"><span>${esc(LABEL[k]||k)}</span><input type="range" id="w-${k}" min="0" max="100" step="5" value="${S.weights[k]}" data-k="${k}"><output>${S.weights[k]}</output></label>`).join("");
 }
@@ -1002,7 +1003,7 @@ Promise.all([fetch("metrics.json").then(r => r.json()), fetch("details.json").th
   fillSelect($("g-kw"), ["범용","화상","출혈","진동","파열","침잠","호흡","충전","참격","관통","타격"], "전체"); fillSelect($("g-tier"), ["1","2","3","4","5","EX"], "전체");
   const a = m.assumptions, date = (m.sources.static?.commit_date || "").slice(0, 10);
   $("meta").textContent = `인격 ${m.identities.length}개 · E.G.O ${m.egos.length}개 · 기프트 ${gf?.gifts.length ?? 0}개 · 게임 데이터 ${date} 기준`;
-  $("note").textContent = `계산 기준: 레벨 ${a.level}, 동기화 ${a.uptie}단계, 정신력 ${a.sp_high}와 ${a.sp_low}. 점수는 선택한 지표를 표준화해 가중 평균한 값이라 0이 평균입니다. 티어는 점수 순으로 상위 10%가 S, 30%까지 A, 60%까지 B, 85%까지 C, 나머지가 D입니다. 기존 전투("종합 판단")는 피해, 합, 키워드 기여, 덱 결속, 패시브·지원 5개 기준을 합친 순위이고 고급 설정에서 세부 기준을 고르거나 비중을 바꿀 수 있습니다. 패시브·지원은 설명문에서 효과 수를 센 근사치입니다. 순위 기준의 거울 던전은 거울 던전 계산식(피해와 광역, 상태이상 부여에 무게)에 기프트를 전부 든 전투 시뮬 몫을 더한 점수이고 커뮤니티 티어표가 아닙니다. 덱은 키워드, 복합 키워드, 소속을 하나의 순위로 비교합니다. "조건 충족" 지표는 스킬 설명에 적힌 조건부 위력과 피해량 증가를 최대치로 적용한 값이고, "기본" 지표는 기본 위력과 코인만 쓴 값입니다. 상태이상 피해는 부여량에 계수를 곱한 추정치입니다. 전투 패시브에 적힌 자기 강화(피해량 %, 위력 증가)는 조건을 채운 최대치로 종합 판단의 피해와 합에 반영했고, 자동으로 나가는 추가 공격(턴당 30% 발동 가정), 광역 피해(추가 대상 피해의 30%), 치명타(호흡 인격 40%, 그 외 15% 발동 가정), 파괴 불가 코인도 가정값으로 반영했습니다. 보호막·회복, 속도, 사망·부활 효과는 수치로 넣지 않았고 인격 상세의 "반영되지 않은 효과"에 표시합니다. 덱 결속과 패시브·지원은 가산 기준이라 평균보다 낮아도 감점하지 않습니다. 행을 누르면 스킬과 패시브 원문을 볼 수 있습니다.`;
+  $("note").textContent = `계산 기준: 레벨 ${a.level}, 동기화 ${a.uptie}단계, 정신력 ${a.sp_high}와 ${a.sp_low}. 점수는 선택한 지표를 표준화해 가중 평균한 값이라 0이 평균입니다. 티어는 점수 순으로 상위 10%가 S, 30%까지 A, 60%까지 B, 85%까지 C, 나머지가 D입니다. 기존 전투("종합 판단")는 피해, 합, 키워드 기여, 패시브·지원 4개 기준을 합친 순위이고 고급 설정에서 세부 기준을 고르거나 비중을 바꿀 수 있습니다. 패시브·지원은 설명문에서 효과 수를 센 근사치입니다. 순위 기준의 거울 던전은 거울 던전 계산식(피해와 광역, 상태이상 부여에 무게)에 기프트를 전부 든 전투 시뮬 몫을 더한 점수이고 커뮤니티 티어표가 아닙니다. 덱은 키워드, 복합 키워드, 소속을 하나의 순위로 비교합니다. "조건 충족" 지표는 스킬 설명에 적힌 조건부 위력과 피해량 증가를 최대치로 적용한 값이고, "기본" 지표는 기본 위력과 코인만 쓴 값입니다. 상태이상 피해는 부여량에 계수를 곱한 추정치입니다. 전투 패시브에 적힌 자기 강화(피해량 %, 위력 증가)는 조건을 채운 최대치로 종합 판단의 피해와 합에 반영했고, 자동으로 나가는 추가 공격(턴당 30% 발동 가정), 광역 피해(추가 대상 피해의 30%), 치명타(호흡 인격 40%, 그 외 15% 발동 가정), 파괴 불가 코인도 가정값으로 반영했습니다. 보호막·회복, 속도, 사망·부활 효과는 수치로 넣지 않았고 인격 상세의 "반영되지 않은 효과"에 표시합니다. 패시브·지원은 가산 기준이라 평균보다 낮아도 감점하지 않습니다. 행을 누르면 스킬과 패시브 원문을 볼 수 있습니다.`;
   $("flt").open = !narrow.matches;
   setupTab();
 }).catch(() => { $("meta").textContent = "데이터 파일을 불러오지 못했습니다. metrics.json과 details.json이 같은 폴더에 있어야 합니다."; });
