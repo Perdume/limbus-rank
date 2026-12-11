@@ -296,8 +296,8 @@ class Unit:
 
 NUM = r"(\d+)"
 COND_RE = re.compile(r"(대상|자신|메인 대상)(?:에게|의|이|에게서)?\s*\[([^\]]+)\]\s*(횟수)?\s*(?:와 [^,]*?)?(?:이|가)?\s*(\d+)?\s*(이상|당|미만|이면|면|이 있으면|가 있으면|있으면|마다)")
-CONSUME_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟수)?\s*(?:을|를)?\s*(?:최대 )?(\d+)\s*(?:까지)?\s*(?:을|를)?\s*소모(?!했다면|했으면|한 경우|하지)")
-CONSUME_ALL_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:전부|모두) 소모(?!했다면|했으면|한 경우|하지)")
+CONSUME_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟수)?\s*(?:을|를)?\s*(?:최대 )?(\d+)\s*(?:까지)?\s*(?:을|를)?\s*소모(?!했다면|했으면|하였다면|하였으면|한 경우|하지)")
+CONSUME_ALL_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:전부|모두) 소모(?!했다면|했으면|하였다면|하였으면|한 경우|하지)")
 GAIN_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟수\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로 )?(?:얻|획득)")   # "[맥동] 횟수 1 얻음" 도
 SELFCNT_RE = re.compile(r"자신의\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*증가")
 NEG_AFTER = re.compile(r"^[^.]*?효과(?:가|는)?\s*발동하지\s*않")   # "… [화상] 부여, [화상] 횟수 증가 효과가 발동하지 않음": 부여가 아니라 막는 줄 (2026-12-11, 10512)
@@ -305,7 +305,7 @@ ALLY_HDR = re.compile(r"아군[^.,]{0,40}?에게|대상이 아군이면")   # �
 SELF_EXCL = re.compile(r"(?:자신|본인)을 제외한")   # "자신을 제외한 검계 조직원에게 [X] 부여": 아군 몫 (2026-12-11, 10508)
 GIVE1_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*()(?:을|를)?\s*부여(?!하|되)")   # 숫자 없는 "[X] 부여" (패시브)
 GIVE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로?\s*)?(?:부여|증가)")
-EXPR_RE = re.compile(r"\(([^()]{1,40})\)\s*만큼\s*(자신의\s*|자신에게\s*|대상의\s*|대상에게\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:추가로\s*)?(증가|얻음|얻고|부여)(?:\.?\s*\(최대\s*(\d+)[^)]*\))?")
+EXPR_RE = re.compile(r"\(([^()]{1,40})\)\s*만큼\s*(?:다음 턴에\s*)?(자신의\s*|자신에게\s*|대상의\s*|대상에게\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:추가로\s*)?(증가|얻음|얻고|부여)(?:\.?\s*\(최대\s*(\d+)[^)]*\))?")
 CUMUL_RE = re.compile(r"(?:누적으로\s*)?(?:자신(?:의|이)\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*소모할\s*때\s*마다,?\s*"
                       r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*얻")
 # 다른 어순: "전투 중 소모한 자신의 [맥동] 횟수 누적 10당 [맥동] 위력 1 얻음" (그룹 순서는 CUMUL_RE 와 같다)
@@ -1029,7 +1029,7 @@ def compile_identity(ident, defs):
                     events.append({"ph": ph, "coin": coin, "op": "set", "who": "me", "res": r_, "n": cap_, "cnt": False, "raise": True,
                                    "req": req, "line": line, "_at": line.index("[재장전]")})
             for m in GAIN0_RE.finditer(line):   # 숫자 없는 상태 획득 ("[본국검술] 얻음"): 1 로 올린다
-                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
+                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:다음 턴에\s*)?(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
                     events.append({"ph": ph, "coin": coin, "op": "set", "who": "me", "res": key(m.group(1)), "n": 1, "cnt": False, "raise": True,
                                    "req": req, "line": line, "_at": m.start()})
             for m in TRIG_RE.finditer(line):
@@ -1403,7 +1403,7 @@ def compile_identity(ident, defs):
                     pev.append({"ph": ph, "coin": None, "op": "set", "who": "me", "res": r_, "n": cap_, "cnt": False, "raise": True,
                                 "line": line, "req": req, "once": once, "spec": ps_, "lim": limit_of(line), "half": not ps_ and bool(COND_HEAD.search(line))})
             for m in GAIN0_RE.finditer(line):   # 숫자 없는 상태 획득: 1 로 올린다 (쌓지 않음)
-                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
+                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:다음 턴에\s*)?(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
                     pev.append({"ph": ph, "coin": None, "op": "set", "who": "me", "res": key(m.group(1)), "n": 1, "cnt": False, "raise": True,
                                 "line": line, "req": req, "once": once, "spec": ps_, "lim": limit_of(line),
                                 "half": not ps_ and bool(COND_HEAD.search(line[:m.start()]))})

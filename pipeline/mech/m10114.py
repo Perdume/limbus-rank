@@ -26,10 +26,37 @@ TURN_CAP, MAX = 3, 5
 HASTE = True      # 공통 규칙이 [각력【오】] 의 '다음 턴에 신속 2' 를 읽게 되면 False (두 번 세지 않게)
 
 
+# 2026-12-11 Gemini v6 대조 (이상): (1) 패시브 '구마지심'의 "전투 인원에 가주 후보 이스마엘이 있다면, 아래 효과 적용" 아래 줄은
+# 이스마엘이 같이 있을 때의 효과인데 공통 규칙이 "- 턴 시작 시 가주 후보 이스마엘에게 [공격 위력 증가] 1 부여"를 대상(적) 부여로 읽어
+# 매 턴 적에게 [공격 위력 증가]를 줬다. 특정 팀원 몫이라 머리 줄과 그 아래 '-' 줄을 지운다 (다른 인격 머리 줄 OTHER_HDR 과 같은 처리).
+# (2) S2 "[적중시] 대상에게 주살이 없으면, [뇌진탕] 1 부여": '주살'은 정의 없는 이름이라 조건을 못 읽어 절반이었다. 보스에게 주살을 거는 길이
+# 시뮬에 없어 늘 '없음'으로 보고 조건을 뗀다.
+MATE_HDR = "전투 인원에 가주 후보 이스마엘이 있다면"
+NO_JUSAL = ("대상에게 주살이 없으면, [뇌진탕] 1 부여", "[뇌진탕] 1 부여")
+
+
+def _drop_block(desc, head):
+    out, skip = [], False
+    for x in desc.split("\n"):
+        if head in x:
+            skip = True
+            continue
+        if skip and x.lstrip().startswith("-"):
+            continue
+        skip = False
+        out.append(x)
+    return "\n".join(out)
+
+
 def TEXT(ident):
     for p in ident.get("passives", []):
         if HORN_LINE in p.get("desc_kr", ""):   # 패시브 '필두선봉' 전체 (괄호 줄 포함)를 스크립트가 맡는다
             p["desc_kr"] = ""
+        if MATE_HDR in p.get("desc_kr", ""):
+            p["desc_kr"] = _drop_block(p["desc_kr"], MATE_HDR)
+    for s in ident.get("skills", []):
+        for c in s.get("coins", []):
+            c["desc_kr"] = [x.replace(*NO_JUSAL) for x in c.get("desc_kr", [])]
     full = next((s["name_kr"] for s in ident.get("extra_skills", []) if s["name_kr"].startswith(XNAME)), None)
     if not full:
         return ident

@@ -9,10 +9,20 @@ FULL = 20
 S3 = 1011003
 
 
+# 2026-12-11 Gemini v6 대조 (이상): 패시브 '죽어가는나비를본다.'의 "[나비]를 부여할 때, 해당 코인에서 소모한 [산나비·죽은나비]에 따라 부여."
+# (산나비·죽은나비 종류를 고르는 설명)를 공통 규칙이 공격 종료마다 [나비] 1 부여로 읽었다. 스킬 코인의 '(소모한 [산나비·죽은나비])만큼 [나비] 부여'가
+# 실제 부여라 이 문단(머리 줄과 '- 산나비/죽은나비를 소모했으면' 두 줄)을 지운다.
+BF_RULE = ("[나비]를 부여할 때, 해당 코인에서 소모한", "산나비를 소모했으면, 소모한 값만큼", "죽은나비를 소모했으면, 소모한 값만큼")
+
+
 def TEXT(ident):
     for s in ident.get("skills", []):
         if s["id"] == S3 and len(s.get("coins") or ()) >= 4:
             s["coins"][3]["desc_kr"] = [x for x in s["coins"][3].get("desc_kr", ()) if "모든 [나비]만큼" not in x]
+    for p in ident.get("passives", []):
+        d = p.get("desc_kr", "")
+        if any(k in d for k in BF_RULE):
+            p["desc_kr"] = "\n".join(x for x in d.split("\n") if not any(k in x for k in BF_RULE))
     return ident
 
 
