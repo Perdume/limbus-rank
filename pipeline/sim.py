@@ -398,9 +398,13 @@ ALT_RE = re.compile(r"(면|경우|때)\s*,?\s*(위 두 효과\s*|이 효과\s*|�
 SUPP_RE = re.compile(r"(?:이 스킬(?:에서|의 적중\s*시 효과로)\s*)?((?:\[[^\[\]]+\](?:\s*횟수)?\s*(?:과|와|,)?\s*)+)(?:을|를)\s*부여하지 않는 대신,?\s*")
 
 
-def _gate_of(x):
-    """규칙·이벤트의 판정 조건 (문턱형만, '당'은 빼고): 갈래의 'unless' 로 쓴다."""
+def _gate_of(x, per_ok=False):
+    """규칙·이벤트의 판정 조건 (문턱형만, '당'은 빼고): 갈래의 'unless' 로 쓴다.
+    per_ok: 문턱 + '당' 갈래 ("- 자신에게 [사완]이 있으면, 대신 … 합 5 당 코인 위력 +1 (최대 6)")는 문턱만 떼어 쓴다 (2026-12-11 Gemini 대조,
+    전에는 앞 줄을 끄지 않고 최대치 차이(6-4)만 더해 사완이 있을 때 min(4, 합/8) + min(2, 합/5) 로 읽었다)."""
     sp_ = x.get("spec") or x.get("xspec")
+    if sp_ and sp_.get("gates") and sp_.get("per") and per_ok:
+        return {"gates": sp_["gates"], "per": None}
     return sp_ if sp_ and sp_.get("gates") and not sp_.get("per") else None
 
 
@@ -414,7 +418,7 @@ def link_alt(hist, rules, events):
         b_rules = [r for h in bases for r in rules[h[1]:h[2]]]
         b_evs = [e for h in bases for e in events[h[3]:h[4]]]
         for r in rules[rs:re_]:
-            g_ = _gate_of(r)
+            g_ = _gate_of(r, per_ok=True)
             if g_ and b_rules:
                 for b in b_rules:
                     b.setdefault("unless", []).append(g_)
