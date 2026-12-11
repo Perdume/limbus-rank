@@ -206,8 +206,15 @@ def formed(d, T):
     없으면 GiftRun 이 출전 비율로 늘려 본다 (단독 맥락)."""
     if d.get("bench"):
         A = W["GV"].deck_attr(list(d["team"]) + list(d["bench"]))
-        T.update({GF.FORMED + a: A.get(a, 0) for a in KW_ATTRS})
+        T.update({GF.FORMED + a: A.get(a, 0) for a in KW_ATTRS | {"파열호흡"}})   # 파열호흡: 거울 속의 꽃·물 속의 달 (2026-12-11)
     return T
+
+
+def deck_info(d):
+    """덱 맥락의 편성 사실 (GiftRun.info): 대기 5명 소속 수 ("대기 인원에 … 소속이 4명 이상", "대기 인원 포함"), 편성 12명 id
+    (역린: 매화첨 홍원 군주, 비어있는 검좌대 같은 손가락 아비·제자). 2026-12-11 기프트 Gemini 대조: 전에는 출전 비율로 짐작하거나 뺐다."""
+    bench = list(d.get("bench") or [])
+    return {"bench_assoc": team_assoc(bench), "formed": sorted(set(d["team"]) | set(bench))}
 
 
 def seats(team):
@@ -317,6 +324,7 @@ def main():
         print("[giftsim] 장부에 없는 현재 기프트 (효과도 시뮬 밖 사유도 없음):", miss)
     floor = [[g, 2] for g in resolve(g for g in W["eff"] if W["kw"][g] == "범용")]
     ctx = {}    # 맥락 이름 -> (team, bundle, T, None, ta, fams); 편성 순서는 아래 best_order 로 정해 slots 에
+    dinfo = {}  # 맥락 이름 -> 덱 편성 사실 (deck_info)
     for d in decks:
         T = formed(d, dict(GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout"))))
         fm = families(d.get("keys"), T)
@@ -324,6 +332,7 @@ def main():
         lg = W["dead"].setdefault("deck:" + d["key"], [])
         b = all_in(fm, d["team"], T, ta, lg)
         ctx["deck:" + d["key"]] = (d["team"], b, T, None, ta, fm)
+        dinfo["deck:" + d["key"]] = deck_info(d)
     # 인격의 맥락 (2026-12-07 사용자 "인격표는 혼자서 체급을 측정하는 지표로써 보면 될거같애 / 덱은 얼마나 인격들이 시너지는 내는가 정도로만"):
     # 덱과 상관없는 단독 맥락 (solo). 전에는 그 인격이 출전하는 거울 1위 덱(없으면 바꿔 넣은 덱)에서 재서 인격 기프트 몫의 56% 가 어느 덱이냐로 갈렸다.
     home = {}
@@ -351,7 +360,7 @@ def main():
                 sup = W["sup_ctx"][c] if solo else supply_for(e, team)
                 for n in range(1, (7 if solo else len(st_)) + 1):
                     for fl in ((False, True) if multi and e in fx else (False,)):
-                        a = (st, bun, T, n, ta, sup, {"fixer_last": fl}, SEARCH_TRIALS)
+                        a = (st, bun, T, n, ta, sup, {"fixer_last": fl, **dinfo.get(c, {})}, SEARCH_TRIALS)
                         k = key_of(a)
                         sjobs[k] = a
                         sidx[(c, gift)][(st, n, fl)] = k
@@ -381,7 +390,7 @@ def main():
                     continue
                 for n in range(1, len(st_) + 1):
                     for fl in ((False, True) if len(fx) >= 2 and entry(st) in fx else (False,)):
-                        a = (st, b, T, n, ta, supply_for(entry(st), team), {"fixer_last": fl, "aura": {g: p}}, SEARCH_TRIALS)
+                        a = (st, b, T, n, ta, supply_for(entry(st), team), {"fixer_last": fl, "aura": {g: p}, **dinfo.get(c, {})}, SEARCH_TRIALS)
                         k = key_of(a)
                         ajobs[k] = a
                         aidx[(c, "deck")][(st, n, fl)] = k
@@ -419,7 +428,7 @@ def main():
         team, b, T, _, ta, _f = ctx[c]
         sl = slots[(c, "floor" if gift == "floor" else "deck")]
         sup = W["sup_ctx"].get(c) or supply_for(i, team)
-        info = {"fixer_last": fixer_last(team, sl) == i}
+        info = {"fixer_last": fixer_last(team, sl) == i, **dinfo.get(c, {})}
         h = hold.get((c, "deck")) if gift == "deck" else None
         if h and sl.get(h[0]) == h[1] and i != h[0]:
             info["aura"] = h[2]
