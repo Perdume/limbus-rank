@@ -43,6 +43,9 @@ def _auto_rate():
 
 AUTO = _auto_rate()
 SOURCES = {"me": {P}}
+# 패시브 "이 효과로 인해서 [약속된 못]을 부여하는 스킬이 [충전] 횟수를 소모하는 스킬로 취급됨": 기프트의 "[충전] 횟수 또는 특수 충전을
+# 소모하는 스킬" 조건(관절·배터리·서보모터·쥬얼, 한 잔 더!, 제 5종 등)이 S2·S3 를 그렇게 보게 (2026-12-11, 전에는 태그가 없어 0)
+GIFT_TAGS = {sid: {"충전소모"} for sid in NAIL_SKILLS}
 _NAIL = {}   # 스킬 id -> 못을 주는 코인 번호
 
 
@@ -54,8 +57,10 @@ def _nail_coins(skill):
     return _NAIL[sid]
 
 
-def _give_nail(cx, given):
-    """스킬 효과로 못 부여 한 번. given: 공용 규칙(코인 설명문 이벤트)이 이미 대상에게 준 못 1."""
+def _give_nail(cx, given, skill_hit=False):
+    """스킬 효과로 못 부여 한 번. given: 공용 규칙(코인 설명문 이벤트)이 이미 대상에게 준 못 1.
+    skill_hit: 이 스킬의 코인 적중으로 준 못. 그때 소모한 [보존] 횟수는 이번 스킬 소모 장부(cx.spent)에 적는다:
+    기프트가 "그 스킬로 소모한 [충전] 횟수와 특수 충전"·누적 소모로 읽는다 (2026-12-11, 전에는 장부에 없어 0). '심판!'(따로 하는 일방 공격)은 적지 않는다."""
     u = cx.me
     cnt = u.get(P, True)
     if cnt >= 12:
@@ -70,6 +75,8 @@ def _give_nail(cx, given):
             cx.tg.spend(N, 1)   # 부족하면 못을 주지 않음
         return
     u.spend(P, use, True)
+    if skill_hit and getattr(cx, "spent", None) is not None:
+        cx.spent[P] = cx.spent.get(P, 0) + use
     # 누적 소모 10당 [보존] 위력 1 (시뮬 본체의 누적 장부는 이 소모를 보지 못하므로 여기서 센다)
     cx.mem["cum"] = cx.mem.get("cum", 0) + use
     while cx.mem["cum"] >= 10:
@@ -122,7 +129,7 @@ def skill_use(cx, skill):
 
 def coin_hit(cx, skill, i, head, crit):
     if i in _nail_coins(skill):
-        _give_nail(cx, True)
+        _give_nail(cx, True, skill_hit=True)
     for need in _bursts(skill, i):
         if need is not None and cx.tg.get(N) < need:
             continue

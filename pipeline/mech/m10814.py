@@ -21,6 +21,30 @@ RES_LV = {1081402, 1081403}
 BURN = {1081402: {0: (2, 0), 1: (0, 1)}, 1081403: {0: (2, 0), 1: (0, 2), 3: (1, 0)}}   # 코인 -> (화상 위력, 횟수) = 그 코인 기본 출혈
 S3, S3_COIN = 1081403, 3
 HEAT = "열선"
+NOTE += (" / 2026-12-11 Gemini 대조: 2026-12-07 공통 규칙(PR #30)이 생긴 뒤 이 스크립트와 두 번 센 줄을 정리한다. "
+         "S3 4코인 '추가 참격 피해 (질투 공명 수 x 5)%'는 공통 규칙 extra_hit 이 '(식)%만큼 피해량이 증가' 규칙으로도 읽어 스크립트 몫과 겹쳤다 -> TEXT 로 지우고 스크립트만 센다. "
+         "패시브 '[열선]이 있으면, 턴 종료시 (질투 공명 수 / 3)만큼 [열선] 얻음'은 공통 규칙이 전투 시작에 절반 확률로 또 줬다 -> TEXT 로 지운다. "
+         "'[열선]이 없으면, 질투 공명 수의 합이 3 이상일 때, 다음 턴에 [열선] 2 얻음'은 조건을 못 읽어 [열선]이 있든 없든 절반 확률이었다 -> TEXT 로 지우고 "
+         "턴 시작에 [열선]이 없으면 같은 공명 분포로 뽑아 3 이상이면 다음 턴 [열선] 2. "
+         "S3 '[공격 종료시] 이 스킬을 반격 스킬로 발동했으면 … [타격 피해량 증가] 1'은 시뮬이 S3 를 반격으로 쓰지 않아 0 인데 절반이었다 -> TEXT 로 지운다")
+_DROP = {"[적중시] 이 코인 최종 피해량의 (질투 공명 수 x 5)% 만큼 추가 참격 피해 (최대 30%)",
+         "[공격 종료시] 이 스킬을 반격 스킬로 발동했으면, 다음 턴에 [타격 피해량 증가] 1 얻음 (턴당 1회)",
+         "전투 시작시 자신에게 [열선]이 없으면, 질투 공명 수의 합이 3 이상일 때, 다음 턴에 [열선] 2 얻음",
+         "전투 시작시 자신에게 [열선]이 있으면, 턴 종료시 (질투 공명 수 / 3)만큼 [열선] 얻음 (최대 2)"}
+
+
+def _keep(text):
+    return "\n".join(x for x in text.split("\n") if x.strip() not in _DROP)
+
+
+def TEXT(ident):
+    for s in ident["skills"] + ident["extra_skills"]:
+        s["desc_kr"] = _keep(s["desc_kr"])
+        for c in s["coins"]:
+            c["desc_kr"] = [d for d in (_keep(x) for x in c["desc_kr"]) if d.strip()]
+    for p in ident["passives"]:
+        p["desc_kr"] = _keep(p["desc_kr"])
+    return ident
 
 
 def _res():
@@ -41,6 +65,8 @@ def _draw(rnd):
 
 def turn_start(cx):
     cx.mem["heat0"] = bool(cx.me.get(HEAT))
+    if not cx.mem["heat0"] and _draw(cx.rnd) >= 3:   # 전투 시작시 [열선]이 없고 질투 공명 수의 합이 3 이상: 다음 턴에 [열선] 2
+        cx.me.add(HEAT, 2, nxt=True)
 
 
 def skill_use(cx, skill):

@@ -117,8 +117,8 @@ def state_clause(seg):
         return ([("me", "@빈 가중치", False)], "sum", "per", 1.0, 0.0)
     m = SP_CMP.search(seg) or SP_MAX.search(seg)
     if m:
-        if WHO(m.group(1)) == "tg":
-            return False   # 적의 정신력은 시뮬이 따로 세지 않는다
+        if WHO(m.group(1)) == "tg" or re.match(r"\s*(?:\S+\s*)?인\s*(?:대상|적|타겟)", seg[m.end():]):
+            return False   # 적의 정신력은 시뮬이 따로 세지 않는다. "정신력이 0 미만인 대상과 합 진행 시" (11108) 도 대상 것 (2026-12-11)
         if m.re is SP_MAX:
             return ([("me", "@정신력", False)], "sum", "ge", 45.0, -99.0)
         return ([("me", "@정신력", False)], "sum", OPS[m.group(3)], float(m.group(2)), -99.0)
@@ -140,6 +140,16 @@ def state_clause(seg):
     return None
 
 
+TAG_WORD = re.compile(r"사용|적중|시작|종료|승리|패배|성공|피격|처치|사망|등장|발동|공격|직전")
+
+
+def tag_name(n):
+    """괄호 안 이름이 시점 태그인가 ("[전투 종료 시]", "[사용시]", "[크리티컬 적중 시]"): 자원이 아니다.
+    인격 설명문에 이 태그가 있으면 괄호 없이 쓴 "전투 종료 시 자신의 [호흡] 위력이 10 이상이면" 의 앞머리를 자원 항으로 읽어
+    조건 전체가 '해석 못 함'(절반)이 되었다 (2026-12-11 Gemini 대조, 10208 10316 10609 10814 11017 11111). [주시]·[화살 - 시] 같은 자원은 남긴다."""
+    return bool(TAG_RE.fullmatch(f"[{n}]")) and bool(TAG_WORD.search(n))
+
+
 class Parser:
     """인격 하나의 자원 이름(괄호 없이 쓰인 것까지)을 알고 조건을 읽는다.
     names: 그 인격 설명문에 [괄호]로 나온 자원 이름. tg_res: 그 인격이 대상에게 부여하는 자원 (주어 없는 조건의 기본 대상)."""
@@ -147,6 +157,7 @@ class Parser:
     def __init__(self, names=(), tg_res=(), cnt_default=()):
         self.tg_res = set(tg_res)
         self.cnt_default = set(cnt_default)
+        names = [n for n in names if not tag_name(n)]
         bare = sorted({n for n in list(KW_KR) + list(BARE_STD) + [n for n in names if len(n) >= 2 and not re.search(r"[\[\]()]", n)]},
                       key=len, reverse=True)
         alt = "|".join(re.escape(n) for n in bare)
@@ -202,6 +213,9 @@ class Parser:
 
     def expr_value(self, expr, me, tg, spent=None):
         """"([충전] + 5)", "소모한 [진동]x2", "자신의 [보존] 위력 x 3" 같은 계산식의 값 (못 읽으면 None)."""
+        if " 또는 " in expr:   # "[A]//5*1 또는 대상의 [B]//5*1": 둘 중 큰 값 (sim.amount_refs 의 "A 5 또는 B 5당", 2026-12-11)
+            vs_ = [self.expr_value(x_, me, tg, spent) for x_ in expr.split(" 또는 ")]
+            return None if any(v_ is None for v_ in vs_) else max(vs_)
         out, pos, who, used, start = [], 0, None, False, None
         # "대상과의 속도 차이" = 자신 속도 − 대상 속도 (0 아래는 0)
         expr = re.sub(r"(?:대상과의\s*)?속도\s*차이", lambda _m: str(max(0, me.get("@속도") - tg.get("@속도"))), expr)
@@ -270,13 +284,21 @@ class Parser:
             return False
         agg = "nz" if "종류" in m.group(0) else "max" if ("또는" in head or "거나" in head or re.search(r"\]\s*(?:이나|나)\s", head)) else \
             ("sum" if ("합" in head or "+" in head or len(ts) == 1 or (op == "per" and "각각" not in head)) else "min")   # "[A], [B]당" = 합 1당
-        off = re.search(r"(\d+)\s*초과하여", head)   # "10 초과하여 소모한 [충전] 1당": 10 을 넘긴 몫만
+        # "10 초과하여 소모한 [충전] 1당", "자신의 20을 초과하는 [호흡] 위력 1당": N 을 넘긴 몫만 (2026-12-11, 뒤 꼴 추가)
+        off = re.search(r"(\d+)\s*(?:을|를)?\s*초과(?:하여|하는)", head)
+        if agg == "max" and op == "per":
+            # "[딜리버리 캐리어] 10 또는 대상의 [파열] 6당": 항마다 '당' 수가 다르다. 앞 항을 뒤 수에 맞게 늘려 max 단계가
+            # max(A//10, B//6) 가 되게 한다 (전에는 둘 다 6당, 2026-12-11 Gemini 대조 로쟈)
+            nums = re.findall(r"\]\s*(?:위력|횟수)?\s*(\d+)\s*(?:또는|이나|,)", head)
+            if nums and len(nums) == len(ts) - 1 and all(float(x) > 0 for x in nums):
+                return (ts, agg, op, n, float(off.group(1)) if off else 0.0, [n / float(x) for x in nums] + [1.0])
         return (ts, agg, op, n, float(off.group(1)) if off else 0.0)
 
     def parse(self, line, header=None):
         """줄의 조건 전체: {"gates": [...], "per": 조건|None}. 조건이 없으면 None, 일부라도 못 읽으면 False."""
         dash = line.lstrip().startswith("-")
-        text = TAG_RE.sub("", line.lstrip().lstrip("-")).replace("대상(본체)", "대상")
+        # "적(본체)의 체력이 20% 이하면", "적(본체)의 잃은 체력 20%당": 보스 한 명 모형에서 적(본체) = 대상 (2026-12-11 Gemini 대조, 전에는 주어 없음으로 보고 자신 체력으로 읽었다)
+        text = TAG_RE.sub("", line.lstrip().lstrip("-")).replace("대상(본체)", "대상").replace("적(본체)", "대상")
         text = re.sub(r"모든 공격 대상(?:의|에게 부여된)", "대상의", text)   # 공격 대상 1 (보스 한 부위) 모형
         text = re.sub(r"(\d)\s*면(?=[\s,]|$)", r"\1이면", text)   # "[경혈 갑주]가 5면" -> "5이면"
         text = _two_th(text)
@@ -285,10 +307,12 @@ class Parser:
         text = re.sub(r"(\[(?:[^\[\]]|\[[^\[\]]*\])+\])\s*(?:을|를)\s*보유(?:하였|했|하고 있)거나\s*(?:이 (?:코인|스킬)에서\s*)?소모(?:하였|했)(?:다면|으면)",
                       lambda m_: f"{m_.group(1)}이 있거나 소모한 {m_.group(1)}이 1 이상이면", text)
         # "이 코인 효과로 [작열 추진탄]을 소모하였다면", "이 스킬에서 [X]를 3개 소모했으면" -> 이번 스킬에서 소모한 양
-        text = re.sub(r"(?:이 (?:코인|스킬)(?: 효과로|에서|으로)\s*)?(\[(?:[^\[\]]|\[[^\[\]]*\])+\])\s*(?:을|를)?\s*(?:(\d+)\s*개\s*)?소모(?:하였|했)(?:다면|으면)",
-                      lambda m_: f"소모한 {m_.group(1)}이 {m_.group(2) or 1} 이상이면", text)
+        # "스킬 사용시 [충전] 횟수를 15 소모하였으면", "[충전] 횟수를 10 이상 소모했다면", "스킬 사용 시 [진동] 횟수를 소모했으면" -> 소모한 횟수
+        # (전에는 '횟수'·수량이 있으면 못 읽어 조건 없이 늘 켰다, 2026-12-11 Gemini 대조: 10105·10106·10609·10909·11110)
+        text = re.sub(r"(?:이 (?:코인|스킬)(?: 효과로|에서|으로)\s*|스킬\s*사용\s*시\s*)?(\[(?:[^\[\]]|\[[^\[\]]*\])+\])(\s*횟수)?\s*(?:을|를)?\s*(?:(\d+)\s*(?:개\s*)?(?:이상\s*)?)?소모(?:하였|했)(?:다면|으면)",
+                      lambda m_: f"소모한 {m_.group(1)}{m_.group(2) or ''}이 {m_.group(3) or 1} 이상이면", text)
         if header:
-            header = _two_th(header.replace("대상(본체)", "대상"))   # 머리 줄의 범위·문턱 둘도 둘 다 이어받게 (5차)
+            header = _two_th(header.replace("대상(본체)", "대상").replace("적(본체)", "대상"))   # 머리 줄의 범위·문턱 둘도 둘 다 이어받게 (5차)
             header = re.sub(r"\s*\(턴\s*당\s*(?:최대\s*)?\d+\s*회\)", "", PAIR_RESO.sub("공명 수 2 이상이면,", header))
         text = re.sub(r"\s*\(턴\s*당\s*(?:최대\s*)?\d+\s*회\)", "", PAIR_RESO.sub("공명 수 2 이상이면,", text))
         if header and dash:   # "자신의 속도가 대상보다 높으면," 아래 "- 대상보다 2 이상 높으면": 주어·속도를 머리 줄에서 잇는다
@@ -376,6 +400,8 @@ AGG = {"sum": sum, "max": max, "min": min, "diff": lambda v: v[0] - sum(v[1:]), 
 
 def _agg(c, me, tg, spent):
     vals = [_amount(t, me, tg, spent) for t in c[0]]
+    if len(c) > 5 and c[5]:   # 항마다 다른 '당' 수 (clause 의 "A 10 또는 B 6당"): 뒤 수 기준으로 늘린 값
+        vals = [round(v * w, 9) for v, w in zip(vals, c[5])]
     off = c[4] if len(c) > 4 else 0
     if off < 0:   # 정신력처럼 음수가 되는 값: 자르지 않는다 (off 는 표식)
         return AGG[c[1]](vals)

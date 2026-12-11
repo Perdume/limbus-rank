@@ -6,9 +6,14 @@ NOTE = ("패시브 '총검술' 둘째 줄 '스킬이나 패시브로 [작열 추
         "S3 코인 화상 부여 데이터(IfHasStack_FireBulletPropellant1)는 설명문에 조건 줄이 없어 반반으로 주었다. 같은 까닭으로 늘 주도록 TEXT 가 데이터 조건을 뗀다. "
         "[진동 - 작열] 정의 '진동 폭발 시 (진동 위력과 화상 위력의 합/2)만큼 분노 피해를 입고 화상 횟수 1 감소'는 표식만 두고 피해가 없었다. "
         "대상이 [진동 - 작열]이면 진동 폭발마다 그 피해를 키워드 피해로 더하고 [화상] 횟수 1 을 뺀다 (폭발 수: S3 3코인 3회(탄을 썼으므로), "
-        "S2 2코인은 대상 [진동] 6 이상이면 1회). '탄환 상납'(아군 [탄환] 보급)은 팀 효과라 범위 밖")
+        "S2 2코인은 대상 [진동] 6 이상이면 1회). '탄환 상납'(아군 [탄환] 보급)은 팀 효과라 범위 밖. "
+        "2026-12-11 Gemini 대조: S1 '대상의 [진동]이 특수 진동이면, 합 위력 +1' 과 S2 '대상의 특수 진동이 10 이상이면, 기본 위력 +2' 를 "
+        "공통 규칙이 보통 [진동]으로 읽어 진동만 있으면 늘 켜졌다. 이 인격이 거는 특수 진동은 [진동 - 작열] 하나라 TEXT 가 그 이름으로 바꾼다 "
+        "(표식이 있으면 값은 대상 [진동] 위력, sim.Unit.get). 팀원이 거는 다른 특수 진동은 모형 밖")
 AMMO, BURN, VIB, IGN = "작열 추진탄", "Combustion", "Vibration", "진동 - 작열"
-S2, S3 = 1101302, 1101303
+S1, S2, S3 = 1101301, 1101302, 1101303
+SPECIAL = {S1: ("대상의 [진동]이 특수 진동이면", f"대상에게 [{IGN}]이 있으면"),
+           S2: ("대상의 특수 진동이 10 이상이면", f"대상의 [{IGN}]이 10 이상이면")}
 DROP = ("스킬이나 패시브로 [작열 추진탄]을 소모했다면", "[작열 추진탄]을 소모하는 코인을 굴릴 때")
 COND_SCRIPT = "GiveBuffOnSucceedAttackIfHasStack_FireBulletPropellant1"
 
@@ -17,6 +22,8 @@ def TEXT(ident):
     for p in ident["passives"]:
         p["desc_kr"] = "\n".join(l_ for l_ in p["desc_kr"].split("\n") if not l_.startswith(DROP))
     for s_ in ident["skills"]:
+        if s_["id"] in SPECIAL:
+            s_["desc_kr"] = s_["desc_kr"].replace(*SPECIAL[s_["id"]])
         if s_["id"] == S3:
             s_["buffs"] = [{**b, "script": "GiveBuffOnSucceedAttack"} if b["script"] == COND_SCRIPT else b for b in s_["buffs"]]
     return ident

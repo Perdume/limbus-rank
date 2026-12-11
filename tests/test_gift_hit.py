@@ -41,8 +41,9 @@ def next_turn(u):
 
 
 def test_counter_identity_gets_plus_coin_buff_each_turn():
-    """작. 형. 등장: 반격 수비 스킬 인격은 반격을 못 쓴 턴(시뮬은 늘)마다 다음 턴 [더하기 코인 강화] 1, [빼기 코인 약화] 1."""
-    for defense, want in ((("COUNTER",), 1), (("GUARD",), 0)):
+    """작. 형. 등장: "전투 시작 시 반격 스킬을 장착한 아군" (영문 equipped a Counter Skill at Combat Start) = 그 턴 반격 스킬을 넣은 아군.
+    시뮬 인격은 수비 스킬을 넣지 않으므로 반격 인격도 없음 (2026-12-11 Gemini 대조: 전에는 반격 수비 스킬을 가진 인격이면 매 턴)."""
+    for defense, want in ((("COUNTER",), 0), (("GUARD",), 0)):
         x = hit_ident(defense=defense)
         g, me, tg = run(x, [(9270, 0)])
         g.turn_start(0)
