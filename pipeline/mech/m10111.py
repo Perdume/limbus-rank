@@ -52,5 +52,5 @@ def skill_use(cx, skill):
 
 def coin_hit(cx, skill, i, head, crit):
     add = LOSE_BURST.get(skill["id"])
-    if add and not cx.won and not cx.mem.get("supp"):
+    if add and not cx.won and cx.me.state.get("합 횟수") and not cx.mem.get("supp"):   # 합을 하고 졌을 때만 (흐트러진 보스 일방 공격 제외)
         cx.tg.add("Burst", *add)
