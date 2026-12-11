@@ -4621,3 +4621,188 @@ def g9307(R, lv, g):   # 분홍 꽃잎을 휘날리던 환상체의 알: 편성 
             o["final"] += 1 * k
             o["dmg"] += 0.1 * k
     return {"mods": mods}
+
+
+# ── 2026-12-10 패치 '절차탁춘 BokGak'(복각 테마팩) 전용 9308~9312, 하드 전용 9313 (12/11, 연심 저장소 게임 데이터로 넣음, 사람 확인 전) ──
+def s3_like(R):
+    """스킬 3 과 그 강화 스킬 ("강화 스킬 포함"): S3 설명의 '‘X’로 발동됨' 이 가리키는 추가 스킬 (이름 뒤 [한자] 는 뗀다)."""
+    if "s3" not in R.v:
+        s3 = [s for s in R.ident["skills"] if slot(s) == "S3"]
+        txt = " ".join(s.get("desc_kr") or "" for s in s3)
+        ids = {s["id"] for s in s3}
+        for e in R.ident.get("extra_skills", []):
+            nm = re.split(r"\s*\[", e.get("name_kr") or "")[0].strip()
+            if nm and "‘" + nm in txt:
+                ids.add(e["id"])
+        R.v["s3"] = ids
+    return R.v["s3"]
+
+
+def leader(R):
+    """'필두 소속' 인격: 데이터에 '필두' 소속이 없어 인격 이름에 '필두'가 든 흑수 인격 (흑수 - 오·유·묘·사 필두 넷, 가정)."""
+    return "필두" in (R.ident.get("title_kr") or "") and any(a.startswith("흑수") for a in R.assoc)
+
+
+def crit_up_next(R, key, n):
+    """다음 턴 [크리티컬 피해량 증가] n (정의: 한 턴 동안 크리티컬 피해량 수치당 +10%). 같은 턴에 여러 번이면 더한다."""
+    t, v = R.v.get(key, (None, 0))
+    R.v[key] = (R.turn + 1, (v if t == R.turn + 1 else 0) + n)
+
+
+def crit_up_now(R, key):
+    t, v = R.v.get(key, (None, 0))
+    return 0.1 * v if t == R.turn else 0.0
+
+
+@reg(9308)
+def g9308(R, lv, g):   # 용 문양 놀이패: 메인 타겟보다 빠르면 속도 차이당 피해량 +10% (최대 30%).
+    # H사 전용: H사 5명 이상(출전)이면 스킬 3(강화 포함) 피해량 +(50/코인 수)%, 오만 스킬이면 +20% 더.
+    # 흑수 전용: 필두 인격 기본 스킬 코인 위력 +1. '[몰아침]만큼 기본 위력' 은 [몰아침]을 홍원 군주 홍루(팀원)가 주므로 뺌 (팀원 id 모름)
+    h = "H사" in R.assoc and R.ta.get("H사", 0) >= 5
+    lead = leader(R)
+
+    def mods(s, o, turn):
+        d = R.spd_diff()
+        if d > 0:
+            o["dmg"] += min(0.3, 0.1 * d)
+        if h and s["id"] in s3_like(R):
+            o["dmg"] += 0.5 / nc(s) + (0.2 if sin(s) == "오만" else 0.0)
+        if lead and basic(s):
+            o["coin"] += 1
+    return {"mods": mods}
+
+
+@reg(9309)
+def g9309(R, lv, g):   # 붉은 부채: 부정적인 효과 6개 이상인 적에게 피해량 +20% (대상 상태 수 + 팀원이 건 다른 효과, sim '@부정 효과').
+    # 가주 후보 이스마엘 전용: 그 적에게 기본 스킬 최종 위력 +(8/코인 수) (최소 1), '적춘' 공격 시작 전 대상 [파열] 20 이상이면 마지막 코인 적중 때
+    # 그 코인 피해만큼 질투 피해. [시[始]] 2배·[대[待]]·'적격 - 시[始]' 먼저 쓰기는 팀원 일방 공격 수와 스크립트(m10812) 장부가 필요해 뺌, 흐트러짐 풀기는 방어
+    own = R.owns(g)
+    JC = 1081203   # 적춘
+
+    def mods(s, o, turn):
+        if R.tg.get("@부정 효과") >= 6:
+            o["dmg"] += 0.2
+            if own and basic(s):
+                o["final"] += max(1, 8 // nc(s))
+
+    def use(s):
+        if own and s["id"] == JC:
+            R.t["jc"] = R.tg.get("Burst") >= 20
+
+    def hit(s, i, head, crit, d):
+        if own and s["id"] == JC and i == nc(s) - 1 and R.t.get("jc"):
+            return d, 0.0
+        return None
+    return {"mods": mods, "use": use, "hit": hit}
+
+
+@reg(9310)
+def g9310(R, lv, g):   # 검은 면갑: 흐트러졌을 때 물리 내성 0.5·H사 회복은 방어라 뺌.
+    # 흑수 - 오 필두 이상 전용: 턴 시작 [적진 주파] 3 (최댓값 5, 스크립트 m10114 장부), 대상보다 빠르면 '선봉주파'·'흑풍마각월참' 코인 위력 +2
+    if not R.owns(g):
+        return {}
+    names = ("선봉주파", "흑풍마각월참")
+
+    def start(turn):
+        n = min(3, 5 - R.me.get("적진 주파"))
+        if n > 0:
+            R.me.add("적진 주파", n)
+
+    def mods(s, o, turn):
+        if R.spd_diff() > 0 and (s.get("name_kr") or "").startswith(names):
+            o["coin"] += 2
+    return {"start": start, "mods": mods}
+
+
+PS_GIFT = {1091203, 1121203, 1051603, 1051605}   # 흑수 - 사 로쟈 '절명사난', 그레고르 '절사완철', 뫼르소 '절사교살'·'패사절명사난'
+PS_LEDGER = {11212, 10516}   # [주살【독】] 값을 스크립트 장부로 정하는 인격 (기프트가 준 표식은 장부가 받아 감, '주살【독】 부여' 상태)
+
+
+@reg(9311)
+def g9311(R, lv, g):   # 뱀 비늘 목도리: 공격 종료 때 대상에 주살 표식이 있으면 (턴당 2회) 대상 [파열] 횟수 +3, 자신 [호흡] 5·횟수 +2.
+    # [주살【독】] 0 때의 (파열 위력) 피해(스크립트 m10516·m11212 가 '주살【독】 파열 피해'에 쌓음)만큼 질투 피해 더 (해석 가정).
+    # 흑수 - 사 전용: 턴 시작 [사완]당 [크리티컬 피해량 증가] 1, 위 네 스킬 사용 때 메인 타겟에게 [주살【독】], [주살【독】] 대상에게 스킬 3 (강화 포함)
+    # 최종 위력 +(5/코인 수) (최소 1). 팀원(흑수 - 묘)이 건 [주살【신속】]은 이 인격 시뮬 대상에 없어서 셈하지 않음
+    snake = "흑수 - 사" in R.assoc
+
+    def has_mark():
+        return any(k.startswith("주살") for k, v in R.tg.st.items() if v and (v[0] or v[1]))
+
+    def start(turn):
+        if snake:
+            R.v[(g, "cd")] = (turn, R.me.get("사완"))
+
+    def use(s):
+        if snake and s["id"] in PS_GIFT:
+            if R.ident.get("id") in PS_LEDGER:
+                R.me.state["주살【독】 부여"] = 1
+            elif not R.tg.get("주살【독】"):
+                R.tg.st["주살【독】"] = [5, 1]
+
+    def mods(s, o, turn):
+        if snake and s["id"] in s3_like(R) and (R.tg.get("주살【독】") or (s["id"] in PS_GIFT)):
+            o["final"] += max(1, 5 // nc(s))
+
+    def crit(s):
+        return crit_up_now(R, (g, "cd"))
+
+    def aend(s):
+        if has_mark() and R.q(g, 2):
+            R.raw("Burst", 0, 3)
+            R.me.add("Breath", 5, 2)
+        return 0.0
+
+    def end(turn):
+        tot = R.me.state.get("주살【독】 파열 피해", 0.0)
+        d, R.v[(g, "bp")] = tot - R.v.get((g, "bp"), 0.0), tot
+        return d
+    return {"start": start, "use": use, "mods": mods, "crit": crit, "aend": aend, "end": end}
+
+
+@reg(9312)
+def g9312(R, lv, g):   # 맑은 술병: [호흡] 획득 공격 스킬이 있는 인격이 크리티컬 적중하면 다음 턴 [크리티컬 피해량 증가] 1 (파열 스킬이면 2, 턴당 1회).
+    # 취수야객 싱클레어 전용: 첫 등장 때 [정신 각성[취기]] 1, [파열] 15 이상인 적에게 기본 공격 스킬 최종 위력 +(8/코인 수) (최소 1).
+    # [한 모금(眞)] 4 이상 받는 피해 -20% 는 방어
+    breath = bool(R.ia.get("호흡획득"))
+    own = R.owns(g)
+
+    def start(turn):
+        if own and turn == 0 and not R.me.get("정신 각성[취기]"):
+            R.me.st["정신 각성[취기]"] = [1, 0]
+
+    def hit(s, i, head, crit, d):
+        if breath and crit and R.q(g, 1):
+            crit_up_next(R, (g, "cd"), 2 if R.tag(s, "파열") else 1)
+        return None
+
+    def crit(s):
+        return crit_up_now(R, (g, "cd"))
+
+    def mods(s, o, turn):
+        if own and basic(s) and R.tg.get("Burst") >= 15:
+            o["final"] += max(1, 8 // nc(s))
+    out = {"hit": hit, "crit": crit, "mods": mods}
+    if own:
+        out["start"] = start
+    return out
+
+
+@reg(9313)
+def g9313(R, lv, g):   # 세븐 협회 뱃지 (하드 전용): 합 시작 때 적 [파열] 40/60/80 이상이면 그 적 합 위력 -1/2/3.
+    # 세븐 협회 전용: 대신 20/30/40 이상 -3/4/5, 출전 세븐 협회 2/3/4명 이상이면 기본 공격 스킬에 2: 내성 취약인 적에게 피해량 +70%
+    # (시뮬 적 내성은 보통, 달의 기억이 있으면 취약), 3: 대상 [파열] 7 이상 최종 위력 +2, 4: [파열] 횟수 7 이상 코인 위력 +2
+    seven = "세븐 협회" in R.assoc
+    n7 = R.ta.get("세븐 협회", 0) if seven else 0
+    steps = ((20, 3), (30, 4), (40, 5)) if seven else ((40, 1), (60, 2), (80, 3))
+
+    def mods(s, o, turn):
+        b = R.tg.get("Burst")
+        o["clash"] += max([v for t, v in steps if b >= t] or [0])
+        if n7 >= 2 and basic(s):
+            if R.res > 0:
+                o["dmg"] += 0.7
+            if n7 >= 3 and b >= 7:
+                o["final"] += 2
+            if n7 >= 4 and R.tg.get("Burst", True) >= 7:
+                o["coin"] += 2
+    return {"mods": mods}

@@ -20,7 +20,8 @@
 훅은 피해 수를 돌려주면 그 턴 직접 피해에 더한다 (None 이면 0). cx 는 Ctx: me, tg (sim.Unit), rnd, turn, mem (시행마다 비는 dict),
 won (이번 턴 합 승리 여부), kw (키워드 피해로 더할 몫, 훅이 cx.kw += x 로 쓴다),
 spent (이번 스킬 소모 장부 {자원: 양}, skill_use 때 비어 있고 규칙 판정이 "소모한 [X]" 로 읽는다),
-hurt (이번 턴 피격 여부), hpmax (최대 체력; 현재 체력은 me.hp, 2026-12-07 체력 장부).
+hurt (이번 턴 피격 여부), hpmax (최대 체력; 현재 체력은 me.hp, 2026-12-07 체력 장부),
+hand (skill_use 때 손에 남은 스킬 목록), discard(card) ([버림]: 그 스킬을 손에서 빼 다음 턴에 새로 뽑게 함, 2026-12-11).
 """
 import importlib
 import os
@@ -39,6 +40,8 @@ class Ctx:
         self.spent = {}
         self.hurt = False     # 이번 턴에 적 코인에 맞았는가 (2026-12-07 체력 장부)
         self.hpmax = 100.0    # 최대 체력 (자신 체력은 me.hp)
+        self.hand = []        # skill_use 때 손에 남은 스킬 (쓴 스킬은 빠짐, 2026-12-11)
+        self.discard = lambda card: None   # [버림]: 손에 남은 스킬을 패널에서 뺌, 이번 덱 순환에서 빠짐 (sim 이 채움)
 
 
 def load():
