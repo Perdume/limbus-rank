@@ -577,10 +577,11 @@ def any_blocks(lines):
 
 
 def join_broken(parts):
-    """문장 중간에서 끊긴 줄 ("… [보존] 횟수를" / "10 소모할 때마다 …")을 잇는다."""
+    """문장 중간에서 끊긴 줄 ("… [보존] 횟수를" / "10 소모할 때마다 …")을 잇는다.
+    '증가'·'추가'의 '가'는 조사가 아니라 끝난 문장이다 ("공격 종료 시 충전 횟수 1 증가" 다음 줄을 붙이면 아군 줄로 통째로 빠졌다, 2026-12-11 Gemini 대조)."""
     out = []
     for x in parts:
-        if out and re.search(r"(?:을|를|이|가|의)\s*$", out[-1]) and x.strip() and not x.lstrip().startswith(("-", "·")):
+        if out and re.search(r"(?:을|를|이|(?<![증추])가|의)\s*$", out[-1]) and x.strip() and not x.lstrip().startswith(("-", "·")):
             out[-1] = out[-1].rstrip() + " " + x.strip()
         else:
             out.append(x)
