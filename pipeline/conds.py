@@ -117,8 +117,8 @@ def state_clause(seg):
         return ([("me", "@빈 가중치", False)], "sum", "per", 1.0, 0.0)
     m = SP_CMP.search(seg) or SP_MAX.search(seg)
     if m:
-        if WHO(m.group(1)) == "tg":
-            return False   # 적의 정신력은 시뮬이 따로 세지 않는다
+        if WHO(m.group(1)) == "tg" or re.match(r"\s*(?:\S+\s*)?인\s*(?:대상|적|타겟)", seg[m.end():]):
+            return False   # 적의 정신력은 시뮬이 따로 세지 않는다. "정신력이 0 미만인 대상과 합 진행 시" (11108) 도 대상 것 (2026-12-11)
         if m.re is SP_MAX:
             return ([("me", "@정신력", False)], "sum", "ge", 45.0, -99.0)
         return ([("me", "@정신력", False)], "sum", OPS[m.group(3)], float(m.group(2)), -99.0)

@@ -639,6 +639,7 @@ def amount_refs(line):
                                       f"{m.group(6) or ''}[{m.group(7)}]{' 횟수' if m.group(8) else ''} {'얻음' if m.group(10).startswith('얻') or m.group(10) == '획득' else m.group(10)}", line)
     line = re.sub(r"(?<!\()(?:대상과의\s*)?속도\s*차이\s*만큼", "(대상과의 속도 차이)만큼", line)
     line = re.sub(r"(?<!\()((?:[가-힣]+\s*)?(?:완전\s*)?공명\s*(?:의\s*)?수)\s*만큼", r"(\1)만큼", line)   # "색욕 공명 수만큼 [맥동] 횟수 증가"
+    line = re.sub(r"(?<![(\w])((?:진행한\s*)?합\s*(?:진행\s*)?횟수)\s*만큼", r"(\1)만큼", line)   # "[합 승리시] 합 횟수만큼 [호흡]을 얻음 (최대 10)" (11106 S3, 2026-12-11)
     # "(대상의 [파열] / 5) + 2 만큼" -> "(대상의 [파열] / 5 + 2)만큼" (괄호 밖 덧셈·뺄셈)
     line = re.sub(r"\(([^()]{1,40})\)((?:\s*[+\-]\s*\d+)+)\s*만큼", lambda m: f"({m.group(1)}{m.group(2)})만큼", line)
     line = BARE_AMT.sub(lambda m: m.group(0) if re.search(r"부여(?:하|되)는\s*$", line[:m.start()]) else
@@ -657,6 +658,10 @@ ALT_COST_RE = re.compile(r"^\s*-.*(?:없으면|아니면|미만이면),.*(?:소�
 DEF_ONLY = re.compile(r"수비\s*스킬(?:을 장착한 (?:스킬 )?슬롯|과 합|\s*합 위력|\s*코인 위력|의 (?:코인 |합 )?위력|을 사용한 적)")
 # 머리 줄이 다른 인격에게 주는 효과: "홍원 군주 홍루가 [흑수환염[黑獣丸染]]으로 아래 효과 얻음", "거미집의 검 료슈 인격이 아래 효과 얻음".
 # 아래 '-' 줄은 그 인격의 효과라 자기 것으로 읽지 않는다 (score.py psv_parse 도 같은 식, 2026-12-07)
+# "[연] : 새벽 사무소 대표 그레고르" 머리 줄 (스킬·코인 설명): 아래 "- …" 줄은 그 인격이 전장에서 행동 가능할 때만 ([연] 정의).
+# 시뮬은 인격 혼자라 편성 상대가 없다고 보고 뺀다 (2026-12-11, 11116). "…의 스킬과 공명 시" 꼴(쐐기 해결사 짝 인격)은 따로 둔다
+COMBO_HDR = re.compile(r"^\s*\[연\]\s*[:：]\s*(?!.*스킬과 공명)(.+?)\s*$")
+COMBO_SCRIPT = re.compile(r"^Combo\w*?_(\d{5})$")   # 데이터 쪽 같은 효과 ("ComboGiveBuff1111603_11216": 11216 이 있어야)
 OTHER_HDR = re.compile(r"(\S+?)(?:이|가)\s*(?:\[(?:[^\[\]]|\[[^\[\]]*\])+\]\s*으로\s*)?(?:아래|다음)\s*효과\s*(?:를\s*)?(?:전부\s*)?(?:얻|획득)")
 
 
@@ -881,7 +886,17 @@ def compile_identity(ident, defs):
         hist = []   # 줄마다 (코인, 규칙 시작·끝, 이벤트 시작·끝, '대신' 정보): '대신' 갈래를 앞 줄 효과에 잇는다
         supp = []   # [(조건, {(자원, 'pot'|'cnt')})]: 조건이 맞는 사용에서 이 스킬의 그 부여를 막는다
         unb = []    # 설명문이 파괴 불가로 바꾸는 코인 (unb_of)
+        combo_off = {}   # 코인(또는 스킬)별: 지금 "[연] : 다른 인격" 머리 줄 아래에 있는지
         for coin, line, _k in lines:
+            cm_ = COMBO_HDR.match(line)
+            if cm_:
+                combo_off[coin] = cm_.group(1) != f"{ident['title_kr']} {ident['sinner_kr']}"
+                continue
+            if line.lstrip().startswith("-"):
+                if combo_off.get(coin):
+                    continue
+            else:
+                combo_off[coin] = False
             prev_line, last_line = last_line, line
             if hist:
                 hist[-1][2], hist[-1][4] = len(rules), len(events)
@@ -988,6 +1003,10 @@ def compile_identity(ident, defs):
                     events.append({"ph": ph, "coin": coin, "op": op, "who": "tg" if tgt_ else "me", "res": key(res), "n": n,
                                    "cnt": bool(m.group(2)), "req": req, "line": line,
                                    "upto": op == "use" and "최대" in m.group(0), "_at": m.start()})
+                    if rx is SELFCNT_RE and re.search(r"대상과\s*$", line[:m.start()]):
+                        # "대상과 자신의 [진동] 횟수 2 증가" (11113 S2 C2): 대상 몫도 (2026-12-11)
+                        events.append({"ph": ph, "coin": coin, "op": "give", "who": "tg", "res": key(res), "n": n,
+                                       "cnt": bool(m.group(2)), "req": req, "line": line, "_at": m.start()})
             for m in EXCESS_USE_RE.finditer(line):   # "[피로 물든 손]을 10을 초과하는 만큼 소모하여": 문턱을 넘는 몫만 소모
                 events.append({"ph": ph, "coin": coin, "op": "use", "who": "me", "res": key(m.group(1)), "n": 99, "over": int(m.group(3)),
                                "cnt": bool(m.group(2)), "req": req, "line": line, "upto": True, "_at": m.start()})
@@ -998,8 +1017,8 @@ def compile_identity(ident, defs):
                         if "당" in line[:m.start()]:
                             continue   # "소모한 [충전] 횟수 5 당 [파열] 3 부여": 양이 계산식이라 고정 부여로 읽지 않는다
                         w_ = "skill" if coin is None else f"coin{coin + 1}"
-                        if any(b["keyword"] == key(res) for b in s["buffs"] if b["when"] == w_ or coin is None):
-                            continue   # 기본 키워드 부여는 buffs 데이터로 처리 (그 시점 buffs 에 없는 것만 설명문으로 보충)
+                        if any(b["keyword"] == key(res) and (b["count"] if m.group(2) else b["potency"]) for b in s["buffs"] if b["when"] == w_ or coin is None):
+                            continue   # 기본 키워드 부여는 buffs 데이터로 처리 (그 시점 buffs 에 없는 것만 설명문으로 보충). 위력·횟수는 따로 본다 (2026-12-11, 11105 S3 C1 "[진동] 횟수 3 증가")
                     elif res not in defs:
                         continue
                     # "자신의 [X] 횟수 3 증가" 는 자신, "자신이 [A]를 보유한 상태면, [B] 2 부여" 는 대상
@@ -1200,12 +1219,14 @@ def compile_identity(ident, defs):
         covered = {e["res"] for e in events}
         # 같은 시점(스킬 사용시 / 코인 n)·같은 쪽에 설명문 획득·부여 이벤트가 있는 기본 키워드는 데이터 부여(buffs)와 겹친다
         # "- [X] 10 당 [파열] 횟수 1 추가로 증가" (계산식 하위 줄)는 머리 줄 부여에 더하는 몫이라 데이터 부여를 막지 않는다
-        gained = {(e["coin"], e["who"], e["res"]) for e in events if e["op"] in ("gain", "give", "expr")
-                  and not (e["op"] == "expr" and e["who"] == "tg" and e["line"].lstrip().startswith("-"))}
+        gained_st = {(e["coin"], e["who"], e["res"], bool(e.get("cnt"))) for e in events if e["op"] in ("gain", "give", "expr")
+                     and not (e["op"] == "expr" and e["who"] == "tg" and e["line"].lstrip().startswith("-"))}
+        gained = {g_[:3] for g_ in gained_st}   # 위 3개 (시점, 쪽, 자원). gained_st 는 위력(False)·횟수(True)까지 (2026-12-11)
         # 계산식 이벤트만 있는 자리: 데이터의 고정 부여(스크립트 꼬리 없는 GiveBuffOnUse 등)는 설명문의 다른 줄("[파열] 1 부여")이라 막지 않는다
         # (2026-12-11 Gemini 대조: 10511 S1 '[파열] 1 부여'가 '속도 차이만큼 [파열] 부여' 에 가려 빠졌다)
         xgained = gained - {(e["coin"], e["who"], e["res"]) for e in events if e["op"] in ("gain", "give")}
-        skills[s["id"]] = {"rules": rules, "events": events, "transform": transform, "covered": covered, "gained": gained, "xgained": xgained, "bspec": bspec, "parser": P,
+        skills[s["id"]] = {"rules": rules, "events": events, "transform": transform, "covered": covered, "gained": gained, "gained_st": gained_st,
+                           "xgained": xgained, "bspec": bspec, "parser": P,
                            "steal": steal,
                            "weight": weight, "supp": supp, "unb": unb,
                            # [양극성]+[대상 변경 불가]+[합 불가능]: 일반 전투에서 아군을 대상으로 쓰는 스킬 (정의: 대상이 아군이면 공격이 적중하지 않음)
@@ -1460,6 +1481,7 @@ def compile_identity(ident, defs):
                 if e["who"] == "me" and e["res"] == "Charge":
                     e["res"] = calias
             C["gained"] = {(c_, w_, calias if (w_ == "me" and r_ == "Charge") else r_) for c_, w_, r_ in C["gained"]}
+            C["gained_st"] = {(c_, w_, calias if (w_ == "me" and r_ == "Charge") else r_, n_) for c_, w_, r_, n_ in C["gained_st"]}
     for e in pev if calias else ():
         if e["who"] == "me" and e["res"] == "Charge":
             e["res"] = calias
@@ -2345,6 +2367,9 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         k = b["keyword"]
         if b["potency"] < 0 or b["count"] < 0:
             return   # 계산식으로 정해지는 양 (데이터 자리표시 -1): 설명문의 "(...)만큼" 이벤트가 맡는다
+        cb_ = COMBO_SCRIPT.match(b["script"])
+        if cb_ and int(cb_.group(1)) != ident["id"]:
+            return   # [연] 상대 인격이 있어야 하는 부여: 시뮬은 혼자 (COMBO_HDR)
         at = None if b["when"] == "skill" else int(b["when"][4:]) - 1 if b["when"].startswith("coin") else "?"
         nm = KR_KW.get(k) or ID2NAME.get(k, k)
         if k not in KW.values():
@@ -2352,9 +2377,16 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             if k in C.get("covered", ()):
                 return
         else:   # 기본 키워드: 같은 시점·같은 쪽 설명문 이벤트가 이미 주면 두 번 주지 않는다 (설명문 쪽이 조건을 판정한다)
-            at_ = (at, "tg" if b["side"] == "enemy" else "me", k)
-            if at_ in C.get("gained", ()) and not (at_ in C.get("xgained", ()) and PLAIN_GIVE.fullmatch(b["script"] or "")):
-                return
+            sd_ = (at, "tg" if b["side"] == "enemy" else "me", k)
+            if sd_ in C.get("gained", ()) and not (sd_ in C.get("xgained", ()) and PLAIN_GIVE.fullmatch(b["script"] or "")):
+                # 위력과 횟수는 따로 본다: 설명문이 다룬 수치만 빼고 데이터의 다른 수치는 준다
+                # (데이터 "[진동] 4 부여" + 설명문 "[진동] 횟수 3 증가" 는 둘 다, 2026-12-11)
+                gs_ = C.get("gained_st")
+                if gs_ is None:
+                    return
+                b = dict(b, potency=0 if sd_ + (False,) in gs_ else b["potency"], count=0 if sd_ + (True,) in gs_ else b["count"])
+                if not b["potency"] and not b["count"]:
+                    return
         sc = b["script"]
         if "Kill" in sc:
             return   # 적 처치 시: 보스는 죽지 않는다
