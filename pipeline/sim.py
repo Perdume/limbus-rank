@@ -301,6 +301,7 @@ CONSUME_ALL_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:�
 GAIN_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟수\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로 )?(?:얻|획득)")   # "[맥동] 횟수 1 얻음" 도
 SELFCNT_RE = re.compile(r"자신의\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*증가")
 NEG_AFTER = re.compile(r"^[^.]*?효과(?:가|는)?\s*발동하지\s*않")   # "… [화상] 부여, [화상] 횟수 증가 효과가 발동하지 않음": 부여가 아니라 막는 줄 (2026-12-11, 10512)
+ALLY_HDR = re.compile(r"아군[^.,]{0,40}?에게|대상이 아군이면")   # 아군에게 거는 머리 줄 (패시브는 hskip_ 가 이미 물려준다)
 SELF_EXCL = re.compile(r"(?:자신|본인)을 제외한")   # "자신을 제외한 검계 조직원에게 [X] 부여": 아군 몫 (2026-12-11, 10508)
 GIVE1_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*()(?:을|를)?\s*부여(?!하|되)")   # 숫자 없는 "[X] 부여" (패시브)
 GIVE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로?\s*)?(?:부여|증가)")
@@ -939,6 +940,8 @@ def compile_identity(ident, defs):
                                "req": "head" if "앞면" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else None,
                                "line": line, "spec": None, "lim": limit_of(line), "half": bool(COND_HEAD.search(line.split("아군")[0]))})
             skip = [w for w in SKIP_WORDS if w in line]
+            if hdr and ALLY_HDR.search(hdr) and not self_incl(hdr) and not re.search(r"자신(?:의|에게|이|은|는)\s", line):
+                skip.append("아군 머리 줄")   # "대상이 아군이면 아래 효과", "본인을 제외한 아군 …명에게 [X] 2 부여" 아래 "- …" 줄도 아군 몫 (2026-12-11, 10513 오베르튜레)
             lose = skip == ["합 패배"] and coin is None and line.lstrip().startswith("[합 패배")   # "[합 패배] 침잠 3 얻음": 진 합 뒤 이벤트만
             if (skip and not lose and not (skip == ["아군"] and self_incl(line))) or "대신" in line or "못했으면" in line:
                 cu_ = CONSUME_RE.search(line) if skip == ["아군"] and "대신" not in line else None
