@@ -1441,6 +1441,9 @@ def compile_identity(ident, defs):
              "흐트러짐", "버팀", "진동 폭발", "침잠 발동", "체력 감소"}
     sk_ev = [e for C in skills.values() for e in C["events"]]
     src = {"me": set(shared) | {"누적 소모 " + k_ for k_ in shared if "누적 소모 " + k_ in defs}, "tg": set()}   # [누적 소모 혈찬]: 공용 자원 자기 소모 누적
+    # 데이터 initBuffList 0 으로 붙은 채 시작해 정적 데이터가 스스로 늘리는 계수기 ([시[始]] 턴 종료 1, 실행의 ZT): 장부에 들어올 길이 있다
+    # (전에는 출처로 몰라 "자신의 [시[始]]당 크리티컬 피해량 +5%" 같은 규칙이 절반, 2026-12-11 Gemini 대조 이스마엘)
+    src["me"] |= {key(ID2NAME.get(b_, b_)) for b_ in ident.get("init_zero") or () if any(n_ for _w, n_ in SELF_TICK.get(b_, ()))}
     M_ = MX.get(ident.get("id"))
     if M_ and getattr(M_, "OWNS", None):   # 스크립트가 직접 관리하는 자원: 설명문 이벤트로 또 얻지 않게 뺀다
         pev[:] = [e for e in pev if not (e["op"] in ("gain", "give", "set", "expr") and e["res"] in M_.OWNS)]
