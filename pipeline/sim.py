@@ -300,6 +300,9 @@ CONSUME_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟�
 CONSUME_ALL_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:전부|모두) 소모(?!했다면|했으면|한 경우|하지)")
 GAIN_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟수\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로 )?(?:얻|획득)")   # "[맥동] 횟수 1 얻음" 도
 SELFCNT_RE = re.compile(r"자신의\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*증가")
+NEG_AFTER = re.compile(r"^[^.]*?효과(?:가|는)?\s*발동하지\s*않")   # "… [화상] 부여, [화상] 횟수 증가 효과가 발동하지 않음": 부여가 아니라 막는 줄 (2026-12-11, 10512)
+ALLY_HDR = re.compile(r"아군[^.,]{0,40}?에게|대상이 아군이면")   # 아군에게 거는 머리 줄 (패시브는 hskip_ 가 이미 물려준다)
+SELF_EXCL = re.compile(r"(?:자신|본인)을 제외한")   # "자신을 제외한 검계 조직원에게 [X] 부여": 아군 몫 (2026-12-11, 10508)
 GIVE1_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*()(?:을|를)?\s*부여(?!하|되)")   # 숫자 없는 "[X] 부여" (패시브)
 GIVE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로?\s*)?(?:부여|증가)")
 EXPR_RE = re.compile(r"\(([^()]{1,40})\)\s*만큼\s*(자신의\s*|자신에게\s*|대상의\s*|대상에게\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:추가로\s*)?(증가|얻음|얻고|부여)(?:\.?\s*\(최대\s*(\d+)[^)]*\))?")
@@ -545,8 +548,8 @@ def bare_use(line, hdr=None):
     if CONSUME_RE.search(line) or CONSUME_ALL_RE.search(line):
         return line
     m = BARE_USE.search(line)
-    if not m:
-        return line
+    if not m or re.search(r"(?:정신력|체력)(?:을|를|이)?\s*$", line[:m.start()]):
+        return line   # "정신력 6 소모하여": 자원 이름 없는 소모가 아니다 (SP_RE 몫, 2026-12-11 Gemini 대조 10514)
     for t in (line[:m.start()], hdr or ""):
         bs = list(re.finditer(NEST_BR + r"(\s*횟수)?", t))
         if bs:
@@ -937,6 +940,8 @@ def compile_identity(ident, defs):
                                "req": "head" if "앞면" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else None,
                                "line": line, "spec": None, "lim": limit_of(line), "half": bool(COND_HEAD.search(line.split("아군")[0]))})
             skip = [w for w in SKIP_WORDS if w in line]
+            if hdr and ALLY_HDR.search(hdr) and not self_incl(hdr) and not re.search(r"자신(?:의|에게|이|은|는)\s", line):
+                skip.append("아군 머리 줄")   # "대상이 아군이면 아래 효과", "본인을 제외한 아군 …명에게 [X] 2 부여" 아래 "- …" 줄도 아군 몫 (2026-12-11, 10513 오베르튜레)
             lose = skip == ["합 패배"] and coin is None and line.lstrip().startswith("[합 패배")   # "[합 패배] 침잠 3 얻음": 진 합 뒤 이벤트만
             if (skip and not lose and not (skip == ["아군"] and self_incl(line))) or "대신" in line or "못했으면" in line:
                 cu_ = CONSUME_RE.search(line) if skip == ["아군"] and "대신" not in line else None
@@ -996,6 +1001,8 @@ def compile_identity(ident, defs):
                         continue
                     # "자신의 [X] 횟수 3 증가" 는 자신, "자신이 [A]를 보유한 상태면, [B] 2 부여" 는 대상
                     pre_ = line[:m.start()]
+                    if NEG_AFTER.search(line[m.end():]) or (SELF_EXCL.search(pre_) and not self_incl(pre_) and not re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_)):
+                        continue
                     if re.search(r"자신(?:의|에게)\s*(?:\[[^\]]+\]\s*(?:과|와)\s*)?$", pre_):
                         mine = True
                     elif self_incl(pre_) and "아군" in pre_:   # "자신을 포함한 … 모든 아군 인격에게 [공격 레벨 증가] 1 부여"
@@ -1186,7 +1193,10 @@ def compile_identity(ident, defs):
         # "- [X] 10 당 [파열] 횟수 1 추가로 증가" (계산식 하위 줄)는 머리 줄 부여에 더하는 몫이라 데이터 부여를 막지 않는다
         gained = {(e["coin"], e["who"], e["res"]) for e in events if e["op"] in ("gain", "give", "expr")
                   and not (e["op"] == "expr" and e["who"] == "tg" and e["line"].lstrip().startswith("-"))}
-        skills[s["id"]] = {"rules": rules, "events": events, "transform": transform, "covered": covered, "gained": gained, "bspec": bspec, "parser": P,
+        # 계산식 이벤트만 있는 자리: 데이터의 고정 부여(스크립트 꼬리 없는 GiveBuffOnUse 등)는 설명문의 다른 줄("[파열] 1 부여")이라 막지 않는다
+        # (2026-12-11 Gemini 대조: 10511 S1 '[파열] 1 부여'가 '속도 차이만큼 [파열] 부여' 에 가려 빠졌다)
+        xgained = gained - {(e["coin"], e["who"], e["res"]) for e in events if e["op"] in ("gain", "give")}
+        skills[s["id"]] = {"rules": rules, "events": events, "transform": transform, "covered": covered, "gained": gained, "xgained": xgained, "bspec": bspec, "parser": P,
                            "steal": steal,
                            "weight": weight, "supp": supp, "unb": unb,
                            # [양극성]+[대상 변경 불가]+[합 불가능]: 일반 전투에서 아군을 대상으로 쓰는 스킬 (정의: 대상이 아군이면 공격이 적중하지 않음)
@@ -1359,6 +1369,8 @@ def compile_identity(ident, defs):
                     if m.group(1) not in defs and key(m.group(1)) not in KW.values():
                         continue
                     pre_ = line[:m.start()]
+                    if NEG_AFTER.search(line[m.end():]) or (SELF_EXCL.search(pre_) and not self_incl(pre_) and not re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_)):
+                        continue
                     # 주어 없는 "[X] 횟수 1 증가" 는 자기 자원이지만, 기본 키워드 5종(대상 키워드)은 대상 것 ("- [출혈] 2 부여, [출혈] 횟수 1 증가", 2026-12-07)
                     mine = bool(re.search(r"자신(?:의|에게)\s*$", pre_)) or (not re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_) and m.group(0).endswith("증가")
                                                                           and key(m.group(1)) not in CD.ENEMY_KW)
@@ -1511,6 +1523,13 @@ def compile_identity(ident, defs):
         if e.get("spec") and not usable(e["spec"]):
             e["spec"] = None
             e["half"] = True
+    # 다른 인격 이름이 걸린 줄("약지 야수파 도슨트 로쟈의 '크리틱' 스킬 코인 시작 시, … [결점 보완] 얻음"): 그 인격이 같은 편성에 있어야 하는
+    # 효과라 혼자 도는 시뮬에서는 무조건이 아니라 절반 (전투 인원 조건 줄과 같은 처리, 2026-12-11 Gemini 대조 10515)
+    others_ = [n_ for i_, n_ in ID_TITLE.items() if i_ != ident.get("id") and n_ not in (ID_TITLE.get(ident.get("id")) or "")]
+    if others_:
+        for e in [e for C in skills.values() for e in C["events"]] + pev:
+            if not e.get("spec") and not e.get("half") and any(n_ in e["line"] for n_ in others_):
+                e["half"] = True
     for C in skills.values():
         C["prules"] = prules
         for w_ in C["weight"]:
@@ -1765,6 +1784,9 @@ def tg_bonus(fxs, ident, s, tg, mres=()):
             v = have * f["mul"] if f["mul"] else (have // f["step"]) * f["v"] if f["step"] else f["v"]
             dmg += min(v, f["cap"]) if f["cap"] else v
     return dmg, clash
+
+
+PLAIN_GIVE = re.compile(r"GiveBuffOn(?:Use|SucceedAttack(?:Head)?|EndSkill|WinDuel|BeforeAttack|StartDuel)")   # 계산식 꼬리 없는 고정 부여 스크립트
 
 
 def buff_at(b, when):
@@ -2284,7 +2306,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             if k in C.get("covered", ()):
                 return
         else:   # 기본 키워드: 같은 시점·같은 쪽 설명문 이벤트가 이미 주면 두 번 주지 않는다 (설명문 쪽이 조건을 판정한다)
-            if (at, "tg" if b["side"] == "enemy" else "me", k) in C.get("gained", ()):
+            at_ = (at, "tg" if b["side"] == "enemy" else "me", k)
+            if at_ in C.get("gained", ()) and not (at_ in C.get("xgained", ()) and PLAIN_GIVE.fullmatch(b["script"] or "")):
                 return
         sc = b["script"]
         if "Kill" in sc:
@@ -3218,6 +3241,7 @@ def keyword_value(ident, row, defs, full, trials=200):
             "sim_kwv_dmg": round(full["sim_dmg"] - off["sim_dmg"], 2)}
 
 
+ID_TITLE = {}   # 인격 id -> "소속 이름 수감자" (다른 인격 이름이 걸린 줄 찾기, load_defs 가 채움)
 ID2NAME = {}   # 원본 버프 id(영문) -> 한국어 이름 (데이터의 buffs 는 영문 id, 설명문 조건은 한국어 이름)
 
 
@@ -3283,6 +3307,8 @@ def load_defs():
                 pass
     try:
         ids_ = json.load(open(os.path.join(ROOT, "data", "identities.json"), encoding="utf-8"))
+        ID_TITLE.clear()
+        ID_TITLE.update({i["id"]: f"{i.get('title_kr') or ''} {i.get('sinner_kr') or ''}".strip() for i in ids_ if i.get("title_kr")})
         used = {b["keyword"] for i in ids_ for s in i["skills"] + i.get("extra_skills", []) for b in s.get("buffs", [])}
         ASSOC_N.clear()
         for a_, n_ in Counter(a_ for a_, _ in {(a_, i["sinner_id"]) for i in ids_ for a_ in i.get("associations_kr") or []}).items():
