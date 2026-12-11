@@ -1,4 +1,5 @@
 """거미집 검지 아비 이상: [지령]·[지령 표식]·[지령의 가호]·[해금] 단계 (검지 지령 공통, m10314 도 씀)."""
+import re
 NOTE = ("턴 시작 시 조작 슬롯의 기본 공격 스킬(최대 2개)에 [지령 표식]: 시뮬은 한 턴에 스킬 하나라 쓰는 스킬에 늘 표식이 있다고 본다 (가정). "
         "보스 한 명이라 메인 타겟에 늘 [지령 대상] -> 지령 수행 시 정신력 8 회복, [지령의 가호] 3. "
         "[해금 - II]부터는 이번 턴에 [대행 [헤르메스]]가 9가 되었을 때만 [지령의 가호] 3 (정신력 4 회복). "
@@ -23,11 +24,34 @@ FURIOSO = "Furioso"
 INDUL_LINE = "조작 슬롯에 ‘Furioso-Replica’가 있으면 [지령 탐닉] 얻음"
 
 
+# 2026-12-11 Gemini v6 대조 (이상): 공통 규칙이 읽은 두 가지를 이 스크립트 가정에 맞춘다.
+# (1) 패시브 '신탁 대행자 / 해금'의 지령 수행 정신력 회복과 [카르마]: turn_end 가 이미 지령 수행 정신력(8 또는 4)을 주는데
+#     공통 규칙도 같은 문단을 읽어 턴 종료마다 정신력 4 + 절반 4 + 절반 4 를 더 줬고, '[지령]을 수행하지 못했으면 [카르마] 5'를
+#     조건 없이 매 턴 줬다 (보스 한 명이라 늘 지령 수행으로 본다: 위 NOTE). 그 줄들을 지운다 ([신(心) - 운명]·[해금] 단계 줄은 둔다).
+# (2) 기본 스킬 '(75-[카르마]/2)% 확률로 X 무기가 등장 / - X 무기 코인 피해량 +N%': 공통 규칙은 확률 머리 줄을 버리고 +N% 를 늘 줬다.
+#     [카르마]는 위 가정으로 0 이라 확률 75%: 기댓값 피해량 +0.75N% 로 고쳐 쓴다.
+ORACLE = "신탁 대행자"
+ORACLE_DROP = ("이번 턴에 [지령]을 수행했으면", "이번 턴에 [지령[단말기] III]을 수행했으면", "턴 종료 시 정신력 4 회복",
+               "[지령] 수행 시 메인 타겟에게 [지령 대상]이 있으면", "대신 정신력 8 회복", "[지령] 수행 시 [대행 [헤르메스]]가 9가 되었으면",
+               "이번 턴에 [지령]을 수행하지 못했으면", "턴 종료 시 [카르마] 5 얻음", "[카르마]를 얻지 않음")
+WEAPON_P = 0.75   # (75 - [카르마]/2)% , [카르마] 0
+
+
+def _weapon(line):
+    m = re.match(r"(\s*-\s*)(?:타격|관통|참격) 무기 코인 피해량 \+(\d+)%\s*$", line)
+    return f"{m.group(1)}피해량 +{int(m.group(2)) * WEAPON_P:g}%" if m else line
+
+
 def TEXT(ident):
     for p in ident.get("passives", []):
         d = p.get("desc_kr", "")
         if INDUL_LINE in d:
-            p["desc_kr"] = "\n".join(x for x in d.split("\n") if INDUL_LINE not in x and "[이글거리는 상처]를 보유 중일 때" not in x)
+            p["desc_kr"] = d = "\n".join(x for x in d.split("\n") if INDUL_LINE not in x and "[이글거리는 상처]를 보유 중일 때" not in x)
+        if p.get("name_kr", "").startswith(ORACLE):
+            p["desc_kr"] = "\n".join(x for x in d.split("\n") if not any(k in x for k in ORACLE_DROP))
+    for s in ident.get("skills", []):
+        if "무기가 등장" in s.get("desc_kr", ""):
+            s["desc_kr"] = "\n".join(_weapon(x) for x in s["desc_kr"].split("\n") if "무기가 등장" not in x)
     return ident
 
 
