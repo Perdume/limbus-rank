@@ -270,7 +270,8 @@ class Parser:
             return False
         agg = "nz" if "종류" in m.group(0) else "max" if ("또는" in head or "거나" in head or re.search(r"\]\s*(?:이나|나)\s", head)) else \
             ("sum" if ("합" in head or "+" in head or len(ts) == 1 or (op == "per" and "각각" not in head)) else "min")   # "[A], [B]당" = 합 1당
-        off = re.search(r"(\d+)\s*초과하여", head)   # "10 초과하여 소모한 [충전] 1당": 10 을 넘긴 몫만
+        # "10 초과하여 소모한 [충전] 1당", "자신의 20을 초과하는 [호흡] 위력 1당": N 을 넘긴 몫만 (2026-12-11, 뒤 꼴 추가)
+        off = re.search(r"(\d+)\s*(?:을|를)?\s*초과(?:하여|하는)", head)
         return (ts, agg, op, n, float(off.group(1)) if off else 0.0)
 
     def parse(self, line, header=None):
