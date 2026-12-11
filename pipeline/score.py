@@ -230,6 +230,60 @@ def _read(line):
     return parse_mods([line])
 
 
+# 대상별 피해 (2026-12-11 상위 E.G.O 원문 대조, 사용자 "파도의 만가도 다시 체크해봐" 뒤 이어서)
+EGO_MAIN_DMG = re.compile(r"메인 타겟에게 가하는 피해량\s*\+")
+EGO_REPLACE = re.compile(r"해당 효과가\s*피해량\s*\+\s*\d+(?:\.\d+)?\s*%\s*로 적용")
+EGO_ALLY_TG = re.compile(r"(?:메인 타겟|대상)이 아군이면")
+EGO_SUB_ONLY = re.compile(r"서브 타겟만 피해")
+
+
+def ego_replaced(s, A=None, names=()):
+    """하위 줄이 머리 줄 효과를 바꾸는 꼴의 머리 줄 (착영휘도 '… 메인 타겟에게 가하는 피해량 +100%' /
+    '- 검계 우두머리 뫼르소면, 해당 효과가 피해량 +200%로 적용'). 하위 줄을 세면 머리 줄 값은 뺀다 (+300% 가 아니라 +200%).
+    조건 전부 충족을 끄면 인격 전용 하위 줄을 안 세므로 머리 줄이 그대로 남는다."""
+    lines = (s.get("desc_kr") or "").split("\n")
+    on = (A or {}).get("ego_cond_all", True)
+    idl = set() if on else {t for t, h, b in ESUP.units(lines) if ESUP.id_specific(t, h, b, names)}
+    out, head = [], None
+    for l in lines:
+        if not l.strip().startswith("-"):
+            head = l
+        elif head and EGO_REPLACE.search(l) and l not in idl and head not in out:
+            out.append(head)
+    return out
+
+
+def ego_main_bonus(s, A=None, names=(), branch=None):
+    """메인 타겟에게만 붙는 피해량 보너스 (스킬 몫, 코인별 몫). 광역 값(추가 대상 몫)은 이 보너스를 뺀 피해로 잰다.
+    전에는 추가 대상도 같은 보너스를 받았다 (착영휘도 가중치 3: 메인 타겟 +200% 에 광역 1.6배)."""
+    lines = (s.get("desc_kr") or "").split("\n")
+    on = (A or {}).get("ego_cond_all", True)
+    skip = set(ego_replaced(s, A, names)) | set(ego_superseded(s))
+    if not on:
+        skip |= {t for t, h, b in ESUP.units(lines) if ESUP.id_specific(t, h, b, names)}
+    sk, head_main = 0.0, False
+    for l in lines:
+        sub = l.strip().startswith("-")
+        if not sub:
+            head_main = bool(EGO_MAIN_DMG.search(l))
+        if l in skip or not ego_in_branch(l, branch):
+            continue
+        if EGO_MAIN_DMG.search(l) or (sub and head_main and EGO_REPLACE.search(l)):
+            sk += _read(ego_norm_caps(l))["dmg"]
+    coins = []
+    for c in s.get("coins") or []:
+        coins.append(sum(_read(ego_norm_caps(d))["dmg"] for d in c.get("desc_kr", [])
+                         if EGO_MAIN_DMG.search(d) and ego_in_branch(d, branch) and not re.match(r"\s*\[재사용", d)))
+    return sk, coins
+
+
+def ego_random_target(s):
+    """코인마다 공격 대상 중 하나를 무작위로 골라 그 대상만 치는 스킬 (엄숙한 애도: 이상 [광역 난사], 그레고르 '이 스킬의 코인을 굴릴 때,
+    공격 대상 중에 하나를 무작위로 선택해 공격 … 해당 코인의 피해는 선택된 공격 대상에게만 적용됨', 스크립트 DealRandomTargetAmongTargets…).
+    대상이 늘어도 코인 수만큼만 치므로 광역 값은 1배."""
+    return any(x.startswith("DealRandomTargetAmongTargets") for x in s.get("skill_scripts") or [])
+
+
 def ego_text_mods(s, names=(), branch=None, A=None):
     """E.G.O 설명문을 다시 읽은 조건 충족 보정. (스킬 보정 dict, 코인별 [위력, 피해량] 보정, 코인 지정 피해 [(대상, 값)], 고친 줄 수).
     build.py 가 읽은 값(s.cond, 코인 cond_power·cond_dmg)에 더할 차이를 돌려준다.
@@ -245,11 +299,13 @@ def ego_text_mods(s, names=(), branch=None, A=None):
     MS = buff_max_stack() if on else {}
     lines = (s.get("desc_kr") or "").split("\n")
     idl = ({t for t, h, b in ESUP.units(lines) if ESUP.id_specific(t, h, b, names)} if not on else set()) | set(ego_superseded(s))
+    idl |= set(ego_replaced(s, A, names))   # 하위 줄이 바꾸는 머리 줄 (_ego_branch 가 값을 뺀다)
     uses = max(1, A.get("ego_reuse_uses", 2))
     d = s.get("desc_kr") or ""
 
     def keep(l):
-        return ego_in_branch(l, branch)
+        # '메인 타겟이 아군이면 … 피해량 +N%' (흉탄 이상 1번 코인 +105%)는 아군을 쏠 때의 값이라 적 피해에서 뺀다
+        return ego_in_branch(l, branch) and not EGO_ALLY_TG.search(l.split("\n")[0])
 
     def one(l):
         """한 줄의 (보정 차이 dict, 코인 지정 [(대상, 값)])."""
@@ -415,7 +471,7 @@ def _ego_branch(s, A, panel, names, branch):
     from build import parse_mods
     on = A.get("ego_cond_all", True)   # 조건 전부 충족이면 인격 전용 줄도 센다 (2026-12-11 사용자 결정)
     idl = [] if on else [t for t, h, b in ESUP.units((s.get("desc_kr") or "").split("\n")) if ESUP.id_specific(t, h, b, names)]
-    for k, v in parse_mods(idl + ego_superseded(s)).items():
+    for k, v in parse_mods(idl + ego_superseded(s) + ego_replaced(s, A, names)).items():
         cd[k] = round(cd.get(k, 0) - v, 4)
     sk_fix, coin_fix, coin_at, n_fix = ego_text_mods(s, names, branch, A)
     for k, v in sk_fix.items():
@@ -425,7 +481,7 @@ def _ego_branch(s, A, panel, names, branch):
     def fmax(lines):
         plain, alt = 0.0, 0.0
         for l in lines:
-            if not ego_in_branch(l, branch):
+            if not ego_in_branch(l, branch) or EGO_ALLY_TG.search(l):
                 continue
             for m in EGO_FDMG.finditer(ego_norm_caps(l)):
                 if "대신" in l:
@@ -455,6 +511,8 @@ def _ego_branch(s, A, panel, names, branch):
     # '이 코인은 메인 타겟에게만 적중함', '이 코인에는 메인 타겟만 피해를 입음' (구멍 뫼르소 1번 코인 + 재사용 4회, 흉탄 이상):
     # 그 코인의 피해에는 광역 값을 곱하지 않는다 (Gemini 대조 2026-12-11)
     coins = [{**c, "main_only": True} if any(EGO_MAIN_ONLY.search(x) for x in c.get("desc_kr", [])) else c for c in coins]
+    # '이 코인에는 서브 타겟만 피해를 입음' (흉탄 이상 2번 코인): 메인 타겟은 안 맞으므로 한 대상 피해에서 빼고 추가 대상 몫에만 센다
+    coins = [{**c, "sub_only": True} if any(EGO_SUB_ONLY.search(x) for x in c.get("desc_kr", [])) else c for c in coins]
     buffs = ego_buffs(s, A)
     m = skill_metrics({**s, "cond": cd, "coins": coins, "buffs": buffs}, A, panel)
     if coin_at and coins:
@@ -468,11 +526,21 @@ def _ego_branch(s, A, panel, names, branch):
         m = skill_metrics({**s, "cond": cd, "coins": coins, "buffs": buffs}, A, panel)
     hit = s["def_type"] in ("ATTACK", "COUNTER") and not (NOHIT & set(s.get("skill_scripts") or []))
     sub = sub_target_mult(s)
+    # 메인 타겟 전용 보너스(ego_main_bonus)를 뺀 조건 충족 피해: 추가 대상 한 명이 받는 몫
+    mb_sk, mb_coins = ego_main_bonus(s, A, names, branch)
+    m2 = None
+    if mb_sk or any(mb_coins):
+        coins2 = [{**c, "cond_dmg": c.get("cond_dmg", c.get("dmg_bonus", 0)) - x} if x else c for c, x in zip(coins, mb_coins)]
+        m2 = skill_metrics({**s, "cond": {**cd, "dmg": round(cd.get("dmg", 0) - mb_sk, 4)}, "coins": coins2, "buffs": buffs}, A, panel)
+    rand = ego_random_target(s)
     for tag, w in (("sp45", w0), ("sp0", w0), ("cond", w1)):
         for nr in ("", "_nr"):
-            mult = 1.0 if (branch == "single" and tag == "cond") else aoe_mult(w, A, sub)
-            one_ = m.get(f"dmg_main_{tag}{nr}", 0.0)
-            m[f"dmg_total_{tag}{nr}"] = ((m[f"dmg_{tag}{nr}"] - one_) * mult + one_) if hit else 0.0
+            mult = 1.0 if ((branch == "single" and tag == "cond") or rand) else aoe_mult(w, A, sub)
+            e = m2 if (m2 and tag == "cond") else m
+            extra = e[f"dmg_{tag}{nr}"] - e.get(f"dmg_main_{tag}{nr}", 0.0)        # 추가 대상 한 명 몫 (서브 타겟만 맞는 코인 포함)
+            main = m[f"dmg_{tag}{nr}"] - m.get(f"dmg_sub_{tag}{nr}", 0.0)          # 메인 타겟이 받는 피해
+            m[f"dmg_{tag}{nr}"] = main if hit else 0.0
+            m[f"dmg_total_{tag}{nr}"] = (main + (mult - 1) * extra) if hit else 0.0
     m["atk_weight_cond"] = w1
     m["low_tg_dmg"] = round(low, 4)
     m["tg_branch"] = {"single": "대상 1명", "multi": "대상 여럿"}.get(branch, "")
@@ -556,6 +624,7 @@ def skill_metrics(s, A, panel, crit=None):
         bx = RU.bonus_of(rb, n_c, p, False)
         dmg, dnr, run = 0.0, 0.0, 0.0
         dm, dmn = 0.0, 0.0   # 메인 타겟에게만 적중하는 코인(E.G.O 쪽이 main_only 로 표시)의 몫: 광역 값을 곱하지 않는다
+        ds, dsn = 0.0, 0.0   # 서브 타겟만 맞는 코인(sub_only)의 몫: 메인 타겟 피해에서 빼고 추가 대상 몫에만 센다
         for i, (c, x) in enumerate(zip(s["coins"], v)):
             run += p * x
             pw = max(0.0, base + run)
@@ -564,10 +633,15 @@ def skill_metrics(s, A, panel, crit=None):
             if c.get("main_only"):
                 dmn += (1 + c["dmg_bonus"]) * pw
                 dm += (1 + c["dmg_bonus"]) * pw + ex[i] * (1 + c["dmg_bonus"] + bx[i]) * pw
+            if c.get("sub_only"):
+                dsn += (1 + c["dmg_bonus"]) * pw
+                ds += (1 + c["dmg_bonus"]) * pw + ex[i] * (1 + c["dmg_bonus"] + bx[i]) * pw
         m[f"dmg_{tag}"] = dmg if hit else 0.0
         m[f"dmg_{tag}_nr"] = dnr if hit else 0.0
         m[f"dmg_main_{tag}"] = dm if hit else 0.0
         m[f"dmg_main_{tag}_nr"] = dmn if hit else 0.0
+        m[f"dmg_sub_{tag}"] = ds if hit else 0.0
+        m[f"dmg_sub_{tag}_nr"] = dsn if hit else 0.0
         m[f"dmg_total_{tag}"] = m[f"dmg_{tag}"] * max(1, s["atk_weight"] or 1)
         m[f"dmg_total_{tag}_nr"] = m[f"dmg_{tag}_nr"] * max(1, s["atk_weight"] or 1)
         m[f"reuse_{tag}"] = round(sum(ex), 3)
@@ -587,6 +661,7 @@ def skill_metrics(s, A, panel, crit=None):
     bx = RU.bonus_of(rb, n_c, p, True)
     dmg, dnr, run = 0.0, 0.0, 0.0
     dm, dmn = 0.0, 0.0
+    ds, dsn = 0.0, 0.0
     dpw = 0.0   # 피해량 % 보정을 뺀 코인 피해 (위키 Damage Formula: [피해량 증가]·[취약]·스킬 피해량 +% 는 한 괄호에서 더함, Gemini 검토 2026-12-11)
     for i, (c, x) in enumerate(zip(s["coins"], cv)):
         run += p * x
@@ -598,11 +673,16 @@ def skill_metrics(s, A, panel, crit=None):
         if c.get("main_only"):
             dmn += f * pw
             dm += f * pw + ex[i] * (f + bx[i]) * pw
+        if c.get("sub_only"):
+            dsn += f * pw
+            ds += f * pw + ex[i] * (f + bx[i]) * pw
     m["dmg_cond"] = dmg if hit else 0.0
     m["dmg_cond_pow"] = dpw if hit else 0.0
     m["dmg_cond_nr"] = dnr if hit else 0.0
     m["dmg_main_cond"] = dm if hit else 0.0
     m["dmg_main_cond_nr"] = dmn if hit else 0.0
+    m["dmg_sub_cond"] = ds if hit else 0.0
+    m["dmg_sub_cond_nr"] = dsn if hit else 0.0
     m["dmg_total_cond"] = m["dmg_cond"] * max(1, s["atk_weight"] or 1)
     m["dmg_total_cond_nr"] = m["dmg_cond_nr"] * max(1, s["atk_weight"] or 1)
     m["reuse_cond"] = round(sum(ex), 3)
@@ -615,7 +695,8 @@ def skill_metrics(s, A, panel, crit=None):
     # 적에게 적중하지 않는 스킬(DealNoTarget, ChangeAttackDamageToZero: 오혈읍루 - 시, 눈부시지 않은 영광 - 유수 등)은 피해·적 상태이상 0
     nohit = bool(NOHIT & set(s.get("skill_scripts") or []))
     if nohit:
-        for k in ("dmg_sp45", "dmg_total_sp45", "dmg_sp0", "dmg_total_sp0", "dmg_cond", "dmg_total_cond", "dmg_main_sp45", "dmg_main_sp0", "dmg_main_cond"):
+        for k in ("dmg_sp45", "dmg_total_sp45", "dmg_sp0", "dmg_total_sp0", "dmg_cond", "dmg_total_cond", "dmg_main_sp45", "dmg_main_sp0", "dmg_main_cond",
+                  "dmg_sub_sp45", "dmg_sub_sp0", "dmg_sub_cond"):
             m[k] = 0.0
             m[k + "_nr"] = 0.0
         m["dmg_cond_pow"] = 0.0
