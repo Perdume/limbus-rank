@@ -331,6 +331,8 @@ TBURST_RE = re.compile(r"\[?진동 폭발\]?\s*(?:(\d+)\s*회)?\s*(?=\.|,|$|발�
 # "[진동 폭발]의 흐트러짐 피해량 +15%" (패시브), "(소모한 [충전] 횟수 X 5)% 만큼 [진동 폭발]의 흐트러짐 피해량이 증가함 (최대 50%)" (스킬 코인)
 TBM_RE = re.compile(r"\[진동 폭발\]의\s*흐트러짐 피해량\s*\+\s*(\d+(?:\.\d+)?)%")
 TBX_RE = re.compile(r"\(([^()]+)\)%\s*만큼\s*\[진동 폭발\]의\s*흐트러짐 피해량이\s*증가\S*(?:\s*\(최대\s*(\d+)%\))?")
+# 코인 줄 "피해량의 30%만큼 흐트러짐 손상을 입힘" / "흐트러짐 손상 5": 보스 흐트러짐 문턱을 올린다 (진동 폭발처럼, 2026-12-11)
+STGDMG_RE = re.compile(r"피해량의\s*(\d+)\s*%\s*만큼\s*흐트러짐 손상|흐트러짐 손상\s*(\d+)")
 DEC_RE = re.compile(r"(자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(\d+)\s*감소")
 DECAY_RE = re.compile(r"턴 종료\s*시,?\s*횟수\s*1\s*감소")
 # "[충전]이 3/5 이상이면, 코인 위력 +1/+2" 처럼 문턱과 수치를 단계로 묶은 줄
@@ -1054,6 +1056,9 @@ def compile_identity(ident, defs):
                                    **({"half": True} if sp_ is False else {})})
             for kind_, v_ in vital_items(line):   # 자기 체력 회복·소모 (생존 모형, 2026-12-07)
                 pre_ = line.split(",")[0] if "," in line else ""
+                if not pre_:   # 쉼표 없는 조건 "대상에게 [파열]이 10 이상 있으면 피해량의 50%만큼 체력 회복" (10605, 10302, 2026-12-11)
+                    nc_ = re.match(r"(.*?(?:이면|있으면|없으면|경우|일 때))\s", line)
+                    pre_ = nc_.group(1) if nc_ and pre_cond(nc_.group(1)) else ""
                 hs_ = P.parse(pre_, hdr) if (hdr or pre_) else None
                 if kind_ == "steal" and coin is None:   # "이 스킬에서 적중 시, 입힌 체력 피해량의 30%만큼 체력 회복": 코인마다
                     steal.append((v_, hs_ if hs_ and hs_["gates"] else None, hs_ is False or (not (hs_ and hs_["gates"]) and pre_cond(pre_))))
@@ -1073,6 +1078,10 @@ def compile_identity(ident, defs):
                         continue
                     n = int(m.group(3)) if op in ("use",) else (None if op == "all" else int(m.group(m.lastindex)))
                     tgt_ = op in ("use", "all") and re.search(r"(?:메인\s*)?(?:대상|타겟)(?:의|에게서|이 보유한)\s*$", line[:m.start()])   # "대상의 [진동]을 4 소모"
+                    if op in ("use", "all") and not tgt_ and not re.search(r"자신(?:의|이 보유한)\s*$", line[:m.start()]):
+                        # 주어 없는 소모가 앞 조건의 대상 자원: "대상의 [포박 [홍루]]가 2 이상이면, [포박 [홍루]]를 1 소모하여" (10615, 2026-12-11)
+                        br_ = re.escape("[" + res + "]")
+                        tgt_ = bool(re.search(r"(?:대상|타겟)(?:의|에게)\s*" + br_, line[:m.start()])) and not re.search(r"자신(?:의|에게)\s*" + br_, line)
                     events.append({"ph": ph, "coin": coin, "op": op, "who": "tg" if tgt_ else "me", "res": key(res), "n": n,
                                    "cnt": bool(m.group(2)), "req": req, "line": line,
                                    "upto": op == "use" and "최대" in m.group(0), "_at": m.start()})
@@ -1165,6 +1174,10 @@ def compile_identity(ident, defs):
                     if key(m.group(2)) in KW.values():
                         events.append({"ph": ph, "coin": coin, "op": "use", "who": "me" if m.group(1) else "tg", "res": key(m.group(2)),
                                        "n": int(m.group(4)), "cnt": bool(m.group(3)), "req": req, "line": line, "upto": True})
+            sd_ = STGDMG_RE.search(line) if coin is not None and "진동 폭발" not in line else None
+            if sd_:   # 이 코인 피해의 N% (또는 고정 N)만큼 흐트러짐 손상
+                events.append({"ph": ph, "coin": coin, "op": "stgdmg", "who": "tg", "res": "흐트러짐 손상", "n": int(sd_.group(2) or 0),
+                               "pct": int(sd_.group(1) or 0), "cnt": False, "req": req, "line": line})
             for e_ in events[n_ev:]:
                 e_["spec"] = ev_spec
                 e_["lim"] = limit_of(line)
@@ -1270,7 +1283,7 @@ def compile_identity(ident, defs):
             hist[-1][2], hist[-1][4] = len(rules), len(events)
         link_alt(hist, rules, events)
         for r_ in rules:
-            if re.search(r"\[재사용 적중\s*시\]|재사용 적중 시", r_["line"]):
+            if re.search(r"\[재사용 (?:앞면 )?적중\s*시\]|재사용 (?:앞면 )?적중 시", r_["line"]):   # "[재사용 앞면 적중 시]" 도 (10603, 2026-12-11)
                 r_["reuse_only"] = True
         mark_prob(events)
         for e in events:
@@ -2303,6 +2316,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     wins = clashes = transforms = panics = reuses = 0
     rrate = {}   # 조건부 재사용 규칙의 충족 빈도: "스킬id:규칙 번호" -> [판정 수, 충족 정도 합]
     spent = {}   # 이번 스킬에서 소모한 자원 양 ("소모한 [X] N당" 조건용)
+    spent_line = {}   # 이번 스킬에서 줄마다 소모한 양: "[X] N 소모하여 (효과)" 규칙은 자기 줄의 소모로 판정 (2026-12-11)
     rc_ = _assume().get("reuse_cond", 0.5)
     _rcache = {}
 
@@ -2502,6 +2516,19 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         sc = b["script"]
         if "Kill" in sc:
             return   # 적 처치 시: 보스는 죽지 않는다
+        mv_ = re.search(r"Set(Stack|Turn)AsValueIf(?:Not)?HasStack", sc)
+        if mv_:
+            # "[화상] 1 부여. 대상에게 [화상]이 있으면 1 추가 부여"(…SetStackAsValueIfHasStack), "… 있으면 [화상] 횟수 1 증가"(…SetTurnAsValue…):
+            # 기본 부여는 늘 주고, 설명문 조건이 맞으면 같은 값을 위력(Stack)·횟수(Turn)로 더 준다. 전에는 기본 부여까지 조건에 묶여
+            # 조건이 안 맞으면 0, 맞아도 추가분이 없었다 (10604, 2026-12-11). 설명문 이벤트가 같은 시점에 그 수치를 이미 주면 추가분은 거기에 맡긴다
+            turn_ = mv_.group(1) == "Turn"
+            if not any(e_.get("coin") == at and e_["op"] in ("give", "gain") and e_["res"] == k and bool(e_.get("cnt")) == turn_ for e_ in C.get("events", ())):
+                sp_ = next((x for c_, l_, x in C.get("bspec", ()) if c_ == at and nm in l_), None)
+                g_ = CD.value(sp_, me, tg, spent)[0] if sp_ is not None else 0.5
+                if g_ >= 1 or (g_ > 0 and rnd.random() < g_):
+                    v_ = b["potency"] or b["count"]
+                    b = {**b, "potency": b["potency"] + (0 if turn_ else v_), "count": b["count"] + (v_ if turn_ else 0)}
+            sc = ""   # 아래 조건부 부여 판정(기본 부여까지 막는)은 건너뛴다
         if "If" in sc or "Using" in sc or "Per" in sc or "ByDuplicate" in sc:
             # 데이터 스크립트의 조건부 부여: 같은 시점 설명문 줄("대상에게 [출혈]이 있으면 … [마비] 1 부여")의 조건으로 판정,
             # 그런 줄이 없으면 절반 (조건 해석 못 함과 같은 처리)
@@ -2642,6 +2669,9 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                             tot_kw += G.tburst_dmg()
                 if e["dec"] and tg.get("Vibration"):
                     tg.tick("Vibration", e["dec"])
+            elif e["op"] == "stgdmg":   # 코인 피해의 N%만큼 흐트러짐 손상: 턴 끝에 진동 폭발 몫처럼 문턱을 올린다 (흐트러진 보스에는 없음)
+                if not B["stg"]:
+                    B["sd"] += me.state.get("_hit", 0.0) * e["pct"] / 100 + e["n"]
             elif e["op"] == "expr":
                 sp_ = spent
                 if e["line"] in got_:
@@ -2664,6 +2694,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 got_[e["line"]] = (e["res"], got)
                 if u is me:
                     note_spend(e["res"], got)
+                    spent_line[e["line"]] = spent_line.get(e["line"], 0) + got
             elif e["op"] == "set":
                 if G and u is tg and e["res"] in ("진폭 변환", "진폭 얽힘"):   # 기프트의 "[진폭 변환]·[진폭 얽힘] 시" (걸 때마다, 표식이 이미 있어도)
                     tot_kw += G.on_amp()
@@ -2752,7 +2783,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         me.hpmax = HPMAX
         cx.hpmax, cx.hurt = HPMAX, False
         B.clear()
-        B.update({"lost": 0.0, "raise": 0.0, "k": 1, "stg": 0, "until": -1, "tb": 0.0})
+        B.update({"lost": 0.0, "raise": 0.0, "k": 1, "stg": 0, "until": -1, "tb": 0.0, "sd": 0.0})
         cx.spent = spent   # 이번 스킬 소모 장부: skill_use 훅이 "소모한 [X]" 값을 넣는다
         if G:
             G.boss, G.note = B, note_spend   # 흰 목화가 보스 흐트러짐을 풀고, 회전 목마 모형의 추가 소모가 [누적 소모 혈찬]에 든다
@@ -2848,6 +2879,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             mark_thr = tot_dmg + tot_kw - bleed_sum - tb_sum
             mark_hit = tot_dmg
             B["tb"] = 0.0
+            B["sd"] = 0.0
             hurt = False
             for lk in [lk for lk in lim_used if lk[1] == "턴"]:
                 del lim_used[lk]
@@ -2901,6 +2933,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 if G:
                     G.skill_use(s)
                 spent.clear()
+                spent_line.clear()
                 for lk in [lk for lk in lim_used if lk[1] == "스킬"]:
                     del lim_used[lk]
                 me.state["합 횟수"] = 0
@@ -2962,7 +2995,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     """규칙 충족 정도. 문턱형은 0/1 로 굴리고, '대신' 갈래 조건이 맞으면 0."""
                     if "consume" in r:   # 소모는 같은 줄의 소모 이벤트가 이미 했다 (두 번 빼지 않는다)
                         k, cnt, n = r["consume"]
-                        f = cjudge(r, 1.0 if spent.get(k, 0) >= n else 0.0)
+                        # 같은 줄의 소모량으로 판정한다: 스킬 누적 소모로 보면 "15 미만이면 10 소모하여 +2 / 15 소모하여 +3" 이 둘 다 켜졌다 (10609, 10612)
+                        # (그 줄의 소모 이벤트가 조건에 막혀 안 돌았으면 0. 소모 이벤트가 없는 줄만 예전처럼 스킬 누적 소모로)
+                        have_ = spent_line.get(r["line"], 0) if any(e_["line"] == r["line"] and e_["op"] in ("use", "all") for e_ in evs) else spent.get(k, 0)
+                        f = cjudge(r, 1.0 if have_ >= n else 0.0)
                     else:
                         f = judge(r, me_, tg)
                         if 0 < f < 1 and not is_per(r):
@@ -3324,12 +3360,12 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 B["tb"] += G.take_tb()
             thr_ = tot_dmg + tot_kw - bleed_sum - tb_sum - mark_thr
             thr_sum += thr_
-            stg_team += V_STG * (thr_ + B["tb"])
+            stg_team += V_STG * (thr_ + B["tb"] + B["sd"])   # 코인 "흐트러짐 손상"도 문턱 몫 (키워드 몫은 아님)
             # 그중 키워드가 당긴 몫: 상태이상 피해(화상·파열·침잠 …)로 넘긴 문턱 + 진동 폭발로 올린 문턱 (2026-12-07, 키워드 기준으로 간다)
             stg_kw += V_STG * (thr_ - (tot_dmg - mark_hit) + B["tb"])
             # 기프트 시뮬(giftsim)은 기프트로 부푼 피해가 팀 평균(기프트 없음)과 단위가 달라 내 몫도 팀 평균 속도로 둔다 (흐트러짐 빈도는 기프트 없음과 같게)
             B["lost"] += P_B * (TEAM_N - fast_) / (TEAM_N + 1) + (100 * thr_ / H_B if G is None else P_B / (TEAM_N + 1))
-            B["raise"] += 100 * B["tb"] / H_B
+            B["raise"] += 100 * (B["tb"] + B["sd"]) / H_B
             cross_(turn)
             if me.sp <= -45:
                 panic = True
