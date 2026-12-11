@@ -64,6 +64,7 @@ import flow   # noqa: E402
 import reuse as RU  # noqa: E402
 import conds as CD  # noqa: E402
 import mech as MX  # noqa: E402
+import jsonfx as JF  # noqa: E402
 
 KW = {"출혈": "Laceration", "파열": "Burst", "진동": "Vibration", "화상": "Combustion", "침잠": "Sinking", "호흡": "Breath", "충전": "Charge"}
 KR_KW = {v: k for k, v in KW.items()}
@@ -928,6 +929,150 @@ def text_ident(ident):
     return ident
 
 
+JF_RULE_KEYS = {"coin", "mod", "line", "req", "val", "pre", "sid", "spec", "gate", "half", "slots", "psv_x", "_jraw", "cap", "_nocond"}
+JF_EV_KEYS = {"ph", "coin", "op", "who", "res", "n", "cnt", "req", "line", "spec", "lim", "half", "once", "_jraw"}
+
+
+def _jf_tag(lst, start, tag):
+    for x in lst[start:]:
+        x.setdefault("_jraw", tag)
+
+
+def json_override(jx, rules, events, defs, buffs=None, passive=False):
+    """효과 JSON 층 (pipeline/jsonfx.py, 시험): 원문 줄 하나에서 엔진이 만든 부여·획득 이벤트와 위력·피해 규칙을,
+    그 줄의 JSON 효과가 모두 바로 쓸 수 있고 엔진과 같은 종류(이벤트/규칙)를 만들 때 JSON 것으로 바꾼다.
+    - JSON 에서: 누구에게·무엇을·얼마나(위력/횟수), 위력·피해량 수치, 'N당 +X (최대 M)' 의 N·X·M·무엇을 세는지.
+    - 엔진 것 그대로: 시점·발동 조건(ph, req, lim, once)과 '다음 턴'. 조건은 엔진이 읽었으면 엔진 것, 못 읽었으면(없음·절반) JSON 이 구조로 적은 것.
+    돌려주는 값: (지운 규칙 val, 그중 절반 val, 새 규칙 val, 새 규칙 절반 val) — 스킬의 조건 해석 비율 장부용."""
+    old_v = old_h = new_v = new_h = 0.0
+    seen = []
+    for x in events + rules:
+        if x.get("_jraw") is not None and x["_jraw"] not in seen:
+            seen.append(x["_jraw"])
+    okname = lambda n_: n_ in defs or key(n_) in KW.values() or n_.startswith("@")
+    for tag in seen:
+        wkey, raw = tag
+        recs = (jx.get(wkey) or {}).get(JF.norm(raw))
+        if recs and len({r.get("tr") for r in recs}) > 1:   # 같은 문장이 다른 시점으로 두 번 ("[적중시] [X] 1 부여" / "[크리티컬 적중 시] [X] 1 부여")
+            recs = [r for r in recs if r.get("tr") == JF.tag_of(raw)]
+        if not recs:
+            JF.stat("JSON 에 같은 줄 없음")
+            JF.MISS.append((wkey, raw, sorted(jx.get(wkey) or {})))
+            continue
+        bad = next((r["bad"] for r in recs if r.get("bad")), None)
+        if bad:
+            JF.stat("JSON 못 씀: " + bad.split(":")[0])
+            continue
+        evs = [e for e in events if e.get("_jraw") == tag]
+        rs = [r for r in rules if r.get("_jraw") == tag]
+        if any(e["op"] not in ("gain", "give") or set(e) - JF_EV_KEYS for e in evs) or any(set(r) - JF_RULE_KEYS for r in rs) or len(rs) > 1:
+            JF.stat("엔진 특수 처리 (계산식·소모·전환·여러 규칙)")
+            continue
+        items = [it for r in recs for it in r["items"]]
+        st = [it for it in items if it["k"] == "st"]
+        md = [it for it in items if it["k"] == "mod"]
+        if bool(st) != bool(evs) or bool(md) != bool(rs):
+            JF.stat("엔진과 효과 종류가 다름 (부여/위력·피해)")
+            continue
+        if any(not okname(it["kw"]) for it in st) or any(not okname(s_["kw"]) for it in md if it.get("per") for s_ in it["per"]["src"]):
+            JF.stat("JSON 상태 이름이 정의에 없음")
+            continue
+        jper = next((it["per"] for it in md if it.get("per")), None)
+        eper = next(((x.get("spec") or {}).get("per") for x in rs if (x.get("spec") or {}).get("per")), None) \
+            or next((x["gate"] for x in rs if x.get("gate") and x["gate"][4] in ("당", "마다")), None)
+        if eper and not jper:
+            JF.stat("엔진은 비례, JSON 은 고정")
+            continue
+        conds = [r.get("cond") for r in recs if r.get("cond")]
+        jc = [c for c in conds if "raw" not in c and okname(c["kw"])]
+        if len({json.dumps(c, sort_keys=True) for c in jc}) > 1:
+            JF.stat("JSON 조건이 여럿")
+            continue
+        egates = [g for x in evs + rs for g in ((x.get("spec") or {}).get("gates") or ())] + [x["gate"] for x in rs if x.get("gate") and x["gate"][4] not in ("당", "마다")]
+        if any(x.get("_nocond") for x in rs):
+            jc = []   # 엔진이 일부러 뗀 조건 ("[새단장]이 없으면 체력을 소모하고 발동": 조건을 채우거나 비용을 내서 늘 발동)
+            conds = []
+        ehalf = any(x.get("half") for x in evs + rs)
+        if jc and egates:
+            JF.stat("조건: 엔진이 이미 읽음 (엔진 것)")
+            jc = []   # JSON 조건은 엔진이 못 읽은 줄(조건 없음·절반)만 채운다 ("[화상]과 [화상] 횟수가 6 이상" 을 JSON 은 횟수 하나로 적음)
+        if conds and not jc and not egates:
+            JF.stat("조건을 둘 다 구조로 못 읽음")
+            continue
+        gates = [([(jc[0]["who"], key(jc[0]["kw"]), jc[0]["cnt"])], "sum", jc[0]["op"], jc[0]["n"], 0.0)] if jc else None
+        per = ([(s_["who"], key(s_["kw"]), s_["cnt"]) for s_ in jper["src"]], "sum", "per", jper["n"], 0.0) if jper else None
+
+        def cond_to(x, src):
+            """조건: 엔진이 읽은 조건(spec 의 gates, 옛 gate)은 그대로, 못 읽었으면 JSON 조건. '당' 은 JSON 것."""
+            sp_ = src.get("spec") or {}
+            g_ = sp_.get("gates") or ([] if gates is None else gates)
+            g_old = src.get("gate") if src.get("gate") and src["gate"][4] not in ("당", "마다") else None
+            for k_ in ("spec", "gate", "half"):
+                x.pop(k_, None)
+            if g_old and not per:
+                x["gate"] = g_old
+            elif g_old:
+                g_ = [([(g_old[0], g_old[1], g_old[2])], "sum", "lt" if g_old[4] == "미만" else "ge", float(g_old[3]), 0.0)]
+            if g_ or per:
+                x["spec"] = {"gates": list(g_), "per": per}
+            elif ehalf and gates is None and not x.get("gate"):
+                x["half"] = True   # 엔진도 JSON 도 조건을 구조로 못 읽은 줄: 엔진처럼 절반
+            return x
+        new_e = []
+        for it in st:
+            res_ = key(it["kw"])
+            coin_ = evs[0]["coin"]
+            if buffs is not None and res_ in KW.values():
+                w_ = "skill" if coin_ is None else f"coin{coin_ + 1}"
+                if any(b["keyword"] == res_ and (b["count"] if it["cnt"] else b["potency"]) for b in buffs if b["when"] == w_ or coin_ is None):
+                    continue   # 엔진과 같게: 기본 키워드 부여는 데이터(buffs) 몫
+            e_ = {k_: v_ for k_, v_ in evs[0].items() if k_ in ("ph", "coin", "req", "line", "lim", "once", "_jraw")}
+            e_.update({"op": it["op"], "who": it["who"], "res": res_, "n": it["n"], "cnt": it["cnt"], "json": True})
+            new_e.append(cond_to(e_, evs[0]))
+        new_r = []
+        if md:
+            r0 = rs[0]
+            mod_ = {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": 0.0}
+            for it in md:
+                mod_[it["mod"]] += it["v"]
+            r_ = {k_: v_ for k_, v_ in r0.items() if k_ in ("coin", "line", "req", "pre", "sid", "slots", "psv_x", "_jraw", "_nocond")}
+            r_.update({"mod": mod_, "val": 0.0 if passive else mod_["coin"] + mod_["final"] + mod_["base"] + mod_["clash"] + mod_["dmg"] * 10, "json": True})
+            sc_ = next((it for it in md if it.get("per")), None)
+            if sc_:
+                r_["jstep"], r_["jcapped"] = sc_["step"], sc_["capped"]
+            new_r.append(cond_to(r_, r0))
+
+        def sig(es_, rs_):
+            def step_(r):
+                if not ((r.get("spec") or {}).get("per") or (r.get("gate") and r["gate"][4] in ("당", "마다"))):
+                    return None
+                mx_ = r["mod"]["dmg"] * 100 if r["mod"]["dmg"] else max(r["mod"]["coin"], r["mod"]["final"], r["mod"]["base"], r["mod"]["clash"])
+                pr_ = (r.get("spec") or {}).get("per")
+                return (round(r["jstep"] if "jstep" in r else per_step(r["line"], r["mod"], mx_), 3),
+                        r["jcapped"] if "jcapped" in r else "최대" in r["line"],
+                        json.dumps(pr_ if pr_ else [[[r["gate"][0], r["gate"][1], r["gate"][2]]], "sum", "per", float(r["gate"][3]), 0.0]))
+            return (sorted((e["who"], e["res"], e["n"], bool(e.get("cnt"))) for e in es_),
+                    [(tuple(sorted((k_, round(v_, 4)) for k_, v_ in r["mod"].items() if v_)), step_(r)) for r in rs_],
+                    sorted(json.dumps((x.get("spec") or {}).get("gates") or (x.get("gate") if x.get("gate") and x["gate"][4] not in ("당", "마다") else None)
+                                      or ("half" if x.get("half") else None), default=str) for x in es_ + rs_))
+        before, after = sig(evs, rs), sig(new_e, new_r)
+        if before == after:
+            JF.stat("JSON 로 바꿈 (엔진과 같음)")
+        else:
+            JF.stat("JSON 로 바꿈 (" + ("내용 다름" if before[:2] != after[:2] else "조건만 다름") + ")")
+            JF.LOG.append({"where": list(wkey), "raw": raw, "before": before, "after": after})
+        old_v += sum(r.get("val", 0.0) for r in rs)
+        old_h += sum(r.get("val", 0.0) for r in rs if r.get("half"))
+        new_v += sum(r["val"] for r in new_r)
+        new_h += sum(r["val"] for r in new_r if r.get("half"))
+        for lst, olds, news in ((events, evs, new_e), (rules, rs, new_r)):
+            if not olds:
+                continue
+            at = next(i for i, x in enumerate(lst) if x is olds[0])
+            lst[:] = [x for x in lst[:at] if not any(x is o for o in olds)] + news + [x for x in lst[at:] if not any(x is o for o in olds)]
+    return old_v, old_h, new_v, new_h
+
+
 def compile_identity(ident, defs):
     """설명문을 흐름 단계별 이벤트(자원 획득·소모)와 조건부 수치 규칙으로 바꾼다."""
     ident = text_ident(ident)
@@ -969,6 +1114,7 @@ def compile_identity(ident, defs):
               if "자신" not in l[:m.start()] and (m.group(0).endswith("부여") or re.search(r"(?:대상|적)(?:의|에게)\s*$", l[:m.start()]))} - {"Breath", "Charge"}
     tg_res |= {key(ID2NAME.get(b["keyword"], b["keyword"])) for s in allsk for b in s["buffs"] if b["side"] == "enemy"}
     P = CD.Parser(br_names, tg_res)
+    jx = JF.for_identity(ident.get("id")) if JF.enabled() else None   # 효과 JSON 층 (시험, 기본은 꺼짐)
     for s in allsk:
         rules, events, unparsed, total, bspec = [], [], 0.0, 0.0, []
         steal = []   # 스킬 단위 흡혈 ("이 스킬에서 적중 시 … 피해량의 N%만큼 체력 회복"): 코인 적중마다
@@ -985,7 +1131,12 @@ def compile_identity(ident, defs):
         supp = []   # [(조건, {(자원, 'pot'|'cnt')})]: 조건이 맞는 사용에서 이 스킬의 그 부여를 막는다
         unb = []    # 설명문이 파괴 불가로 바꾸는 코인 (unb_of)
         combo_off = {}   # 코인(또는 스킬)별: 지금 "[연] : 다른 인격" 머리 줄 아래에 있는지
+        jt_ = None   # 효과 JSON 층: (자리, 원문 줄, 규칙·이벤트 시작) — 줄마다 만든 것에 원문 줄 꼬리표
         for coin, line, _k in lines:
+            if jx is not None:
+                if jt_:
+                    _jf_tag(rules, jt_[1], jt_[0]), _jf_tag(events, jt_[2], jt_[0])
+                jt_ = ((("s", s["id"], coin), line), len(rules), len(events))
             cm_ = COMBO_HDR.match(line)
             if cm_:
                 combo_off[coin] = cm_.group(1) != f"{ident['title_kr']} {ident['sinner_kr']}"
@@ -1025,6 +1176,8 @@ def compile_identity(ident, defs):
                             unparsed -= r_["val"]
                         r_.pop("spec", None)
                         r_.pop("gate", None)
+                        if jx is not None:
+                            r_["_nocond"] = True   # 효과 JSON 층이 조건을 다시 채우지 않게
                 continue
             ph = flow.phase_of(line) if coin is None else "코인 적중"
             if coin is None and hdr and ph == "상시":   # "[공격 종료시]" 머리 줄 아래 "- …" 줄은 그 시점
@@ -1304,7 +1457,13 @@ def compile_identity(ident, defs):
             rules.append(r)
         if hist:
             hist[-1][2], hist[-1][4] = len(rules), len(events)
+        if jx is not None and jt_:
+            _jf_tag(rules, jt_[1], jt_[0]), _jf_tag(events, jt_[2], jt_[0])
         link_alt(hist, rules, events)
+        if jx is not None:
+            ov_, oh_, nv_, nh_ = json_override(jx, rules, events, defs, buffs=s["buffs"])
+            total += nv_ - ov_
+            unparsed += nh_ - oh_
         for r_ in rules:
             if re.search(r"\[재사용 (?:앞면 )?적중\s*시\]|재사용 (?:앞면 )?적중 시", r_["line"]):   # "[재사용 앞면 적중 시]" 도 (10603, 2026-12-11)
                 r_["reuse_only"] = True
@@ -1357,7 +1516,12 @@ def compile_identity(ident, defs):
         hflag = None  # (이 줄 이벤트 시작 위치, 머리 줄 조건을 못 읽었는가): 다음 줄에서 절반 표시
         only_other = False   # "【거미집 중지 제자 이스마엘 전용 효과】" 아래는 다른 인격이 받는 효과
         phist = []   # '대신' 갈래 잇기 (스킬 줄과 같은 처리)
+        pjt_ = None   # 효과 JSON 층 꼬리표 (스킬 줄과 같게)
         for line in [x3 for x in join_cond_txt(join_broken(split_outside(p["desc_kr"], r"\n| / "))) for x2 in expand_tiers(x) for x3 in split_alt(x2)] + [""]:
+            if jx is not None:
+                if pjt_:
+                    _jf_tag(prules, pjt_[1], pjt_[0]), _jf_tag(pev, pjt_[2], pjt_[0])
+                pjt_ = ((("p", p.get("id"), None), line), len(prules), len(pev))
             if phist:
                 phist[-1][2], phist[-1][4] = len(prules), len(pev)
             if re.match(r"\s*【[^】]*전용 효과】", line):
@@ -1584,9 +1748,13 @@ def compile_identity(ident, defs):
                     e_["spec"] = sp2_
                 else:
                     e_["half"] = True
+        if jx is not None and pjt_:
+            _jf_tag(prules, pjt_[1], pjt_[0]), _jf_tag(pev, pjt_[2], pjt_[0])
         if phist:
             phist[-1][2], phist[-1][4] = len(prules), len(pev)
             link_alt(phist, prules, pev)
+    if jx is not None:
+        json_override(jx, prules, pev, defs, passive=True)
     mark_prob(pev)
     for b_ in ident.get("init_buffs") or ():   # 데이터 initBuffList: 이 버프를 가지고 전투 시작
         r_ = key(ID2NAME.get(b_["buff"], b_["buff"]))
@@ -2216,11 +2384,12 @@ def frac(r, me, tg, spent=None):
             return g
         mod = r["mod"]
         mx = mod["dmg"] * 100 if mod["dmg"] else max(mod["coin"], mod["final"], mod["base"], mod["clash"])
-        per = per_step(r["line"], mod, mx)
+        per = r["jstep"] if "jstep" in r else per_step(r["line"], mod, mx)   # 효과 JSON 층은 단계 값을 JSON 에서
         if not mx:
             return 0.0
         # "(최대 M)" 이 없는 "N 당 +X" 는 상한이 없다: mod 는 X 한 단계뿐이라 단계 수를 그대로 곱한다
-        return steps * per / mx if "최대" not in r["line"] else min(1.0, steps * per / mx)
+        capped = r["jcapped"] if "jcapped" in r else "최대" in r["line"]
+        return steps * per / mx if not capped else min(1.0, steps * per / mx)
     if "gate" not in r:
         return 1.0
     who, k, cnt, n, kind = r["gate"]
