@@ -1707,6 +1707,7 @@ def main():
         # 직접 읽은 생존 보정(회복·보호막·자해 위험)도 종합 판단에 넣는다 (사용자 지시 2026-12-02 "넣어야지").
         # 다른 보정처럼 기준 하나의 z 단위로 보고, 기준 평균 가중치(0.2)만큼 더한다.
         SURV_W = cfg.get("assumptions", {}).get("surv_adj_weight", 0.2)
+        cfg["presets"]["holistic"]["add"] = {"surv_mix": SURV_W}   # 탐색기가 같은 몫을 더해 목록 순위를 rank_holistic 과 맞춘다 (metrics.json presets)
         for r in id_rows:   # 생존 보정 자리 = (1 - 시뮬 비중) x 직접 읽은 생존 보정 + 시뮬 비중 x 시뮬 생존 z (2026-12-07)
             r["score_holistic"] = round(r["score_holistic"] + SURV_W * r.get("surv_mix", r.get("adj_surv", 0.0)), 4)
         for rank, r in enumerate(sorted(id_rows, key=lambda r: -r["score_holistic"]), 1):

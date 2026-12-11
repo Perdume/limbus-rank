@@ -241,6 +241,23 @@ table.egot td:first-child { white-space: nowrap; }
 .coin .cn { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--sheet); font-size: 12px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
 .coin ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.65; min-width: 0; overflow-wrap: anywhere; }
 .guide li { margin: 2px 0; }
+/* 순위 이유: 한 줄 설명 + 접는 자세히(기준별 몫 막대, 가운데가 0) */
+.why { margin: 0 0 6px; font-size: 14px; line-height: 1.7; max-width: 75ch; overflow-wrap: anywhere; }
+.wsim { margin: 0 0 8px; }
+.wsim small { font-size: 11.5px; }
+.wy { display: grid; gap: 8px; max-width: 900px; }
+.wr { display: grid; grid-template-columns: 120px minmax(60px, 160px) 48px 1fr; gap: 8px; align-items: center; font-size: 13px; }
+.wr .wl small { color: var(--graphite); font-size: 11px; }
+.wr .wb { position: relative; height: 8px; background: var(--paper); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--rule); }
+.wr .wb::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--graphite); }
+.wr .wb i { position: absolute; top: 0; bottom: 0; background: var(--ink); border-radius: 4px; }
+.wr .wb i.neg { background: var(--graphite); }
+.wr .wv { text-align: right; font-weight: 600; }
+.wr .wf { color: var(--graphite); font-size: 12px; overflow-wrap: anywhere; }
+.wr.kid { font-size: 12.5px; }
+.wr.kid .wl { padding-left: 14px; color: var(--graphite); }
+.wcmp { font-size: 13px; gap: 4px; }
+.wcmp small { color: var(--graphite); }
 .crit { display: grid; gap: 6px; margin-bottom: 6px; max-width: 760px; }
 .cr { display: grid; grid-template-columns: 84px minmax(60px, 180px) 30px 1fr; gap: 8px; align-items: center; font-size: 13px; }
 .cr .cb { height: 8px; background: var(--paper); border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--rule); }
@@ -257,6 +274,7 @@ table.egot td:first-child { white-space: nowrap; }
   .count { margin-left: 0; flex-basis: 100%; }
   .card { padding: 10px 12px; }
   .cr { grid-template-columns: 78px 1fr 30px; } .cr .cw { display: none; }
+  .wr { grid-template-columns: 100px 1fr 44px; } .wr .wf { grid-column: 1 / -1; margin-top: -4px; }
 }
 @media (prefers-reduced-motion: reduce) { .dfold > summary::before { transition: none; } }
 .gsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
@@ -367,7 +385,7 @@ const CRIT = [["damage","피해","회전 피해(60%)와 최고 피해(25%, 극�
   ["keyword","키워드 기여","주력 키워드 부여량, 상태이상 환산 피해, 키워드를 조건으로 쓰는 효과 수"],["cohesion","덱 결속","들어가는 덱의 순위, 소속과 팀원을 지목하는 효과 수, 팀과 함께 쓰는 전용 자원 종류. 평균보다 낮아도 종합 점수에서 감점하지 않음"],
   ["support","패시브·지원","아군을 강화하는 패시브와 서포트 패시브, 아군에게 쓰는 지원 스킬([양극성]), 적 약화 종류. 평균보다 낮아도 종합 점수에서 감점하지 않음"]];
 const $ = id => document.getElementById(id);
-const S = { mode: "battle", craft: null, craftView: "cost", tab: "id", deckSort: "overall", gifts: null, deckType: "all", view: "list", sort: "score", dir: -1, open: null, weights: {}, data: null, details: null };
+const S = { fold: (() => { try { return JSON.parse(localStorage.getItem("limbus-fold") || "{}"); } catch { return {}; } })(), mode: "battle", craft: null, craftView: "cost", tab: "id", deckSort: "overall", gifts: null, deckType: "all", view: "list", sort: "score", dir: -1, open: null, weights: {}, data: null, details: null };
 const narrow = matchMedia("(max-width: 760px)");
 const TIERS = ["S","A","B","C","D"];
 const tierOf = (pos, n) => { const q = pos / Math.max(1, n); return q < .10 ? "S" : q < .30 ? "A" : q < .60 ? "B" : q < .85 ? "C" : "D"; };
@@ -434,7 +452,9 @@ function zmap(key) {
   const v = rows().map(r => r[key]).filter(x => x != null);
   const mu = v.reduce((a,b)=>a+b,0) / (v.length||1);
   const sd = Math.sqrt(v.reduce((a,b)=>a+(b-mu)**2,0) / (v.length||1)) || 1;
-  return r => r[key] == null ? 0 : (r[key]-mu)/sd;
+  const f = r => r[key] == null ? 0 : (r[key]-mu)/sd;
+  f.mu = mu; f.sd = sd;
+  return f;
 }
 function rescore() {
   const ks = Object.keys(S.weights).filter(k => S.weights[k] > 0);
@@ -443,15 +463,22 @@ function rescore() {
   const tot = (nb.length ? nb : ks).reduce((a,k)=>a+S.weights[k],0) || 1;
   const z = Object.fromEntries(ks.map(k => [k, zmap(k)]));
   // pending: 공식 수치가 아직 없는 새 항목 (pipeline/pending.py). 점수·순위 없이 맨 아래 '?' 로 (2026-12-10 사용자 "작업 안된쪽은 ? 처리해놔")
-  rows().forEach(r => { r.score = r.pending ? null : ks.reduce((a,k)=>a+S.weights[k]*(bon.has(k) ? Math.max(0, z[k](r)) : z[k](r)),0)/tot; });
+  // 더하는 몫(S.add): 종합 판단의 생존 보정 = surv_adj_weight x surv_mix 를 그대로 더한다 (score.py 와 같게, 전에는 빠져서 목록 순위가 종합 판단 N위와 최대 21칸 어긋남)
+  const add = Object.entries(S.add || {});
+  rows().forEach(r => { r.score = r.pending ? null : ks.reduce((a,k)=>a+S.weights[k]*(bon.has(k) ? Math.max(0, z[k](r)) : z[k](r)),0)/tot + add.reduce((a,[k,w]) => a + w*(r[k] || 0), 0); });
   const live = rows().filter(r => !r.pending);
-  [...live].sort((a,b) => b.score - a.score).forEach((r,i,all) => { r.tier = tierOf(i, all.length); });
+  S.zf = z; S.tot = tot; S.bon = bon; S.ks = ks;
+  S.ranked = [...live].sort((a,b) => b.score - a.score);
+  S.ranked.forEach((r,i,all) => { r.tier = tierOf(i, all.length); r.grank = i + 1; });
   rows().forEach(r => { if (r.pending) r.tier = "?"; });
 }
 function setPreset(name) {
   const keys = new Set([...Object.values(presets()).flatMap(p => Object.keys(p.weights)), ...EXTRA[S.tab === "ego" ? "ego" : "id"]]);
-  S.weights = Object.fromEntries([...keys].map(k => [k, Math.round((presets()[name].weights[k]||0)*100)]));
+  // 비중은 0.1 단위까지 (전에는 정수로 반올림해 덱 결속·패시브·지원 17.5 가 18 이 되어 종합 판단 순위가 score.py 와 어긋남)
+  S.weights = Object.fromEntries([...keys].map(k => [k, Math.round((presets()[name].weights[k]||0)*1000)/10]));
   S.bonus = new Set(presets()[name].bonus || []);
+  // 종합 판단은 기준 5개의 가중 평균에 생존 보정을 더한다 (score.py: score_holistic += surv_adj_weight x surv_mix)
+  S.add = presets()[name].add || (S.tab !== "ego" && name === "holistic" ? { surv_mix: S.data.assumptions?.surv_adj_weight ?? 0.2 } : {});
   $("weights").innerHTML = [...keys].map(k => `<label class="w"><span>${esc(LABEL[k]||k)}</span><input type="range" id="w-${k}" min="0" max="100" step="5" value="${S.weights[k]}" data-k="${k}"><output>${S.weights[k]}</output></label>`).join("");
 }
 function fillSelect(el, opts, all) { el.innerHTML = `<option value="">${all}</option>` + opts.map(o => `<option>${attr(o)}</option>`).join(""); }
@@ -521,6 +548,158 @@ function condChips(c) {
   const parts = c.split(" "), kind = parts.pop();
   return parts.map(x => { const [sin, n] = x.split("x"); return `<span class="sin s-${attr(sin)}">${esc(sin)} ×${esc(n)}</span>`; }).join("") + `<span class="kind">${esc(kind)}</span>`;
 }
+// ── 순위 이유 (2026-12-11 사용자 "이 인격이 왜 여기에 있는지도 설명에 써야할거같애 / 간략한 설명, 자세한 설명 둘다") ──
+// 지금 고른 순위 기준의 점수를 기준마다 나눈 몫(몫의 합 = 목록의 점수)으로 설명한다. 몫 = 그 기준의 표준 점수(0이 평균) x 비중.
+// 근거 수치는 표에 이미 있는 값만 쓰고 합 승률 값은 띄우지 않는다 (카드 선택 "표에 있는 숫자까지만", 2026-12-02 "합 승률 띄우지마").
+// 시뮬레이션은 점수만 한 줄 (사용자 "일단 왜 그 순위에 있는지 설명하는게 먼저겠지 / 시뮬레이션쪽에서는 몇점이 나왔는지만 써놔").
+const WHY_NAME = { c_damage: "피해", c_clash: "합", c_keyword: "키워드 기여", c_cohesion: "덱 결속", c_support: "패시브·지원", c_versatile: "범용성", c_ease: "쉬운 운용",
+  surv_mix: "생존", score_mirror: "거울 던전 계산식", gift_pts_id: "기프트",
+  md_rot_dmg_full: "회전 피해", burst_dmg_cond: "최고 피해", md_rot_dmg_total_cond: "광역 회전 피해", md_rot_clash_win_cond: "합", md_rot_clash_win_sp45: "합 (정신력 45)",
+  md_status_total: "상태 부여", md_rot_status_dmg: "상태이상 피해", speed_avg: "속도" };
+const WHY_FACT = {
+  c_damage: [["rot_dmg_full", "회전 피해"], ["burst_dmg_cond", "최고 피해"], ["rot_dmg_sp45", "기본 피해"]],
+  c_clash: [["rot_max_power_cond", "최대 위력"]],
+  c_keyword: [["status_total", "상태 부여"], ["rot_status_dmg", "상태이상 피해"]],
+  surv_mix: [["hp", "체력"]],
+};
+const WHY_ADJ = { c_damage: "adj_dmg", c_clash: "adj_clash", c_keyword: "adj_kw", c_support: "adj_sup", surv_mix: "adj_surv" };
+const WHY_TH = 0.05;   // 간략 설명에 이름을 올리는 몫의 크기
+const hideV = k => /clash_win/.test(k);   // 합 승률은 값을 띄우지 않는다
+const whyLabel = k => WHY_NAME[k] || String(LABEL[k] || k).replace("합 승률", "합");
+const ZC = {};
+const zf = k => ZC[k] ||= zmap(k);   // 인격 전체 기준 표준 점수 (순위 이유는 인격만)
+const RK = {};
+function rankOf(r, k) {   // 전체 인격 중 높은 순 순위, 같은 값은 같은 순위
+  const m = RK[k] ||= (() => {
+    const v = S.data.identities.filter(x => !x.pending && typeof x[k] === "number").sort((a, b) => b[k] - a[k]), out = new Map();
+    v.forEach((x, i) => out.set(x.id, i && v[i - 1][k] === x[k] ? out.get(v[i - 1].id) : i + 1));
+    return out;
+  })();
+  return m.get(r.id);
+}
+// 받침이 있으면 a(과·이), 없으면 b(와·가). 끝의 괄호와 숫자도 읽는 소리로 본다
+function josa(w, a, b) {
+  const t = String(w).replace(/\s*\([^()]*\)\s*$/, "").trim(), c = t.slice(-1), n = c.charCodeAt(0);
+  const jong = n >= 0xAC00 && n <= 0xD7A3 ? (n - 0xAC00) % 28 > 0 : /[013678]/.test(c);
+  return jong ? a : b;
+}
+const decksOf = r => (S.data.decks || []).filter(d => d.team.includes(r.id)).sort((a, b) => S.mode === "mirror" ? a.mirror_rank - b.mirror_rank : a.rank - b.rank);
+function whyParts(r) {
+  const out = [];
+  for (const k of S.ks || []) {
+    const f = S.zf[k], w = S.weights[k] / S.tot, z = S.bon.has(k) ? Math.max(0, f(r)) : f(r);
+    if (k === "score_mirror_gift" && r.score_mirror != null && r.gift_pts_id != null) {
+      // 거울 던전 = 계산식 점수 + 기프트 몫. 평균과의 차이를 둘로 나누고, 계산식은 그 기준의 지표별로 한 번 더 나눈다
+      const W = S.data.presets.mirror?.weights || {}, tw = Object.values(W).reduce((a, b) => a + b, 0) || 1;
+      out.push({ k: "score_mirror", w, con: w * (r.score_mirror - zf("score_mirror").mu) / f.sd,
+        kids: Object.keys(W).map(j => ({ k: j, w: w * W[j] / tw, con: w / f.sd * W[j] * zf(j)(r) / tw })) });
+      out.push({ k: "gift_pts_id", w, con: w * (r.gift_pts_id - zf("gift_pts_id").mu) / f.sd });
+    } else out.push({ k, w, con: w * z });
+  }
+  for (const [k, a] of Object.entries(S.add || {})) out.push({ k, add: a, con: a * (r[k] || 0) });
+  return out;
+}
+function whyFacts(r, k) {
+  const F = [], stat = (f, t, x) => {
+    const rk = rankOf(r, f);
+    return hideV(f) ? null : { t, rk, txt: `${t} ${x ? "×" : ""}${short(r[f])}${rk ? ` (${rk}위)` : ""}` };
+  };
+  if (WHY_FACT[k]) F.push(...WHY_FACT[k].map(([f, t]) => stat(f, t)).filter(Boolean));
+  if (k === "c_keyword") {
+    const ks = (r.keywords || "").split("/").filter(x => typeof r["st_" + x] === "number" && r["st_" + x] > 0).map(x => stat("st_" + x, `${x} 부여`));
+    if (ks.length) F.unshift(ks.reduce((a, b) => b.rk < a.rk ? b : a));
+  }
+  if (k === "c_damage" && r.reuse_skills) F.push({ txt: `코인 재사용 ${r.reuse_skills.split("; ").map(x => x + "회").join(", ")}` });
+  if (k === "c_cohesion") {
+    const ds = decksOf(r);
+    const dr = d => S.mode === "mirror" ? d.mirror_rank : d.rank;
+    F.push(ds.length ? { t: `${ds[0].key} 덱`, rk: dr(ds[0]), deck: 1, txt: `출전으로 든 추천 덱 ${ds.length}개, 가장 높은 덱 ${ds[0].key} (덱 ${dr(ds[0])}위)` } : { txt: "출전으로 든 추천 덱 없음" });
+    if (r.partners?.length) F.push({ txt: `잘 맞는 인격 ${r.partners.length}명` });
+  }
+  if (k === "c_support") {
+    const s = [["sup_passive_ally", "아군 강화 패시브"], ["sup_support_ally", "서포트 패시브"], ["sup_skill_ally", "아군 지원 스킬"], ["sup_debuffs", "적 약화 종류"], ["sup_polar", "양극성"]]
+      .filter(([f]) => r[f] > 0).map(([f, t]) => `${t} ${short(r[f])}`);
+    F.push({ txt: s.length ? s.join(", ") : "아군을 돕거나 적을 약하게 하는 효과 없음" });
+  }
+  if ((k === "c_cohesion" || k === "c_support") && !(r[k] > 0)) F.push({ txt: "가산 기준이라 감점은 아니지만, 다른 인격들이 받는 가산을 못 받은 만큼 평균보다 낮음" });
+  if (WHY_ADJ[k] && r[WHY_ADJ[k]]) F.push({ txt: `직접 읽은 보정 ${(r[WHY_ADJ[k]] > 0 ? "+" : "") + r[WHY_ADJ[k]]}` });
+  if (k === "score_mirror" && r.md_swap) F.push({ txt: `상점 스킬 교체 ${r.md_swap}` });
+  if (k === "gift_pts_id") F.push(stat("gift_x", "기프트 배율", 1));
+  if (!WHY_FACT[k] && !k.startsWith("c_") && !["score_mirror", "gift_pts_id", "surv_mix"].includes(k) && typeof r[k] === "number" && !hideV(k)) F.push(stat(k, whyLabel(k)));
+  if (k.startsWith("c_") || k === "score_mirror") F.push({ t: `${whyLabel(k)} 기준`, rk: rankOf(r, k), crit: 1, txt: `${whyLabel(k)} 기준 ${rankOf(r, k)}위` });
+  return F;
+}
+// 간략 설명에서 기준 이름 뒤 괄호에 넣을 근거: 기준 자체의 순위, 그리고 눈에 띄는 근거 수치(올린 쪽은 상위 25%, 깎은 쪽은 하위 25%) 하나
+function whyHead(r, p) {
+  const N = S.ranked.length, up = p.con > 0, F = whyFacts(r, p.k), L = whyLabel(p.k);
+  if (p.k === "gift_pts_id") return `배율 ×${short(r.gift_x)}, ${rankOf(r, "gift_x")}위`;
+  if (p.k === "surv_mix") return r.adj_surv ? `직접 읽은 보정 ${(r.adj_surv > 0 ? "+" : "") + r.adj_surv}` : `체력 ${r.hp}`;
+  if (p.k === "c_support" && !up) return r.c_support > 0 ? "가산 적음" : "가산 없음";
+  const c = F.find(f => f.crit);
+  if (p.k === "c_cohesion") { const d = F.find(f => f.deck); return up ? `${c.rk}위` + (d ? `, ${d.t} ${d.rk}위` : "") : d ? "가산 적음" : "추천 덱 출전 없음"; }
+  const fs = F.filter(f => f.rk && !f.crit);
+  const best = fs.length ? fs.reduce((a, b) => up ? (b.rk < a.rk ? b : a) : (b.rk > a.rk ? b : a)) : null;
+  const say = f => (f.t === L ? "" : f.t + " ") + f.rk + "위";
+  if (!c) return best ? say(best) : "";
+  return `${c.rk}위` + (best && (up ? best.rk <= N * 0.25 : best.rk > N * 0.75) ? `, ${say(best)}` : "");
+}
+function basisName() {
+  const hit = mainOf().find(([k]) => k === $("preset").value);
+  if (hit) return hit[1];
+  const a = $("preset-adv").value;
+  return a && presets()[a] ? presets()[a].label : "직접 조정한 비중";
+}
+const sg2 = x => Math.abs(x) < 0.005 ? "0.00" : (x > 0 ? "+" : "−") + Math.abs(x).toFixed(2);
+const gap2 = x => x < 0.01 ? x.toFixed(3) : x.toFixed(2);
+function whyHtml(r) {
+  if (!r.title || r.pending || r.score == null || !S.ranked?.length) return "";
+  const N = S.ranked.length, rank = r.grank, parts = whyParts(r);
+  const leaves = parts.flatMap(p => p.kids || [p]);
+  // 이름 끝에 괄호가 있으면(예: 회전 피해 (조건 충족)) 근거를 같은 괄호에 넣는다
+  const name = p => { const h = whyHead(r, p), L = whyLabel(p.k), m = L.match(/^(.*?)\s*\(([^()]*)\)$/);
+    return m ? `${m[1]}(${m[2]}${h ? ", " + h : ""})` : h ? `${L}(${h})` : L; };
+  const join = ps => ps.map((p, i) => i < ps.length - 1 ? name(p) + josa(whyLabel(p.k), "과", "와") : name(p)).join(" ");
+  const subj = ps => join(ps) + josa(whyLabel(ps[ps.length - 1].k), "이", "가");
+  const th = Math.max(WHY_TH, 0.1 * Math.max(...leaves.map(p => Math.abs(p.con))));   // 큰 몫 옆의 아주 작은 몫은 이름을 올리지 않음
+  const ups = leaves.filter(p => p.con >= th).sort((a, b) => b.con - a.con).slice(0, 2);
+  const downs = leaves.filter(p => p.con <= -th).sort((a, b) => a.con - b.con).slice(0, 2);
+  const where = `${basisName()} ${rank}위(${r.tier})입니다`;
+  let brief = ups.length && downs.length ? `${subj(ups)} 끌어올리고 ${subj(downs)} 깎아 ${where}.`
+    : ups.length ? `${subj(ups)} 끌어올려 ${where}.` : downs.length ? `${subj(downs)} 깎아 ${where}.` : `크게 튀는 기준 없이 모두 평균 가까이라 ${where}.`;
+  // 등급 경계: 한 등급 위의 마지막 자리 점수와의 차이
+  const lastOf = {}; S.ranked.forEach((x, i) => { lastOf[x.tier] = i; });
+  const up1 = TIERS[TIERS.indexOf(r.tier) - 1];
+  if (up1 && lastOf[up1] != null) brief += ` ${up1}까지 점수 ${gap2(S.ranked[lastOf[up1]].score - r.score)} 모자랍니다.`;
+  else if (rank > 1) brief += ` 1위와는 점수 ${gap2(S.ranked[0].score - r.score)} 차이입니다.`;
+  // 시뮬레이션 점수 한 줄: 기존 전투는 시뮬이 잰 기준별 표준 점수(0이 평균, ±2.5에서 자름)와 섞은 비중, 거울 던전은 기프트 시뮬 몫
+  let simLine = "";
+  if (S.ks.includes("score_mirror_gift")) {
+    if (r.gift_pts_id != null) simLine = `기프트 시뮬 점수 ${r.gift_pts_id.toFixed(2)} (전체 평균 ${zf("gift_pts_id").mu.toFixed(2)}, ${rankOf(r, "gift_pts_id")}위)`;
+  } else if (r.sim_w && S.ks.some(k => ["c_damage", "c_clash", "c_keyword"].includes(k))) {
+    simLine = `시뮬레이션 점수: ${[["sim_z_dmg", "피해"], ["sim_z_clash", "합"], ["sim_z_kw", "키워드"], ["sim_z_surv", "생존"]].filter(([k]) => r[k] != null).map(([k, t]) => `${t} ${sg2(r[k])}`).join(" · ")} <small>(0이 평균, 피해·합·키워드·생존 기준에 ${Math.round(r.sim_w * 100)}% 비중으로 섞임)</small>`;
+  }
+  // 자세히: 기준별 몫 막대 + 근거 수치, 앞뒤 인격과의 차이, 등급 경계
+  const mx = Math.max(0.3, ...parts.flatMap(p => [p, ...(p.kids || [])]).map(p => Math.abs(p.con)));
+  const bar = c => `<span class="wb"><i class="${c < 0 ? "neg" : ""}" style="${c < 0 ? "right" : "left"}:50%;width:${(Math.abs(c) / mx * 50).toFixed(1)}%"></i></span>`;
+  const wl = p => p.add != null ? `보정 ×${p.add}` : p.kids || p.k === "gift_pts_id" ? "" : `${+(p.w * 100).toFixed(1)}%`;
+  const row = (p, kid) => `<div class="wr${kid ? " kid" : ""}"><span class="wl">${esc(whyLabel(p.k))} <small>${wl(p)}</small></span>${bar(p.con)}<span class="wv">${sg2(p.con)}</span><span class="wf">${whyFacts(r, p.k).map(f => esc(f.t === whyLabel(p.k) ? f.txt.slice(f.t.length + 1) : f.txt)).join(" · ")}</span></div>`;
+  const rowsH = parts.map(p => row(p) + (p.kids || []).map(c => row(c, 1)).join("")).join("");
+  const cmp = (o, dir) => {
+    if (!o) return "";
+    const po = Object.fromEntries(whyParts(o).flatMap(p => p.kids || [p]).map(p => [p.k, p.con]));
+    const d = leaves.map(p => [p.k, p.con - (po[p.k] ?? 0)]).filter(([, v]) => Math.abs(v) >= 0.01).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
+    const g = Math.abs(o.score - r.score), gap = g < 0.001 ? null : g < 0.01 ? g.toFixed(3) : g.toFixed(2);
+    return `<li>${dir} ${o.grank}위 ${esc(nameOf(o))} <small>(${esc(o.sinner)})</small>${gap ? `보다 점수 ${gap} ${dir === "바로 위" ? "낮음" : "높음"}` : josa(plain(nameOf(o)), "과", "와") + " 점수가 거의 같음"}${d.length ? `: 이 인격이 ${d.map(([k, v]) => `${esc(whyLabel(k))} ${sg2(v)}`).join(", ")}` : ""}</li>`;
+  };
+  const bounds = TIERS.filter(t => lastOf[t] != null && t !== "D").map(t => `${t} ${S.ranked[lastOf[t]].score.toFixed(2)} (${lastOf[t] + 1}위)`).join(" · ");
+  const detail = `<p class="note">점수 ${r.score.toFixed(2)} = 아래 몫의 합 (0이 전체 평균). 몫 = 그 기준이 평균보다 얼마나 높은지(표준 점수) × 비중${S.add && Object.keys(S.add).length ? ", 생존은 생존 보정 × " + Object.values(S.add)[0] : ""}. 괄호 안 순위는 전체 인격 ${N}개 중 순위입니다.</p>
+    <div class="wy">${rowsH}</div>
+    <ul class="fx wcmp">${cmp(S.ranked[rank - 2], "바로 위")}${cmp(S.ranked[rank], "바로 아래")}</ul>
+    <p class="note">등급 끝자리 점수: ${bounds}</p>`;
+  return `<h3 class="sec">순위 이유 <small>${esc(basisName())} 기준 · 전체 ${N}개 중 ${rank}위 · 점수 ${r.score.toFixed(2)}</small></h3>
+    <p class="why">${esc(brief)}</p>${simLine ? `<p class="note wsim">${simLine}</p>` : ""}
+    <div class="dfolds"><details class="dfold" data-fold="why"${S.fold.why ? " open" : ""}><summary><span>자세히</span><span class="v">기준별 몫 · 앞뒤 인격 비교</span></summary><div class="dbody">${detail}</div></details></div>`;
+}
 function detailHtml(r) {
   if (r.pending) return `<p class="note">${esc(r.pending)}</p>`;
   const d = S.details[r.id]; if (!d) return "";
@@ -549,8 +728,11 @@ function detailHtml(r) {
   const sgn = x => (x > 0 ? "+" : "") + x.toFixed(1);
   const adjParts = [["adj_dmg","피해"],["adj_clash","합"],["adj_kw","키워드"],["adj_sup","지원"],["adj_surv","생존"]].filter(([k]) => r[k]).map(([k, n]) => `<span>${n} ${sgn(r[k])}</span>`).join("");
   const adj = r.adj_reviewed ? `<h3 class="sec">직접 읽은 보정 <small>스킬·패시브 원문을 읽고 자동 계산이 못 잡은 효과를 기준별로 더함 · 0.1 소폭, 0.3 뚜렷함, 0.5 큼 · 생존은 종합 판단에 0.2배로 들어감</small></h3>${adjParts ? `<div class="glist">${adjParts}</div>` : ""}<p class="note">${esc(r.adj_note || "")}${r.adj_dmg_reuse_cut ? ` (코인 재사용은 이제 피해 계산에 들어가므로, 같은 몫을 두 번 세지 않게 피해 보정에서 ${r.adj_dmg_reuse_cut.toFixed(2)}를 뺐습니다)` : ""}</p>` : "";
-  const gl = S.guides?.guides?.[r.id];
-  const guideHtml = gl?.length ? `<h3 class="sec">운용법 <small>스킬·패시브 원문과 직접 읽은 기록에서 자동으로 정리 · 틀린 줄이 있으면 알려 주세요</small></h3><ul class="fx guide">${gl.map(l => `<li>${giftText(l)}</li>`).join("")}</ul>` : "";
+  // 운용법은 한 줄(핵심, 없으면 첫 줄)만 펴 두고 나머지는 접는다 (2026-12-11 사용자 "운용법은 줄일 수 있게"). 접고 편 상태는 다른 인격을 열어도 유지
+  const gl = S.guides?.guides?.[r.id] || [];
+  const gb = gl.find(l => l.startsWith("핵심:")) || gl[0], grest = gl.filter(l => l !== gb);
+  const guideHtml = gl.length ? `<h3 class="sec">운용법 <small>스킬·패시브 원문과 직접 읽은 기록에서 자동으로 정리 · 틀린 줄이 있으면 알려 주세요</small></h3><p class="why">${giftText(gb)}</p>`
+    + (grest.length ? `<div class="dfolds"><details class="dfold" data-fold="guide"${S.fold.guide ? " open" : ""}><summary><span>운용법 자세히</span><span class="v">${grest.length}줄 더</span></summary><div class="dbody"><ul class="fx guide">${grest.map(l => `<li>${giftText(l)}</li>`).join("")}</ul></div></details></div>` : "") : "";
   const IDS = S.idById ||= Object.fromEntries(S.data.identities.map(x => [x.id, x]));
   const pr = r.passive_rate;
   const prHtml = pr ? `<p class="note">전투 패시브 조건 ${condChips(pr.cond)} 혼자 켜지는 비율 ${pct(pr.solo)} · ${pr.deck != null ? `이 인격이 들어간 덱 평균 ${pct(pr.deck)}` : "추천 편성에 든 덱 없음"} <small>(인격 점수는 늘 켜진다고 보고, 덱 점수에서 못 켜는 만큼 뺌)</small></p>` : "";
@@ -561,7 +743,7 @@ function detailHtml(r) {
   const ptHtml = r.partners?.length ? `<h3 class="sec">잘 맞는 인격 <small>게임 시너지 표, 설명문 지목, 전용 효과 공유, 키워드 주고받기를 더한 순 · 누르면 그 인격으로 이동</small></h3><ul class="fx partners">${r.partners.filter(([j]) => IDS[j]).map(([j, v, why]) => `<li>${chip(IDS[j])} <span class="pw2">${v.toFixed(1)}</span> ${esc(why)}</li>`).join("")}</ul>${prHtml}` : prHtml;
   // E.G.O 서포트 효과 (2026-12-04): 아군 회복·보호막·버프, 적 디버프를 읽은 근거
   const supHtml = !r.title && r.support_lines?.length ? `<h3 class="sec">서포트 효과 <small>서포트 점수 ${r.support_pts.toFixed(1)}, 피해로 환산 ${(r.support_dmg ?? 0).toFixed(0)} (총 효과 ${(r.awk_value_cond ?? 0).toFixed(0)}) · ${supUnit()}</small></h3><div class="glist">${r.support_lines.map(([t, v]) => `<span>${esc(t)} <b>${v > 0 ? "+" : ""}${v}</b></span>`).join("")}</div>` : "";
-  return info + guideHtml + ptHtml + sbHtml + crit + adj + gap + supHtml + `<h3 class="sec">스킬 <small>강조 숫자는 조건을 모두 채웠을 때</small></h3><div class="dgrid">${sk}</div>` + (ps ? `<h3 class="sec">패시브</h3><div class="dgrid">${ps}</div>` : "");
+  return info + whyHtml(r) + guideHtml + ptHtml + sbHtml + crit + adj + gap + supHtml + `<h3 class="sec">스킬 <small>강조 숫자는 조건을 모두 채웠을 때</small></h3><div class="dgrid">${sk}</div>` + (ps ? `<h3 class="sec">패시브</h3><div class="dgrid">${ps}</div>` : "");
 }
 // 거울 던전 기프트 효과 (giftsim.py, 2026-12-04): 인격 설명에는 넣지 않고 표 열과 덱 카드로만 (사용자 "인격 설명에는 시뮬레이션 … 끼우지말고")
 const n0 = x => x == null ? "-" : short(x);
@@ -799,6 +981,13 @@ function act(e) {
     else if (S.open && !$("list").hidden) $("list").querySelector(`button[data-id="${S.open}"]`)?.scrollIntoView({ behavior: beh, block: "start" });
   }
 }
+// 순위 이유·운용법의 "자세히"를 펴고 접은 상태를 기억 (다른 인격을 열거나 다시 그려도 그대로)
+document.addEventListener("toggle", e => {
+  const f = e.target.dataset?.fold;
+  if (!f) return;
+  S.fold[f] = e.target.open;
+  try { localStorage.setItem("limbus-fold", JSON.stringify(S.fold)); } catch {}
+}, true);
 addEventListener("resize", fit); narrow.addEventListener("change", render);
 for (const id of ["thead","tbody","list","tiers","decks","craft","detailbox"]) $(id).addEventListener("click", act);
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("th, tr.main")) act(e); });
