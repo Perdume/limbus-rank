@@ -600,7 +600,7 @@ function renderGifts() {
     .sort((a, b) => gtn(b) - gtn(a) || a.keyword.localeCompare(b.keyword, "ko") || a.id - b.id);
   $("count").textContent = `${R.length}개 표시 / 전체 ${G.length}개`;
   $("gifts").innerHTML = (S.gifts ? "" : `<p class="note">기프트 데이터를 불러오지 못했습니다.</p>`) + R.map(g => {
-    const tags = g.pending ? `속성 ? · 가격 ? · ${g.pending}` : [g.sin, g.price ? `가격 ${g.price}` : "", g.start ? "시작 기프트" : "", g.hard_only ? "하드 전용" : "", g.current ? "" : "현재 미등장", ...g.themes.map(t => `테마 팩: ${t}`)].filter(Boolean).join(" · ");
+    const tags = g.pending ? `속성 ? · 가격 ? · ${g.pending}` : [g.sin, g.price ? `가격 ${g.price}` : "", g.start ? "시작 기프트" : "", g.hard_only ? "하드 전용" : "", g.current ? "" : "현재 미등장", ...g.themes.map(t => `테마 팩: ${t}`), g.manual || ""].filter(Boolean).join(" · ");
     return `<article class="item gift"><h3><span class="gt">${g.tier || "-"}</span>${esc(g.name)} <small>${kwSpan(g.keyword)} · ${esc(tags)}</small></h3>
       <p>${giftText(g.levels[0] || "")}</p>
       ${g.recipes.length ? `<div class="rc">조합: ${g.recipes.map(r => `<b>${r.map(esc).join(" + ")}</b>`).join(" 또는 ")}</div>` : ""}

@@ -37289,7 +37289,7 @@
   "name_kr": "오혈읍루 [汚血泣淚]",
   "name_en": "",
   "grade": "WAW",
-  "season": 8000,
+  "season": 8,
   "is_walpurgis": false,
   "updated_date": "2026-12-10",
   "cost": {
@@ -37310,7 +37310,7 @@
    "SHAMROCK": 0.5,
    "AZURE": 0.75,
    "INDIGO": 1,
-   "VIOLET": 0.75,
+   "VIOLET": 0.5,
    "WHITE": 2,
    "BLACK": 2
   },
@@ -37359,6 +37359,9 @@
      "dmg_bonus": 0.0,
      "scripts": [
       "SuperCoin",
+      "CriticalDmgUpByRatio50",
+      "SkillPowerResultAdderOnStartCoinViaBuffCheck1031602",
+      "20811DmgUpAndHpUseOnStartCoin_used10",
       "GiveBuffOnSucceedAttack",
       "GiveBuffOnSucceedAttack"
      ],
@@ -37380,7 +37383,10 @@
    "skill_scripts": [
     "GiveBuffBeforeAttack",
     "GiveBuffBeforeAttack",
-    "GiveBuffOnEndSkill"
+    "SkillPowerResultAdderOnBAViaBuffCheckDivideByStack",
+    "AttackDmgMultiplierBeforeAttackDivideByLessThenTargetNum_1",
+    "GiveBuffOnEndAttack",
+    "AfterEndAttackTakeMpDmgOnRoundEnd10For3Round"
    ],
    "cond": {
     "coin": 0.0,
@@ -37417,7 +37423,7 @@
      "potency": 1,
      "count": 0,
      "next_turn": false,
-     "script": "GiveBuffOnEndSkill",
+     "script": "GiveBuffOnEndAttack",
      "when": "skill"
     },
     {
@@ -37584,6 +37590,10 @@
      "dmg_bonus": 0.0,
      "scripts": [
       "SuperCoin",
+      "SkillPowerResultUp",
+      "CriticalDmgUpByRatio50",
+      "20811HpUseOnStartCoinAndAdditionalDmg_used51_div10",
+      "GiveBuffOnSucceedAttack",
       "GiveBuffOnSucceedAttack",
       "GiveBuffOnSucceedAttack"
      ],
@@ -37606,7 +37616,12 @@
    "skill_scripts": [
     "GiveBuffBeforeAttack",
     "GiveBuffBeforeAttack",
-    "GiveBuffOnEndSkill"
+    "20811TargetNumAdderOnBB",
+    "SkillPowerResultAdderOnBAViaBuffCheckDivideByStack",
+    "SkillPowerReducerBB3ByBrokenCoinWithLimit9",
+    "AttackDmgMultiplierBeforeAttackDivideByLessThenTargetNum_1",
+    "GiveBuffOnWinDuelToEveryTargets",
+    "GiveBuffOnEndAttack"
    ],
    "cond": {
     "coin": 0.0,
@@ -37637,13 +37652,23 @@
      "when": "skill"
     },
     {
+     "keyword": "Burst",
+     "side": "enemy",
+     "target": "Target",
+     "potency": 0,
+     "count": 1,
+     "next_turn": false,
+     "script": "GiveBuffOnWinDuelToEveryTargets",
+     "when": "skill"
+    },
+    {
      "keyword": "YesdragonHarpoon",
      "side": "self",
      "target": "Self",
      "potency": 1,
      "count": 0,
      "next_turn": false,
-     "script": "GiveBuffOnEndSkill",
+     "script": "GiveBuffOnEndAttack",
      "when": "skill"
     },
     {
@@ -37697,6 +37722,16 @@
      "when": "coin3"
     },
     {
+     "keyword": "AttackUp",
+     "side": "self",
+     "target": "Self",
+     "potency": 1,
+     "count": 0,
+     "next_turn": true,
+     "script": "GiveBuffOnSucceedAttack",
+     "when": "coin3"
+    },
+    {
      "keyword": "YesdragonBlood",
      "side": "enemy",
      "target": "Target",
@@ -37709,6 +37744,7 @@
    ],
    "keywords": [
     "AttackDmgDown",
+    "AttackUp",
     "Breath",
     "Burst",
     "ShamrockTakeDamageUp",
@@ -37716,6 +37752,7 @@
     "YesdragonHarpoon"
    ],
    "keywords_kr": [
+    "공격 레벨 증가",
     "매화첨-춘[埋花櫼-春]",
     "오혈루",
     "탐식 취약",
@@ -37754,9 +37791,9 @@
     "clash_win_cond": 0.9677442514850999,
     "status": {
      "Breath": 8.0,
-     "Burst": 5.0
+     "Burst": 6.0
     },
-    "status_dmg": 7.0
+    "status_dmg": 8.0
    }
   },
   "awakening_next": [],

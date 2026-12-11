@@ -1,12 +1,22 @@
 {
- "_note": "2026-12-10 패치 E.G.O 오혈읍루 이스마엘(20811). openlethe 원본에 아직 없어 위키 사본(limbuscompany.wiki.gg, 2026-12-10 08:25 UTC)에서 손으로 넣음: 각성 기본 위력 8, 코인 +6 x2(파괴 불가), 공격 레벨 +2, 정신력 10; 침식 14, 코인 -3 x3(파괴 불가), 공격 레벨 +4, 정신력 25; 공격 가중치 7(위키 칸 수, 둘 다; 같은 오혈읍루 싱클레어 21008 위키 칸 수 5·7 이 원본 targetNum 5·7 과 같고 위력·코인·공격 레벨·정신력도 원본과 같게 읽혀 읽는 법을 맞춤); 자원 탐식 6·우울 2·질투 2; 내성 분노 2·색욕 1·나태 2·탐식 0.5·우울 0.75·오만 1·질투 0.75. 틀은 같은 오혈읍루 싱클레어(21008)를 따름. GiveBuff 는 문장의 조건 없는 부여만 옮김. 오버클럭(정신력 38, 자원 9·3·3)은 파이프라인 밖. 원본에 같은 id 가 생기면 원본이 쓰임.",
+ "_note": "2026-12-10 패치 E.G.O 오혈읍루 이스마엘(20811). openlethe 원본에 아직 없어 처음엔 위키 사본 값으로 넣었다가(12/11 아침), 팬 사이트 연심 저장소(yeon-sim/yeon-sim.github.io f78c5ff, 2026-12-10 14:49 KST)의 data/egoskill/ego-8.json·ego-skill-8.json 게임 데이터로 바꿈. 위키에서 읽은 위력·코인·공격 레벨·가중치·정신력·자원은 이 데이터와 같았고, 질투 내성만 0.5 (위키 읽기 0.75 는 틀림). 원본에 같은 id 가 생기면 원본이 쓰임.",
  "ego": [
   {
    "id": 20811,
    "updatedDate": 20261210,
    "characterId": 8,
+   "egoKeywordList": [
+    "TEARS_OF_THE_TARNISHED_BLOOD"
+   ],
+   "synergyDataList": [
+    {
+     "synergyKeyword": "TEARS_OF_THE_TARNISHED_BLOOD",
+     "conditionSyncLevel": 4
+    }
+   ],
    "egoType": "WAW",
-   "season": 8000,
+   "season": 8,
+   "additionalAttachment": "EVENT",
    "attributeResistList": [
     {
      "type": "CRIMSON",
@@ -34,7 +44,7 @@
     },
     {
      "type": "VIOLET",
-     "value": 0.75
+     "value": 0.5
     },
     {
      "type": "WHITE",
@@ -70,13 +80,21 @@
     },
     {
      "section": 0,
-     "probability": 1.0
+     "probability": 1
     }
+   ],
+   "equipPassiveList": [
+    2081131
    ],
    "awakeningPassiveList": [
     2081111
    ],
+   "synergyPassiveList": [
+    50009,
+    50010
+   ],
    "awakeningSkillId": 2081111,
+   "customEgoSkillExchanger": 20811,
    "corrosionSkillId": 2081121
   }
  ],
@@ -88,7 +106,7 @@
    "requireIDList": [],
    "skillData": [
     {
-     "gaksungLevel": 4,
+     "gaksungLevel": 1,
      "attributeType": "SHAMROCK",
      "atkType": "PENETRATE",
      "defType": "ATTACK",
@@ -97,14 +115,18 @@
      "mpUsage": 10,
      "skillLevelCorrection": 2,
      "defaultValue": 8,
+     "canTeamKill": false,
      "canDuel": true,
+     "canChangeTarget": true,
+     "skillMotion": "Default",
+     "viewType": "SKILL",
+     "parryingCloseType": "NEAR",
      "abilityScriptList": [
       {
        "scriptName": "GiveBuffBeforeAttack",
        "buffData": {
         "buffKeyword": "Breath",
         "target": "Self",
-        "buffOwner": "",
         "stack": 5,
         "turn": 0,
         "activeRound": 0
@@ -115,28 +137,44 @@
        "buffData": {
         "buffKeyword": "Breath",
         "target": "Self",
-        "buffOwner": "",
         "stack": 0,
         "turn": 3,
         "activeRound": 0
        }
       },
       {
-       "scriptName": "GiveBuffOnEndSkill",
+       "scriptName": "SkillPowerResultAdderOnBAViaBuffCheckDivideByStack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "",
+        "buffOwner": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0,
+        "value": 2,
+        "limit": 2
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnEndAttack",
        "buffData": {
         "buffKeyword": "YesdragonHarpoon",
         "target": "Self",
-        "buffOwner": "",
         "stack": 1,
         "turn": 0,
         "activeRound": 0
        }
+      },
+      {
+       "scriptName": "AfterEndAttackTakeMpDmgOnRoundEnd10For3Round"
       }
      ],
      "coinList": [
       {
        "operatorType": "ADD",
        "scale": 6,
+       "grade": 2,
+       "color": "GREY",
        "abilityScriptList": [
         {
          "scriptName": "SuperCoin"
@@ -146,7 +184,121 @@
          "buffData": {
           "buffKeyword": "Burst",
           "target": "Target",
-          "buffOwner": "",
+          "stack": 0,
+          "turn": 3,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 6,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "SkillPowerResultAdderOnStartCoinViaBuffCheck1031602",
+         "buffData": {
+          "buffKeyword": "YesdragonHarpoon",
+          "target": "",
+          "buffOwner": "Self",
+          "stack": 1,
+          "turn": 0,
+          "value": 3,
+          "limit": 3
+         }
+        },
+        {
+         "scriptName": "20811DmgUpAndHpUseOnStartCoin_used10",
+         "value": 0.3
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "gaksungLevel": 3,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "stack": 5,
+        "turn": 0,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "stack": 0,
+        "turn": 3,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "SkillPowerResultAdderOnBAViaBuffCheckDivideByStack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "",
+        "buffOwner": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0,
+        "value": 2,
+        "limit": 2
+       }
+      },
+      {
+       "scriptName": "AttackDmgMultiplierBeforeAttackDivideByLessThenTargetNum_1",
+       "value": 0.1
+      },
+      {
+       "scriptName": "GiveBuffOnEndAttack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "AfterEndAttackTakeMpDmgOnRoundEnd10For3Round"
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 6,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
           "stack": 0,
           "turn": 3,
           "activeRound": 0
@@ -157,7 +309,6 @@
          "buffData": {
           "buffKeyword": "ShamrockTakeDamageUp",
           "target": "Target",
-          "buffOwner": "",
           "stack": 1,
           "turn": 0,
           "activeRound": 1
@@ -168,7 +319,6 @@
          "buffData": {
           "buffKeyword": "AttackDmgDown",
           "target": "Target",
-          "buffOwner": "",
           "stack": 1,
           "turn": 0,
           "activeRound": 1
@@ -179,16 +329,33 @@
       {
        "operatorType": "ADD",
        "scale": 6,
+       "grade": 2,
+       "color": "GREY",
        "abilityScriptList": [
         {
          "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "SkillPowerResultAdderOnStartCoinViaBuffCheck1031602",
+         "buffData": {
+          "buffKeyword": "YesdragonHarpoon",
+          "target": "",
+          "buffOwner": "Self",
+          "stack": 1,
+          "turn": 0,
+          "value": 3,
+          "limit": 3
+         }
+        },
+        {
+         "scriptName": "20811DmgUpAndHpUseOnStartCoin_used10",
+         "value": 0.3
         },
         {
          "scriptName": "GiveBuffOnSucceedAttack",
          "buffData": {
           "buffKeyword": "Burst",
           "target": "Target",
-          "buffOwner": "",
           "stack": 2,
           "turn": 0,
           "activeRound": 0
@@ -199,7 +366,154 @@
          "buffData": {
           "buffKeyword": "YesdragonBlood",
           "target": "Target",
-          "buffOwner": "",
+          "stack": 5,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "gaksungLevel": 4,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "stack": 5,
+        "turn": 0,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "stack": 0,
+        "turn": 3,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "SkillPowerResultAdderOnBAViaBuffCheckDivideByStack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "",
+        "buffOwner": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0,
+        "value": 2,
+        "limit": 2
+       }
+      },
+      {
+       "scriptName": "AttackDmgMultiplierBeforeAttackDivideByLessThenTargetNum_1",
+       "value": 0.15
+      },
+      {
+       "scriptName": "GiveBuffOnEndAttack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "AfterEndAttackTakeMpDmgOnRoundEnd10For3Round"
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 6,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "stack": 0,
+          "turn": 3,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "ShamrockTakeDamageUp",
+          "target": "Target",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "AttackDmgDown",
+          "target": "Target",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 6,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "CriticalDmgUpByRatio50"
+        },
+        {
+         "scriptName": "SkillPowerResultAdderOnStartCoinViaBuffCheck1031602",
+         "buffData": {
+          "buffKeyword": "YesdragonHarpoon",
+          "target": "",
+          "buffOwner": "Self",
+          "stack": 1,
+          "turn": 0,
+          "value": 3,
+          "limit": 3
+         }
+        },
+        {
+         "scriptName": "20811DmgUpAndHpUseOnStartCoin_used10",
+         "value": 0.5
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "YesdragonBlood",
+          "target": "Target",
           "stack": 5,
           "turn": 0,
           "activeRound": 0
@@ -218,7 +532,7 @@
    "requireIDList": [],
    "skillData": [
     {
-     "gaksungLevel": 4,
+     "gaksungLevel": 1,
      "attributeType": "SHAMROCK",
      "atkType": "PENETRATE",
      "defType": "ATTACK",
@@ -229,13 +543,16 @@
      "defaultValue": 14,
      "canTeamKill": true,
      "canDuel": true,
+     "canChangeTarget": true,
+     "skillMotion": "Default",
+     "viewType": "SKILL",
+     "parryingCloseType": "NEAR",
      "abilityScriptList": [
       {
        "scriptName": "GiveBuffBeforeAttack",
        "buffData": {
         "buffKeyword": "Breath",
         "target": "Self",
-        "buffOwner": "",
         "stack": 5,
         "turn": 0,
         "activeRound": 0
@@ -246,18 +563,46 @@
        "buffData": {
         "buffKeyword": "Breath",
         "target": "Self",
-        "buffOwner": "",
         "stack": 0,
         "turn": 3,
         "activeRound": 0
        }
       },
       {
-       "scriptName": "GiveBuffOnEndSkill",
+       "scriptName": "20811TargetNumAdderOnBB",
+       "value": 3
+      },
+      {
+       "scriptName": "SkillPowerResultAdderOnBAViaBuffCheckDivideByStack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "",
+        "buffOwner": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0,
+        "value": 2,
+        "limit": 2
+       }
+      },
+      {
+       "scriptName": "SkillPowerReducerBB3ByBrokenCoinWithLimit9"
+      },
+      {
+       "scriptName": "GiveBuffOnWinDuelToEveryTargets",
+       "buffData": {
+        "buffKeyword": "Burst",
+        "target": "Target",
+        "stack": 0,
+        "turn": 1,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnEndAttack",
        "buffData": {
         "buffKeyword": "YesdragonHarpoon",
         "target": "Self",
-        "buffOwner": "",
         "stack": 1,
         "turn": 0,
         "activeRound": 0
@@ -268,6 +613,150 @@
       {
        "operatorType": "SUB",
        "scale": 3,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "SUB",
+       "scale": 3,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "SUB",
+       "scale": 3,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "SkillPowerResultUp",
+         "value": 5
+        },
+        {
+         "scriptName": "20811HpUseOnStartCoinAndAdditionalDmg_used51_div10",
+         "value": 0.2
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "stack": 0,
+          "turn": 3,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "gaksungLevel": 3,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "stack": 5,
+        "turn": 0,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "stack": 0,
+        "turn": 3,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "20811TargetNumAdderOnBB",
+       "value": 3
+      },
+      {
+       "scriptName": "SkillPowerResultAdderOnBAViaBuffCheckDivideByStack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "",
+        "buffOwner": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0,
+        "value": 2,
+        "limit": 2
+       }
+      },
+      {
+       "scriptName": "SkillPowerReducerBB3ByBrokenCoinWithLimit9"
+      },
+      {
+       "scriptName": "AttackDmgMultiplierBeforeAttackDivideByLessThenTargetNum_1",
+       "value": 0.1
+      },
+      {
+       "scriptName": "GiveBuffOnWinDuelToEveryTargets",
+       "buffData": {
+        "buffKeyword": "Burst",
+        "target": "Target",
+        "stack": 0,
+        "turn": 1,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnEndAttack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "SUB",
+       "scale": 3,
+       "grade": 2,
+       "color": "GREY",
        "abilityScriptList": [
         {
          "scriptName": "SuperCoin"
@@ -277,7 +766,6 @@
          "buffData": {
           "buffKeyword": "ShamrockTakeDamageUp",
           "target": "Target",
-          "buffOwner": "",
           "stack": 1,
           "turn": 0,
           "activeRound": 1
@@ -288,7 +776,6 @@
          "buffData": {
           "buffKeyword": "AttackDmgDown",
           "target": "Target",
-          "buffOwner": "",
           "stack": 1,
           "turn": 0,
           "activeRound": 1
@@ -299,7 +786,6 @@
          "buffData": {
           "buffKeyword": "Burst",
           "target": "Target",
-          "buffOwner": "",
           "stack": 1,
           "turn": 0,
           "activeRound": 0
@@ -310,6 +796,8 @@
       {
        "operatorType": "SUB",
        "scale": 3,
+       "grade": 2,
+       "color": "GREY",
        "abilityScriptList": [
         {
          "scriptName": "SuperCoin"
@@ -319,7 +807,6 @@
          "buffData": {
           "buffKeyword": "Burst",
           "target": "Target",
-          "buffOwner": "",
           "stack": 1,
           "turn": 0,
           "activeRound": 0
@@ -330,16 +817,25 @@
       {
        "operatorType": "SUB",
        "scale": 3,
+       "grade": 2,
+       "color": "GREY",
        "abilityScriptList": [
         {
          "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "SkillPowerResultUp",
+         "value": 5
+        },
+        {
+         "scriptName": "20811HpUseOnStartCoinAndAdditionalDmg_used51_div10",
+         "value": 0.2
         },
         {
          "scriptName": "GiveBuffOnSucceedAttack",
          "buffData": {
           "buffKeyword": "Burst",
           "target": "Target",
-          "buffOwner": "",
           "stack": 0,
           "turn": 3,
           "activeRound": 0
@@ -347,10 +843,206 @@
         },
         {
          "scriptName": "GiveBuffOnSucceedAttack",
+         "turnLimit": 1,
+         "buffData": {
+          "buffKeyword": "AttackUp",
+          "target": "Self",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
          "buffData": {
           "buffKeyword": "YesdragonBlood",
           "target": "Target",
-          "buffOwner": "",
+          "stack": 5,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "gaksungLevel": 4,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "stack": 5,
+        "turn": 0,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "stack": 0,
+        "turn": 3,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "20811TargetNumAdderOnBB",
+       "value": 3
+      },
+      {
+       "scriptName": "SkillPowerResultAdderOnBAViaBuffCheckDivideByStack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "",
+        "buffOwner": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0,
+        "value": 2,
+        "limit": 2
+       }
+      },
+      {
+       "scriptName": "SkillPowerReducerBB3ByBrokenCoinWithLimit9"
+      },
+      {
+       "scriptName": "AttackDmgMultiplierBeforeAttackDivideByLessThenTargetNum_1",
+       "value": 0.15
+      },
+      {
+       "scriptName": "GiveBuffOnWinDuelToEveryTargets",
+       "buffData": {
+        "buffKeyword": "Burst",
+        "target": "Target",
+        "stack": 0,
+        "turn": 1,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnEndAttack",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "Self",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "SUB",
+       "scale": 3,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "ShamrockTakeDamageUp",
+          "target": "Target",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "AttackDmgDown",
+          "target": "Target",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "SUB",
+       "scale": 3,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "SUB",
+       "scale": 3,
+       "grade": 2,
+       "color": "GREY",
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "SkillPowerResultUp",
+         "value": 5
+        },
+        {
+         "scriptName": "CriticalDmgUpByRatio50"
+        },
+        {
+         "scriptName": "20811HpUseOnStartCoinAndAdditionalDmg_used51_div10",
+         "value": 0.2
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "stack": 0,
+          "turn": 3,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "turnLimit": 1,
+         "buffData": {
+          "buffKeyword": "AttackUp",
+          "target": "Self",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "YesdragonBlood",
+          "target": "Target",
           "stack": 5,
           "turn": 0,
           "activeRound": 0

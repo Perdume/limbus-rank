@@ -30,11 +30,11 @@ def test_manual_identities_built_from_given_numbers():
     m, s = IDS[10516], IDS[11018]
     assert m.get("manual") and s.get("manual")
     assert int(m["hp_base"] + 65 * m["hp_per_level"]) == 271 and int(s["hp_base"] + 65 * s["hp_per_level"]) == 268
-    assert m["stagger_thresholds"] == [50] and s["stagger_thresholds"] == [55]
+    assert m["stagger_thresholds"] == [50] and s["stagger_thresholds"] == [60]
     assert s["resist"] == {"SLASH": 0.5, "PENETRATE": 2, "HIT": 1}
     jin = next(x for x in s["extra_skills"] if x["id"] == 1101805)
     assert (jin["base_power"], [c["power"] for c in jin["coins"]], jin["coins"][0]["unbreakable"], jin["atk_weight"]) == (12, [14], True, 3)
-    assert [p["condition"]["req"][0]["num"] if p["condition"] else None for p in s["passives"] + s["support_passives"]] == [2, None, 5]
+    assert [p["condition"]["req"][0]["num"] if p["condition"] else None for p in s["passives"] + s["support_passives"]] == [None, 2, 5]
     assert any("<H사>" in p["desc_kr"] for p in m["passives"])
 
 
@@ -46,6 +46,17 @@ def test_manual_ego_built_from_wiki_numbers():
     assert (a["base_power"], [(x["op"], x["power"], x["unbreakable"]) for x in a["coins"]], a["offense_correction"], a["sp_cost"]) == (8, [("ADD", 6, True)] * 2, 2, 10)
     assert (c["base_power"], [(x["op"], x["power"], x["unbreakable"]) for x in c["coins"]], c["offense_correction"], c["sp_cost"]) == (14, [("SUB", 3, True)] * 3, 4, 25)
     assert a["sin_kr"] == "탐식" and a["atk_type_kr"] == "관통" and "파열" in a["keywords_kr"]
+    assert e["resist"]["VIOLET"] == 0.5   # 연심 저장소 게임 데이터 (위키 읽기 0.75 는 틀렸음)
+
+
+def test_manual_gifts_from_game_data():
+    # 12/10 새 거울 던전 기프트: 연심 저장소 게임 데이터로 등급·속성·가격·테마팩, 직접 평가 행도 있음
+    G = {g["id"]: g for g in json.load(open(os.path.join(ROOT, "data", "gifts.json"), encoding="utf-8"))["gifts"]}
+    got = {i: (G[i]["tier"], G[i]["keyword"], G[i]["sin"], G[i]["price"], G[i]["themes"], G[i]["current"], bool(G[i].get("manual"))) for i in range(9303, 9308)}
+    assert got[9303] == ("4", "범용", "탐식", 400, ["6호선 - 염오"], True, True)
+    assert got[9305][2:5] == ("오만", 401, ["6호선 - 애증"]) and got[9307][2:5] == ("질투", 404, ["블랙 컨슈머"])
+    rev = {json.loads(l)["id"] for l in open(os.path.join(ROOT, "data", "gift_review.jsonl"), encoding="utf-8") if l.strip()}
+    assert set(range(9303, 9308)) <= rev
 
 
 def test_10516_poison_ledger_feeds_heat():

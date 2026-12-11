@@ -1,5 +1,5 @@
 {
- "_note": "12/10 패치 새 인격 수치. 공식 수치 원본(openlethe)에 아직 없어서 사용자가 붙여 준 위키 페이지(2026-12-10, 동기화 4·레벨 65 기준) 값으로 넣음. build.py 는 원본에 같은 id 가 없을 때만 이 항목을 쓰므로, 원본이 올라오면 저절로 원본 값으로 바뀐다. 체력은 레벨 65 값만 맞춤 (레벨당 3.0 가정). 흐트러짐 구간: 싱클레어 55% (사용자), 뫼르소 50% (위키 사본 12/10 02:24 UTC). 부여(GiveBuff)는 설명문에서 조건 없는 [파열]·[호흡] 부여만 옮김, 나머지는 설명문으로 읽힘.",
+ "_note": "12/10 패치 새 인격 수치. 공식 수치 원본(openlethe)에 아직 없어서 사용자가 붙여 준 위키 페이지(2026-12-10, 동기화 4·레벨 65 기준) 값으로 넣음. build.py 는 원본에 같은 id 가 없을 때만 이 항목을 쓰므로, 원본이 올라오면 저절로 원본 값으로 바뀐다. 체력은 레벨 65 값만 맞춤 (레벨당 3.0 가정). 흐트러짐 구간: 싱클레어 60% (위키·limbusdeck, 2026-12-11 사용자 '바꿔'로 처음 답 55% 에서 바꿈), 뫼르소 50% (위키 사본 12/10 02:24 UTC). 부여(GiveBuff)는 설명문에서 조건 없는 [파열]·[호흡] 부여만 옮김, 나머지는 설명문으로 읽힘. 2026-12-11: 팬 사이트 연심 저장소(yeon-sim/yeon-sim.github.io f78c5ff)의 12/10 게임 데이터와 대조해 스킬 수치는 모두 같음을 확인했고, 체력식·속도(동기화 1~3)·소속·특성 키워드·패시브 목록과 조건은 그 데이터로 맞춤.",
  "personality": [
   {
    "id": 10516,
@@ -29,14 +29,14 @@
    },
    "defCorrection": 2,
    "minSpeedList": [
-    2,
+    3,
     3,
     4,
     4
    ],
    "maxSpeedList": [
-    5,
     6,
+    7,
     7,
     7
    ],
@@ -120,31 +120,31 @@
    "panicType": 9999,
    "unitKeywordList": [
     "SMALL",
-    "TEN_BLADES_EAST_CANCELED",
     "EASTERN",
     "MENTOR"
    ],
    "associationList": [
-    "H_CORP"
+    "H_CORP",
+    "TEN_BLADES_EAST_CANCELED"
    ],
    "skillKeywordList": [
     "Burst",
     "Breath"
    ],
    "hp": {
-    "defaultStat": 73,
-    "incrementByLevel": 3.0
+    "defaultStat": 83,
+    "incrementByLevel": 2.85
    },
    "defCorrection": 0,
    "minSpeedList": [
-    2,
+    3,
     3,
     4,
     4
    ],
    "maxSpeedList": [
-    5,
     6,
+    7,
     7,
     7
    ],
@@ -178,7 +178,7 @@
    },
    "breakSection": {
     "sectionList": [
-     55
+     60
     ]
    },
    "resistInfo": {
@@ -1107,21 +1107,43 @@
  "passive": [
   {
    "id": 1051601,
+   "requireIDList": [
+    "CheckAwakenLevel2"
+   ],
+   "controlValueList": [
+    5,
+    15,
+    5,
+    3
+   ],
    "attributeStockCondition": [
     {
      "type": "SHAMROCK",
      "value": 3
     }
-   ],
-   "requireIDList": [
-    "CheckAwakenLevel2"
    ]
   },
   {
-   "id": 1051602
+   "id": 1051602,
+   "controlValueList": [
+    3,
+    3
+   ]
   },
   {
    "id": 1051621,
+   "requireIDList": [
+    "CheckAwakenLevel3"
+   ],
+   "attributeResonanceCondition": [
+    {
+     "type": "SHAMROCK",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": 1101801,
    "attributeResonanceCondition": [
     {
      "type": "SHAMROCK",
@@ -1129,7 +1151,19 @@
     }
    ],
    "requireIDList": [
-    "CheckAwakenLevel3"
+    "CheckAwakenLevel2"
+   ],
+   "controlValueList": [
+    8,
+    1
+   ]
+  },
+  {
+   "id": 1101802,
+   "controlValueList": [
+    8,
+    8,
+    4
    ]
   },
   {
@@ -1141,11 +1175,13 @@
     }
    ],
    "requireIDList": [
-    "CheckAwakenLevel2"
+    "CheckAwakenLevel4"
+   ],
+   "controlValueList": [
+    8,
+    1,
+    1
    ]
-  },
-  {
-   "id": 1101802
   },
   {
    "id": 1101821,
@@ -1165,10 +1201,16 @@
    "personalityID": 10516,
    "battlePassiveList": [
     {
+     "level": 1,
+     "passiveIDList": [
+      1051602
+     ]
+    },
+    {
      "level": 2,
      "passiveIDList": [
-      1051601,
-      1051602
+      1051602,
+      1051601
      ]
     }
    ],
@@ -1185,10 +1227,23 @@
    "personalityID": 11018,
    "battlePassiveList": [
     {
+     "level": 1,
+     "passiveIDList": [
+      1101802
+     ]
+    },
+    {
      "level": 2,
      "passiveIDList": [
-      1101811,
-      1101802
+      1101802,
+      1101801
+     ]
+    },
+    {
+     "level": 4,
+     "passiveIDList": [
+      1101802,
+      1101811
      ]
     }
    ],
