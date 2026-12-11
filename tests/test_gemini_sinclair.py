@@ -47,3 +47,14 @@ def test_soldato_special_tremor_is_ignition():
     sk = _comp(11013)
     gates = [g for sid in (1101301, 1101302) for r in sk[sid]["rules"] if r.get("spec") for g in r["spec"]["gates"]]
     assert gates and all(g[0][0][1] == "진동 - 작열" for g in gates)
+
+
+def test_special_tremor_marker_survives_turn_end():
+    # 특수 진동 표식은 [진동]이 남아 있는 동안 유지 (정의의 '턴 종료 후 횟수 1 감소' 는 [진동] 자체의 감소)
+    defs = sim.load_defs()
+    life = sim.def_life(defs)
+    u = sim.Unit({}, is_tg=True)
+    u.st["Vibration"] = [8, 3]
+    u.st["진동 - 작열"] = [1, 0]
+    sim.life_tick(life, u, "end")
+    assert "진동 - 작열" in u.st and u.get("진동 - 작열") == 8

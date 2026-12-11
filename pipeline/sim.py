@@ -1880,7 +1880,9 @@ def life_tick(life, u, when, skip=(), other=None, mskip=()):
                 u.st.pop(k, None)
             elif a[0] in ("inc", "inc0") and k not in KW.values() and k not in u.dual:
                 u.add(k, a[1])
-            elif a[0] == "dec" and k not in u.dual and k != "Charge" and k not in KW.values():
+            elif a[0] == "dec" and k not in u.dual and k != "Charge" and k not in KW.values() and not k.startswith("진동 - "):
+                # 특수 진동 정의의 "턴 종료 후 횟수 1 감소" 는 [진동] 자체의 감소(턴 종료에 따로 뺌)다. 표식은 [진동]이 사라질 때 같이 사라진다
+                # (2026-12-11 Gemini 대조: 전에는 표식 수치 1 을 빼서 첫 턴 종료에 사라졌다)
                 v = u.st[k]
                 v[0] -= a[1]
                 if v[0] <= 0:
