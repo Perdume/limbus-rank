@@ -2290,6 +2290,19 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         sc = b["script"]
         if "Kill" in sc:
             return   # 적 처치 시: 보스는 죽지 않는다
+        mv_ = re.search(r"Set(Stack|Turn)AsValueIf(?:Not)?HasStack", sc)
+        if mv_:
+            # "[화상] 1 부여. 대상에게 [화상]이 있으면 1 추가 부여"(…SetStackAsValueIfHasStack), "… 있으면 [화상] 횟수 1 증가"(…SetTurnAsValue…):
+            # 기본 부여는 늘 주고, 설명문 조건이 맞으면 같은 값을 위력(Stack)·횟수(Turn)로 더 준다. 전에는 기본 부여까지 조건에 묶여
+            # 조건이 안 맞으면 0, 맞아도 추가분이 없었다 (10604, 2026-12-11). 설명문 이벤트가 같은 시점에 그 수치를 이미 주면 추가분은 거기에 맡긴다
+            turn_ = mv_.group(1) == "Turn"
+            if not any(e_.get("coin") == at and e_["op"] in ("give", "gain") and e_["res"] == k and bool(e_.get("cnt")) == turn_ for e_ in C.get("events", ())):
+                sp_ = next((x for c_, l_, x in C.get("bspec", ()) if c_ == at and nm in l_), None)
+                g_ = CD.value(sp_, me, tg, spent)[0] if sp_ is not None else 0.5
+                if g_ >= 1 or (g_ > 0 and rnd.random() < g_):
+                    v_ = b["potency"] or b["count"]
+                    b = {**b, "potency": b["potency"] + (0 if turn_ else v_), "count": b["count"] + (v_ if turn_ else 0)}
+            sc = ""   # 아래 조건부 부여 판정(기본 부여까지 막는)은 건너뛴다
         if "If" in sc or "Using" in sc or "Per" in sc or "ByDuplicate" in sc:
             # 데이터 스크립트의 조건부 부여: 같은 시점 설명문 줄("대상에게 [출혈]이 있으면 … [마비] 1 부여")의 조건으로 판정,
             # 그런 줄이 없으면 절반 (조건 해석 못 함과 같은 처리)
