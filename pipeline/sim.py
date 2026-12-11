@@ -595,6 +595,24 @@ def bare_kw(line):
     return "".join(x if i % 2 else BARE_KW.sub(r"[\1]", x) for i, x in enumerate(parts))
 
 
+_BARE_ST = {}
+
+
+def bare_st(line, defs):
+    """괄호 없이 쓴 상태 이름(기본 7종 밖, 정의문에 있는 이름)이 수치와 함께 나오면 괄호로 감싼다:
+    "다음 턴에 신속 2를 얻음", "속박 2,  타격 위력 증가 1을 얻음", "광신 1, 공격 위력 증가 1, 보호 3을 얻음".
+    2023년 인격 패시브가 이 꼴이라 이벤트 정규식이 못 읽고 통째로 빠졌다 (스킬 줄은 데이터 부여가 맡음, 2026-12-11 Gemini 대조).
+    이름 바로 뒤에 수치가 오는 것만 ("보호막"·"신속히" 같은 합성어, 괄호 안 이름은 그대로)."""
+    rx = _BARE_ST.get(id(defs))
+    if rx is None:
+        names = sorted((n for n in defs if len(n) >= 2 and key(n) not in KW.values() and not re.search(r"[\[\]()/{}]", n)), key=len, reverse=True)
+        rx = _BARE_ST[id(defs)] = re.compile(r"(?<![\[\w])(" + "|".join(re.escape(n) for n in names) + r")(?![\]\w])(?=\s*\d)") if names else False
+    if not rx:
+        return line
+    parts = re.split(f"({NEST_BR})", line)
+    return "".join(x if i % 2 else rx.sub(r"[\1]", x) for i, x in enumerate(parts))
+
+
 SET_RE = re.compile(r"(자신의\s*|대상의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:가|이|를|을)?\s*(\d+)\s*(?:으로|로)\s*(증가|초기화|변경)")
 HALVE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*절반\s*(?:감소|소모)")
 USED_AMT = re.compile(r"(?:(?:소모|감소)한\s*(?:값|양|수치)?|그 수치)\s*만큼")
@@ -1237,7 +1255,7 @@ def compile_identity(ident, defs):
                         e_["per_spec"] = hflag[2]
                         e_["cap"] = e_.get("cap") or (int(re.search(r"최대\s*(\d+)", e_["line"]).group(1)) if re.search(r"최대\s*(\d+)", e_["line"]) else None)
             hflag = None
-            line = cut_clause(amount_refs(expand_list(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line)))))))))
+            line = cut_clause(amount_refs(expand_list(bare_st(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line)))))), defs))))
             palt_ = alt_line(line)
             palt_ = palt_ if palt_ and palt_[0] == "alt" else None
             if palt_:
