@@ -30,10 +30,10 @@
   보스는 8턴에 체력 90% 를 잃는다고 보므로(sim_state.boss_hp_end) 최대 체력 x% 고정 피해 = 팀 8턴 피해의 x/0.9.
 """
 import collections
+import hashlib
 import itertools
 import json
 import math
-import multiprocessing
 import os
 import sys
 
@@ -42,6 +42,7 @@ import sim as S  # noqa: E402
 import giftval as GVAL  # noqa: E402
 import giftfx as GF  # noqa: E402
 import giftreg as GR  # noqa: E402
+import par as PAR  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -318,7 +319,7 @@ def job(args):
         r = S.run_identity(x, W["rows"].get(rid, {}), "boss", W["defs"], seed=p, trials=trials, supply=dict(sup), gifts=G)
         if r:
             outs.append((r, G.hp_frac))
-            fired.update({g: v / (trials * len(r["sim_curve"])) for g, v in G.fired.items()})
+            fired.update({g: v / (S.scaled(trials) * len(r["sim_curve"])) for g, v in G.fired.items()})
     if not outs:
         return None
     n = len(outs)
@@ -326,6 +327,17 @@ def job(args):
     return {"avg": sum(o[0]["sim_total"] for o in outs) / n, "kw": sum(o[0]["sim_kw"] for o in outs) / n,
             "curve": curve, "hp_frac": outs[0][1], "clash": sum((o[0]["sim_clash"] or 0) for o in outs) / n,
             "fired": {g: v / n for g, v in fired.items()}}   # 턴마다 팀원 효과가 일어난 비율
+
+
+def run_jobs(name, keys, jobs):
+    """job 을 프로세스 여러 개로 (par.pmap). 지난 실행에서 오래 걸린 작업부터 나눠 주고(순서만, 값은 같음),
+    fork 가 없는 곳(윈도우)은 작업자마다 load() 로 같은 입력을 다시 읽어 spawn 으로 돈다."""
+    hk = [hashlib.md5(k.encode("utf-8")).hexdigest()[:16] for k in keys]
+    costs = PAR.load_cost("giftsim_" + name)
+    tm = []
+    out = PAR.pmap(job, [jobs[k] for k in keys], cost=[costs.get(h, 0.0) for h in hk] if costs else None, init=load, times=tm)
+    PAR.save_cost("giftsim_" + name, dict(zip(hk, tm)))
+    return out
 
 
 def key_of(a):
@@ -366,7 +378,7 @@ def main():
         W["sup_ctx"][nm] = sup
         home[i] = (nm, "단독 (자기 키워드 덱 가정: 자기 키워드 기프트 + 범용·공격 유형, 같은 키워드 팀원 4명 공급, 자기 소속 5명, 편성 번호 1~7 평균)")
     # 편성 순서: 맥락마다 묶음(전부, 범용만)별로 자리 x 번호(x 가장 느린 해결사인가) 8턴 피해를 SEARCH_TRIALS 로 재고 합이 가장 큰 순서
-    pool = multiprocessing.Pool(max(1, min(8, (os.cpu_count() or 2))))
+    # 작업자 수는 par.procs() (LIMBUS_PROCS > SIM_PROCS > CPU 수). 2026-12-11 전에는 8 개 상한이라 32코어에서도 8 개만 돌았다.
     sjobs, sidx = {}, collections.defaultdict(dict)
     for c, (team, b, T, _, ta, fm) in ctx.items():
         fx = [j for j in team if is_fixer(j)]
@@ -384,8 +396,8 @@ def main():
                         sjobs[k] = a
                         sidx[(c, gift)][(st, n, fl)] = k
     sk = list(sjobs)
-    print(f"[giftsim] 편성 순서 찾기 {len(sk)}건 (맥락 {len(ctx)}개 x 묶음 2 x 자리 x 번호, 시행 {SEARCH_TRIALS}회)")
-    sres = dict(zip(sk, pool.map(job, [sjobs[k] for k in sk], chunksize=8)))
+    print(f"[giftsim] 편성 순서 찾기 {len(sk)}건 (맥락 {len(ctx)}개 x 묶음 2 x 자리 x 번호, 시행 {S.scaled(SEARCH_TRIALS)}회)")
+    sres = dict(zip(sk, run_jobs("search", sk, sjobs)))
 
     def v8(r):
         return sum(r["curve"]) * (1 + r["hp_frac"] / 0.9) if r else 0.0
@@ -416,7 +428,7 @@ def main():
     if ajobs:
         ak = list(ajobs)
         print(f"[giftsim] 팀원에게 효과를 주는 자리 {len(hold)}개 맥락: 팀원 다시 재기 {len(ak)}건")
-        sres.update(zip(ak, pool.map(job, [ajobs[k] for k in ak], chunksize=8)))
+        sres.update(zip(ak, run_jobs("aura", ak, ajobs)))
     slots = {cg: entry_slots(best_order(ctx[cg[0]][0], {sf: v8(sres[k]) for sf, k in m.items()},
                                         {sf: v8(sres[k]) for sf, k in aidx[cg].items()}, hold[cg][:2] if cg in hold else None))
              for cg, m in sidx.items() if not cg[0].startswith("solo:")}
@@ -458,9 +470,8 @@ def main():
     plan_d = {c: {i: (need(i, c, None), need(i, c, "deck"), need(i, c, "floor")) for i in ctx[c][0]} for c in ctx if c.startswith("deck:")}
     plan_i = {i: (need(i, c, None), need(i, c, "deck"), need(i, c, "floor")) for i, (c, _) in home.items()}
     ks = list(jobs)
-    print(f"[giftsim] 시뮬 {len(ks)}건 (덱 {len(plan_d)}개, 인격 {len(plan_i)}명, 시행 {TRIALS}회 x 8턴)")
-    res = dict(zip(ks, pool.map(job, [jobs[k] for k in ks], chunksize=4)))
-    pool.close()
+    print(f"[giftsim] 시뮬 {len(ks)}건 (덱 {len(plan_d)}개, 인격 {len(plan_i)}명, 시행 {S.scaled(TRIALS)}회 x 8턴)")
+    res = dict(zip(ks, run_jobs("final", ks, jobs)))
 
     def pack(kb, kg, mult=1.0):
         b, g = res[kb], res[kg]
@@ -544,7 +555,7 @@ def main():
                         "team_floor_avg": round(sum(m["floor_avg"] for m in ms), 1), "team_floor_8": round(sum(m["floor_8"] for m in ms), 1),
                         "team_floor_last": round(sum(m["floor_last"] for m in ms), 1),
                         "mean_lg_floor": round(sum(m["floor_lg"] for m in ms) / len(ms), 4)}
-    json.dump({"c0": round(c0, 4), "trials": TRIALS, "floor": [g for g, _ in floor], "rule": "deck_kw",
+    json.dump({"c0": round(c0, 4), "trials": S.scaled(TRIALS), "floor": [g for g, _ in floor], "rule": "deck_kw",
                "n_effect": len(W["eff"]), "n_current": len(W["kw"]), "skip": {str(g): GF.SKIP[g] for g in sorted(GF.SKIP) if g in W["kw"]},
                "avoid": {str(g): r for g, r in AVOID.items()},
                "identities": {str(k): v for k, v in out_i.items()}, "decks": out_d},

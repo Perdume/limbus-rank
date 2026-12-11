@@ -23,6 +23,7 @@ SIN_KR = {"CRIMSON": "분노", "SCARLET": "색욕", "AMBER": "나태", "SHAMROCK
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reuse as RU   # noqa: E402  코인 재사용 규칙
 import giftval as GVAL   # noqa: E402  거울 던전 기프트 묶음
+import par as PAR   # noqa: E402  프로세스 여러 개로 나눠 돌기 (2026-12-11)
 import egosup as ESUP   # noqa: E402  E.G.O 서포트 효과 (아군 회복·버프, 적 디버프)
 
 NOHIT = {"DealNoTarget", "ChangeAttackDamageToZero"}
@@ -1324,16 +1325,30 @@ def main():
     GSIM = json.load(open(gsp, encoding="utf-8")) if os.path.exists(gsp) else None
     KS = [None]   # 시뮬 피해(log) -> 인격 점수 기울기 K (덱 시너지 계산에서 채움)
 
+    gift_wait = []   # (덱, 그때의 덱 속성): 묶음 고르기는 모아 두었다가 gift_flush 에서 한꺼번에 병렬로 (2026-12-11, 값은 바로 고를 때와 같다)
+
     def gift_fields(d):
         if GV:
-            raw, items = GV.bundle(GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout")))
+            d.setdefault("gift_raw", None)      # 열쇠 자리는 바로 고를 때와 같게 (출력 JSON 바이트가 같도록)
+            d.setdefault("gift_bundle", None)
+            gift_wait.append((d, GV.deck_attr(d["team"], (d.get("ego") or {}).get("loadout"))))
+
+    def gift_flush():
+        """모아 둔 덱의 기프트 묶음을 고른다. gift_raw·gift_bundle 을 읽는 곳(mirror_rank) 앞에서 부른다."""
+        if not gift_wait:
+            return
+        GV.prefetch([a for _, a in gift_wait])
+        for d, a in gift_wait:
+            raw, items = GV.bundle(a)
             d["gift_raw"], d["gift_bundle"] = raw, [[x["id"], x["lv"], x["drop"]] for x in items]
+        gift_wait.clear()
 
     def mirror_rank(ds):
         """기프트 지원 점수를 매기고 거울 던전 점수·순위·티어를 매김 (_mpre = 기프트 지원 뺀 거울 던전 점수).
         기프트 지원 점수(2026-12-04 사용자 "거울던전용 덱에서 에고 기프트 계산이 낮게 나오는거같은데"): 전에는 0~1 로 맞춘 값 x 0.4 라
         덱 순위를 평균 1.6칸밖에 못 움직였다. 이제 출전 점수(거울)와 같은 단위로: (묶음 값 − 범용만 묶음) / 덱 사이 묶음 값 표준편차
         x 덱 사이 출전 점수(거울) 표준편차 x gift_weight. gift_weight 1 = 기프트 묶음 차이가 출전 인격 차이만큼 덱을 가른다는 가정."""
+        gift_flush()
         if GV:
             raws = [d["gift_raw"] for d in ds]
             hi = max(raws + [GV.floor + 1e-6])
@@ -2068,19 +2083,25 @@ def main():
         decks = [finish(d) for d in decks]
     else:
         new = []
+        jobs_ = []
         for d in cands:
             d = {k: v for k, v in d.items() if k != "aliases"}
             nc = d["team_core"]
             pools = [d["_core"]] * nc + ([with_partners(d["_core"], d["_fill"])] * (len(d["team"]) - nc) if len(d["team"]) > nc else [])
-            d["team"], d["bench"] = pick_best(d["team"], pools, frozenset(d["_core"]))
+            jobs_.append((d, pools))
+        # 덱마다 편성 바꿔 보기는 서로 독립이라 프로세스 여러 개로 (2026-12-11). 값은 하나씩 돌 때와 같다 (메모는 순수 계산 저장일 뿐).
+        picked = PAR.pmap(lambda dp: pick_best(dp[0]["team"], dp[1], frozenset(dp[0]["_core"])), jobs_)
+        for (d, pools), (t_, b_) in zip(jobs_, picked):
+            d["team"], d["bench"] = t_, b_
             new.append(finish(d))
         # 혼합 덱: 소속 조합마다 탐욕 편성을 새 목표값으로 매긴 뒤 상위 mixed_improve 개(+ 직접 요청한 조합)만 같은 소속 안에서 바꿔 보기
         gids = {g: [r["id"] for r in sorted(assoc[g], key=lambda r: -r["score_overall"])] for g in grp}
-        ranked = sorted(mixed, key=lambda m: -objective(m[4]))
+        obj_m = PAR.pmap(lambda m: objective(m[4]), mixed)   # 혼합 조합 수천 개의 목표값 (병렬, 2026-12-11)
+        ranked = [mixed[j] for j in sorted(range(len(mixed)), key=lambda j: -obj_m[j])]
         top = ranked[:SYN.get("mixed_improve", 24)] + [m for m in ranked[SYN.get("mixed_improve", 24):] if set(m[3]) in forced]
         mx_, bench_of = [], {}
-        for sc, base, coh, combo, ids, link, cnt, gpos in top:
-            t2, b2 = pick_best(ids, [gids[g] for g in gpos], frozenset(x for g in combo for x in gids[g]))
+        picked = PAR.pmap(lambda m: pick_best(m[4], [gids[g] for g in m[7]], frozenset(x for g in m[3] for x in gids[g])), top)
+        for (sc, base, coh, combo, ids, link, cnt, gpos), (t2, b2) in zip(top, picked):
             bench_of[frozenset(t2)] = b2
             mx_.append((lineup(t2, b2), base, coh, combo, t2, link, cnt, gpos))
         mx_.sort(key=lambda m: -m[0])

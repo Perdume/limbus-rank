@@ -65,6 +65,7 @@ import reuse as RU  # noqa: E402
 import conds as CD  # noqa: E402
 import mech as MX  # noqa: E402
 import jsonfx as JF  # noqa: E402
+import par as PAR  # noqa: E402
 
 KW = {"출혈": "Laceration", "파열": "Burst", "진동": "Vibration", "화상": "Combustion", "침잠": "Sinking", "호흡": "Breath", "충전": "Charge"}
 KR_KW = {v: k for k, v in KW.items()}
@@ -2421,6 +2422,14 @@ def _assume():
     return _A
 
 
+TRIALS_X = float(os.environ.get("LIMBUS_TRIALS_X") or 1)   # 시행 수 배수 (run.py --trials-x, 2026-12-11 32코어 준비). 1 이면 지금과 같다
+
+
+def scaled(trials):
+    """시행 수 x TRIALS_X. run_identity 가 한 번만 곱하고, 시행 수로 나누는 바깥 셈(_ts_one, giftsim.job)도 이 값으로 나눈다."""
+    return trials if TRIALS_X == 1 else max(1, round(trials * TRIALS_X))
+
+
 def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=None, never=None, gifts=None, block=None):
     """supply: 팀원이 대상에게 쌓아 준다고 볼 키워드(영문 이름) 목록. None 이면 인격의 주 키워드 (키워드 덱 가정).
     dict {키워드: 배율} 이면 그 키워드 팀 공급을 배율만큼 (덱의 같은 키워드 팀원 수 / 4).
@@ -2438,6 +2447,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         return {**best, "sim_deck_kw": kws_[outs.index(best)] if len(outs) == len(kws_) else None}
     if supply is None and len(kws_) > 1 and DUAL_SUPPLY == "half":
         supply = {k: 1.0 / len(kws_) for k in kws_}   # 키워드마다 팀원 공급 반씩
+    trials = scaled(trials)   # 위의 이중 키워드 되부름은 곱하기 전 값을 넘긴다 (그 안에서 한 번 곱함)
     rnd = random.Random(seed)
     ident = text_ident(ident)   # 스크립트 TEXT 가 고친 문장을 재사용 규칙(reuse_for)도 읽게 (5차)
     base_sk = [s for s in ident["skills"] if s.get("deck_count", 0) > 0 and s["coins"] and s["def_type"] == "ATTACK"]
@@ -3851,7 +3861,8 @@ def _ts_one(i):
             return None
     finally:
         Unit.add, Unit.tick = o_add, o_tick
-    return kws[0], (cur["p"] / (trials * 8), cur["c"] / (trials * 8))
+    n_ = scaled(trials) * 8   # run_identity 가 실제로 돈 시행 수
+    return kws[0], (cur["p"] / n_, cur["c"] / n_)
 
 
 def measure_team_supply(ids, rows, defs, mates, trials=60):
@@ -4017,13 +4028,35 @@ _P = {}   # 병렬 작업자에게 넘기는 공용 값 (fork 로 물려받음)
 
 def pmap(fn, items):
     """인격마다 독립인 시뮬을 프로세스 여러 개로 나눠 돈다 (2026-12-07). 시드가 인격마다 정해져 결과는 한 줄로 돌릴 때와 같다.
-    fork 가 없는 환경(Windows)이나 SIM_PROCS=1 이면 한 줄로."""
-    import multiprocessing as mp
-    n = int(os.environ.get("SIM_PROCS") or os.cpu_count() or 1)
-    if n <= 1 or len(items) < 2 or "fork" not in mp.get_all_start_methods():
-        return [fn(x) for x in items]
-    with mp.get_context("fork").Pool(n) as pool:
-        return pool.map(fn, items, chunksize=1)
+    작업자 수는 par.procs() (LIMBUS_PROCS > SIM_PROCS > CPU 수). 2026-12-11: par.pmap 으로 옮김 — 오래 걸린 인격부터 나눠 주고
+    (지난 실행의 인격별 시간, sources/run_cache), fork 가 없는 곳(윈도우)은 _spawn_init 으로 작업자 상태를 다시 만들어 spawn 으로."""
+    costs = PAR.load_cost("sim" + fn.__name__)
+    cost = [costs.get(str(x["id"]), 0.0) for x in items] if costs else None
+    tm = []
+    out = PAR.pmap(fn, items, cost=cost, init=_spawn_init, initargs=(_spawn_state(),), times=tm)
+    PAR.save_cost("sim" + fn.__name__, {str(x["id"]): t for x, t in zip(items, tm)})
+    return out
+
+
+def _spawn_state():
+    """spawn 작업자에게 넘길 main() 이 정한 모듈 상태 (fork 길에서는 쓰지 않음)."""
+    if PAR.can_fork():
+        return None
+    return {"_P": {k: v for k, v in _P.items() if k != "defs"}, "TEAM_KW_SUPPLY_BY": dict(TEAM_KW_SUPPLY_BY), "TEAM_NEG_BY": dict(TEAM_NEG_BY),
+            "ALLY_SUP": dict(ALLY_SUP), "TEAM_DMG": list(TEAM_DMG), "NEVER": {k: set(v) for k, v in NEVER.items()}}
+
+
+def _spawn_init(state):
+    """spawn 작업자: 정의 표와 load_defs 가 채우는 모듈 표를 다시 만들고 main() 이 정한 상태를 얹는다."""
+    defs = load_defs()
+    g = globals()
+    for k, v in (state or {}).items():
+        if isinstance(g[k], list):
+            g[k][:] = v
+        else:
+            g[k].clear()
+            g[k].update(v)
+    _P["defs"] = defs
 
 
 def _pre_one(i):
@@ -4135,7 +4168,7 @@ def main():
             out = [o for o in out if o is not drop]
             byid.pop(drop["id"])
     json.dump(out, open(os.path.join(D, "sim.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print(f"[sim] 인격 {len(out)}개, 표준 적 2종, 시행 200회 x 8턴, 시뮬에서 한 번도 안 채워진 조건 {sum(len(v) for v in NEVER.values())}개 (인격 {len(NEVER)}명)")
+    print(f"[sim] 인격 {len(out)}개, 표준 적 2종, 시행 {scaled(200)}회 x 8턴, 시뮬에서 한 번도 안 채워진 조건 {sum(len(v) for v in NEVER.values())}개 (인격 {len(NEVER)}명)")
 
 
 if __name__ == "__main__":
