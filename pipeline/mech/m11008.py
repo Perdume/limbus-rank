@@ -13,6 +13,8 @@ NOTE = ("패시브 '잠든 살기' 첫 줄 '턴 종료 시 [호흡] 횟수 5당 
         "2026-12-11 Gemini 대조: 그 '대신' 줄은 본 효과와 갈래가 한 줄이라 공통 규칙이 통째로 버리고 있었다 (S3 합 승리 [호흡] 0). 공통 규칙이 "
         "한 줄을 둘로 나누게 고쳤고 (sim.split_alt), 갈래 조건 '대상이 [결투 선포 - 싱클레어] 대상인 경우'는 이 인격만의 말투라 TEXT 가 "
         "'대상에게 [결투 선포 - 싱클레어]가 있으면'으로 고쳐 쓴다. "
+        "'횟수 10 소모. 소모한 횟수만큼 [호흡]' 은 소모량이 변하는 말 (영문 'Gain [Breath] equal to [Breath] Count consumed')이라 "
+        "10 보다 적으면 있는 만큼 쓴다고 보고 TEXT 가 '최대 10까지 소모' 로 바꾼다 (공통 규칙의 'N 소모' 는 N 이 없으면 0; 가정). "
         "둘째·셋째 줄(모든 아군이 더 빠름, 가장 빠른 아군 회피)은 팀 조건이라 범위 밖")
 S2, S3 = 1100802, 1100803
 SPEED_LINE = "자신의 속도가 대상보다 높을수록 코인 위력 +1 (속도 차이 2 당 코인 위력 +1. 최대 {n})"
@@ -28,6 +30,7 @@ def TEXT(ident):
         if s_["id"] == S3:
             s_["desc_kr"] = "\n".join(l_ for l_ in s_["desc_kr"].split("\n") if "[1대1 대결]" not in l_)
             s_["desc_kr"] = s_["desc_kr"].replace(f"대상이 [{DUEL}] 대상인 경우", f"대상에게 [{DUEL}]가 있으면")
+            s_["desc_kr"] = s_["desc_kr"].replace("자신의 [호흡] 횟수 10 소모.", "자신의 [호흡] 횟수를 최대 10까지 소모.")
     for p in ident["passives"]:
         p["desc_kr"] = "\n".join(l_ for l_ in p["desc_kr"].split("\n") if not l_.startswith("턴 종료 시 [호흡] 횟수 5당"))
     return ident
