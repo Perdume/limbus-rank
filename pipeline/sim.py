@@ -1158,7 +1158,7 @@ def compile_identity(ident, defs):
             hist[-1][2], hist[-1][4] = len(rules), len(events)
         link_alt(hist, rules, events)
         for r_ in rules:
-            if re.search(r"\[재사용 적중\s*시\]|재사용 적중 시", r_["line"]):
+            if re.search(r"\[재사용 (?:앞면 )?적중\s*시\]|재사용 (?:앞면 )?적중 시", r_["line"]):   # "[재사용 앞면 적중 시]" 도 (10603, 2026-12-11)
                 r_["reuse_only"] = True
         mark_prob(events)
         for e in events:
