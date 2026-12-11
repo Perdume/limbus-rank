@@ -13,6 +13,14 @@ BASE = (1071401, 1071402, 1071403, 1071405)
 SOURCES = {"me": {INST}}
 OWNS = {INST}
 TURN_CAP = 10
+# 스크립트가 맡는 패시브 줄 (turn_start 의 [공격 레벨 증가]): 공통 규칙이 괄호 없는 상태 이름을 읽게 되어도 두 번 주지 않게 지운다 (2026-12-11)
+PLINE = "전투 시작시 자신의 잃은 체력 20%당 공격 레벨 증가, 방어 레벨 증가 1 얻음 (최대 3)"
+
+
+def TEXT(ident):
+    for p in ident["passives"]:
+        p["desc_kr"] = "\n".join(l for l in p["desc_kr"].split("\n") if l.strip() != PLINE)
+    return ident
 AMP_KW = ("Combustion", "Burst")
 
 

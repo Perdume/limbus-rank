@@ -216,7 +216,7 @@ def owns_sp(M):
 def self_incl(t):
     """자신도 받는 아군 대상: "자신을 포함한 …", 제외 말이 없는 "모든 아군에게" (2026-12-02 진단 11216 [새벽맞이])."""
     return any(w in t for w in SELF_INCL) or (bool(re.search(r"모든 아군(?:\s*인격)?에게", t)) and not re.search(r"제외|다른 아군|자신을 뺀|자신 외", t))
-SKIP_WORDS = ("아군", "적 처치", "사망", "처치했", "처치 시", "처치하", "흐트러짐 상태가 되거나", "흐트러짐, 부위", "E.G.O", "퇴각", "대기", "편성", "합 패배",
+SKIP_WORDS = ("아군", "적 처치", "사망", "처치했", "처치 시", "처치시", "처치하", "흐트러짐 상태가 되거나", "흐트러짐, 부위", "E.G.O", "퇴각", "대기", "편성", "합 패배",
               "처음으로 흐트러")
 
 
@@ -1250,6 +1250,7 @@ def compile_identity(ident, defs):
                     r["reloc"] = True   # 스킬 단위 줄: 위력은 쓸 때 판정해 그 코인 위력(합에도)·최종 위력에 더한다
             elif coin is not None and "다음 코인" in line and coin + 1 < len(s["coins"]):
                 r["coin"] = coin + 1   # "[앞면 적중시] 다음 코인 위력 +2"
+                r["prev_req"], r["req"] = r["req"], None   # 앞면·크리티컬 조건은 줄이 붙은 앞 코인 것 (2026-12-11 Gemini 대조, 전에는 다음 코인의 앞면으로 판정)
             cm = CONSUME_RE.search(line)
             cd = COND_RE.search(line)
             spec = P.parse(line, hdr)
@@ -3122,6 +3123,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         fire(evs, "코인 적중", me, tg, coin=i, head=head, crit=crit, reuse=re_, prehit=True)
                         me.state["스킬 위력"] = power   # "피해량 +(이 스킬의 위력 x 5)%"
                         for r in coin_rules.get(i, []):
+                            if r.get("prev_req") and not prev_hc.get((i - 1, r["prev_req"])):
+                                continue   # "[앞면 적중시] 다음 코인 위력 +2": 앞 코인이 앞면(크리티컬)으로 적중했을 때만
                             if (r["req"] == "head" and not head) or (r["req"] == "tail" and head) or (r["req"] == "crit" and not crit) or (r["req"] == "win" and not won) or (r["req"] == "lose" and won) \
                                     or (r.get("reuse_only") and not re_):   # "[재사용 적중시] 피해량 +30%": 재사용된 코인에만 (전에는 모든 적중)
                                 continue
@@ -3188,6 +3191,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         return crit
 
                     fh_ = G.force_head(s) if G else None   # 기프트가 공격 코인 앞면(빼기 코인은 뒷면)을 고정 (애달픈 날숨)
+                    prev_hc = {}   # (코인 번호, 'head'|'crit') -> 그 코인 결과: "다음 코인" 줄의 조건
                     for i in atk:
                         cp_i = 1 if i in fixed else cpow[i]
                         pre = power
@@ -3195,6 +3199,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         if head:
                             power += cp_i if not neg else -abs(cp_i)
                         crit = strike(i, power, head, False)
+                        prev_hc[(i, "head")], prev_hc[(i, "crit")] = head, crit
                         # 코인 재사용 (pipeline/reuse.py): 규칙마다 조건을 한 번 따지고, 발동 시점(적중·앞면·크리티컬·확률)이 맞는 동안 상한까지 다시 던진다
                         rules_i = [r for r in ru if r["coin"] == i]
                         if not rules_i:
