@@ -2104,6 +2104,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     wins = clashes = transforms = panics = reuses = 0
     rrate = {}   # 조건부 재사용 규칙의 충족 빈도: "스킬id:규칙 번호" -> [판정 수, 충족 정도 합]
     spent = {}   # 이번 스킬에서 소모한 자원 양 ("소모한 [X] N당" 조건용)
+    spent_line = {}   # 이번 스킬에서 줄마다 소모한 양: "[X] N 소모하여 (효과)" 규칙은 자기 줄의 소모로 판정 (2026-12-11)
     rc_ = _assume().get("reuse_cond", 0.5)
     _rcache = {}
 
@@ -2430,6 +2431,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 got_[e["line"]] = (e["res"], got)
                 if u is me:
                     note_spend(e["res"], got)
+                    spent_line[e["line"]] = spent_line.get(e["line"], 0) + got
             elif e["op"] == "set":
                 if G and u is tg and e["res"] in ("진폭 변환", "진폭 얽힘"):   # 기프트의 "[진폭 변환]·[진폭 얽힘] 시" (걸 때마다, 표식이 이미 있어도)
                     tot_kw += G.on_amp()
@@ -2667,6 +2669,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 if G:
                     G.skill_use(s)
                 spent.clear()
+                spent_line.clear()
                 for lk in [lk for lk in lim_used if lk[1] == "스킬"]:
                     del lim_used[lk]
                 me.state["합 횟수"] = 0
@@ -2728,7 +2731,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     """규칙 충족 정도. 문턱형은 0/1 로 굴리고, '대신' 갈래 조건이 맞으면 0."""
                     if "consume" in r:   # 소모는 같은 줄의 소모 이벤트가 이미 했다 (두 번 빼지 않는다)
                         k, cnt, n = r["consume"]
-                        f = cjudge(r, 1.0 if spent.get(k, 0) >= n else 0.0)
+                        # 같은 줄의 소모량으로 판정한다: 스킬 누적 소모로 보면 "15 미만이면 10 소모하여 +2 / 15 소모하여 +3" 이 둘 다 켜졌다 (10609, 10612)
+                        # (그 줄의 소모 이벤트가 조건에 막혀 안 돌았으면 0. 소모 이벤트가 없는 줄만 예전처럼 스킬 누적 소모로)
+                        have_ = spent_line.get(r["line"], 0) if any(e_["line"] == r["line"] and e_["op"] in ("use", "all") for e_ in evs) else spent.get(k, 0)
+                        f = cjudge(r, 1.0 if have_ >= n else 0.0)
                     else:
                         f = judge(r, me_, tg)
                         if 0 < f < 1 and not is_per(r):
