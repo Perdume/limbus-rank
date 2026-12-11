@@ -13,6 +13,7 @@ REG[기프트 id](R, lv, g) -> {훅 이름: 함수}. R 은 giftfx.GiftRun (인�
   crit(s) -> 치명타 몫           치명타 피해량 증가
   hit(s, i, head, crit, d) -> (직접 피해, 키워드 피해)
   aend(s) -> kw                 공격 종료
+  send(s) -> kw                 스킬 종료 (모든 aend 뒤, 한 잔 더! 의 돌려받기)
   end(turn) -> kw               턴 종료 (화상 발동 전)
   add(k, pot, cnt, s, reps) -> (pot, cnt)   스킬 효과(팀원 공급 포함)로 대상에게 거는 상태 가로채기. s None = 팀원
   madd(k, pot, cnt) -> (pot, cnt)           스킬 효과로 자신이 얻는 자원 ([호흡]·[충전])
@@ -1949,9 +1950,10 @@ def g9254(R, lv, g):   # 한 잔 더!: 진동·충전 횟수를 소모하는 기
         if basic(s) and (R.tag(s, "충전소모") or consumes(s, "진동")):
             o["dmg"] += 0.2
 
-    def aend(s):
+    def send(s):
         # 소모한 횟수의 절반 돌려받음 (최소 1, 특수 충전 포함: 그 인격의 충전 자원 R.CH). [진동]은 자신의 진동 횟수를 소모한 스킬만
         # (sim 의 소모 장부는 대상 진동 횟수 소모도 같은 이름으로 적어서, 자신에게 돌려주면 없던 자기 진동 횟수가 생겼다)
+        # 원문 "스킬 종료 시": 다른 기프트의 "공격 종료 시"(aend, 하츠 파워드 쥬얼의 남은 횟수 전부 소모 등) 뒤에 돌려받는다 (2026-12-11)
         if basic(s):
             u = R.used_charge()
             if u > 0:
@@ -1960,7 +1962,7 @@ def g9254(R, lv, g):   # 한 잔 더!: 진동·충전 횟수를 소모하는 기
             if isinstance(u, (int, float)) and u > 0 and OWN_VIB.search(sdesc(s)):
                 R.me.add("Vibration", 0, max(1, int(u) // 2))
         return 0.0
-    return {"mods": mods, "aend": aend}
+    return {"mods": mods, "send": send}
 
 
 @reg(9255)
