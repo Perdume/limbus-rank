@@ -253,7 +253,7 @@
     "passive_always": 8,
     "_passive_mult_note": "E.G.O 패시브가 켜진 턴 수. 게임 안내문(KR_TutorialDesc tutorial_403_10) \"E.G.O 스킬을 사용한 다음 턴부터 해당 전투동안 E.G.O 패시브가 적용됩니다\", 위키 Combat \"E.G.O Passives will activate after their E.G.O skill is used\" (2026-12-11 Gemini 검토 확인). 8턴 전투에서 처음 쓰는 턴을 4턴째로 가정(death_turns 와 같은 가정: standby.turns 8 x entry_time 0.5)해 5~8턴 = 4턴. '[상시 효과]' 묶음은 전투 내내 passive_always 8턴. 전에는 '장착 중 여러 턴' 으로 보고 2배. 비용(자원)에 따라 처음 쓰는 턴을 바꾸는 안은 사용자가 E.G.O 종합에서 자원 요소를 빼기로 해 넣지 않음",
     "all_hp_death": false,
-    "_all_hp_death_note": "오혈읍루 싱클레어 코인 2 '[적중시] 자신의 현재 체력이 최대 체력의 30% 미만이거나, [매화침] 수치가 20이면 이 코인 재사용 … [재사용 적중시] 자신의 모든 체력을 소모' + [불허] '턴 종료 시 사망함'. 조건 전부 충족(ego_cond_all)이면 재사용 피해를 세므로 그 사망도 death_turns 손해로 볼지. true 면 손해 −40점과 처음 쓰고 죽어 패시브는 자신 사망 줄만 (종합 9위 → 112위). 2026-12-11 Gemini 검토 중 찾음, 사용자 결정 대기라 끔.",
+    "_all_hp_death_note": "오혈읍루 싱클레어 코인 2 '[적중시] 자신의 현재 체력이 최대 체력의 30% 미만이거나, [매화침] 수치가 20이면 이 코인 재사용 … [재사용 적중시] 자신의 모든 체력을 소모' + [불허] '턴 종료 시 사망함'. 조건 전부 충족(ego_cond_all)이면 재사용 피해를 세므로 그 사망도 death_turns 손해로 볼지. true 면 손해 −40점과 처음 쓰고 죽어 패시브는 자신 사망 줄만 (E.G.O 종합 4위 → 90위, main bc6f7fa 위 score.py 한 번 기준). 2026-12-11 Gemini 검토 중 찾음, 사용자 결정 대기라 끔.",
     "enemy_share_now": 3,
     "enemy_share_coin": 1,
     "_enemy_share_now_note": "2026-12-11 Gemini 검토 확인: [취약]·[X 취약]·[내성 약화]·[방어 레벨 감소] 는 '한 턴 동안' (KR_BattleKeywords) 이라 이번 턴 중간(적중 시·사용 시)에 걸면 그 뒤에 치는 아군만 누림 → 자신 뺀 6명의 절반 3명. '다음 턴에'·'턴 시작 시'·'전투 시작 시' 는 출전 7명(enemy_share_taken). [마비] 는 '한 턴 동안 수치만큼 코인 위력이 0' 이라 수치 하나가 적 코인 하나에만 쓰임 → 1명(enemy_share_coin).",
