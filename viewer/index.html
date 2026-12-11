@@ -311,11 +311,14 @@ table.egot td:first-child { white-space: nowrap; }
         <button id="ds-mirror" aria-pressed="false">거울 던전 기준</button>
       </div>
       <div class="seg" role="group" aria-label="도상구축 보기" id="craftsw" hidden>
-        <button id="c-cost" aria-pressed="true">코스트별</button>
+        <button id="c-rank" aria-pressed="true">도상구축 순위</button>
+        <button id="c-deck" aria-pressed="false">덱</button>
+        <button id="c-start" aria-pressed="false">시작 편성</button>
+        <button id="c-cost" aria-pressed="false">코스트별</button>
         <button id="c-value" aria-pressed="false">코스트 대비</button>
         <button id="c-syn" aria-pressed="false">시너지</button>
         <button id="c-pack" aria-pressed="false">팩</button>
-        <button id="c-start" aria-pressed="false">시작 편성</button>
+        <button id="c-enemy" aria-pressed="false">적 상성</button>
       </div>
       <div class="row frow" id="giftflt" hidden>
         <label class="f">키워드<select id="g-kw"></select></label>
@@ -386,7 +389,7 @@ const CRIT = [["damage","피해","회전 피해(60%)와 최고 피해(25%, 극�
   // 덱 결속은 2026-12-11 사용자 "덱 결속 빼"로 종합 판단에서 뺐다 (인격은 혼자 체급, 덱은 시너지). 기준별 평가에서도 뺌
   ["support","패시브·지원","아군을 강화하는 패시브와 서포트 패시브, 아군에게 쓰는 지원 스킬([양극성]), 적 약화 종류. 평균보다 낮아도 종합 점수에서 감점하지 않음"]];
 const $ = id => document.getElementById(id);
-const S = { fold: (() => { try { return JSON.parse(localStorage.getItem("limbus-fold") || "{}"); } catch { return {}; } })(), mode: "battle", craft: null, craftView: "cost", tab: "id", deckSort: "overall", gifts: null, deckType: "all", view: "list", sort: "score", dir: -1, open: null, weights: {}, data: null, details: null };
+const S = { fold: (() => { try { return JSON.parse(localStorage.getItem("limbus-fold") || "{}"); } catch { return {}; } })(), mode: "battle", craft: null, craftView: "rank", tab: "id", deckSort: "overall", gifts: null, deckType: "all", view: "list", sort: "score", dir: -1, open: null, weights: {}, data: null, details: null };
 const narrow = matchMedia("(max-width: 760px)");
 const TIERS = ["S","A","B","C","D"];
 const tierOf = (pos, n) => { const q = pos / Math.max(1, n); return q < .10 ? "S" : q < .30 ? "A" : q < .60 ? "B" : q < .85 ? "C" : "D"; };
@@ -793,17 +796,55 @@ function renderGifts() {
       ${g.levels.length > 1 ? `<details><summary>강화 효과 (+, ++)</summary>${g.levels.slice(1).map((t, i) => `<p><b>${"+".repeat(i + 1)}</b> ${giftText(t)}</p>`).join("")}</details>` : ""}</article>`;
   }).join("");
 }
+const CRAFT_VIEWS = ["rank","deck","start","cost","value","syn","pack","enemy"];
 function renderCraft() {
   const C = S.craft, v = S.craftView;
-  for (const t of ["cost","value","syn","pack","start"]) $("c-" + t).setAttribute("aria-pressed", v === t);
+  for (const t of CRAFT_VIEWS) $("c-" + t).setAttribute("aria-pressed", v === t);
   if (!C) { $("craft").innerHTML = `<p class="note dnote">도상구축 데이터를 불러오지 못했습니다.</p>`; $("count").textContent = ""; return; }
   const byId = Object.fromEntries(S.data.identities.map(r => [r.id, r])), E = Object.fromEntries(C.identities.map(e => [e.id, e])), M = C.meta;
   const sg = x => (x >= 0 ? "+" : "") + x.toFixed(2);
   const cc = (i, more) => byId[i] ? chip(byId[i], ` <span class="fill">코스트 ${E[i].costs.join("+")}</span>` + (more ? ` <span class="cv2">${more}</span>` : "")) : "";
-  const art = (title, meta, body) => `<article class="deck"><h3>${title}<small>${meta}</small></h3>${body}</article>`;
+  const art = (title, meta, body, wide) => `<article class="deck"${wide ? ' style="grid-column:1/-1"' : ""}><h3>${title}<small>${meta}</small></h3>${body}</article>`;
   const blk = (lbl, inner) => `<div><div class="lbl">${lbl}</div><div class="team">${inner}</div></div>`;
   let note = "", html = "";
-  if (v === "cost") {
+  const R = M.run || {}, f2 = x => x == null ? "-" : x.toFixed(2), segs = [1, 2, 3, 4, 5];
+  const kn = k => k.split(" + ").map(kwSpan).join(" + ");
+  const TK = { keyword: "키워드", hybrid: "복합 키워드", assoc: "소속", mixed: "혼합 (소속 조합)" };
+  const curve = sv => `<span class="cv2">${sv.map((x, k) => `제${k + 1}도상 ${sg(x)}`).join(" → ")}</span>`;
+  const runNote = `모의 실행 가정: 도상마다 일반 전투 ${R.normal_battles?.join("/")}번, 정예 ${R.elite_battles?.join("/")}번, 유혹 방 확률 ${R.temptation_chance?.map(x => Math.round(x * 100) + "%").join("/")}, 판마다 ${R.runs}번 반복. 휴식과 도상 클리어 보상은 동기화 +1을 고르고, 보스 보상 팩도 하나 엽니다. E.G.O, 기프트, 이벤트, 도상 왜곡, 재도전은 넣지 않았고 모든 인격을 보유했다고 봅니다 (미보유 인격은 동기화 ${M.unowned_sync_cap}단계 한도).`;
+  if (v === "rank") {
+    note = `도상구축 기준 인격 순위입니다. 도상구축은 동기화 1단계에서 시작하므로 종합 판단 점수를 동기화 1~4단계마다 다시 계산했습니다 (단계마다 열리는 스킬·패시브만 넣고, 점수 눈금은 4단계 기준으로 고정). 여기에 도상구축 적 편성의 물리·죄악 내성으로 본 상성(전체 평균 대비 배율, ×${f2(M.match_range?.[0])}~×${f2(M.match_range?.[1])})을 피해에 곱해 다시 쟀습니다. 도상구축 점수는 그 인격의 키워드로 한 판을 돌렸을 때 끝에 닿는 평균 동기화 단계의 점수입니다. "끝까지 가짐"은 그 키워드 판에서 제5도상 끝 편성에 남아 있던 확률이고, "등장"은 팩 카드로 한 번 이상 본 확률입니다.`;
+    const g = [...C.identities].sort((a, b) => a.craft_rank - b.craft_rank);
+    const row = e => `<tr><td>${e.craft_rank}</td><td style="text-align:left">${byId[e.id] ? chip(byId[e.id]) : e.id}</td><td>${e.costs.join("+")}</td><td><b>${sg(e.craft_score)}</b></td><td>${e.sync.map(sg).join(" / ")}</td><td>×${f2(e.match)}</td><td>${e.got_kw != null ? pct(e.got_kw) : "-"}</td><td>${e.seen_kw != null ? pct(e.seen_kw) : "-"}</td><td>${e.sync_kw != null ? e.sync_kw.toFixed(1) : "-"}</td><td>${e.rank}</td></tr>`;
+    const head = `<thead><tr><th>순위</th><th style="text-align:left">인격</th><th>코스트</th><th>점수</th><th>동기화 1 / 2 / 3 / 4</th><th>상성</th><th>끝까지 가짐</th><th>등장</th><th>평균 동기화</th><th>종합 순위</th></tr></thead>`;
+    const tbl = rs => `<div class="btabw"><table class="btab">${head}<tbody>${rs.map(row).join("")}</tbody></table></div>`;
+    html = art("상위 60", `인격 전체 동기화 단계별 평균 ${M.sync_mean?.map(sg).join(" / ")}`, tbl(g.slice(0, 60)), true)
+      + art(`나머지 ${g.length - 60}개`, "", `<details><summary>펼치기</summary>${tbl(g.slice(60))}</details>`, true);
+    $("count").textContent = `인격 ${C.identities.length}개`;
+  } else if (v === "deck") {
+    const B = C.base_run;
+    note = `덱 탭의 덱 ${C.decks.length}개를 목표로 도상구축 한 판을 모의 실행한 순위입니다. 시작 4명(코스트 합 ${M.start_budget} 이하)에서 출발해 팩 3개 중 하나를 고르고 카드를 받아 편성을 키웁니다. 팩 등급·카드 코스트·카드 동기화·카드 구성 확률은 게임 데이터를 그대로 썼습니다. 플레이어는 덱 12명에 가산(${R.target_bonus})을 얹어 가장 이득인 팩과 카드를 고릅니다. 점수는 도상마다 출격 인원(${M.sortie?.join("/")}명)의 동기화 단계별 점수 평균 + 덱 시너지 × (출격한 덱 출전 인원 비율)²이고, 순위는 제5도상 값입니다. "기준 판 대비"는 목표 없이 그때그때 가장 좋은 카드만 고른 판(제5도상 ${B ? sg(B.seg_v[4]) : "-"})과의 차이입니다. "완성"은 동기화 4단계 인격 ${M.completion_count}명을 채운 확률입니다. ${runNote}`;
+    const kwRows = Object.entries(C.kw_runs || {}).map(([k, r]) => `<tr><td>${kwSpan(k)}</td><td>${sg(r.seg_v[4])}</td><td>${pct(r.complete)}</td><td>${r.avg_sync.toFixed(1)}</td><td style="text-align:left">${r.start.map(i => byId[i] ? chip(byId[i]) : "").join("")}</td></tr>`).join("");
+    html = (B ? art("기준 판 (목표 없음)", `제5도상 ${sg(B.seg_v[4])} · 완성 ${pct(B.complete)} · 평균 동기화 ${B.avg_sync.toFixed(1)}`,
+        `<div>${curve(B.seg_v)}</div>` + blk("시작 4명", B.start.map(i => cc(i)).join("")) + blk("끝까지 자주 남은 인격", B.top.map(i => cc(i)).join(""))) : "")
+      + (kwRows ? art("키워드별 판", "그 키워드 인격 전체를 목표로", `<details><summary>펼치기</summary><div class="btabw"><table class="btab"><thead><tr><th>키워드</th><th>제5도상</th><th>완성</th><th>평균 동기화</th><th style="text-align:left">시작 4명</th></tr></thead><tbody>${kwRows}</tbody></table></div></details>`) : "")
+      + C.decks.map(d => art(`${d.rank}위 · ${kn(d.key)}${d.aliases ? ` <span class="aka">= ${d.aliases.map(kn).join(", ")}</span>` : ""}`,
+        `${TK[d.type] || d.type} · 제5도상 ${sg(d.final)} · 기준 판 대비 ${sg(d.vs_base)} · 완성 ${pct(d.complete)} · 평균 동기화 ${d.avg_sync.toFixed(1)} · 덱 인격 모은 비율 ${pct(d.gathered)} · 덱 탭 ${d.md_rank}위`,
+        `<div>${curve(d.seg_v)}</div>` + blk(`시작 4명 (코스트 합 ${d.start_cost})`, d.start.map(i => cc(i)).join(""))
+        + blk("덱 인격: 끝까지 가진 확률 · 평균 동기화", [...d.members].sort((a, b) => b.got - a.got).map(m => byId[m.id] ? chip(byId[m.id], ` <span class="cv2">${pct(m.got)}${m.sync != null ? " · " + m.sync.toFixed(1) : ""}</span>`) : "").join("")))).join("");
+    $("count").textContent = `덱 ${C.decks.length}개`;
+  } else if (v === "enemy") {
+    const EN = C.enemy || {};
+    note = `도상구축 적 편성(도상마다 일반·정예·보스 전투 목록, 제5도상은 최종 보스 포함)의 내성을 체력으로 가중 평균해, 공격 유형·죄악 속성별로 피해가 몇 배 들어가는지 계산했습니다. 내성 → 피해 배율은 물리·죄악 보정을 더하는 방식입니다 (1 미만 내성은 절반만 반영). 1보다 크면 그 도상 적이 약한 쪽입니다. 인격 상성은 스킬 덱 장수와 기대 피해로 가중한 평균 배율을 전체 인격 평균으로 나눈 값입니다.`;
+    const AT = { SLASH: "참격", PENETRATE: "관통", HIT: "타격" }, SN = { CRIMSON: "분노", SCARLET: "색욕", AMBER: "나태", SHAMROCK: "탐식", AZURE: "우울", INDIGO: "오만", VIOLET: "질투" };
+    const cell = x => `<td${x >= 1.15 ? ' style="font-weight:600"' : ""}>×${f2(x)}</td>`;
+    const tb = (keys, lab, k) => `<div class="btabw"><table class="btab"><thead><tr><th>${k}</th>${segs.map(s => `<th>제${s}도상</th>`).join("")}</tr></thead><tbody>${keys.map(t => `<tr><td>${lab[t]}</td>${segs.map(s => cell(EN[s]?.[k === "공격 유형" ? "atk" : "sin"]?.[t] ?? 1)).join("")}</tr>`).join("")}</tbody></table></div>`;
+    const g = [...C.identities].sort((a, b) => b.match - a.match);
+    html = art("공격 유형", "1보다 크면 잘 들어감", tb(Object.keys(AT), AT, "공격 유형")) + art("죄악 속성", "1보다 크면 잘 들어감", tb(Object.keys(SN), SN, "죄악 속성"))
+      + art("상성이 좋은 인격", "상위 30 · 전체 평균 대비 배율", `<div class="team">${g.slice(0, 30).map(e => cc(e.id, "×" + f2(e.match))).join("")}</div>`)
+      + art("상성이 나쁜 인격", "하위 20", `<div class="team">${g.slice(-20).reverse().map(e => cc(e.id, "×" + f2(e.match))).join("")}</div>`);
+    $("count").textContent = `도상 5개`;
+  } else if (v === "cost") {
     note = `도상구축에서 인격마다 붙는 코스트(0~6)별로 종합 판단 점수 순위를 냈습니다. 코스트는 등급과 출시 시즌으로 정해집니다. 3등급 기준 시즌별 ${M.cost_by_season.join(", ")}이고 2등급은 1, 1등급은 2를 뺍니다. 그래서 같은 코스트 안에서는 오래됐어도 강한 인격이 이득입니다. 팩에서 나올 확률은 코스트가 높을수록 줄어듭니다 (낮은 코스트부터 등장 배율 ${M.cost_appearance.join(", ")}).`;
     html = [6,5,4,3,2,1,0].map(c => { const g = C.identities.filter(e => e.cost === c).sort((a, b) => a.cost_rank - b.cost_rank);
       return art(`코스트 ${c}`, `인격 ${g.length}개 · 평균 점수 ${sg(M.cost_mean[c])}`, `<div class="team">${g.map(e => cc(e.id, sg(e.score))).join("")}</div>`); }).join("");
@@ -830,12 +871,12 @@ function renderCraft() {
       + (p.n > 5 ? `<details><summary>팩 인격 전체 (${p.n}개)</summary><div class="team" style="margin-top:8px">${p.ids.map(i => cc(i, sg(E[i].score))).join("")}</div></details>` : ""))).join("");
     $("count").textContent = `팩 ${C.packs.length}종`;
   } else {
-    note = `시작 조건(인격 ${M.start_size}명, 코스트 합 ${M.start_budget} 이하, 수감자 중복 없음)에서 고를 수 있는 추천 편성입니다. 편성 점수 = 4명 평균 점수 + 성립한 시너지 세기 합 × ${M.link_weight}. 서로 3명 이상 겹치는 편성은 하나만 남겼습니다. 이후 편성 한도는 구간별 ${M.roster_cap.join(", ")}명으로 늘어납니다.`;
+    note = `시작 조건(인격 ${M.start_size}명, 코스트 합 ${M.start_budget} 이하, 수감자 중복 없음)에서 고를 수 있는 추천 편성입니다. 편성 점수 = 4명의 동기화 1단계 점수(적 상성 반영) 평균 + 성립한 시너지 세기 합 × ${M.link_weight}. 서로 3명 이상 겹치는 편성은 하나만 남겼습니다. 이후 편성 한도는 구간별 ${M.roster_cap.join(", ")}명으로 늘어납니다.`;
     html = C.starts.map((s, k) => art(`추천 ${k + 1}`, `편성 점수 ${sg(s.score)} (평균 ${sg(s.base)} + 시너지 ${s.bonus}) · 코스트 합 ${s.cost}${s.sets.length ? " · 시너지: " + s.sets.map(esc).join(", ") : ""}`,
-      `<div class="team">${s.team.map(i => cc(i, sg(E[i].score))).join("")}</div>`)).join("");
+      `<div class="team">${s.team.map(i => cc(i, sg(E[i].sync[0]))).join("")}</div>`)).join("");
     $("count").textContent = `추천 편성 ${C.starts.length}개`;
   }
-  $("craft").innerHTML = `<p class="note dnote">${note}</p><p class="note dnote">점수는 종합 판단 점수(0이 전체 평균)이고 동기화 4단계 기준입니다. 도상구축은 동기화 1단계에서 시작해 최대 ${M.max_sync}단계까지 올리고, 계정에 없는 인격은 ${M.unowned_sync_cap}단계가 한도라서 초반 체감은 이 점수보다 낮습니다. 게임에 표시되는 구축력 수치는 재현하지 않았습니다. 인격을 누르면 상세가 열립니다.</p>` + html;
+  $("craft").innerHTML = `<p class="note dnote">${note}</p><p class="note dnote">${["cost", "value", "syn", "pack"].includes(v) ? `이 화면의 점수는 거울 던전과 같은 종합 판단 점수(0이 전체 평균, 동기화 4단계)입니다. 동기화 단계와 도상구축 적 상성을 넣은 점수는 "도상구축 순위"에 있습니다. ` : ""}도상구축은 동기화 1단계에서 시작해 최대 ${M.max_sync}단계까지 올리고, 계정에 없는 인격은 ${M.unowned_sync_cap}단계가 한도입니다. 게임에 표시되는 구축력 수치는 공식이 데이터에 없어 재현하지 않았습니다. 인격을 누르면 상세가 열립니다.</p>` + html;
   detailBox(byId[S.open]);
 }
 function render() {
@@ -994,7 +1035,7 @@ document.addEventListener("toggle", e => {
 addEventListener("resize", fit); narrow.addEventListener("change", render);
 for (const id of ["thead","tbody","list","tiers","decks","craft","detailbox"]) $(id).addEventListener("click", act);
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("th, tr.main")) act(e); });
-for (const t of ["cost","value","syn","pack","start"]) $("c-" + t).onclick = () => { S.craftView = t; S.open = null; render(); };
+for (const t of CRAFT_VIEWS) $("c-" + t).onclick = () => { S.craftView = t; S.open = null; render(); };
 for (const t of ["id","ego","deck","gift","craft"]) $("tab-" + t).onclick = () => { S.tab = t; setupTab(); };
 for (const t of ["overall","mirror"]) $("ds-" + t).onclick = () => { S.deckSort = t; S.open = null; render(); };
 for (const t of ["all","keyword","hybrid","assoc","mixed"]) $("d-" + t).onclick = () => { S.deckType = t; S.open = null; render(); };
