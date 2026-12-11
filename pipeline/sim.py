@@ -302,7 +302,7 @@ GAIN_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟수\s
 SELFCNT_RE = re.compile(r"자신의\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*증가")
 GIVE1_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*()(?:을|를)?\s*부여(?!하|되)")   # 숫자 없는 "[X] 부여" (패시브)
 GIVE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로?\s*)?(?:부여|증가)")
-EXPR_RE = re.compile(r"\(([^()]{1,40})\)\s*만큼\s*(자신의\s*|자신에게\s*|대상의\s*|대상에게\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:추가로\s*)?(증가|얻음|얻고|부여)(?:\.?\s*\(최대\s*(\d+)[^)]*\))?")
+EXPR_RE = re.compile(r"\(([^()]{1,40})\)\s*만큼\s*(?:다음 턴에\s*)?(자신의\s*|자신에게\s*|대상의\s*|대상에게\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:추가로\s*)?(증가|얻음|얻고|부여)(?:\.?\s*\(최대\s*(\d+)[^)]*\))?")
 CUMUL_RE = re.compile(r"(?:누적으로\s*)?(?:자신(?:의|이)\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*소모할\s*때\s*마다,?\s*"
                       r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*얻")
 # 다른 어순: "전투 중 소모한 자신의 [맥동] 횟수 누적 10당 [맥동] 위력 1 얻음" (그룹 순서는 CUMUL_RE 와 같다)
@@ -1019,7 +1019,7 @@ def compile_identity(ident, defs):
                     events.append({"ph": ph, "coin": coin, "op": "set", "who": "me", "res": r_, "n": cap_, "cnt": False, "raise": True,
                                    "req": req, "line": line, "_at": line.index("[재장전]")})
             for m in GAIN0_RE.finditer(line):   # 숫자 없는 상태 획득 ("[본국검술] 얻음"): 1 로 올린다
-                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
+                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:다음 턴에\s*)?(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
                     events.append({"ph": ph, "coin": coin, "op": "set", "who": "me", "res": key(m.group(1)), "n": 1, "cnt": False, "raise": True,
                                    "req": req, "line": line, "_at": m.start()})
             for m in TRIG_RE.finditer(line):
@@ -1349,7 +1349,7 @@ def compile_identity(ident, defs):
                     pev.append({"ph": ph, "coin": None, "op": "set", "who": "me", "res": r_, "n": cap_, "cnt": False, "raise": True,
                                 "line": line, "req": req, "once": once, "spec": ps_, "lim": limit_of(line), "half": not ps_ and bool(COND_HEAD.search(line))})
             for m in GAIN0_RE.finditer(line):   # 숫자 없는 상태 획득: 1 로 올린다 (쌓지 않음)
-                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
+                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:다음 턴에\s*)?(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
                     pev.append({"ph": ph, "coin": None, "op": "set", "who": "me", "res": key(m.group(1)), "n": 1, "cnt": False, "raise": True,
                                 "line": line, "req": req, "once": once, "spec": ps_, "lim": limit_of(line),
                                 "half": not ps_ and bool(COND_HEAD.search(line[:m.start()]))})
