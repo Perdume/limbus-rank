@@ -104,7 +104,7 @@ def test_shank_marks_feather_and_manual():
     for i in range(3):
         g.coin_hit(s1, i, True, False, 10.0)
     assert me.get("Breath") == 8
-    assert me.next["관통 피해량 증가"][0] == 2 and me.next["신속"][0] == 1 + 1   # 신속: 듀엘교본 1 + 깃털 섕크 1
+    assert me.next["관통 피해량 증가"][0] == 2 and me.next["신속"][0] == 1 + 2   # 신속: 듀엘교본 1 + 깃털 섕크 ++ (인격 턴당 2회) 2
     # 표식이 없으면 둘 다 없음
     g2, me2, tg2 = run(x, [(9198, 2), (9200, 0)])
     g2.turn_start(0)
@@ -153,7 +153,8 @@ def test_bandolier_refill_once():
 
 
 def test_desperado_eight_stack_and_end_damage():
-    """데스페라도 8인 이상: 이전 턴에 [탄환] 스킬을 안 썼으면 [데스페라도] 2 (합 +2, 기본 위력 +2, 코인 +1), 전투 종료 관통 피해 (합 x3, 최대 30) x 편성 수."""
+    """데스페라도 8인 이상: 이전 턴에 [탄환] 스킬을 안 썼으면 [데스페라도] 2 (합 +2, 기본 위력 +2, 코인 +1),
+    전투 종료 관통 피해 (아군 [데스페라도] 합 x3, 최대 30) x 편성 수. 아군 합 = 출전한 탄환 인격 수 x 중첩 (2026-12-11: 대기 포함 편성 수로 셌다)."""
     x = ident(skills=[skill(1, "S1", "[탄환] 1 소모"), skill(2, "S2"), skill(3, "S3")])
     x["skills"][0]["desc_kr"] = "[탄환] 1 소모"
     T = {"탄환": 5}   # 12명 환산 5 x 12/7 = 8.6
@@ -165,7 +166,7 @@ def test_desperado_eight_stack_and_end_damage():
     assert o["clash"] == 1 + 1 and o["base"] == 1   # 5인 합 +1, [데스페라도] 1
     kw = g.turn_end(0)
     f = 5 * 12 / 7
-    assert abs(kw - min(30, 3 * f) * f / 7) < 1e-6
+    assert abs(kw - min(30, 3 * 5 * 1) * f / 7) < 1e-6
     g.turn_start(1)                                  # 0턴에 탄환 스킬을 안 씀 -> 2중첩
     g.skill_use(s2)
     o = g.mods(s2, 1, {})

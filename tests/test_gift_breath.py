@@ -147,16 +147,20 @@ def test_mournful_exhale_whole_skill_and_heads():
     s = x["skills"][0]
     g.turn_start(0)
     g.skill_use(s)
+    assert g.force_head(s) is None   # "합 승리 또는 일방 공격시": 합이 끝나기 전에는 아직 쓰지 않음
+    g.post_clash(s, 1, 2)
     assert g.force_head(s) is True
     assert abs(g._sum("crit", s) - 0.8) < 1e-9 and abs(g._sum("crit", s) - 0.8) < 1e-9   # 두 번째 코인도
     g.turn_start(1)
     g.skill_use(s)
+    g.post_clash(s, 0, 2)
     assert g.force_head(s) is None and g._sum("crit", s) == 0.0   # 전투당 1회
     xs = breath_ident(op="SUB")
     g, me, tg = run(xs, [(9796, 0)], slot=5, T={"호흡획득": 7})
     me.add("Breath", 30, 20)
     g.turn_start(0)
     g.skill_use(xs["skills"][0])
+    g.post_clash(xs["skills"][0], 0, 2)
     assert g.force_head(xs["skills"][0]) is False   # 빼기 코인은 뒷면
 
 

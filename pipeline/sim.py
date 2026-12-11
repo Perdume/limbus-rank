@@ -2061,11 +2061,12 @@ def life_tick(life, u, when, skip=(), other=None, mskip=()):
                     u.st.pop(k, None)
 
 
-def std_bonus(me, tg, atype, sin=None):
+def std_bonus(me, tg, atype, sin=None, addc=True):
     """게임 공용 한 턴 버프·디버프의 수치 (정의: KR_Bufs). 자신: 공격 위력·공격 레벨·피해량·합 위력 증가, 속성별 위력·피해량 증가.
     대상: 취약(받는 피해 +10%/1), 속성 취약, 방어 레벨 감소(내 공격 레벨과 같은 효과), 공격 위력 감소·마비(적의 합 위력을 깎음)."""
     out = {"final": 0.0, "lvl": 0, "dmg": 0.0, "clash": 0.0, "en": 0.0, "para": 0, "coin": 0.0}
-    out["coin"] += me.get("더하기 코인 강화")   # 더하기 코인 위력 +1 (2026-12-07 전에는 0)
+    if addc:   # 더하기 코인 위력 +1 (2026-12-07 전에는 0). 빼기 코인 스킬은 받지 않음 (2026-12-11: 빼기 코인 크기를 키웠다)
+        out["coin"] += me.get("더하기 코인 강화")
     for name, k in STD_SELF.items():
         v = me.get(name)
         if v:
@@ -2995,7 +2996,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     for k in add:
                         add[k] += r["mod"][k] * f
                 db = def_bonus(deffx, me, s.get("slot") or "S3")
-                sb = std_bonus(me, tg, s.get("atk_type_kr"), s.get("sin_kr"))
+                sb = std_bonus(me, tg, s.get("atk_type_kr"), s.get("sin_kr"), s["coins"][0]["op"] == "ADD" if s["coins"] else True)
                 for k in ("final", "clash", "dmg", "coin"):
                     db[k] += sb[k]
                 db["lvl"] += sb["lvl"]
@@ -3029,6 +3030,9 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         k_ = int(k_) if k_ is not None else (len(coins) if rnd.random() < 0.5 else 0)
                     j0 = len(coins) - 1 if u_["kind"] == "last" else u_["n"]
                     unb_set |= {j for j in range(j0, j0 - k_, -1) if 0 <= j < len(coins)}
+                if G:   # 기프트가 바꾸는 파괴 불가 코인 (중지의 규율), 기프트의 '파괴 불가 코인 피해량' 판정에 넘김 (2026-12-11 기프트 Gemini 대조)
+                    unb_set |= G.unb_extra(s)
+                    G.unb = unb_set
                 cracked = set()   # 합에서 진 파괴 불가 코인
                 clashed = False
                 bleed_n = 0 if B["stg"] else E["n"]   # 대상 [출혈] 발동 수: 일방 공격이면 적 스킬 코인 수, 흐트러진 보스는 공격하지 않음
@@ -3137,7 +3141,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         if re_:
                             cadd += sum(x for x, need_head, only_cond in rbon.get(i, []) if (head or not need_head) and (not only_cond or rnd.random() < rc_))
                         # 앞 코인이 건 취약·속성 취약·방어 레벨 감소는 같은 스킬의 다음 코인에 바로 반영된다 (2026-12-02 사용자 답)
-                        sb2 = std_bonus(me, tg, s.get("atk_type_kr"), s.get("sin_kr"))
+                        sb2 = std_bonus(me, tg, s.get("atk_type_kr"), s.get("sin_kr"), s["coins"][0]["op"] == "ADD" if s["coins"] else True)
                         lvl2 = lvl + sb2["lvl"] - sb["lvl"]
                         lvlf2 = 1 + lvl2 / (abs(lvl2) + 25)
                         if G:

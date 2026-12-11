@@ -113,15 +113,18 @@ def test_bonguk_s_counts_as_geomgye_and_gets_gyeokbeop():
 
 
 def test_bonguk_gyeokbeop_all_skills_of_wrath_pride_geomgye():
-    """검계 3인 이상: 분노·오만 스킬을 가진 검계 인격은 격법 전수 버프 -> 그 턴 모든 스킬 (전에는 분노·오만 스킬만). 분노·오만이 없으면 없음."""
+    """검계 3인 이상: "전투 시작 시 분노, 오만 스킬을 장착한" (영문 equipped) 검계 인격 = 그 턴 넣은 스킬이 분노·오만일 때 격법 전수.
+    시뮬 인격은 한 턴 스킬 하나라 그 스킬에 (2026-12-11 Gemini 대조: 전에는 분노·오만 스킬을 '가진' 인격이면 매 턴 모든 스킬)."""
     x = ident(("검계",), sins=("분노", "나태", "나태"))
     g, me, tg = run(x, [(9280, 2)], ta={"검계": 3})
-    assert attack(g, x["skills"][2], 0)["coin"] == 1
+    assert attack(g, x["skills"][0], 0)["coin"] == 1
+    g, me, tg = run(x, [(9280, 2)], ta={"검계": 3})
+    assert attack(g, x["skills"][2], 0)["coin"] == 0
     y = ident(("검계",), sins=("나태", "나태", "색욕"))
     g, me, tg = run(y, [(9280, 2)], ta={"검계": 3})
     assert attack(g, y["skills"][0], 0)["coin"] == 0
     g, me, tg = run(x, [(9280, 2)], ta={"검계": 2})   # 2인이면 없음
-    assert attack(g, x["skills"][2], 0)["coin"] == 0
+    assert attack(g, x["skills"][0], 0)["coin"] == 0
 
 
 # ── 닳고 닳은 숫돌 (9193) ──

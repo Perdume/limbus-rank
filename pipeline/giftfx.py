@@ -49,6 +49,8 @@ FORMED = "편성:"
 # 적 코인 출혈 발동 MATE_BLEED (보스 한 슬롯 코인 3, 가정). 이 인격이 팀원 중 몇 번째로 치는지는 턴마다 무작위
 # (앞 팀원 몫은 이 인격 스킬 사용 전, 나머지는 턴 종료 효과 전).
 MATE_HITS = 2.3
+# 한 턴에 팀이 조작 패널에 장착(슬롯에 넣음)한 수비·반격 스킬 수 (앙갚음 장부 : 번외, 작. 형. 등장의 '장착'): 시뮬 인격은 매 턴 공격 스킬만 쓴다
+DEF_EQUIP = 0
 # 자신에게 걸린 부정 효과로 세는 것 (튿어진 소매 기술해방연합): 다섯 상태와 공용 디버프
 NEG_SELF = ("Combustion", "Laceration", "Vibration", "Burst", "Sinking", "취약", "속박", "마비", "공격 위력 감소", "공격 레벨 감소", "방어 레벨 감소", "피해량 감소")
 MATE_BLEED = 3
@@ -62,6 +64,8 @@ SKIP = GR.SKIP                    # 시뮬 밖 (사유)
 
 
 BLEED_POT = r"\[?출혈\]?\s*(?:위력\s*(?:을|를)?\s*)?\d+\s*(?:을|를)?\s*(?:부여|증가)|\[?출혈\]?\s*위력[^\n.]{0,12}(?:부여|증가|얻)"
+BURN_POT = r"\[화상\]\s*(?:위력\s*(?:을|를)?\s*)?\d+\s*(?:을|를)?\s*(?:추가로\s*)?(?:부여|증가)|\[화상\]\s*위력[^\n.]{0,12}(?:부여|증가)"
+BURN_CNT = r"\[화상\][^\n.\[]{0,10}횟수\s*(?:\+\s*)?\d+\s*(?:을|를)?\s*(?:추가로\s*)?(?:부여|증가)"
 # [못] (특수 출혈, 정의: 턴 시작 시 출혈 1, 출혈 횟수 +수치. 턴 종료 시 수치 절반, 버림)을 다루는 기프트: 이 중 하나라도 들면 대상 [못]을 정의대로 굴린다
 NAIL_GIFTS = (9252, 9275, 9413, 9416)
 
@@ -80,6 +84,15 @@ def skill_tags(s):
         if any((k.startswith(en) or k in SPECIAL.get(kr, ())) and sd in ("enemy", "other") for k, sd in bk) \
                 or (kr in kk and re.search(kr + r"\W{0,3}[^\n.]{0,12}(부여|증가)", d)):
             t.add(kr)
+    # "[화상] 위력 또는 특수 화상을 부여하는 스킬"·"[화상] 횟수를 부여하는 스킬" (2026-12-11 Gemini 대조: 작열우모·일점타격논리회로·점화 장갑·
+    # 재점화 플러그가 화상 스킬 전부나 설명문 어디든 '화상 횟수'(조건·감소 포함)로 봤다. 출혈위력·침잠위력 태그와 같은 꼴)
+    if "화상" in t:
+        bb = [b for b in s.get("buffs", []) if b["side"] in ("enemy", "other")]
+        if any((b["keyword"] == "Combustion" and b.get("potency")) or b["keyword"] in SPECIAL.get("화상", ()) for b in bb) \
+                or re.search(BURN_POT, d):
+            t.add("화상위력")
+        if any(b["keyword"] == "Combustion" and b.get("count") for b in bb) or re.search(BURN_CNT, d):
+            t.add("화상횟수")
     if any(k in BL and sd == "enemy" for k, sd in bk):
         t.add("출혈")
     # "[출혈] 위력 또는 특수 출혈을 부여하는 스킬" (횟수만 거는 스킬은 아님): 특수 출혈 키워드, 또는 설명문 "[출혈] N 부여"·"[출혈] 위력"
@@ -140,8 +153,10 @@ class GiftRun:
         self.card_next = None   # 다음 턴 스킬 목록에 더할 스킬 슬롯 (제 5종 영구기관: "S3")
         self.drop_low = False   # 턴 종료에 손에 남은 가장 낮은 스킬 1개 버림 (캐스크 스피리츠)
         # 기쁜 봉제인형 "모든 스킬이 빼기 코인인 아군의 경우에는 턴 시작 시 [마비] 5 얻음": 코인 5개 값 0 (빼기 코인은 앞면이어도 위력이 안 깎임)
-        self.para_sub = bool(self.lv.get(9765) is not None and ident["skills"]
-                             and all(c["op"] != "ADD" for s in ident["skills"] for c in s.get("coins", [])))
+        # 슬픈 봉제인형 9711 도 같은 줄 "모든 스킬이 빼기 코인 스킬인 아군의 경우에는 턴 시작 시 [마비] 3 얻음" (2026-12-11 Gemini 대조: 빠져 있었음).
+        # [마비] 정의 "한 턴 동안 수치만큼 코인 위력이 0으로 고정": 코인 수가 수치보다 많으면 그 비율만큼 (평균)
+        all_sub = bool(ident["skills"] and all(c["op"] != "ADD" for s in ident["skills"] for c in s.get("coins", [])))
+        self.para_sub = max((5 if self.lv.get(9765) is not None else 0), (3 if self.lv.get(9711) is not None else 0)) if all_sub else 0
         self.cho = None         # [초아광축전] 수치 (begin 에서)
         self.tla_lvl = 0        # 튿어진 소매 기술해방연합 턴 시작 [공격 레벨 증가] (turn_start 에서)
         self.sup = None       # 이 시뮬에 들어간 팀 키워드 공급 (giftsim): SHARED 소모를 누구 몫까지 셀지
@@ -162,6 +177,7 @@ class GiftRun:
         self.res = 1.0 if self.L(9083) is not None else 0.0
         self.mult = 1 + self.res   # 치명타 아닐 때 직접 피해 배율 (다른 기프트 피해 환산용)
         self.hp_frac = 0.0
+        self.unb = set()   # 지금 스킬의 파괴 불가 코인 번호 (sim 이 넣음)
         if self.L(9036) is not None:   # 카르밀라: 집중 전투가 아닌 전투 입장 시 최대 체력 20/25/30% (거울 던전 전투의 절반을 그런 전투로, 가정)
             self.hp_frac += (0.2, 0.25, 0.3)[self.L(9036)] * 0.5
         if self.L(9067) is not None:   # 특별 계약: 전투당 첫 흐트러짐에 최대 체력 33% (전투마다 한 번 흐트러뜨린다고, 가정)
@@ -263,6 +279,26 @@ class GiftRun:
 
     def spd_diff(self):
         return self.me.state.get("속도", 0) - self.tg.state.get("속도", 0)
+
+    def bench_assoc(self, a):
+        """대기 인원 중 그 소속 인원: 덱 맥락은 giftsim 이 넘긴 실제 대기 5명 (info bench_assoc), 없으면 (단독 맥락) 출전 비율로 5 x 출전 수 / 7."""
+        b = self.info.get("bench_assoc")
+        return b.get(a, 0) if b is not None else 5 * self.ta.get(a, 0) / TEAM_N
+
+    def formed_ids(self):
+        """편성된 인격 id (출전 + 대기, giftsim info). 단독 맥락은 자신만."""
+        return set(self.info.get("formed") or [self.ident.get("id")])
+
+    def unb_extra(self, s):
+        """sim.run_identity 가 파괴 불가 코인(unb_set)을 정할 때 부름: 기프트가 파괴 불가로 바꾸는 코인 번호.
+        중지의 규율 "중지 소속 인격이 질투 속성 기본 스킬을 사용할 때 [파괴 불가 코인]으로 변경" (중지 3인 이상, 2026-12-11 Gemini 대조: 빠져 있었음)."""
+        n = len(s.get("coins") or [])
+        if self.on.get(9829) and "중지" in self.assoc and s.get("sin_kr") == "질투" and s.get("skill_type", "SKILL") == "SKILL":
+            return set(range(n))
+        out = set()
+        for f in self.H.get("unb", ()):
+            out |= f(s) or set()
+        return out
 
     def speed_rank(self):
         return self.me.state.get("빠른 팀원", 0) + 1
@@ -379,6 +415,9 @@ class GiftRun:
     def on_bleed(self, pot):
         """대상 [출혈] 발동 한 번: 추가 피해 (적이 받는 출혈 피해 증가)."""
         self.t["bleeds"] = self.t.get("bleeds", 0) + 1
+        if self.L(9162) is not None and self.n5("출혈부여"):
+            # 출혈성 쇼크 "적이 [출혈] 피해로 흐트러질 수 있으며": 출혈 피해도 흐트러짐 손상으로 (시뮬은 출혈을 문턱에서 뺀다. 2026-12-11 Gemini 대조: 빠져 있었음)
+            self.tb_add += pot
         return pot * self.bleed_m
 
     def post_clash(self, s, rounds, left):
@@ -494,7 +533,13 @@ class GiftRun:
                 if not self.guard:
                     self.guard = True
                     try:
-                        done = [f(k, n) for f in self.H["tick"]]
+                        # 감소를 막는 기프트(황홀경·가시오랏줄 "횟수 대신 위력 소모")가 막으면 그 뒤 훅은 감소를 보지 않는다
+                        # (2026-12-11 Gemini 대조: 둘 다 들면 감소 한 번에 위력 30 을 뺐다)
+                        done = []
+                        for f in self.H["tick"]:
+                            done.append(f(k, n))
+                            if done[-1]:
+                                break
                     finally:
                         self.guard = False
                     if any(done):
@@ -530,16 +575,20 @@ class GiftRun:
             pot, cnt = (pot + 1, cnt) if pot else (pot, cnt + 1)   # 완전함: N사 광신도 공격 스킬의 [못] 부여량 +1
         if self.L(9259) is not None and "약지" in self.assoc and s is not None and k in ST.values() and tg.get("@부정 효과") >= 6:
             pot, cnt = pot + (1 if pot else 0), cnt + (1 if cnt else 0)
-        if k == "Laceration" and pot > 0:
-            if self.L(9042) is not None:   # 연기와 철조망: 스킬로 거는 [출혈] 위력 2배 (++ 2.5배)
+        if k == "Laceration" and (pot > 0 or cnt > 0) or GR.bleed_app(k, pot, cnt):
+            if k == "Laceration" and pot > 0 and self.L(9042) is not None:   # 연기와 철조망: 스킬로 거는 [출혈] 위력 2배 (++ 2.5배)
                 pot = int(pot * (2.5 if self.L(9042) == 2 else 2))
-            if self.on.get(9783) and "흑운회" in self.assoc and s is not None:
-                pot, cnt = pot + 1, cnt + 1
+            if (k == "Laceration" and self.on.get(9783) and "흑운회" in self.assoc and s is not None
+                    and s.get("skill_type", "SKILL") == "SKILL" and s.get("def_type", "ATTACK") == "ATTACK"):
+                # 절경 "흑운회 기본 공격 스킬의 [출혈] 위력 부여량 +1, [출혈] 횟수 부여량 +1": 거는 쪽에만 각각 (2026-12-11 Gemini 대조:
+                # 전에는 위력을 거는 줄에만, 횟수 +1 을 위력 줄에도 붙였다)
+                pot, cnt = pot + (1 if pot else 0), cnt + (1 if cnt else 0)
             raw(k, pot, cnt, nxt)
-            if self.L(9048) is not None and not (self.L(9048) == 0 and tg.state.get("흐트러짐")):
+            # 녹슨 커터 나이프 "[출혈] 위력 또는 특수 출혈을 부여할 때마다" ([못] 포함, 2026-12-11)
+            if GR.bleed_app(k, pot, cnt) and self.L(9048) is not None and not (self.L(9048) == 0 and tg.state.get("흐트러짐")):
                 lv = self.L(9048)
                 p2, c2 = ((3, 2) if lv == 2 else (3, 1)) if (s is not None and s.get("sin_kr") == "색욕") else ((1, 1), (2, 1), (3, 1))[lv]
-                raw(k, p2 * reps, c2 * reps)
+                raw("Laceration", p2 * reps, c2 * reps)
             return
         if k == "Burst" and (pot > 0 or cnt > 0):
             low = tg.get("Burst") < 15   # 파탄 "대상의 [파열] 위력이 15 미만이면": 거는 때 (전에는 건 뒤에 봄)
@@ -719,9 +768,12 @@ class GiftRun:
             if self.oracle and not self.oracle[0]:   # [지령의 가호] 6 = 공격 레벨 +2 (정의문을 읽지 않는 인격)
                 o["lvl"] += 2
         if L(9258) is not None and "중지" in self.assoc:
-            o["lvl"] += min(12, TEAM_N)   # 장착한 수비 스킬 수 (출전 7명이 하나씩)
-            if sin == "질투" and basic:
-                o["dmg"] += 0.3 + min(0.6, 0.1 * (TEAM_N - 6))
+            # "전투 시작시, 장착한 수비 스킬 수만큼 … 공격 레벨이 증가 (최대 12)" (영문 "Defense Skills equipped"): 장착 = 그 턴 조작 패널 슬롯에
+            # 넣은 스킬. 2026-12-11 Gemini 대조: 전에는 '가진 수비 스킬'로 읽어 출전 7명 = 7 (중지 인격 매 턴 공격 레벨 +7, 질투 기본 +40%).
+            # 시뮬 인격은 매 턴 공격 스킬만 넣으므로 DEF_EQUIP (0)
+            o["lvl"] += min(12, DEF_EQUIP)
+            if DEF_EQUIP >= 6 and sin == "질투" and basic:
+                o["dmg"] += 0.3 + min(0.6, 0.1 * (DEF_EQUIP - 6))
         if L(9259) is not None and "약지" in self.assoc and basic:
             ng = tg.get("@부정 효과")
             o["clash"] += 2 if ng >= 2 else 0
@@ -786,7 +838,10 @@ class GiftRun:
                     o["base"] += per_coin(8, n)
             o["dmg"] += 0.25 * k
         if self.on.get(9731):
-            o["lvl"] += 10 / TEAM_N   # 가장 느린 아군 셋 [공격 레벨 증가] 5, 3, 2
+            # "턴 시작 시, 속도가 제일 느린 아군 셋이 느린 순으로 [공격 레벨 증가] 5, 3, 2": 시뮬이 턴마다 정한 나보다 느린 팀원 수로
+            # (2026-12-11 Gemini 대조: 전에는 모두 10/7)
+            r_ = me.state.get("느린 팀원", 3)
+            o["lvl"] += (5, 3, 2)[r_] if r_ < 3 else 0
             if self.ia.get("진동부여") and tg.state.get("속도", 0) - me.state.get("속도", 0) >= 2:
                 o["clash"] += 2   # 피해량 +(진동 위력, 최대 50)% 는 "합을 진행할 때"라 합을 한 공격에만 (post_clash)
         if self.on.get(9729) and self.ia.get("진동부여") and me.state.get("속도", 0) - tg.state.get("속도", 0) >= 2:
@@ -860,7 +915,8 @@ class GiftRun:
                 o["final"] += per_coin(12, n)
             o["dmg"] += 0.5 / n
         if L(9253) is not None and "실장 돈키호테" in self.name and "라만차랜드" in self.name and basic:
-            k = min(4, max(0, self.ta.get("라만차랜드", 0) - 1))
+            # "자신을 제외한 라만차랜드 소속 인격 1명당 … (최대 4, 대기 인원 포함)": 출전 + 대기 (2026-12-11 Gemini 대조: 전에는 출전만)
+            k = min(4, max(0, self.ta.get("라만차랜드", 0) + self.bench_assoc("라만차랜드") - 1))
             o["final"] += k
             o["dmg"] += 0.3 * k
         if L(9827) is not None:
@@ -874,6 +930,9 @@ class GiftRun:
                 o["clash"] += min(2, self.ta.get("림버스 컴퍼니", 0) // 3)
             if "LCE" in self.assoc:   # (전투에 참여한 E.G.O 장비를 입은 인격 수 x 10)% (2026-12-07 범용 점검: 전에는 LCE 소속 수). LCE 인격은 모두 E.G.O 장비
                 o["dmg"] += min(0.3, 0.1 * max(self.T.get("E.G.O장비", 0), self.ta.get("LCE", 0)))
+        if L(9778) is not None and self.bench_assoc("림버스 컴퍼니") >= 4:
+            # "대기 인원에 림버스 컴퍼니 소속 인격이 4명 이상이면, 턴 시작 시 무작위 아군 둘이 [공격 레벨 증가] 2" (2026-12-11 Gemini 대조: 빠져 있었음)
+            o["lvl"] += 2 * 2 / TEAM_N
         if L(9778) is not None and "림버스 컴퍼니" in self.assoc:
             if slot == "S2":
                 o["lvl"] += 1; o["dmg"] += 0.15
@@ -888,6 +947,8 @@ class GiftRun:
             o["final"] += 2
             if addc:
                 o["coin"] += 1
+            elif s["coins"]:   # "빼기 코인 위력 -1" (2026-12-11 Gemini 대조: 빠져 있었음). 시뮬은 빼기 코인 위력을 양수 크기로 든다
+                o["coin"] -= min(1, min(c["power"] for c in s["coins"]))
         if self.faith and tg.get("못"):   # 기프트가 준 [광신] (turn_start)
             o["final"] += self.faith
         if L(9199) is not None and basic:
@@ -903,15 +964,15 @@ class GiftRun:
                 o["clash"] += 1 if lv == 2 else 0
         if L(9084) is not None and self.statue and me.state.get("속도", 0) >= 10:   # 효과를 받는 아군만 (영문 'the ally gains')
             o["lvl"] += min(5, max(0, me.state.get("속도", 0) - tg.state.get("속도", 0)) // 2)
-        if addc and me.get("더하기 코인 강화"):   # 기프트가 주는 공용 버프 중 시뮬 본체가 읽지 않는 것
-            o["coin"] += me.get("더하기 코인 강화")
+        # [더하기 코인 강화]는 시뮬 본체(sim.std_bonus)가 읽는다 (2026-12-07 부터). 2026-12-11 Gemini 대조: 여기서 또 더해 코인 위력 +2 였다
         if not addc and me.get("빼기 코인 약화") and s["coins"]:
             # [빼기 코인 약화] "이번 턴 동안 빼기 코인 위력 -N": 앞면 빼기 코인이 N 덜 뺀다. 시뮬은 빼기 코인 위력을 양수 크기로 들고 있어
             # 코인 위력에서 N 을 뺀다 (크기가 0 아래로 가지 않게, 2026-12-07 작. 형. 등장)
             o["coin"] -= min(me.get("빼기 코인 약화"), min(c["power"] for c in s["coins"]))
         self._each("mods", s, o, turn)
-        if self.para_sub and s.get("coins") and len(s["coins"]) <= 5:   # 기쁜 봉제인형 [마비] 5: 코인 값 0 (다른 코인 위력 증가도 0 으로 고정)
-            o["coin"] = -s["coins"][0]["power"]
+        if self.para_sub and s.get("coins"):   # 기쁜 봉제인형 [마비] 5·슬픈 봉제인형 [마비] 3: 코인 값 0 (다른 코인 위력 증가도 0 으로 고정)
+            f = min(1.0, self.para_sub / len(s["coins"]))
+            o["coin"] = o["coin"] * (1 - f) - s["coins"][0]["power"] * f
         return o
 
     def after_clash(self, won, rounds):
@@ -978,7 +1039,9 @@ class GiftRun:
         c = s["coins"][i]
         n = len(s["coins"])
         o = 0.0
-        if c.get("unbreakable"):
+        # 파괴 불가 코인: 데이터 표시뿐 아니라 시뮬이 설명문·정의·기프트로 바꾼 코인도 (sim 이 그 스킬의 unb_set 을 self.unb 에 넣음)
+        # (2026-12-11 Gemini 대조: 남겨진 신탁·떼구름이 데이터 표시만 봤다)
+        if c.get("unbreakable") or i in self.unb:
             if self.L(9257) is not None:
                 o += 0.25
             if self.on.get(9785) and s.get("skill_type", "SKILL") == "SKILL":
@@ -1009,7 +1072,7 @@ class GiftRun:
             self.raw("Burst", 5 if s.get("sin_kr") == "질투" else 3, 0)
         if self.L(9059) is not None and d > 0:
             self.raw("Sinking", 5 if s.get("sin_kr") == "탐식" else 3, 0)
-        if self.L(9009) is not None and (self.tag(s, "화상") or s.get("sin_kr") == "색욕"):
+        if self.L(9009) is not None and (self.tag(s, "화상위력") or s.get("sin_kr") == "색욕"):   # "[화상] 위력 또는 특수 화상을 부여하는 스킬"
             self.raw("Combustion", (3, 4, 4)[self.L(9009)], 0)
         if self.on.get(9717) and "흑운회" in self.assoc and not self.first_hit:
             self.raw("Laceration", 4, 4)
