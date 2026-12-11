@@ -751,7 +751,7 @@ const n0 = x => x == null ? "-" : short(x);
 function supUnit() {
   const u = S.data.assumptions?.ego_support_unit;
   if (!u) return "";
-  return `1점은 아군 1명의 스킬 1번에 [피해량 증가] 1 = 피해 ${u.pt_dmg.toFixed(1)} · 정신력 10 회복 한 턴 ${u.sp_per10.toFixed(1)}점, 자연 회복에 따라잡힐 때까지 이어짐 · 최대 체력 10% 회복 ${u.hp_per10.toFixed(1)}점 (체력 1 = 피해 ${u.hp_rate}, 절반은 넘친다고 봄) · [보호] 1 ${u.protect1.toFixed(2)}점 · 적 디버프는 행동을 약하게 하는 것 3명 몫, 받는 피해를 늘리는 것(취약·내성 약화·방어 레벨 감소) 7명 몫 · 패시브는 2배`;
+  return `1점은 아군 1명의 스킬 1번에 [피해량 증가] 1 = 피해 ${u.pt_dmg.toFixed(1)} · 정신력 10 회복 한 턴 ${u.sp_per10.toFixed(1)}점, 자연 회복에 따라잡힐 때까지 이어짐 · 최대 체력 10% 회복 ${u.hp_per10.toFixed(1)}점 (체력 1 = 피해 ${u.hp_rate}, 절반은 넘친다고 봄) · [보호] 1 ${u.protect1.toFixed(2)}점 · [피해량 증가]·[취약] 1 은 스킬 피해량 %와 더해져 ${(u.dyn_k ?? 1).toFixed(2)}점 · 레벨 1 은 피해 1/26 (${(u.def_down1 ?? 0.3).toFixed(2)}점, 공격 레벨은 합 위력 1/3 더) · 적 디버프는 행동을 약하게 하는 것 3명 몫, 받는 피해를 늘리는 것(취약·내성 약화·방어 레벨 감소)은 다음 턴·턴 시작에 걸면 7명, 이번 턴 중간에 걸면 ${u.enemy_share_now ?? 3}명, [마비]는 수치당 1명 · 패시브는 E.G.O 를 쓴 다음 턴부터라 ${u.passive_mult ?? 2}턴, [상시 효과]는 ${u.passive_always ?? 8}턴`;
 }
 function chip(r, extra, no) {
   return `<button class="tchip" data-id="${r.id}" aria-pressed="${S.open === r.id}">${no ? `<b class="sno">${no}</b>` : ""}<small>${esc(r.sinner)}</small>${esc(nameOf(r))}${extra || ""}</button>`;
