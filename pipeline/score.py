@@ -289,6 +289,8 @@ def main():
             "resist_score": sum(1 - x for x in res.values()),
             "stagger": "/".join(str(x) for x in i["stagger_thresholds"]),
             "stagger_score": 1 - sum(i["stagger_thresholds"]) / 100,
+            # 공식 수치 원본에 아직 없어 manual/static 에 위키 수치로 넣은 인격 (2026-12-10 패치 인격, 탐색기에 표시)
+            **({"manual": "수치는 팬 사이트 연심 저장소의 12/10 게임 데이터를 손으로 옮김, 위키 값과 맞춰 봄 (공식 수치 원본 대기, 영문 이름 ?)"} if i.get("manual") else {}),
         }
         for n, (s, m) in enumerate(deck, 1):
             r[f"s{n}_name"] = s["name_kr"]
@@ -441,7 +443,8 @@ def main():
         owner = {"owner_type": "E.G.O", "owner_id": e["id"], "sinner": e["sinner_kr"], "owner": e["name_kr"]}
         r = {"id": e["id"], "sinner": e["sinner_kr"], "sinner_en": e["sinner_en"], "name": e["name_kr"], "name_en": e["name_en"],
              "grade": e["grade"], "season": e["season"], "walpurgis": e["is_walpurgis"], "updated": e["updated_date"],
-             "cost": " ".join(f"{k}{v}" for k, v in e["cost_kr"].items()), "cost_total": e["cost_total"]}
+             "cost": " ".join(f"{k}{v}" for k, v in e["cost_kr"].items()), "cost_total": e["cost_total"],
+             **({"manual": "수치는 팬 사이트 연심 저장소의 12/10 게임 데이터를 손으로 옮김, 위키 값과 맞춰 봄 (공식 수치 원본 대기, 영문 이름 ?)"} if e.get("manual") else {})}
         # 재사용 E.G.O (사용자 지시 2026-12-02 "재사용 에고 추가할것"): 처음 쓰면 각성 스킬, 다시 쓰면 awakening_next 스킬.
         # 한 전투 ego_reuse_uses 번 쓴다고 보고 (첫 번 + 재사용 n−1 번) 한 번 평균으로 매긴다. 비용도 한 번 평균
         # (첫 사용 비용 감소, '이 스킬은 E.G.O 자원을 소모하지 않음' 반영).

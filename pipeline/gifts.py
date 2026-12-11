@@ -35,6 +35,17 @@ def main():
             continue
         for g in build.load_json(f).get("list", []):
             raw[g["id"]] = g
+    # 원본에 아직 없는 새 기프트는 manual/static/*.json 의 "ego-gift-mirrordungeon"·"mirrordungeon-theme-floor" 를 쓴다
+    # (2026-12-10 패치 9303~9307, 연심 저장소에서 옮김). 원본에 같은 id 가 생기면 원본이 이긴다.
+    # 드롭 풀·하드 전용 목록은 원본이 없어서, 새 테마팩 전용 기프트는 현재 거울 던전에 나오고 하드 전용이 아니라고 본다 (가정).
+    man_gift, man_theme = set(), []
+    for f in sorted(glob.glob(os.path.join(ROOT, "manual", "static", "*.json"))):
+        m = build.load_json(f)
+        for g in m.get("ego-gift-mirrordungeon", []):
+            if g["id"] not in raw:
+                raw[g["id"]] = g
+                man_gift.add(g["id"])
+        man_theme += m.get("mirrordungeon-theme-floor", [])
     common_files = sorted(glob.glob(os.path.join(st, "mirror-dungeon-common-data", "*.json")))
     common = build.load_json(common_files[-1])
     md = common["currentDungeonId"]
@@ -42,17 +53,20 @@ def main():
     current = set()
     for p in build.load_json(pool_file).get("list", []):
         current |= set(p["egoGifts"])
+    current |= man_gift
     start = {i for p in common.get("startEgoGiftPools", []) for i in p["normalpool"] + p.get("buffpool", [])}
     fixed = common["egoGiftCombineFixedTable"]
     hard_only = set(fixed.get("nonAcquireableInEasyIds", []))
     # 테마 팩 전용 기프트
     theme_of = {}
-    for f in glob.glob(os.path.join(st, "mirrordungeon-theme-floor", "*.json")):
-        for t in build.load_json(f).get("list", []):
-            for i in t.get("specificEgoGiftPool", []):
-                name = themes.get(t["id"], t.get("desc", str(t["id"])))
-                if name not in theme_of.setdefault(i, []):
-                    theme_of[i].append(name)
+    floors = [t for f in glob.glob(os.path.join(st, "mirrordungeon-theme-floor", "*.json")) for t in build.load_json(f).get("list", [])]
+    have_t = {t["id"] for t in floors}
+    floors += [t for t in man_theme if t["id"] not in have_t]
+    for t in floors:
+        for i in t.get("specificEgoGiftPool", []):
+            name = themes.get(t["id"], t.get("desc", str(t["id"])))
+            if name not in theme_of.setdefault(i, []):
+                theme_of[i].append(name)
 
     name_of = lambda i: build.clean_text(loc[i]["name"], kw) if i in loc else str(i)
     recipes, used_in = {}, {}
@@ -105,6 +119,7 @@ def main():
             "used_in": [name_of(i) for i in used_in.get(gid, [])],
             "assoc": [a for a in assoc_names if a in text],
             "identities": [i for t, i in titles.items() if len(t) >= 4 and nospace(t) in nospace(text)],
+            **({"manual": "등급·속성·가격·테마팩은 팬 사이트 연심 저장소의 12/10 게임 데이터 (공식 수치 원본 대기)"} if gid in man_gift else {}),
         })
     os.makedirs(D, exist_ok=True)
     meta = {"mirror_dungeon": md, "combine": common.get("egoGiftCombineTierTable", {}), "upgrade_cost": common.get("egoGiftUpgradeCostTable", {})}

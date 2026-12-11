@@ -1,0 +1,144 @@
+{
+ "_note": "2026-12-10 패치 거울 던전 기프트 9303~9307. openlethe 원본에 아직 없어 팬 사이트 연심(yeon-sim.github.io)의 GitHub 저장소 (yeon-sim/yeon-sim.github.io f78c5ff, 2026-12-10 14:49 KST) data/egogift/ego-gift-mirrordungeon8.json 과 data/floor_data/mirrordungeon-theme-floor-t6.json 에서 옮김. 기존 기프트(9301·9302 등)는 openlethe 와 값이 같았음. 그 저장소가 더한 'difficulty' 칸은 공식 하드 전용 목록과 맞지 않아 뺌. 현재 거울 던전 등장 여부(드롭 풀)와 하드 전용 여부는 원본이 없어, 새 테마팩 전용이므로 등장함·하드 전용 아님으로 둠(가정). 원본에 같은 id 가 생기면 원본이 쓰임.",
+ "ego-gift-mirrordungeon": [
+  {
+   "id": 9303,
+   "attributeType": "SHAMROCK",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9303,
+     "abilityIDList": [
+      9303,
+      93031,
+      93032,
+      93033,
+      93034
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_4"
+   ],
+   "keyword": "None",
+   "lockType": false,
+   "price": 400
+  },
+  {
+   "id": 9304,
+   "attributeType": "VIOLET",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9304,
+     "abilityIDList": [
+      9304,
+      93041
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_4"
+   ],
+   "keyword": "None",
+   "lockType": false,
+   "price": 402
+  },
+  {
+   "id": 9305,
+   "attributeType": "INDIGO",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9305,
+     "abilityIDList": [
+      9305,
+      93051,
+      93055,
+      93052,
+      93053,
+      93054
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_4"
+   ],
+   "keyword": "None",
+   "lockType": false,
+   "price": 401
+  },
+  {
+   "id": 9306,
+   "attributeType": "SHAMROCK",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9306,
+     "abilityIDList": [
+      9306
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_4"
+   ],
+   "keyword": "None",
+   "lockType": false,
+   "price": 408
+  },
+  {
+   "id": 9307,
+   "attributeType": "VIOLET",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9307,
+     "abilityIDList": [
+      9307,
+      93071,
+      93072
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_4"
+   ],
+   "keyword": "None",
+   "lockType": false,
+   "price": 404
+  }
+ ],
+ "mirrordungeon-theme-floor": [
+  {
+   "id": 1525,
+   "specificEgoGiftPool": [
+    9303
+   ]
+  },
+  {
+   "id": 1526,
+   "specificEgoGiftPool": [
+    9304
+   ]
+  },
+  {
+   "id": 1527,
+   "specificEgoGiftPool": [
+    9305
+   ]
+  },
+  {
+   "id": 1528,
+   "specificEgoGiftPool": [
+    9306
+   ]
+  },
+  {
+   "id": 1529,
+   "specificEgoGiftPool": [
+    9307
+   ]
+  }
+ ]
+}

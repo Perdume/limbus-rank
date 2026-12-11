@@ -1,0 +1,1260 @@
+{
+ "_note": "12/10 패치 새 인격 수치. 공식 수치 원본(openlethe)에 아직 없어서 사용자가 붙여 준 위키 페이지(2026-12-10, 동기화 4·레벨 65 기준) 값으로 넣음. build.py 는 원본에 같은 id 가 없을 때만 이 항목을 쓰므로, 원본이 올라오면 저절로 원본 값으로 바뀐다. 체력은 레벨 65 값만 맞춤 (레벨당 3.0 가정). 흐트러짐 구간: 싱클레어 60% (위키·limbusdeck, 2026-12-11 사용자 '바꿔'로 처음 답 55% 에서 바꿈), 뫼르소 50% (위키 사본 12/10 02:24 UTC). 부여(GiveBuff)는 설명문에서 조건 없는 [파열]·[호흡] 부여만 옮김, 나머지는 설명문으로 읽힘. 2026-12-11: 팬 사이트 연심 저장소(yeon-sim/yeon-sim.github.io f78c5ff)의 12/10 게임 데이터와 대조해 스킬 수치는 모두 같음을 확인했고, 체력식·속도(동기화 1~3)·소속·특성 키워드·패시브 목록과 조건은 그 데이터로 맞춤.",
+ "personality": [
+  {
+   "id": 10516,
+   "updatedDate": 20261210,
+   "characterId": 5,
+   "rank": 3,
+   "season": 8,
+   "panicType": 9999,
+   "unitKeywordList": [
+    "SMALL",
+    "BLACK_BEAST",
+    "BLACK_BEAST_CHIEF",
+    "EASTERN",
+    "SERVANT"
+   ],
+   "associationList": [
+    "BLACK_BEAST_SNAKE",
+    "H_CORP"
+   ],
+   "skillKeywordList": [
+    "Burst",
+    "Breath"
+   ],
+   "hp": {
+    "defaultStat": 76,
+    "incrementByLevel": 3.0
+   },
+   "defCorrection": 2,
+   "minSpeedList": [
+    3,
+    3,
+    4,
+    4
+   ],
+   "maxSpeedList": [
+    6,
+    7,
+    7,
+    7
+   ],
+   "mentalConditionInfo": {
+    "add": [
+     {
+      "level": 1,
+      "conditionIDList": [
+       {
+        "conditionID": "OnWinDuelAsParryingCountMultiply10AndPlus20Percent"
+       },
+       {
+        "conditionID": "OnKillEnemyAsLevelRatioMultiply10"
+       },
+       {
+        "conditionID": "OnKillEnemyByOtherAllyAsLevelRatioMultiply5"
+       }
+      ]
+     }
+    ],
+    "min": [
+     {
+      "level": 1,
+      "conditionIDList": [
+       {
+        "conditionID": "OnDieAllyAsLevelRatio10"
+       }
+      ]
+     }
+    ]
+   },
+   "breakSection": {
+    "sectionList": [
+     50
+    ]
+   },
+   "resistInfo": {
+    "atkResistList": [
+     {
+      "type": "SLASH",
+      "value": 0.5
+     },
+     {
+      "type": "PENETRATE",
+      "value": 1
+     },
+     {
+      "type": "HIT",
+      "value": 2
+     }
+    ]
+   },
+   "attributeList": [
+    {
+     "skillId": 1051601,
+     "number": 3
+    },
+    {
+     "skillId": 1051602,
+     "number": 2
+    },
+    {
+     "skillId": 1051603,
+     "number": 1
+    },
+    {
+     "skillId": 1051605,
+     "number": 0
+    }
+   ],
+   "defenseSkillIDList": [
+    1051604
+   ]
+  },
+  {
+   "id": 11018,
+   "updatedDate": 20261210,
+   "characterId": 10,
+   "rank": 3,
+   "season": 8,
+   "panicType": 9999,
+   "unitKeywordList": [
+    "SMALL",
+    "EASTERN",
+    "MENTOR"
+   ],
+   "associationList": [
+    "H_CORP",
+    "TEN_BLADES_EAST_CANCELED"
+   ],
+   "skillKeywordList": [
+    "Burst",
+    "Breath"
+   ],
+   "hp": {
+    "defaultStat": 83,
+    "incrementByLevel": 2.85
+   },
+   "defCorrection": 0,
+   "minSpeedList": [
+    3,
+    3,
+    4,
+    4
+   ],
+   "maxSpeedList": [
+    6,
+    7,
+    7,
+    7
+   ],
+   "mentalConditionInfo": {
+    "add": [
+     {
+      "level": 1,
+      "conditionIDList": [
+       {
+        "conditionID": "OnWinDuelAsParryingCountMultiply10AndPlus20Percent"
+       },
+       {
+        "conditionID": "OnKillEnemyAsLevelRatioMultiply10"
+       },
+       {
+        "conditionID": "OnKillEnemyByOtherAllyAsLevelRatioMultiply5"
+       }
+      ]
+     }
+    ],
+    "min": [
+     {
+      "level": 1,
+      "conditionIDList": [
+       {
+        "conditionID": "OnDieAllyAsLevelRatio10"
+       }
+      ]
+     }
+    ]
+   },
+   "breakSection": {
+    "sectionList": [
+     60
+    ]
+   },
+   "resistInfo": {
+    "atkResistList": [
+     {
+      "type": "SLASH",
+      "value": 0.5
+     },
+     {
+      "type": "PENETRATE",
+      "value": 2
+     },
+     {
+      "type": "HIT",
+      "value": 1
+     }
+    ]
+   },
+   "attributeList": [
+    {
+     "skillId": 1101801,
+     "number": 3
+    },
+    {
+     "skillId": 1101802,
+     "number": 2
+    },
+    {
+     "skillId": 1101803,
+     "number": 1
+    },
+    {
+     "skillId": 1101805,
+     "number": 0
+    },
+    {
+     "skillId": 1101806,
+     "number": 0
+    }
+   ],
+   "defenseSkillIDList": [
+    1101804
+   ]
+  }
+ ],
+ "skill": [
+  {
+   "id": 1051601,
+   "skillType": "SKILL",
+   "skillTier": 1,
+   "requireIDList": [],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "VIOLET",
+     "atkType": "SLASH",
+     "defType": "ATTACK",
+     "targetNum": 1,
+     "mpUsage": 0,
+     "skillLevelCorrection": 2,
+     "defaultValue": 3,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffOnUse",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 2,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnWinDuel",
+       "buffData": {
+        "buffKeyword": "Burst",
+        "target": "Target",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 1,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1051602,
+   "skillType": "SKILL",
+   "skillTier": 2,
+   "requireIDList": [],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "SHAMROCK",
+     "atkType": "SLASH",
+     "defType": "ATTACK",
+     "targetNum": 1,
+     "mpUsage": 0,
+     "skillLevelCorrection": 3,
+     "defaultValue": 4,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffOnUse",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 3,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnWinDuel",
+       "buffData": {
+        "buffKeyword": "Burst",
+        "target": "Target",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 1,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1051603,
+   "skillType": "SKILL",
+   "skillTier": 3,
+   "requireIDList": [
+    "CheckAwakenLevel3"
+   ],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "INDIGO",
+     "atkType": "SLASH",
+     "defType": "ATTACK",
+     "targetNum": 1,
+     "mpUsage": 0,
+     "skillLevelCorrection": 4,
+     "defaultValue": 4,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffOnUse",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 3,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnWinDuel",
+       "buffData": {
+        "buffKeyword": "Burst",
+        "target": "Target",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 1,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Breath",
+          "target": "Self",
+          "buffOwner": "",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 1,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Breath",
+          "target": "Self",
+          "buffOwner": "",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 3,
+       "abilityScriptList": []
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1051605,
+   "skillType": "SKILL",
+   "skillTier": 3,
+   "requireIDList": [
+    "CheckAwakenLevel3"
+   ],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "INDIGO",
+     "atkType": "SLASH",
+     "defType": "ATTACK",
+     "targetNum": 3,
+     "mpUsage": 0,
+     "skillLevelCorrection": 5,
+     "defaultValue": 5,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffOnUse",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 3,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnWinDuel",
+       "buffData": {
+        "buffKeyword": "Burst",
+        "target": "Target",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 1,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Breath",
+          "target": "Self",
+          "buffOwner": "",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 2,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 4,
+          "turn": 0,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 1,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 1,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1051604,
+   "skillType": "SKILL",
+   "skillTier": 1,
+   "requireIDList": [],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "SHAMROCK",
+     "atkType": "NONE",
+     "defType": "GUARD",
+     "targetNum": 1,
+     "mpUsage": 0,
+     "skillLevelCorrection": 2,
+     "defaultValue": 3,
+     "canDuel": true,
+     "abilityScriptList": [],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 10,
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1101801,
+   "skillType": "SKILL",
+   "skillTier": 1,
+   "requireIDList": [],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "SCARLET",
+     "atkType": "SLASH",
+     "defType": "ATTACK",
+     "targetNum": 1,
+     "mpUsage": 0,
+     "skillLevelCorrection": 2,
+     "defaultValue": 3,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffOnUse",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 1,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 2,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Breath",
+          "target": "Self",
+          "buffOwner": "",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1101802,
+   "skillType": "SKILL",
+   "skillTier": 2,
+   "requireIDList": [],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "SHAMROCK",
+     "atkType": "SLASH",
+     "defType": "ATTACK",
+     "targetNum": 1,
+     "mpUsage": 0,
+     "skillLevelCorrection": 2,
+     "defaultValue": 4,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffOnUse",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 2,
+        "turn": 0,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 2,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Breath",
+          "target": "Self",
+          "buffOwner": "",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1101803,
+   "skillType": "SKILL",
+   "skillTier": 3,
+   "requireIDList": [
+    "CheckAwakenLevel3"
+   ],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "INDIGO",
+     "atkType": "SLASH",
+     "defType": "ATTACK",
+     "targetNum": 1,
+     "mpUsage": 0,
+     "skillLevelCorrection": 3,
+     "defaultValue": 5,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffOnUse",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 3,
+        "turn": 0,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 2,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 1,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "AttackDmgUpByRatio40"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Breath",
+          "target": "Self",
+          "buffOwner": "",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1101805,
+   "skillType": "SKILL",
+   "skillTier": 3,
+   "requireIDList": [
+    "CheckAwakenLevel3"
+   ],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "INDIGO",
+     "atkType": "SLASH",
+     "defType": "ATTACK",
+     "targetNum": 3,
+     "mpUsage": 0,
+     "skillLevelCorrection": 4,
+     "defaultValue": 12,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffOnUse",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 4,
+        "turn": 0,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 14,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 5,
+          "turn": 3,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1101806,
+   "skillType": "SKILL",
+   "skillTier": 3,
+   "requireIDList": [
+    "CheckAwakenLevel3"
+   ],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "INDIGO",
+     "atkType": "SLASH",
+     "defType": "ATTACK",
+     "targetNum": 3,
+     "mpUsage": 0,
+     "skillLevelCorrection": 4,
+     "defaultValue": 8,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffOnUse",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 6,
+        "turn": 0,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 4,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 5,
+          "turn": 0,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 4,
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1101804,
+   "skillType": "SKILL",
+   "skillTier": 1,
+   "requireIDList": [],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "SHAMROCK",
+     "atkType": "NONE",
+     "defType": "EVADE",
+     "targetNum": 1,
+     "mpUsage": 0,
+     "skillLevelCorrection": 2,
+     "defaultValue": 4,
+     "canDuel": true,
+     "abilityScriptList": [],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 10,
+       "abilityScriptList": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "passive": [
+  {
+   "id": 1051601,
+   "requireIDList": [
+    "CheckAwakenLevel2"
+   ],
+   "controlValueList": [
+    5,
+    15,
+    5,
+    3
+   ],
+   "attributeStockCondition": [
+    {
+     "type": "SHAMROCK",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": 1051602,
+   "controlValueList": [
+    3,
+    3
+   ]
+  },
+  {
+   "id": 1051621,
+   "requireIDList": [
+    "CheckAwakenLevel3"
+   ],
+   "attributeResonanceCondition": [
+    {
+     "type": "SHAMROCK",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": 1101801,
+   "attributeResonanceCondition": [
+    {
+     "type": "SHAMROCK",
+     "value": 2
+    }
+   ],
+   "requireIDList": [
+    "CheckAwakenLevel2"
+   ],
+   "controlValueList": [
+    8,
+    1
+   ]
+  },
+  {
+   "id": 1101802,
+   "controlValueList": [
+    8,
+    8,
+    4
+   ]
+  },
+  {
+   "id": 1101811,
+   "attributeResonanceCondition": [
+    {
+     "type": "SHAMROCK",
+     "value": 2
+    }
+   ],
+   "requireIDList": [
+    "CheckAwakenLevel4"
+   ],
+   "controlValueList": [
+    8,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 1101821,
+   "attributeStockCondition": [
+    {
+     "type": "SHAMROCK",
+     "value": 5
+    }
+   ],
+   "requireIDList": [
+    "CheckAwakenLevel3"
+   ]
+  }
+ ],
+ "personality-passive": [
+  {
+   "personalityID": 10516,
+   "battlePassiveList": [
+    {
+     "level": 1,
+     "passiveIDList": [
+      1051602
+     ]
+    },
+    {
+     "level": 2,
+     "passiveIDList": [
+      1051602,
+      1051601
+     ]
+    }
+   ],
+   "supporterPassiveList": [
+    {
+     "level": 3,
+     "passiveIDList": [
+      1051621
+     ]
+    }
+   ]
+  },
+  {
+   "personalityID": 11018,
+   "battlePassiveList": [
+    {
+     "level": 1,
+     "passiveIDList": [
+      1101802
+     ]
+    },
+    {
+     "level": 2,
+     "passiveIDList": [
+      1101802,
+      1101801
+     ]
+    },
+    {
+     "level": 4,
+     "passiveIDList": [
+      1101802,
+      1101811
+     ]
+    }
+   ],
+   "supporterPassiveList": [
+    {
+     "level": 3,
+     "passiveIDList": [
+      1101821
+     ]
+    }
+   ]
+  }
+ ]
+}
