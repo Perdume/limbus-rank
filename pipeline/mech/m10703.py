@@ -34,7 +34,13 @@ def bullet_coin_hit(cx, skill, i, coins):
 _COINS = {}
 
 
+PLINES = ("충전 횟수가 5 이상이면 신속 1, 공격 위력 증가 1을 얻음", "상시 발동: 스테이지 시작 시 탄환 +3")
+
+
 def TEXT(ident):
+    # 스크립트가 맡는 패시브 줄 (skill_use, turn_start): 공통 규칙이 괄호 없는 상태 이름을 읽게 되어도 두 번 주지 않게 지운다 (2026-12-11)
+    for p in ident["passives"]:
+        p["desc_kr"] = "\n".join(l for l in p["desc_kr"].split("\n") if l.strip() not in PLINES)
     for s in ident["skills"]:
         for c in s["coins"]:
             out = []
