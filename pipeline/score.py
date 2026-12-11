@@ -662,12 +662,14 @@ def skill_metrics(s, A, panel, crit=None):
     dmg, dnr, run = 0.0, 0.0, 0.0
     dm, dmn = 0.0, 0.0
     ds, dsn = 0.0, 0.0
+    dpw = 0.0   # 피해량 % 보정을 뺀 코인 피해 (위키 Damage Formula: [피해량 증가]·[취약]·스킬 피해량 +% 는 한 괄호에서 더함, Gemini 검토 2026-12-11)
     for i, (c, x) in enumerate(zip(s["coins"], cv)):
         run += p * x
         pw = max(0.0, cbase + run)
         f = 1 + c.get("cond_dmg", c["dmg_bonus"]) + cd["dmg"]
         dnr += f * pw
         dmg += f * pw + ex[i] * (f + bx[i]) * pw
+        dpw += pw + ex[i] * pw
         if c.get("main_only"):
             dmn += f * pw
             dm += f * pw + ex[i] * (f + bx[i]) * pw
@@ -675,6 +677,7 @@ def skill_metrics(s, A, panel, crit=None):
             dsn += f * pw
             ds += f * pw + ex[i] * (f + bx[i]) * pw
     m["dmg_cond"] = dmg if hit else 0.0
+    m["dmg_cond_pow"] = dpw if hit else 0.0
     m["dmg_cond_nr"] = dnr if hit else 0.0
     m["dmg_main_cond"] = dm if hit else 0.0
     m["dmg_main_cond_nr"] = dmn if hit else 0.0
@@ -696,6 +699,7 @@ def skill_metrics(s, A, panel, crit=None):
                   "dmg_sub_sp45", "dmg_sub_sp0", "dmg_sub_cond"):
             m[k] = 0.0
             m[k + "_nr"] = 0.0
+        m["dmg_cond_pow"] = 0.0
     # 상태이상: 코인 [적중시] 부여는 재사용마다 한 번 더, [재사용 적중시]에만 붙는 부여는 재사용 횟수만큼 (정신력 높음 기준)
     st, sdmg = {}, 0.0
     coef = A.get("status_damage_coef", {})
@@ -824,7 +828,7 @@ def main():
             r[f"s{n}_max"] = m["max_power"]
         for key in ("dmg_sp45", "dmg_sp0", "dmg_total_sp45", "exp_power_sp45", "exp_power_sp0", "clash_win_sp45", "clash_win_sp0", "max_power", "min_power", "offense_level"):
             r[f"rot_{key}"] = rot(key)
-        for key in ("dmg_cond", "dmg_total_cond", "clash_win_cond", "max_power_cond", "status_dmg"):
+        for key in ("dmg_cond", "dmg_total_cond", "clash_win_cond", "max_power_cond", "status_dmg", "dmg_cond_pow"):
             r[f"rot_{key}"] = rot(key)
         # 코인 재사용 (pipeline/reuse.py): 덱 가중 기대 재사용 횟수, 재사용을 뺀 회전·한 방 피해 (직접 읽은 보정과 이중 계산 정리용)
         r["reuse_rot_sp45"] = round(rot("reuse_sp45") or 0, 3)
@@ -966,6 +970,10 @@ def main():
     A["ego_support_unit"] = {k: ESC[k] for k in ("pt_dmg", "sp_per10", "sp_gain", "hp_per10", "shield_per10", "hp_eff", "hp_rate", "ally_dmg", "ally_hp", "ally_taken")}
     A["ego_support_unit"]["protect1"] = ESC["ally"]["보호"]
     A["ego_support_unit"].update({"p_head": round(ESC["p_head"], 3), "crit": ESC["crit"]})
+    # Gemini 검토 확인 (2026-12-11): 피해량 % 버프 희석 비율, 레벨 1 값, 패시브 켜진 턴, 디버프 몫 (egosup.dyn_level_units)
+    A["ego_support_unit"].update({k: ESC[k] for k in ("dyn_k", "lvl_k", "passive_mult", "passive_always", "enemy_share_now", "enemy_share_coin") if k in ESC})
+    A["ego_support_unit"].update({"dmg_up1": ESC["ally"].get("피해량 증가"), "fragile1": ESC["enemy"].get("취약"),
+                                  "atk_lv1": ESC["ally"].get("공격 레벨 증가"), "def_down1": ESC["enemy"].get("방어 레벨 감소")})
     ego_rows = []
     id_names = {}
     for i in identities:
@@ -1631,13 +1639,12 @@ def main():
     if simd and SIM_W:
         import statistics
         # 팀 자원 (2026-12-07 사용자 결정 "기존 자리에 나눠 넣기"): 보스 흐트러짐으로 팀이 더 주는 피해(sim_stg_team)는 원인별로 나눈다.
-        # 직접 피해로 당긴 몫(sim_stg_team - sim_stg_kw)은 피해 기준에, 평균과의 차이만 (모두가 흐트러짐 덕을 보니 평균 몫은 순위를 바꾸지 않는다).
+        # 직접 피해로 당긴 몫(sim_stg_team - sim_stg_kw)은 피해 기준에 (직접 피해에 더한다. 2026-12-11 까지는 평균과의 차이만 더했다).
         # 키워드가 당긴 몫(sim_stg_kw: 진동 폭발로 올린 문턱, 화상·파열·침잠 피해로 넘긴 문턱)은 키워드 기준의 키워드 값(sim_kwv)에 들어 있다.
         # 키워드 값 = 인격의 키워드를 모두 끄고 다시 돌려 줄어드는 턴당 몫 (sim.keyword_value). 진동·호흡·충전·[보존]처럼 피해를 직접 내지 않는
         # 키워드도 같은 단위로 잡힌다 (전에는 상태이상 피해만 세서 이런 인격이 키워드 기준 바닥이었다, 2026-12-07).
         # 정신력은 시뮬의 합 승률(데이터 정신력 규칙)로 합 기준에, 생존(sim_surv)은 종합 판단의 생존 보정 자리에.
         stg_hit = lambda o: (o.get("sim_stg_team") or 0.0) - (o.get("sim_stg_kw") or 0.0)
-        stg_mu = statistics.mean([stg_hit(o) for o in simd.values()])
 
         def simv(r, k):
             o = simd.get(r["id"])
@@ -1645,7 +1652,10 @@ def main():
                 return None
             if k == "dmg":   # 시뮬은 대상 1명이라 광역 공격은 계산식과 같은 가정값(aoe_value)으로 키운다
                 aoe = 1 + A.get("aoe_value", 0.3) * min(max((r.get("aoe_ratio") or 1) - 1, 0), 2)
-                return math.log1p(max(0.0, o["sim_dmg"] * aoe + stg_hit(o) - stg_mu))
+                # 직접 피해 + 직접 피해가 당긴 흐트러짐 팀 몫 (둘 다 턴당 피해, 0 이상). 2026-12-11 Gemini 가정 검토 전에는 log 안에서
+                # 흐트러짐 몫의 평균(약 12)을 빼서 직접 피해가 작은 14명이 음수 -> 0 으로 잘려 바닥에 같이 묶였다.
+                # 상수를 빼도 순서는 그대로라 빼지 않는다
+                return math.log1p(max(0.0, o["sim_dmg"] * aoe + stg_hit(o)))
             if k == "kw":
                 if "sim_kwv" in o:
                     return math.log1p(max(0.0, o["sim_kwv"]))
@@ -1702,6 +1712,8 @@ def main():
     for r in id_rows:
         for c in ("c_cohesion", "c_support", "c_support_nos"):
             r[c] = max(r[c], 0.0)
+    # 종합 판단(holistic)은 피해·합·키워드·패시브·지원 4개 기준 (2026-12-11 사용자 "덱 결속 빼": 인격 점수는 혼자 체급이라
+    # 들어가는 덱 순위·팀원 지목으로 매기는 덱 결속을 뺐다. config presets.holistic._note). c_cohesion 은 계속 계산해 CSV 에 남긴다.
     if "holistic" in cfg["presets"]:
         apply_presets(id_rows, {"holistic": cfg["presets"]["holistic"]})
         # 직접 읽은 생존 보정(회복·보호막·자해 위험)도 종합 판단에 넣는다 (사용자 지시 2026-12-02 "넣어야지").
@@ -1715,7 +1727,8 @@ def main():
         for r in id_rows:
             r["tier_holistic"] = tier_of(r["rank_holistic"] - 1, len(id_rows))
     # ── 덱 점수 재계산 (사용자 지시 2026-12-02): 인격 점수가 기본, 시너지는 가산점 ──
-    # 기본 = 편성 7자리의 인격 점수 평균 (종합 판단에서 덱 결속 기준을 뺀 값: 결속은 시너지 가산점으로 따로 센다)
+    # 기본 = 편성 7자리의 인격 점수 평균 (덱 결속 기준을 뺀 값: 결속은 시너지 가산점으로 따로 센다).
+    # 2026-12-11 부터 종합 판단에도 덱 결속이 없어 score_solo 는 score_holistic 과 같다 (결속을 다시 넣어도 덱 기본엔 안 들어가게 거르는 줄은 남김)
     hw = {k: v for k, v in cfg["presets"]["holistic"]["weights"].items() if k != "c_cohesion"}
     hz = {k: Z(k) for k in hw}
     for r in id_rows:

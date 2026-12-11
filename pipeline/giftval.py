@@ -17,11 +17,14 @@ import collections
 import json
 import os
 import re
+from math import comb
 
 CH = {"Charge", "ChargeNoir", "ChargeNoirAlly", "ChargeRouge", "ChargeRougeAlly", "ChargeKhaki", "ChargeKhakiAlly", "ChargeBodyArt",
       "ThePowerOfLoveAndHate", "BlackTearsAlly", "RedEyeFirst", "RedEyeSecond", "RedEyeThird", "PenanceFirst", "PenanceSecond", "PenanceThird",
       "HumanBoneTheRings", "HumanBloodTheRings", "HumanFleshTheRings"}
 BL = {"Laceration", "NailPersonality", "RedApricotBlossom", "NiddlePinAlly", "NiddlePinnedAlly"}
+# 한 턴 손패에 그 죄악 공격 스킬이 있을 확률을 덱 속성에 담는 열쇠 머리: "패:죄악:확률" -> 인원 수 (GiftRun.resp, 거울 던전 기프트 공명 조건)
+HAND = "패:"
 CHRE = r"(충전|보존|맥동|표류 관성|생체 재료|사랑/증오|깊은 눈물|적안|참회)[^\n.]{0,25}소모"
 STATES = (("화상", "Combustion"), ("진동", "Vibration"), ("파열", "Burst"), ("침잠", "Sinking"))
 SPECIAL_ST = {"화상": ("DarkFlame",)}   # 특수 화상 [흑염] 도 "화상을 부여하는" 스킬 (giftfx.SPECIAL 과 같음)
@@ -75,6 +78,19 @@ def ident_attr(x):
         if s.get("atk_type_kr") in ("참격", "타격", "관통"): a["_" + s["atk_type_kr"]] += 1
     for t in ("참격", "타격", "관통"):   # 공격 스킬 2개 이상이 그 유형
         a[t] = int(a.pop("_" + t, 0) >= 2)
+    # 공명 (2026-12-11 Gemini 검토 22번): 게임 설명(KR_TutorialDesc·KR_BattleHint) "한 턴에 같은 속성 스킬을 2개 이상 사용하면 공명,
+    # 3개 이상 연속으로 연결하면 완전 공명". 출전 인원은 한 턴에 손패 2장 중 하나를 고르므로, 인격마다 그 죄악 공격 스킬이 손패에 있을 확률
+    # (스킬 덱 S1 3·S2 2·S3 1 장에서 2장, 덱 시너지 synergy.offer_prob 와 같은 식)을 열쇠로 남겨 팀 T 에서 인원별 확률을 다시 모은다.
+    # 장수는 기본 덱으로 센다 (거울 던전 스킬 교체 사본 md_ident 로 돌려도 팀 T 와 같은 열쇠가 되게)
+    hw_ = {"S1": 3, "S2": 2, "S3": 1}
+    by_ = collections.Counter()
+    for s in atk:
+        if hw_.get(s.get("slot")) and s.get("sin_kr"):
+            by_[s["sin_kr"]] += hw_[s["slot"]]
+    n_ = sum(by_.values())
+    for sn_, c_ in by_.items():
+        q_ = 1.0 if n_ < 2 else 1 - comb(n_ - c_, 2) / comb(n_, 2)
+        a[f"{HAND}{sn_}:{q_:.3f}"] = 1
     # 기본 공격 스킬 덱 중 관통 또는 탐식 스킬 비율: 끈적거리는 진액(9019)이 팀원 적중으로 거는 [방어 레벨 감소] 몫 (giftreg).
     # 장수는 기본 덱 S1 3·S2 2·S3 1 로 센다 (거울 던전 스킬 교체 사본 md_ident 로 돌려도 덱 속성 합과 같은 값이 되게)
     dw_ = {"S1": 3, "S2": 2, "S3": 1}

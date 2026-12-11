@@ -158,6 +158,8 @@ def resolve(ids, team=None, T=None, ta=None, log=None):
 
 def all_in(fams=None, team=None, T=None, ta=None, log=None):
     """제한 없는 묶음 [[id, 2], ...]: 덱 키워드(fams) + 범용·참격·관통·타격 기프트 중 시뮬에 효과가 있는 것 전부 ++ (개수·등급 제한 없음).
+    단계 2 는 '가장 높은 단계': 강화 단계가 없는 기프트(원본 upgradeDataList 가 기본 하나, 4등급 조합 결과·5등급 등)는 장부가 단계 값을 고르지 않아 기본 효과
+    (2026-12-11 Gemini 검토 20번, tests/test_gift_md_gemini.py).
     fams 가 None 이면 모든 키워드 (2026-12-04~12-07 규칙, 비교용). team 을 주면 이 덱에서 꺼지는 조합 결과는 빼고 재료를 남긴다.
     AVOID(덱 피해를 깎는 기프트)는 넣지 않는다."""
     ok = set(ALWAYS) | (set(FAM) if fams is None else set(fams))
@@ -186,6 +188,19 @@ def supply_for(i, team):
 KW_ATTRS = {a for at in FAM.values() for a in at}
 
 
+def hand_avg():
+    """죄악마다 인격 하나의 손패(2장)에 그 죄악 공격 스킬이 있을 확률의 전체 인격 평균 (없는 인격은 0)."""
+    if "hand_avg" not in W:
+        IA = W["GV"].IA
+        tot = collections.Counter()
+        for a in IA.values():
+            for k in a:
+                if k.startswith(GVAL.HAND):
+                    tot[k.split(":")[1]] += float(k.rsplit(":", 1)[1])
+        W["hand_avg"] = {sn: v / max(1, len(IA)) for sn, v in sorted(tot.items())}
+    return W["hand_avg"]
+
+
 def solo_ctx(i):
     """단독 맥락 (T, ta, sup): 키워드 속성(FAM)은 5명 몫(자기 키워드 덱 가정, 기본 시뮬의 같은 키워드 팀원 4명과 같은 뜻), 자기 소속도 5명
     (인격 기본 점수가 소속 의존 줄을 충족으로 세고 덱에서만 할인하는 것과 같은 뜻, score.py dep_score), 그 밖의 덱 속성은 자기 하나.
@@ -194,6 +209,10 @@ def solo_ctx(i):
     for a in KW_ATTRS | {"파열호흡"}:   # 파열호흡: 물 속의 달 인원 셈 (파열 또는 호흡 인격, giftval.ident_attr)
         if T.get(a):
             T[a] = 5
+    # 공명 조건 (2026-12-11 Gemini 검토 22번, GiftRun.resp): 팀원 손패 죄악은 덱마다 달라 단독 맥락은 평균 인격 팀원 (TEAM_N - 자기 자리) 명으로 본다.
+    # 공명은 같은 죄악 스킬 2개 이상, 완전 공명은 3개 이상이라 자기 하나로는 켜지지 않는다
+    for sn, q in hand_avg().items():
+        T[f"{GVAL.HAND}{sn}:{q:.3f}"] += GF.TEAM_N - len(parts(i))
     IA = W["GV"].IA
     own = {S.KW[k] for k in (W["idx"][i].get("keywords_kr") or []) if S.KW.get(k) in S5}
     sup = {k: 1.0 for k in S5 if any(IA.get(i, {}).get(a) for a in ATTR[k])

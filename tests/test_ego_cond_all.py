@@ -79,7 +79,7 @@ def test_kill_and_id_specific_lines_count():
     assert f("[적 처치 시] 아군 전체가 각자 최대 체력의 15%만큼 체력 회복", passive=False) == (1.0, "")
     assert f("정신력이 가장 낮은 <H사> 소속 아군 인격 3명의 정신력 15 회복", block="[가주 후보 이스마엘 전용 상시 효과]") == (1.0, "")
     assert f("자신을 제외한 아군이 대기 해제 또는 복귀할 때 대상에게 [호흡] 위력 4 부여") == (1.0, "")
-    assert f("- 다음 턴에 모든 아군에게 [탐식 피해량 증가] 1 부여", "자신 사망시", dies=True) == (0.5, "")   # 자기 스킬로 죽는 E.G.O: 한 번
+    assert f("- 다음 턴에 모든 아군에게 [탐식 피해량 증가] 1 부여", "자신 사망시", dies=True) == (1 / C["passive_mult"], "")   # 자기 스킬로 죽는 E.G.O: 한 번
     # 오혈읍루 - 종: 죽는 손해는 그대로 뺀다 (사용자 "자신이 죽는 리스크만큼 마이너스")
     tot, why = E.ego_support(EGOS[20608], C)
     d = {a: b for a, b, _ in why}
