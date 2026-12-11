@@ -11,10 +11,15 @@ SOURCES = {"tg": {NAIL, MARK}}   # 엔진이 대상 보유 자원 정의를 새�
 LINE = "대상에게 [주시]가 있으면, 피해량 +20%"
 
 
+FANATIC = "대상이 N사 광신도면 광신 2 부여"   # 보스는 N사 광신도가 아니다: 공통 규칙이 괄호 없는 상태 이름을 읽게 되며(2026-12-11) 말없이 절반으로 걸리던 줄
+
+
 def TEXT(ident):
     for s_ in ident["skills"]:
         if s_.get("atk_type_kr") in ("관통", "타격") and LINE not in s_["desc_kr"]:
             s_["desc_kr"] = (s_["desc_kr"] + "\n" + LINE).strip()
+    for p_ in ident["passives"]:
+        p_["desc_kr"] = "\n".join(x for x in p_["desc_kr"].split("\n") if x.strip() != FANATIC)
 
 
 def turn_start(cx):
