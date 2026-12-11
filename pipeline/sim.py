@@ -310,6 +310,8 @@ CUMUL2_RE = re.compile(r"소모한\s*(?:자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\]
                        r"(?:자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*얻")
 # 정의문 "턴 종료 시 횟수 1 감소" ([충전]과 특수 충전 자원). 화상·출혈 등 기본 키워드는 따로 처리한다
 TBURST_RE = re.compile(r"\[?진동 폭발\]?\s*(?:(\d+)\s*회)?\s*(?=\.|,|$|발생)")
+# 코인 줄 "피해량의 30%만큼 흐트러짐 손상을 입힘" / "흐트러짐 손상 5": 보스 흐트러짐 문턱을 올린다 (진동 폭발처럼, 2026-12-11)
+STGDMG_RE = re.compile(r"피해량의\s*(\d+)\s*%\s*만큼\s*흐트러짐 손상|흐트러짐 손상\s*(\d+)")
 DEC_RE = re.compile(r"(자신의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(\d+)\s*감소")
 DECAY_RE = re.compile(r"턴 종료\s*시,?\s*횟수\s*1\s*감소")
 # "[충전]이 3/5 이상이면, 코인 위력 +1/+2" 처럼 문턱과 수치를 단계로 묶은 줄
@@ -1061,6 +1063,10 @@ def compile_identity(ident, defs):
                     if key(m.group(2)) in KW.values():
                         events.append({"ph": ph, "coin": coin, "op": "use", "who": "me" if m.group(1) else "tg", "res": key(m.group(2)),
                                        "n": int(m.group(4)), "cnt": bool(m.group(3)), "req": req, "line": line, "upto": True})
+            sd_ = STGDMG_RE.search(line) if coin is not None and "진동 폭발" not in line else None
+            if sd_:   # 이 코인 피해의 N% (또는 고정 N)만큼 흐트러짐 손상
+                events.append({"ph": ph, "coin": coin, "op": "stgdmg", "who": "tg", "res": "흐트러짐 손상", "n": int(sd_.group(2) or 0),
+                               "pct": int(sd_.group(1) or 0), "cnt": False, "req": req, "line": line})
             for e_ in events[n_ev:]:
                 e_["spec"] = ev_spec
                 e_["lim"] = limit_of(line)
@@ -2429,6 +2435,9 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                             tot_kw += G.tburst_dmg()
                 if e["dec"] and tg.get("Vibration"):
                     tg.tick("Vibration", e["dec"])
+            elif e["op"] == "stgdmg":   # 코인 피해의 N%만큼 흐트러짐 손상: 턴 끝에 진동 폭발 몫처럼 문턱을 올린다 (흐트러진 보스에는 없음)
+                if not B["stg"]:
+                    B["sd"] += me.state.get("_hit", 0.0) * e["pct"] / 100 + e["n"]
             elif e["op"] == "expr":
                 sp_ = spent
                 if e["line"] in got_:
@@ -2540,7 +2549,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         me.hpmax = HPMAX
         cx.hpmax, cx.hurt = HPMAX, False
         B.clear()
-        B.update({"lost": 0.0, "raise": 0.0, "k": 1, "stg": 0, "until": -1, "tb": 0.0})
+        B.update({"lost": 0.0, "raise": 0.0, "k": 1, "stg": 0, "until": -1, "tb": 0.0, "sd": 0.0})
         cx.spent = spent   # 이번 스킬 소모 장부: skill_use 훅이 "소모한 [X]" 값을 넣는다
         if G:
             G.boss, G.note = B, note_spend   # 흰 목화가 보스 흐트러짐을 풀고, 회전 목마 모형의 추가 소모가 [누적 소모 혈찬]에 든다
@@ -2636,6 +2645,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             mark_thr = tot_dmg + tot_kw - bleed_sum - tb_sum
             mark_hit = tot_dmg
             B["tb"] = 0.0
+            B["sd"] = 0.0
             hurt = False
             for lk in [lk for lk in lim_used if lk[1] == "턴"]:
                 del lim_used[lk]
@@ -3108,12 +3118,12 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 B["tb"] += G.take_tb()
             thr_ = tot_dmg + tot_kw - bleed_sum - tb_sum - mark_thr
             thr_sum += thr_
-            stg_team += V_STG * (thr_ + B["tb"])
+            stg_team += V_STG * (thr_ + B["tb"] + B["sd"])   # 코인 "흐트러짐 손상"도 문턱 몫 (키워드 몫은 아님)
             # 그중 키워드가 당긴 몫: 상태이상 피해(화상·파열·침잠 …)로 넘긴 문턱 + 진동 폭발로 올린 문턱 (2026-12-07, 키워드 기준으로 간다)
             stg_kw += V_STG * (thr_ - (tot_dmg - mark_hit) + B["tb"])
             # 기프트 시뮬(giftsim)은 기프트로 부푼 피해가 팀 평균(기프트 없음)과 단위가 달라 내 몫도 팀 평균 속도로 둔다 (흐트러짐 빈도는 기프트 없음과 같게)
             B["lost"] += P_B * (TEAM_N - fast_) / (TEAM_N + 1) + (100 * thr_ / H_B if G is None else P_B / (TEAM_N + 1))
-            B["raise"] += 100 * B["tb"] / H_B
+            B["raise"] += 100 * (B["tb"] + B["sd"]) / H_B
             cross_(turn)
             if me.sp <= -45:
                 panic = True
