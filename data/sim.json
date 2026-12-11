@@ -89,7 +89,7 @@
 "sim_sp": 25.46,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 9.54,
+"sim_stg_team": 9.55,
 "sim_stg_kw": 3.31,
 "sim_boss_stg": 2.0,
 "sim_thr": 29.54,
@@ -174,37 +174,37 @@
 "id": 10104,
 "sinner": "이상",
 "title": "개화 E.G.O:: 동백",
-"sim_dmg": 27.38,
-"sim_kw": 18.57,
-"sim_total": 45.95,
-"sim_clash": 0.524,
+"sim_dmg": 27.42,
+"sim_kw": 18.62,
+"sim_total": 46.04,
+"sim_clash": 0.526,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-27.74,
-24.3,
-24.16,
-36.28,
-66.58,
-39.82,
-59.11,
-89.64
+27.44,
+23.79,
+24.28,
+35.47,
+66.93,
+40.71,
+59.19,
+90.49
 ],
-"sim_surv": 0.17,
+"sim_surv": 0.168,
 "sim_dead": 0.375,
-"sim_taken": 22.3,
+"sim_taken": 22.34,
 "sim_heal": 0.0,
-"sim_staggered": 1.88,
-"sim_sp": 17.18,
+"sim_staggered": 1.87,
+"sim_sp": 17.16,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 14.84,
-"sim_stg_kw": 6.0,
+"sim_stg_team": 14.87,
+"sim_stg_kw": 6.01,
 "sim_boss_stg": 2.0,
-"sim_thr": 45.95,
+"sim_thr": 46.04,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -213,7 +213,7 @@
 ],
 "sim_deck_kw": "Sinking",
 "sim_clash_strong": 0.062,
-"rank_holistic": 145,
+"rank_holistic": 147,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -239,77 +239,77 @@
 "침잠": 0.061
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 51.95,
+"sim_kwv_off": 52.05,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10105,
 "sinner": "이상",
 "title": "어금니 사무소 해결사",
-"sim_dmg": 7.26,
-"sim_kw": 1.1,
-"sim_total": 8.36,
-"sim_clash": 0.231,
+"sim_dmg": 7.45,
+"sim_kw": 1.34,
+"sim_total": 8.79,
+"sim_clash": 0.253,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-2.73,
-2.52,
-2.53,
-5.12,
-18.89,
-7.12,
-6.71,
-21.23
+1.96,
+2.63,
+3.01,
+5.33,
+20.27,
+8.66,
+8.71,
+19.71
 ],
-"sim_surv": -0.083,
-"sim_dead": 0.605,
-"sim_taken": 32.15,
+"sim_surv": -0.024,
+"sim_dead": 0.495,
+"sim_taken": 30.28,
 "sim_heal": 0.0,
 "sim_staggered": 2.36,
-"sim_sp": 6.6,
+"sim_sp": 7.07,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 3.05,
-"sim_stg_kw": 0.71,
+"sim_stg_team": 3.27,
+"sim_stg_kw": 0.86,
 "sim_boss_stg": 2.0,
-"sim_thr": 7.26,
-"sim_tb": 1.1,
+"sim_thr": 7.45,
+"sim_tb": 1.34,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.06,
+"sim_clash_strong": 0.05,
 "rank_holistic": 184,
 "sim_cover": {
 "적 약화의 실제 수치": {
 "used": true,
-"d": -0.222,
-"c": -0.081
+"d": -0.045,
+"c": -0.018
 },
 "흐트러짐 관련": {
 "used": true,
-"d": -0.222,
-"c": -0.081
+"d": -0.045,
+"c": -0.018
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": -0.354,
-"c": -0.147
+"d": -0.04,
+"c": -0.069
 }
 },
 "sim_need": {
-"출혈": 0.0,
-"파열": 0.0,
-"진동": 0.0,
-"화상": 0.083,
-"침잠": 0.0
+"출혈": 0.096,
+"파열": 0.081,
+"진동": 0.21,
+"화상": 0.284,
+"침잠": 0.081
 },
-"sim_kwv": 3.18,
-"sim_kwv_off": 4.79,
-"sim_kwv_dmg": 2.47
+"sim_kwv": 3.62,
+"sim_kwv_off": 4.69,
+"sim_kwv_dmg": 2.76
 },
 {
 "id": 10106,
@@ -351,13 +351,13 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.105,
-"rank_holistic": 106,
+"rank_holistic": 107,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
 "진동": 0.0,
-"화상": 0.069,
+"화상": 0.099,
 "침잠": 0.0
 },
 "sim_kwv": 30.13,
@@ -369,8 +369,8 @@
 "sinner": "이상",
 "title": "피쿼드호 일등 항해사",
 "sim_dmg": 11.48,
-"sim_kw": 47.64,
-"sim_total": 59.13,
+"sim_kw": 47.83,
+"sim_total": 59.31,
 "sim_clash": 0.328,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -378,14 +378,14 @@
 "sim_shared": 0,
 "sim_reuse": 0.147,
 "sim_curve": [
-47.02,
-53.08,
-54.14,
-50.13,
+47.3,
+53.51,
+54.45,
+50.37,
 21.93,
-100.02,
-95.44,
-51.23
+100.12,
+95.56,
+51.26
 ],
 "sim_surv": -0.057,
 "sim_dead": 0.635,
@@ -400,7 +400,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 11.48,
 "sim_tb": 0.0,
-"sim_bleed": 47.64,
+"sim_bleed": 47.83,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.011,
@@ -408,7 +408,7 @@
 "sim_cover": {
 "치명타": {
 "used": true,
-"d": 0.076,
+"d": 0.073,
 "c": -0.013
 }
 },
@@ -419,9 +419,9 @@
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 52.62,
-"sim_kwv_off": 6.5,
-"sim_kwv_dmg": 4.98
+"sim_kwv": 52.86,
+"sim_kwv_off": 6.45,
+"sim_kwv_dmg": 5.03
 },
 {
 "id": 10108,
@@ -488,10 +488,10 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.132,
+"파열": 0.101,
 "진동": 0.0,
-"화상": 0.17,
-"침잠": 0.489
+"화상": 0.139,
+"침잠": 0.47
 },
 "sim_kwv": 28.63,
 "sim_kwv_off": 12.56,
@@ -502,8 +502,8 @@
 "sinner": "이상",
 "title": "약지 점묘파 스튜던트",
 "sim_dmg": 44.08,
-"sim_kw": 34.36,
-"sim_total": 78.44,
+"sim_kw": 34.4,
+"sim_total": 78.48,
 "sim_clash": 0.802,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -511,10 +511,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.261,
 "sim_curve": [
-62.57,
-80.98,
-84.18,
-73.61,
+62.94,
+80.88,
+84.22,
+73.63,
 63.44,
 104.55,
 79.8,
@@ -533,7 +533,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 44.08,
 "sim_tb": 0.0,
-"sim_bleed": 34.36,
+"sim_bleed": 34.4,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.342,
@@ -562,7 +562,7 @@
 "화상": 0.202,
 "침잠": 0.122
 },
-"sim_kwv": 57.68,
+"sim_kwv": 57.72,
 "sim_kwv_off": 20.76,
 "sim_kwv_dmg": 23.32
 },
@@ -597,7 +597,7 @@
 "sim_sp": 27.74,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 21.37,
+"sim_stg_team": 21.38,
 "sim_stg_kw": 6.68,
 "sim_boss_stg": 2.005,
 "sim_thr": 66.17,
@@ -605,7 +605,7 @@
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.442,
+"sim_clash_strong": 0.426,
 "rank_holistic": 83,
 "sim_cover": {
 "스킬 변경·형태 전환": {
@@ -641,10 +641,10 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.051,
+"파열": 0.059,
 "진동": 0.0,
-"화상": 0.037,
-"침잠": 0.064
+"화상": 0.039,
+"침잠": 0.073
 },
 "sim_kwv": 29.35,
 "sim_kwv_off": 43.49,
@@ -690,7 +690,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.237,
-"rank_holistic": 107,
+"rank_holistic": 106,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -735,9 +735,9 @@
 "화상": 0.083,
 "침잠": 0.027
 },
-"sim_kwv": 31.4,
-"sim_kwv_off": 23.06,
-"sim_kwv_dmg": 3.23
+"sim_kwv": 31.41,
+"sim_kwv_off": 23.05,
+"sim_kwv_dmg": 3.24
 },
 {
 "id": 10112,
@@ -745,7 +745,7 @@
 "title": "남부 리우 협회 3과",
 "sim_dmg": 59.85,
 "sim_kw": 25.43,
-"sim_total": 85.28,
+"sim_total": 85.27,
 "sim_clash": 0.817,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -753,7 +753,7 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-41.87,
+41.85,
 61.49,
 59.84,
 95.05,
@@ -770,10 +770,10 @@
 "sim_sp": 26.09,
 "sim_ally_sp": 2.6,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 27.54,
+"sim_stg_team": 27.55,
 "sim_stg_kw": 8.21,
-"sim_boss_stg": 2.31,
-"sim_thr": 85.28,
+"sim_boss_stg": 2.305,
+"sim_thr": 85.27,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -799,17 +799,17 @@
 "화상": 0.652,
 "침잠": 0.138
 },
-"sim_kwv": 70.13,
-"sim_kwv_off": 23.36,
-"sim_kwv_dmg": 36.49
+"sim_kwv": 71.35,
+"sim_kwv_off": 22.14,
+"sim_kwv_dmg": 37.71
 },
 {
 "id": 10113,
 "sinner": "이상",
 "title": "N사 E.G.O:: 흉탄",
 "sim_dmg": 26.52,
-"sim_kw": 39.85,
-"sim_total": 66.37,
+"sim_kw": 39.91,
+"sim_total": 66.42,
 "sim_clash": 0.44,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -817,10 +817,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-52.6,
-59.33,
-64.16,
-59.84,
+52.89,
+59.32,
+64.29,
+59.87,
 50.79,
 95.37,
 84.18,
@@ -839,11 +839,11 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 26.52,
 "sim_tb": 0.0,
-"sim_bleed": 39.85,
+"sim_bleed": 39.91,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.064,
-"rank_holistic": 63,
+"rank_holistic": 62,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -891,9 +891,9 @@
 "파열": 0.118,
 "진동": 0.0,
 "화상": 0.086,
-"침잠": 0.0
+"침잠": 0.025
 },
-"sim_kwv": 47.58,
+"sim_kwv": 47.64,
 "sim_kwv_off": 18.79,
 "sim_kwv_dmg": 7.73
 },
@@ -957,8 +957,8 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.072,
-"c": 0.041
+"d": 0.071,
+"c": 0.042
 },
 "적 약화의 실제 수치": {
 "used": true,
@@ -977,8 +977,8 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.055,
-"c": 0.002
+"d": 0.057,
+"c": -0.012
 },
 "고유 자원·전용 효과": {
 "used": true,
@@ -1001,42 +1001,42 @@
 "id": 10115,
 "sinner": "이상",
 "title": "거미집 검지 아비",
-"sim_dmg": 126.77,
-"sim_kw": 12.95,
-"sim_total": 139.72,
-"sim_clash": 0.909,
+"sim_dmg": 127.29,
+"sim_kw": 12.54,
+"sim_total": 139.83,
+"sim_clash": 0.901,
 "sim_unparsed": 0.0,
-"sim_transform": 0.085,
+"sim_transform": 0.081,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-45.78,
-77.49,
-85.95,
-182.36,
-185.77,
-175.36,
-185.11,
-179.94
+46.35,
+76.51,
+94.32,
+166.18,
+183.61,
+166.1,
+199.76,
+185.78
 ],
-"sim_surv": 0.753,
-"sim_dead": 0.0,
-"sim_taken": 8.11,
+"sim_surv": 0.787,
+"sim_dead": 0.005,
+"sim_taken": 7.0,
 "sim_heal": 0.0,
-"sim_staggered": 0.225,
-"sim_sp": 35.37,
+"sim_staggered": 0.135,
+"sim_sp": 35.22,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 45.13,
-"sim_stg_kw": 4.18,
-"sim_boss_stg": 2.885,
-"sim_thr": 139.72,
+"sim_stg_team": 45.18,
+"sim_stg_kw": 4.05,
+"sim_boss_stg": 2.9,
+"sim_thr": 139.83,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.537,
+"sim_clash_strong": 0.538,
 "rank_holistic": 3,
 "sim_cover": {
 "추가 공격 자동 발동": {
@@ -1046,23 +1046,23 @@
 },
 "스킬 변경·형태 전환": {
 "used": true,
-"d": 0.259,
-"c": 0.011
+"d": 0.231,
+"c": 0.015
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.002,
-"c": 0.011
+"d": 0.039,
+"c": 0.051
 },
 "파괴 불가 코인": {
 "used": true,
-"d": 0.241,
-"c": 0.0
+"d": 0.248,
+"c": -0.026
 },
 "치명타": {
 "used": true,
-"d": 0.04,
-"c": -0.008
+"d": 0.043,
+"c": -0.043
 },
 "정신력 회복·소모": {
 "used": false,
@@ -1076,25 +1076,25 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.002,
-"c": 0.011
+"d": 0.039,
+"c": 0.051
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.415,
-"c": 0.056
+"d": 0.426,
+"c": 0.042
 }
 },
 "sim_need": {
-"출혈": 0.046,
+"출혈": 0.037,
 "파열": 0.0,
-"진동": 0.048,
-"화상": 0.011,
-"침잠": 0.172
+"진동": 0.036,
+"화상": 0.0,
+"침잠": 0.146
 },
-"sim_kwv": 52.65,
-"sim_kwv_off": 91.25,
-"sim_kwv_dmg": 35.93
+"sim_kwv": 49.1,
+"sim_kwv_off": 94.78,
+"sim_kwv_dmg": 32.93
 },
 {
 "id": 10116,
@@ -1137,7 +1137,7 @@
 "1011605:0": 0.022
 },
 "sim_never": [],
-"sim_clash_strong": 0.287,
+"sim_clash_strong": 0.276,
 "rank_holistic": 43,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
@@ -1157,57 +1157,57 @@
 }
 },
 "sim_need": {
-"출혈": 0.055,
-"파열": 0.336,
-"진동": 0.053,
-"화상": 0.117,
-"침잠": 0.12
+"출혈": 0.034,
+"파열": 0.322,
+"진동": 0.033,
+"화상": 0.098,
+"침잠": 0.026
 },
-"sim_kwv": 34.71,
-"sim_kwv_off": 21.6,
-"sim_kwv_dmg": 20.67
+"sim_kwv": 35.01,
+"sim_kwv_off": 21.3,
+"sim_kwv_dmg": 20.97
 },
 {
 "id": 10117,
 "sinner": "이상",
 "title": "오트쿠튀르:: 르누아르 B3F 건조장",
-"sim_dmg": 88.19,
-"sim_kw": 7.86,
-"sim_total": 96.05,
-"sim_clash": 0.875,
+"sim_dmg": 93.0,
+"sim_kw": 8.33,
+"sim_total": 101.33,
+"sim_clash": 0.869,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-29.55,
-40.55,
-59.66,
-103.42,
-120.4,
-121.57,
-157.98,
-135.31
+32.41,
+38.48,
+55.2,
+110.46,
+133.34,
+119.48,
+168.01,
+153.3
 ],
-"sim_surv": 0.76,
-"sim_dead": 0.015,
-"sim_taken": 7.98,
+"sim_surv": 0.777,
+"sim_dead": 0.01,
+"sim_taken": 7.39,
 "sim_heal": 0.0,
-"sim_staggered": 0.195,
-"sim_sp": 28.41,
+"sim_staggered": 0.145,
+"sim_sp": 28.2,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 32.94,
-"sim_stg_kw": 4.45,
-"sim_boss_stg": 2.46,
-"sim_thr": 90.13,
-"sim_tb": 5.92,
+"sim_stg_team": 34.75,
+"sim_stg_kw": 4.71,
+"sim_boss_stg": 2.485,
+"sim_thr": 95.09,
+"sim_tb": 6.24,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.374,
-"rank_holistic": 27,
+"sim_clash_strong": 0.369,
+"rank_holistic": 29,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -1221,18 +1221,18 @@
 },
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.065,
-"c": -0.053
+"d": 0.075,
+"c": -0.052
 },
 "보호막·체력 회복": {
 "used": true,
-"d": -0.035,
-"c": -0.036
+"d": -0.118,
+"c": -0.031
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.077,
-"c": -0.022
+"d": 0.086,
+"c": -0.021
 },
 "파괴 불가 코인": {
 "used": false,
@@ -1251,25 +1251,25 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.026,
-"c": -0.038
+"d": 0.036,
+"c": -0.037
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.492,
-"c": 0.298
+"d": 0.497,
+"c": 0.299
 }
 },
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
-"진동": 0.132,
+"진동": 0.141,
 "화상": 0.0,
-"침잠": 0.024
+"침잠": 0.016
 },
-"sim_kwv": 53.3,
+"sim_kwv": 58.52,
 "sim_kwv_off": 41.28,
-"sim_kwv_dmg": 46.91
+"sim_kwv_dmg": 51.72
 },
 {
 "id": 10201,
@@ -1302,7 +1302,7 @@
 "sim_sp": 13.81,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 4.15,
+"sim_stg_team": 4.16,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 12.86,
@@ -1327,54 +1327,54 @@
 "id": 10202,
 "sinner": "파우스트",
 "title": "W사 2등급 정리 요원",
-"sim_dmg": 19.66,
+"sim_dmg": 19.52,
 "sim_kw": 0.0,
-"sim_total": 19.66,
-"sim_clash": 0.573,
+"sim_total": 19.52,
+"sim_clash": 0.565,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-10.4,
-10.41,
-11.21,
-29.5,
-32.6,
-12.44,
-19.71,
-31.04
+9.81,
+10.01,
+10.29,
+29.72,
+32.03,
+13.7,
+18.2,
+32.38
 ],
-"sim_surv": 0.703,
-"sim_dead": 0.02,
-"sim_taken": 10.64,
+"sim_surv": 0.694,
+"sim_dead": 0.015,
+"sim_taken": 10.95,
 "sim_heal": 0.0,
-"sim_staggered": 0.26,
-"sim_sp": 20.18,
+"sim_staggered": 0.265,
+"sim_sp": 19.56,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 6.35,
+"sim_stg_team": 6.31,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 19.66,
+"sim_thr": 19.52,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.068,
-"rank_holistic": 147,
+"sim_clash_strong": 0.058,
+"rank_holistic": 145,
 "sim_cover": {},
 "sim_need": {
-"출혈": 0.0,
+"출혈": 0.037,
 "파열": 0.078,
-"진동": 0.0,
-"화상": 0.088,
+"진동": 0.037,
+"화상": 0.107,
 "침잠": 0.073
 },
-"sim_kwv": 2.32,
+"sim_kwv": 2.18,
 "sim_kwv_off": 17.34,
-"sim_kwv_dmg": 2.32
+"sim_kwv_dmg": 2.18
 },
 {
 "id": 10203,
@@ -1434,8 +1434,8 @@
 "sinner": "파우스트",
 "title": "쥐는 자",
 "sim_dmg": 21.07,
-"sim_kw": 42.01,
-"sim_total": 63.07,
+"sim_kw": 42.13,
+"sim_total": 63.19,
 "sim_clash": 0.543,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -1443,13 +1443,13 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-51.36,
-60.81,
-67.79,
-60.11,
+51.74,
+61.08,
+68.03,
+60.15,
 36.0,
 99.26,
-84.82,
+84.84,
 44.45
 ],
 "sim_surv": 0.178,
@@ -1460,12 +1460,12 @@
 "sim_sp": 19.18,
 "sim_ally_sp": 3.75,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 6.8,
+"sim_stg_team": 6.81,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 21.07,
 "sim_tb": 0.0,
-"sim_bleed": 42.01,
+"sim_bleed": 42.13,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.021,
@@ -1484,7 +1484,7 @@
 "화상": 0.031,
 "침잠": 0.0
 },
-"sim_kwv": 42.01,
+"sim_kwv": 42.13,
 "sim_kwv_off": 21.07,
 "sim_kwv_dmg": 0.0
 },
@@ -1492,43 +1492,43 @@
 "id": 10205,
 "sinner": "파우스트",
 "title": "남부 츠바이 협회 4과",
-"sim_dmg": 14.49,
+"sim_dmg": 14.45,
 "sim_kw": 0.0,
-"sim_total": 14.49,
-"sim_clash": 0.406,
+"sim_total": 14.45,
+"sim_clash": 0.409,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-7.15,
-6.7,
-5.78,
-15.91,
-31.41,
-8.13,
-11.05,
-29.81
+7.62,
+6.02,
+6.28,
+15.62,
+31.11,
+9.41,
+11.52,
+28.0
 ],
-"sim_surv": 0.493,
-"sim_dead": 0.105,
-"sim_taken": 17.07,
-"sim_heal": 0.27,
-"sim_staggered": 0.62,
-"sim_sp": 15.39,
+"sim_surv": 0.499,
+"sim_dead": 0.1,
+"sim_taken": 16.88,
+"sim_heal": 0.26,
+"sim_staggered": 0.615,
+"sim_sp": 15.5,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 4.68,
+"sim_stg_team": 4.67,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 14.49,
+"sim_thr": 14.45,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.025,
-"rank_holistic": 164,
+"rank_holistic": 165,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": true,
@@ -1544,49 +1544,49 @@
 "침잠": 0.156
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 14.49
+"sim_kwv_off": 14.45
 },
 {
 "id": 10206,
 "sinner": "파우스트",
 "title": "남부 세븐 협회 4과",
-"sim_dmg": 36.72,
-"sim_kw": 21.72,
-"sim_total": 58.44,
-"sim_clash": 0.795,
+"sim_dmg": 37.8,
+"sim_kw": 22.1,
+"sim_total": 59.9,
+"sim_clash": 0.81,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-35.45,
-49.07,
-49.18,
-68.43,
-69.03,
-56.67,
-72.49,
-67.2
+35.37,
+48.51,
+56.29,
+72.21,
+68.03,
+56.15,
+72.54,
+70.1
 ],
-"sim_surv": 0.515,
-"sim_dead": 0.145,
-"sim_taken": 14.07,
+"sim_surv": 0.575,
+"sim_dead": 0.095,
+"sim_taken": 12.33,
 "sim_heal": 0.0,
-"sim_staggered": 0.99,
-"sim_sp": 24.73,
+"sim_staggered": 0.86,
+"sim_sp": 25.29,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 18.88,
-"sim_stg_kw": 7.01,
-"sim_boss_stg": 2.005,
-"sim_thr": 58.44,
+"sim_stg_team": 19.35,
+"sim_stg_kw": 7.14,
+"sim_boss_stg": 2.0,
+"sim_thr": 59.9,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.243,
-"rank_holistic": 87,
+"sim_clash_strong": 0.206,
+"rank_holistic": 89,
 "sim_cover": {
 "사망·부활·불사 효과": {
 "used": false,
@@ -1606,14 +1606,14 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.519,
+"파열": 0.498,
 "진동": 0.0,
 "화상": 0.074,
 "침잠": 0.131
 },
-"sim_kwv": 46.9,
+"sim_kwv": 48.49,
 "sim_kwv_off": 18.55,
-"sim_kwv_dmg": 18.17
+"sim_kwv_dmg": 19.25
 },
 {
 "id": 10207,
@@ -1690,17 +1690,17 @@
 "화상": 0.145,
 "침잠": 0.17
 },
-"sim_kwv": 6.67,
-"sim_kwv_off": 24.1,
-"sim_kwv_dmg": 4.19
+"sim_kwv": 6.77,
+"sim_kwv_off": 24.0,
+"sim_kwv_dmg": 4.29
 },
 {
 "id": 10208,
 "sinner": "파우스트",
 "title": "검계 살수",
 "sim_dmg": 15.69,
-"sim_kw": 40.54,
-"sim_total": 56.23,
+"sim_kw": 40.66,
+"sim_total": 56.34,
 "sim_clash": 0.43,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -1708,10 +1708,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-45.56,
-53.69,
-55.24,
-50.82,
+46.08,
+53.96,
+55.48,
+50.73,
 30.46,
 86.04,
 77.73,
@@ -1730,7 +1730,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 15.69,
 "sim_tb": 0.0,
-"sim_bleed": 40.54,
+"sim_bleed": 40.66,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.047,
@@ -1738,23 +1738,23 @@
 "sim_cover": {
 "치명타": {
 "used": true,
-"d": 0.009,
+"d": 0.01,
 "c": 0.04
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.011,
+"d": 0.012,
 "c": 0.04
 }
 },
 "sim_need": {
-"출혈": 0.0,
-"파열": 0.0,
-"진동": 0.0,
-"화상": 0.107,
+"출혈": 0.047,
+"파열": 0.126,
+"진동": 0.059,
+"화상": 0.272,
 "침잠": 0.0
 },
-"sim_kwv": 45.08,
+"sim_kwv": 45.2,
 "sim_kwv_off": 11.15,
 "sim_kwv_dmg": 4.54
 },
@@ -1877,7 +1877,7 @@
 },
 "sim_need": {
 "출혈": 0.008,
-"파열": 0.059,
+"파열": 0.1,
 "진동": 0.008,
 "화상": 0.087,
 "침잠": 0.091
@@ -1890,37 +1890,37 @@
 "id": 10211,
 "sinner": "파우스트",
 "title": "LCE E.G.O:: 홍염살",
-"sim_dmg": 48.25,
-"sim_kw": 29.66,
-"sim_total": 77.91,
-"sim_clash": 0.75,
+"sim_dmg": 47.95,
+"sim_kw": 29.57,
+"sim_total": 77.52,
+"sim_clash": 0.754,
 "sim_unparsed": 0.0,
-"sim_transform": 0.048,
+"sim_transform": 0.044,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-31.13,
-43.45,
-50.04,
-85.95,
-98.84,
-85.4,
-118.19,
-110.25
+32.23,
+43.93,
+48.22,
+84.59,
+103.03,
+81.15,
+118.98,
+108.05
 ],
-"sim_surv": -0.042,
-"sim_dead": 0.535,
-"sim_taken": 26.31,
+"sim_surv": -0.049,
+"sim_dead": 0.52,
+"sim_taken": 26.5,
 "sim_heal": 0.0,
-"sim_staggered": 0.44,
-"sim_sp": 19.51,
+"sim_staggered": 0.475,
+"sim_sp": 20.45,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 25.16,
-"sim_stg_kw": 9.58,
-"sim_boss_stg": 2.175,
-"sim_thr": 77.91,
+"sim_stg_team": 25.05,
+"sim_stg_kw": 9.55,
+"sim_boss_stg": 2.16,
+"sim_thr": 77.52,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -1935,7 +1935,7 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": -0.024,
+"d": -0.032,
 "c": -0.055
 },
 "파괴 불가 코인": {
@@ -1945,12 +1945,12 @@
 },
 "사망·부활·불사 효과": {
 "used": true,
-"d": -0.13,
+"d": -0.139,
 "c": -0.054
 },
 "흐트러짐 관련": {
 "used": true,
-"d": 0.144,
+"d": 0.137,
 "c": -0.026
 },
 "고유 자원·전용 효과": {
@@ -1963,50 +1963,50 @@
 "출혈": 0.0,
 "파열": 0.0,
 "진동": 0.0,
-"화상": 0.027,
+"화상": 0.015,
 "침잠": 0.0
 },
-"sim_kwv": 65.46,
+"sim_kwv": 65.04,
 "sim_kwv_off": 22.03,
-"sim_kwv_dmg": 26.22
+"sim_kwv_dmg": 25.92
 },
 {
 "id": 10213,
 "sinner": "파우스트",
 "title": "동부 시 협회 3과",
-"sim_dmg": 46.58,
-"sim_kw": 39.27,
-"sim_total": 85.84,
-"sim_clash": 0.848,
+"sim_dmg": 46.59,
+"sim_kw": 39.32,
+"sim_total": 85.91,
+"sim_clash": 0.846,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-67.7,
-80.68,
-94.71,
-79.18,
-60.44,
-126.7,
-94.21,
-83.15
+68.06,
+80.28,
+94.9,
+79.32,
+60.87,
+126.56,
+94.6,
+82.72
 ],
 "sim_surv": 0.656,
 "sim_dead": 0.07,
-"sim_taken": 10.47,
+"sim_taken": 10.45,
 "sim_heal": 0.0,
-"sim_staggered": 0.675,
-"sim_sp": 27.86,
+"sim_staggered": 0.67,
+"sim_sp": 27.81,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 15.05,
-"sim_stg_kw": 0.0,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 46.58,
+"sim_thr": 46.59,
 "sim_tb": 0.0,
-"sim_bleed": 39.27,
+"sim_bleed": 39.32,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.36,
@@ -2039,8 +2039,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.015,
-"c": 0.004
+"d": 0.014,
+"c": 0.0
 }
 },
 "sim_need": {
@@ -2050,17 +2050,17 @@
 "화상": 0.025,
 "침잠": 0.0
 },
-"sim_kwv": 59.88,
+"sim_kwv": 59.94,
 "sim_kwv_off": 25.97,
-"sim_kwv_dmg": 20.61
+"sim_kwv_dmg": 20.62
 },
 {
 "id": 10215,
 "sinner": "파우스트",
 "title": "거미집 약지 제자",
 "sim_dmg": 84.94,
-"sim_kw": 28.26,
-"sim_total": 113.2,
+"sim_kw": 28.33,
+"sim_total": 113.27,
 "sim_clash": 0.977,
 "sim_unparsed": 0.0,
 "sim_transform": 0.346,
@@ -2068,9 +2068,9 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-66.63,
-85.35,
-98.39,
+67.11,
+85.38,
+98.42,
 103.53,
 122.64,
 124.09,
@@ -2090,7 +2090,7 @@
 "sim_boss_stg": 2.27,
 "sim_thr": 84.94,
 "sim_tb": 0.0,
-"sim_bleed": 28.26,
+"sim_bleed": 28.33,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.526,
@@ -2108,12 +2108,12 @@
 },
 "보호막·체력 회복": {
 "used": true,
-"d": 0.219,
+"d": 0.218,
 "c": 0.034
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.028,
+"d": 0.029,
 "c": 0.003
 },
 "적 약화의 실제 수치": {
@@ -2153,62 +2153,62 @@
 }
 },
 "sim_need": {
-"출혈": 0.317,
-"파열": 0.03,
+"출혈": 0.313,
+"파열": 0.025,
 "진동": 0.0,
-"화상": 0.001,
+"화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 74.14,
-"sim_kwv_off": 39.06,
-"sim_kwv_dmg": 45.88
+"sim_kwv": 74.03,
+"sim_kwv_off": 39.24,
+"sim_kwv_dmg": 45.7
 },
 {
 "id": 10216,
 "sinner": "파우스트",
 "title": "새벽 사무소 해결사",
-"sim_dmg": 68.93,
-"sim_kw": 19.41,
-"sim_total": 88.34,
-"sim_clash": 0.907,
+"sim_dmg": 69.21,
+"sim_kw": 19.4,
+"sim_total": 88.61,
+"sim_clash": 0.912,
 "sim_unparsed": 0.0,
 "sim_transform": 0.087,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 1.091,
+"sim_reuse": 1.09,
 "sim_curve": [
-27.12,
-58.31,
-74.03,
-115.82,
-104.41,
-92.16,
-140.15,
-94.69
+27.65,
+58.76,
+74.1,
+116.65,
+105.23,
+90.73,
+140.02,
+95.74
 ],
 "sim_surv": 0.585,
 "sim_dead": 0.025,
 "sim_taken": 13.13,
 "sim_heal": 0.0,
-"sim_staggered": 0.24,
-"sim_sp": 29.03,
+"sim_staggered": 0.245,
+"sim_sp": 29.31,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 28.76,
-"sim_stg_kw": 6.5,
+"sim_stg_team": 28.86,
+"sim_stg_kw": 6.49,
 "sim_boss_stg": 2.26,
-"sim_thr": 87.63,
+"sim_thr": 87.91,
 "sim_tb": 0.7,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
 "1021602:0": 0.817,
-"1021603:0": 0.524,
-"1021601:0": 0.88
+"1021603:0": 0.517,
+"1021601:0": 0.878
 },
 "sim_never": [],
 "sim_deck_kw": "Combustion",
 "sim_clash_strong": 0.473,
-"rank_holistic": 29,
+"rank_holistic": 28,
 "sim_cover": {
 "스킬 재사용": {
 "used": false,
@@ -2217,8 +2217,8 @@
 },
 "추가 공격 자동 발동": {
 "used": true,
-"d": -0.016,
-"c": 0.007
+"d": -0.023,
+"c": -0.008
 },
 "스킬 변경·형태 전환": {
 "used": false,
@@ -2264,54 +2264,54 @@
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
-"진동": 0.392,
+"진동": 0.393,
 "화상": 0.328,
 "침잠": 0.005
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 94.14,
+"sim_kwv_off": 94.4,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10301,
 "sinner": "돈키호테",
 "title": "LCB 수감자",
-"sim_dmg": 5.1,
-"sim_kw": 38.57,
-"sim_total": 43.66,
-"sim_clash": 0.172,
+"sim_dmg": 5.71,
+"sim_kw": 38.75,
+"sim_total": 44.46,
+"sim_clash": 0.207,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-39.95,
-52.18,
-52.19,
-32.77,
-14.05,
-71.01,
-60.38,
-26.78
+40.35,
+52.23,
+52.14,
+32.76,
+15.39,
+70.87,
+63.5,
+28.39
 ],
-"sim_surv": -0.191,
-"sim_dead": 0.69,
-"sim_taken": 32.2,
+"sim_surv": -0.197,
+"sim_dead": 0.675,
+"sim_taken": 32.27,
 "sim_heal": 0.0,
-"sim_staggered": 2.7,
-"sim_sp": 5.02,
+"sim_staggered": 2.69,
+"sim_sp": 5.46,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 1.65,
-"sim_stg_kw": 0.0,
+"sim_stg_team": 1.84,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 5.1,
+"sim_thr": 5.71,
 "sim_tb": 0.0,
-"sim_bleed": 38.57,
+"sim_bleed": 38.75,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.034,
+"sim_clash_strong": 0.031,
 "rank_holistic": 193,
 "sim_cover": {
 "속도·행동 순서": {
@@ -2321,62 +2321,62 @@
 }
 },
 "sim_need": {
-"출혈": 0.0,
-"파열": 0.0,
-"진동": 0.0,
-"화상": 0.0,
-"침잠": 0.0
+"출혈": 0.105,
+"파열": 0.083,
+"진동": 0.111,
+"화상": 0.186,
+"침잠": 0.083
 },
-"sim_kwv": 38.57,
-"sim_kwv_off": 5.1,
+"sim_kwv": 38.75,
+"sim_kwv_off": 5.71,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10302,
 "sinner": "돈키호테",
 "title": "W사 3등급 정리 요원",
-"sim_dmg": 25.73,
-"sim_kw": 8.44,
-"sim_total": 34.17,
-"sim_clash": 0.501,
+"sim_dmg": 27.26,
+"sim_kw": 8.31,
+"sim_total": 35.58,
+"sim_clash": 0.512,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-9.92,
-16.8,
-15.14,
-34.33,
-65.04,
-33.13,
-35.48,
-63.55
+8.89,
+13.11,
+21.27,
+33.74,
+68.82,
+32.94,
+39.79,
+66.07
 ],
-"sim_surv": 0.025,
-"sim_dead": 0.435,
-"sim_taken": 28.9,
+"sim_surv": 0.116,
+"sim_dead": 0.425,
+"sim_taken": 26.27,
 "sim_heal": 0.0,
-"sim_staggered": 1.845,
-"sim_sp": 14.12,
+"sim_staggered": 1.795,
+"sim_sp": 14.2,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 11.04,
-"sim_stg_kw": 2.73,
+"sim_stg_team": 11.49,
+"sim_stg_kw": 2.69,
 "sim_boss_stg": 2.0,
-"sim_thr": 34.17,
+"sim_thr": 35.58,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.153,
+"sim_clash_strong": 0.138,
 "rank_holistic": 122,
 "sim_cover": {
 "공명 조건 효과": {
 "used": true,
-"d": 0.036,
-"c": 0.018
+"d": 0.042,
+"c": 0.035
 },
 "속도·행동 순서": {
 "used": false,
@@ -2385,15 +2385,15 @@
 }
 },
 "sim_need": {
-"출혈": 0.116,
-"파열": 0.101,
-"진동": 0.116,
-"화상": 0.184,
-"침잠": 0.096
+"출혈": 0.056,
+"파열": 0.103,
+"진동": 0.053,
+"화상": 0.084,
+"침잠": 0.152
 },
-"sim_kwv": 23.26,
+"sim_kwv": 24.62,
 "sim_kwv_off": 13.64,
-"sim_kwv_dmg": 12.09
+"sim_kwv_dmg": 13.62
 },
 {
 "id": 10303,
@@ -2469,8 +2469,8 @@
 "sinner": "돈키호테",
 "title": "N사 중간 망치",
 "sim_dmg": 11.18,
-"sim_kw": 35.97,
-"sim_total": 47.15,
+"sim_kw": 36.04,
+"sim_total": 47.22,
 "sim_clash": 0.257,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -2478,10 +2478,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-44.14,
-54.52,
-58.34,
-30.52,
+44.65,
+54.55,
+58.45,
+30.46,
 27.54,
 72.88,
 64.4,
@@ -2500,7 +2500,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 11.18,
 "sim_tb": 0.01,
-"sim_bleed": 35.96,
+"sim_bleed": 36.03,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
@@ -2521,7 +2521,7 @@
 "침잠": 0.189
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 47.15,
+"sim_kwv_off": 47.22,
 "sim_kwv_dmg": 0.0
 },
 {
@@ -2598,43 +2598,43 @@
 "id": 10306,
 "sinner": "돈키호테",
 "title": "중지 작은 아우",
-"sim_dmg": 20.51,
-"sim_kw": 42.64,
-"sim_total": 63.14,
-"sim_clash": 0.432,
+"sim_dmg": 30.57,
+"sim_kw": 41.25,
+"sim_total": 71.82,
+"sim_clash": 0.636,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-49.48,
-56.5,
-62.75,
-58.33,
-42.01,
-96.42,
-91.76,
-47.9
+51.6,
+64.44,
+73.4,
+69.66,
+52.73,
+108.22,
+97.48,
+57.03
 ],
-"sim_surv": 0.592,
-"sim_dead": 0.025,
-"sim_taken": 14.19,
+"sim_surv": 0.703,
+"sim_dead": 0.015,
+"sim_taken": 10.34,
 "sim_heal": 0.0,
-"sim_staggered": 0.34,
-"sim_sp": 20.48,
+"sim_staggered": 0.145,
+"sim_sp": 24.6,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 6.62,
+"sim_stg_team": 9.88,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 20.51,
+"sim_thr": 30.57,
 "sim_tb": 0.0,
-"sim_bleed": 42.64,
+"sim_bleed": 41.25,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.048,
-"rank_holistic": 102,
+"sim_clash_strong": 0.096,
+"rank_holistic": 103,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -2643,8 +2643,8 @@
 },
 "정신력 회복·소모": {
 "used": true,
-"d": 0.051,
-"c": 0.063
+"d": 0.017,
+"c": 0.05
 },
 "공명 조건 효과": {
 "used": false,
@@ -2658,57 +2658,57 @@
 }
 },
 "sim_need": {
-"출혈": 0.0,
-"파열": 0.02,
-"진동": 0.0,
-"화상": 0.127,
-"침잠": 0.029
+"출혈": 0.011,
+"파열": 0.004,
+"진동": 0.007,
+"화상": 0.078,
+"침잠": 0.03
 },
-"sim_kwv": 42.64,
-"sim_kwv_off": 20.51,
+"sim_kwv": 41.25,
+"sim_kwv_off": 30.57,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10307,
 "sinner": "돈키호테",
 "title": "로보토미 E.G.O:: 초롱",
-"sim_dmg": 26.66,
-"sim_kw": 26.87,
-"sim_total": 53.53,
-"sim_clash": 0.674,
+"sim_dmg": 26.68,
+"sim_kw": 26.44,
+"sim_total": 53.12,
+"sim_clash": 0.669,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.086,
+"sim_reuse": 0.08,
 "sim_curve": [
-19.92,
-28.57,
-39.72,
-56.38,
-71.38,
-51.88,
-74.29,
-86.09
+20.74,
+29.98,
+38.82,
+56.15,
+72.01,
+49.29,
+72.22,
+85.76
 ],
-"sim_surv": 0.708,
-"sim_dead": 0.01,
-"sim_taken": 9.68,
+"sim_surv": 0.711,
+"sim_dead": 0.015,
+"sim_taken": 9.57,
 "sim_heal": 0.0,
-"sim_staggered": 0.155,
-"sim_sp": 23.64,
+"sim_staggered": 0.15,
+"sim_sp": 23.66,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 17.29,
-"sim_stg_kw": 8.68,
+"sim_stg_team": 17.16,
+"sim_stg_kw": 8.54,
 "sim_boss_stg": 2.0,
-"sim_thr": 53.53,
+"sim_thr": 53.12,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.166,
-"rank_holistic": 94,
+"rank_holistic": 95,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -2718,14 +2718,14 @@
 },
 "sim_need": {
 "출혈": 0.045,
-"파열": 0.319,
+"파열": 0.316,
 "진동": 0.024,
 "화상": 0.09,
 "침잠": 0.017
 },
-"sim_kwv": 45.75,
-"sim_kwv_off": 16.46,
-"sim_kwv_dmg": 10.2
+"sim_kwv": 45.1,
+"sim_kwv_off": 16.56,
+"sim_kwv_dmg": 10.12
 },
 {
 "id": 10308,
@@ -2841,7 +2841,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.208,
-"rank_holistic": 89,
+"rank_holistic": 88,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -2870,8 +2870,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.033,
-"c": 0.02
+"d": -0.016,
+"c": 0.0
 }
 },
 "sim_need": {
@@ -2889,53 +2889,53 @@
 "id": 10310,
 "sinner": "돈키호테",
 "title": "라만차랜드 실장",
-"sim_dmg": 83.47,
-"sim_kw": 44.92,
-"sim_total": 128.39,
-"sim_clash": 0.802,
+"sim_dmg": 82.8,
+"sim_kw": 45.16,
+"sim_total": 127.96,
+"sim_clash": 0.803,
 "sim_unparsed": 0.0,
-"sim_transform": 0.664,
+"sim_transform": 0.662,
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_reuse": 0.0,
 "sim_curve": [
-61.98,
-71.95,
-116.8,
-119.65,
-129.53,
-172.62,
-170.6,
-183.99
+63.38,
+72.46,
+117.41,
+119.81,
+127.33,
+171.56,
+170.11,
+181.66
 ],
-"sim_surv": 0.838,
-"sim_dead": 0.105,
-"sim_taken": 18.16,
-"sim_heal": 14.03,
-"sim_staggered": 0.545,
-"sim_sp": 24.62,
+"sim_surv": 0.832,
+"sim_dead": 0.11,
+"sim_taken": 18.34,
+"sim_heal": 14.04,
+"sim_staggered": 0.55,
+"sim_sp": 24.65,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 26.96,
+"sim_stg_team": 26.75,
 "sim_stg_kw": 0.0,
-"sim_boss_stg": 2.31,
-"sim_thr": 83.47,
+"sim_boss_stg": 2.295,
+"sim_thr": 82.8,
 "sim_tb": 0.0,
-"sim_bleed": 44.92,
+"sim_bleed": 45.16,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.276,
+"sim_clash_strong": 0.311,
 "rank_holistic": 18,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.015,
-"c": 0.036
+"d": 0.0,
+"c": 0.04
 },
 "보호막·체력 회복": {
 "used": true,
-"d": 0.058,
-"c": 0.017
+"d": 0.015,
+"c": 0.066
 },
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -2954,61 +2954,61 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": -0.016,
+"d": -0.015,
 "c": -0.001
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.169,
-"c": 0.044
+"d": 0.133,
+"c": 0.014
 }
 },
 "sim_need": {
-"출혈": 0.428,
+"출혈": 0.412,
 "파열": 0.0,
 "진동": 0.0,
 "화상": 0.0,
-"침잠": 0.0
+"침잠": 0.007
 },
-"sim_kwv": 84.53,
+"sim_kwv": 84.1,
 "sim_kwv_off": 43.86,
-"sim_kwv_dmg": 39.61
+"sim_kwv_dmg": 38.94
 },
 {
 "id": 10311,
 "sinner": "돈키호테",
 "title": "동부 섕크 협회 3과",
-"sim_dmg": 41.13,
-"sim_kw": 22.38,
-"sim_total": 63.51,
-"sim_clash": 0.711,
+"sim_dmg": 40.91,
+"sim_kw": 22.33,
+"sim_total": 63.24,
+"sim_clash": 0.713,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-25.81,
-37.93,
-44.21,
-61.88,
-82.36,
-68.42,
-92.24,
-95.21
+26.14,
+38.01,
+44.29,
+61.39,
+81.26,
+67.46,
+91.22,
+96.16
 ],
-"sim_surv": 0.611,
-"sim_dead": 0.065,
-"sim_taken": 12.88,
+"sim_surv": 0.602,
+"sim_dead": 0.07,
+"sim_taken": 13.2,
 "sim_heal": 0.0,
-"sim_staggered": 0.785,
-"sim_sp": 22.7,
+"sim_staggered": 0.805,
+"sim_sp": 22.83,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 20.51,
-"sim_stg_kw": 7.23,
+"sim_stg_team": 20.43,
+"sim_stg_kw": 7.21,
 "sim_boss_stg": 2.035,
-"sim_thr": 63.51,
+"sim_thr": 63.24,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -3018,88 +3018,88 @@
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.033,
-"c": 0.006
+"d": 0.035,
+"c": -0.01
 },
 "적 약화의 실제 수치": {
 "used": true,
 "d": 0.036,
-"c": -0.009
+"c": -0.017
 },
 "치명타": {
 "used": true,
-"d": 0.023,
-"c": -0.04
+"d": -0.01,
+"c": -0.064
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.181,
-"c": 0.146
+"d": 0.18,
+"c": 0.138
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.018,
-"c": -0.117
+"d": -0.019,
+"c": -0.125
 }
 },
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
 "진동": 0.0,
-"화상": 0.07,
+"화상": 0.072,
 "침잠": 0.001
 },
-"sim_kwv": 34.19,
+"sim_kwv": 33.9,
 "sim_kwv_off": 36.55,
-"sim_kwv_dmg": 4.58
+"sim_kwv_dmg": 4.36
 },
 {
 "id": 10312,
 "sinner": "돈키호테",
 "title": "로보토미 E.G.O:: 사랑과 증오의 이름으로",
-"sim_dmg": 60.23,
-"sim_kw": 10.95,
-"sim_total": 71.17,
-"sim_clash": 0.832,
+"sim_dmg": 61.53,
+"sim_kw": 9.61,
+"sim_total": 71.14,
+"sim_clash": 0.824,
 "sim_unparsed": 0.0,
-"sim_transform": 0.519,
+"sim_transform": 0.522,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-27.96,
-46.14,
-51.16,
-75.05,
-95.23,
-70.88,
-104.54,
-98.4
+26.7,
+44.32,
+53.56,
+75.56,
+95.61,
+70.66,
+111.39,
+91.32
 ],
-"sim_surv": 0.619,
-"sim_dead": 0.045,
-"sim_taken": 10.68,
+"sim_surv": 0.644,
+"sim_dead": 0.06,
+"sim_taken": 9.98,
 "sim_heal": 0.0,
-"sim_staggered": 0.75,
-"sim_sp": -11.07,
+"sim_staggered": 0.645,
+"sim_sp": -10.36,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 22.99,
-"sim_stg_kw": 3.54,
-"sim_boss_stg": 2.085,
-"sim_thr": 71.17,
+"sim_stg_team": 22.98,
+"sim_stg_kw": 3.11,
+"sim_boss_stg": 2.095,
+"sim_thr": 71.14,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_deck_kw": "Sinking",
+"sim_deck_kw": "Burst",
 "sim_clash_strong": 0.46,
 "rank_holistic": 64,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": true,
-"d": -0.005,
-"c": 0.009
+"d": 0.001,
+"c": -0.033
 },
 "보호막·체력 회복": {
 "used": false,
@@ -3113,33 +3113,33 @@
 },
 "정신력 회복·소모": {
 "used": true,
-"d": 0.105,
-"c": 0.035
+"d": 0.115,
+"c": 0.008
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.46,
-"c": 0.191
+"d": 0.456,
+"c": 0.13
 }
 },
 "sim_need": {
-"출혈": 0.023,
-"파열": 0.088,
-"진동": 0.018,
+"출혈": 0.029,
+"파열": 0.09,
+"진동": 0.025,
 "화상": 0.003,
-"침잠": 0.027
+"침잠": 0.022
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 74.72,
+"sim_kwv_off": 74.25,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10313,
 "sinner": "돈키호테",
 "title": "흑수 - 미",
-"sim_dmg": 51.4,
-"sim_kw": 18.26,
-"sim_total": 69.66,
+"sim_dmg": 51.27,
+"sim_kw": 18.32,
+"sim_total": 69.59,
 "sim_clash": 0.815,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -3147,27 +3147,27 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-41.1,
-52.15,
-55.05,
-90.64,
-89.46,
-59.33,
-99.01,
-70.51
+43.17,
+49.67,
+55.84,
+85.81,
+92.58,
+59.5,
+99.58,
+70.59
 ],
-"sim_surv": 0.749,
-"sim_dead": 0.01,
-"sim_taken": 8.34,
+"sim_surv": 0.74,
+"sim_dead": 0.0,
+"sim_taken": 8.63,
 "sim_heal": 0.0,
-"sim_staggered": 0.255,
+"sim_staggered": 0.285,
 "sim_sp": 27.22,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 22.5,
-"sim_stg_kw": 5.9,
-"sim_boss_stg": 2.02,
-"sim_thr": 69.66,
+"sim_stg_team": 22.48,
+"sim_stg_kw": 5.92,
+"sim_boss_stg": 2.015,
+"sim_thr": 69.59,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -3178,8 +3178,8 @@
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
-"d": 0.091,
-"c": -0.026
+"d": 0.049,
+"c": -0.016
 },
 "적 약화의 실제 수치": {
 "used": false,
@@ -3188,8 +3188,8 @@
 },
 "파괴 불가 코인": {
 "used": true,
-"d": 0.091,
-"c": -0.026
+"d": 0.049,
+"c": -0.016
 },
 "정신력 회복·소모": {
 "used": false,
@@ -3208,19 +3208,19 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.071,
-"c": -0.043
+"d": 0.05,
+"c": -0.036
 }
 },
 "sim_need": {
-"출혈": 0.05,
-"파열": 0.347,
-"진동": 0.045,
-"화상": 0.105,
-"침잠": 0.379
+"출혈": 0.107,
+"파열": 0.407,
+"진동": 0.1,
+"화상": 0.196,
+"침잠": 0.415
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 75.56,
+"sim_kwv_off": 75.51,
 "sim_kwv_dmg": 0.0
 },
 {
@@ -3237,7 +3237,7 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-42.69,
+42.72,
 54.41,
 55.63,
 90.52,
@@ -3254,15 +3254,15 @@
 "sim_sp": 30.06,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 29.01,
+"sim_stg_team": 29.02,
 "sim_stg_kw": 8.24,
 "sim_boss_stg": 2.155,
-"sim_thr": 73.69,
+"sim_thr": 73.7,
 "sim_tb": 8.06,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.484,
+"sim_clash_strong": 0.485,
 "rank_holistic": 1,
 "sim_cover": {
 "추가 공격 자동 발동": {
@@ -3287,8 +3287,8 @@
 },
 "공명 조건 효과": {
 "used": true,
-"d": -0.004,
-"c": -0.006
+"d": -0.018,
+"c": 0.0
 },
 "사망·부활·불사 효과": {
 "used": false,
@@ -3307,14 +3307,14 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.228,
-"c": 0.1
+"d": 0.224,
+"c": 0.075
 }
 },
 "sim_need": {
-"출혈": 0.002,
+"출혈": 0.0,
 "파열": 0.0,
-"진동": 0.06,
+"진동": 0.052,
 "화상": 0.0,
 "침잠": 0.0
 },
@@ -3326,51 +3326,51 @@
 "id": 10316,
 "sinner": "돈키호테",
 "title": "쐐기 사무소 해결사",
-"sim_dmg": 81.15,
-"sim_kw": 3.17,
-"sim_total": 84.32,
-"sim_clash": 0.9335,
+"sim_dmg": 81.535,
+"sim_kw": 3.145,
+"sim_total": 84.67,
+"sim_clash": 0.929,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0.0,
-"sim_reuse": 0.2465,
+"sim_reuse": 0.249,
 "sim_curve": [
-35.0,
-44.11,
-47.11,
-75.72,
-87.25,
-52.47,
-79.98,
-69.37
+36.07,
+44.07,
+47.71,
+79.24,
+76.38,
+51.69,
+84.53,
+79.54
 ],
-"sim_surv": 0.7284999999999999,
-"sim_dead": 0.015,
-"sim_taken": 8.005,
+"sim_surv": 0.7364999999999999,
+"sim_dead": 0.01,
+"sim_taken": 7.765000000000001,
 "sim_heal": 0.0,
-"sim_staggered": 0.2475,
-"sim_sp": 30.435,
+"sim_staggered": 0.22999999999999998,
+"sim_sp": 30.32,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 28.259999999999998,
-"sim_stg_kw": 2.05,
-"sim_boss_stg": 2.355,
-"sim_thr": 81.15,
-"sim_tb": 3.17,
+"sim_stg_team": 28.369999999999997,
+"sim_stg_kw": 2.03,
+"sim_boss_stg": 2.3425000000000002,
+"sim_thr": 81.535,
+"sim_tb": 3.145,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
-"1101701:0": 0.604,
-"1031601:0": 0.624
+"1101701:0": 0.619,
+"1031601:0": 0.618
 },
 "sim_never": [],
-"sim_clash_strong": 0.5245,
+"sim_clash_strong": 0.5375000000000001,
 "rank_holistic": 19,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.034,
-"c": -0.007
+"d": 0.019,
+"c": 0.002
 },
 "파괴 불가 코인": {
 "used": false,
@@ -3379,40 +3379,40 @@
 },
 "치명타": {
 "used": true,
-"d": 0.057,
-"c": -0.016
+"d": 0.006,
+"c": -0.004
 },
 "공명 조건 효과": {
 "used": true,
-"d": -0.109,
-"c": -0.038
+"d": -0.099,
+"c": -0.028
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.034,
-"c": -0.007
+"d": 0.019,
+"c": 0.002
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.05,
-"c": -0.023
+"d": 0.044,
+"c": -0.019
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.016,
-"c": -0.036
+"d": 0.012,
+"c": -0.027
 }
 },
 "sim_need": {
-"출혈": 0.027,
-"파열": 0.011,
-"진동": 0.166,
-"화상": 0.04,
-"침잠": 0.026
+"출혈": 0.018,
+"파열": 0.015,
+"진동": 0.189,
+"화상": 0.032,
+"침잠": 0.02
 },
-"sim_kwv": 33.955,
-"sim_kwv_off": 49.245000000000005,
-"sim_kwv_dmg": 31.905,
+"sim_kwv": 33.975,
+"sim_kwv_off": 49.59,
+"sim_kwv_dmg": 31.945,
 "sim_pair": "쐐기 사무소 해결사 싱클레어"
 },
 {
@@ -3472,43 +3472,43 @@
 "id": 10402,
 "sinner": "료슈",
 "title": "남부 세븐 협회 6과",
-"sim_dmg": 13.96,
-"sim_kw": 5.86,
-"sim_total": 19.81,
-"sim_clash": 0.382,
+"sim_dmg": 13.62,
+"sim_kw": 6.03,
+"sim_total": 19.66,
+"sim_clash": 0.371,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-17.47,
-11.86,
-10.01,
-15.65,
-34.18,
-14.63,
-19.7,
-35.01
+15.25,
+10.51,
+8.77,
+14.16,
+34.94,
+17.43,
+18.61,
+37.57
 ],
-"sim_surv": -0.028,
-"sim_dead": 0.53,
-"sim_taken": 26.57,
+"sim_surv": -0.057,
+"sim_dead": 0.545,
+"sim_taken": 27.38,
 "sim_heal": 0.0,
-"sim_staggered": 2.195,
-"sim_sp": 12.63,
+"sim_staggered": 2.24,
+"sim_sp": 11.64,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 6.4,
-"sim_stg_kw": 1.89,
+"sim_stg_team": 6.35,
+"sim_stg_kw": 1.95,
 "sim_boss_stg": 2.0,
-"sim_thr": 19.81,
+"sim_thr": 19.66,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.088,
-"rank_holistic": 175,
+"rank_holistic": 174,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -3517,47 +3517,47 @@
 "화상": 0.032,
 "침잠": 0.116
 },
-"sim_kwv": 8.22,
+"sim_kwv": 8.11,
 "sim_kwv_off": 13.49,
-"sim_kwv_dmg": 0.47
+"sim_kwv_dmg": 0.13
 },
 {
 "id": 10403,
 "sinner": "료슈",
 "title": "흑운회 와카슈",
-"sim_dmg": 20.13,
-"sim_kw": 37.82,
-"sim_total": 57.96,
-"sim_clash": 0.547,
+"sim_dmg": 20.09,
+"sim_kw": 37.91,
+"sim_total": 58.0,
+"sim_clash": 0.55,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-51.83,
-63.15,
-68.45,
-47.92,
-32.51,
-87.19,
-73.16,
-39.43
+52.13,
+63.67,
+68.65,
+48.04,
+32.7,
+87.17,
+73.11,
+38.57
 ],
-"sim_surv": 0.363,
-"sim_dead": 0.245,
-"sim_taken": 18.83,
+"sim_surv": 0.371,
+"sim_dead": 0.235,
+"sim_taken": 18.59,
 "sim_heal": 0.0,
-"sim_staggered": 1.47,
-"sim_sp": 18.46,
+"sim_staggered": 1.45,
+"sim_sp": 18.64,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 6.5,
+"sim_stg_team": 6.49,
 "sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 20.13,
+"sim_thr": 20.09,
 "sim_tb": 0.0,
-"sim_bleed": 37.82,
+"sim_bleed": 37.91,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.049,
@@ -3576,17 +3576,17 @@
 "화상": 0.069,
 "침잠": 0.0
 },
-"sim_kwv": 40.78,
+"sim_kwv": 40.83,
 "sim_kwv_off": 17.17,
-"sim_kwv_dmg": 2.96
+"sim_kwv_dmg": 2.92
 },
 {
 "id": 10404,
 "sinner": "료슈",
 "title": "료. 고. 파. 주방장",
 "sim_dmg": 30.0,
-"sim_kw": 34.91,
-"sim_total": 64.91,
+"sim_kw": 35.02,
+"sim_total": 65.03,
 "sim_clash": 0.482,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -3594,10 +3594,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-55.68,
-68.76,
-73.18,
-47.85,
+55.93,
+69.09,
+73.54,
+47.87,
 47.19,
 100.51,
 70.81,
@@ -3616,7 +3616,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 30.0,
 "sim_tb": 0.0,
-"sim_bleed": 34.91,
+"sim_bleed": 35.02,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.058,
@@ -3645,7 +3645,7 @@
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 34.91,
+"sim_kwv": 35.02,
 "sim_kwv_off": 30.0,
 "sim_kwv_dmg": 0.0
 },
@@ -3653,43 +3653,43 @@
 "id": 10405,
 "sinner": "료슈",
 "title": "W사 3등급 정리 요원",
-"sim_dmg": 30.21,
+"sim_dmg": 30.15,
 "sim_kw": 0.0,
-"sim_total": 30.21,
-"sim_clash": 0.425,
+"sim_total": 30.15,
+"sim_clash": 0.444,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-8.31,
-17.32,
-13.5,
-27.65,
-52.5,
-29.61,
-28.49,
-64.28
+8.82,
+15.89,
+17.16,
+27.88,
+50.38,
+31.34,
+29.78,
+59.95
 ],
 "sim_surv": 0.075,
 "sim_dead": 0.455,
-"sim_taken": 24.96,
+"sim_taken": 24.95,
 "sim_heal": 0.0,
-"sim_staggered": 2.095,
-"sim_sp": 12.93,
+"sim_staggered": 2.07,
+"sim_sp": 13.23,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 9.76,
+"sim_stg_team": 9.74,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 30.21,
+"sim_thr": 30.15,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.187,
-"rank_holistic": 120,
+"rank_holistic": 121,
 "sim_cover": {
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": false,
@@ -3698,15 +3698,15 @@
 }
 },
 "sim_need": {
-"출혈": 0.076,
+"출혈": 0.052,
 "파열": 0.0,
-"진동": 0.076,
-"화상": 0.029,
-"침잠": 0.082
+"진동": 0.052,
+"화상": 0.004,
+"침잠": 0.058
 },
-"sim_kwv": 18.94,
+"sim_kwv": 18.88,
 "sim_kwv_off": 11.27,
-"sim_kwv_dmg": 18.94
+"sim_kwv_dmg": 18.88
 },
 {
 "id": 10406,
@@ -3787,42 +3787,42 @@
 "id": 10407,
 "sinner": "료슈",
 "title": "남부 리우 협회 4과",
-"sim_dmg": 33.15,
-"sim_kw": 21.23,
-"sim_total": 54.37,
-"sim_clash": 0.754,
+"sim_dmg": 32.98,
+"sim_kw": 21.12,
+"sim_total": 54.1,
+"sim_clash": 0.742,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-28.3,
-33.37,
-38.84,
-60.74,
-78.07,
-51.56,
-65.31,
-78.77
+27.46,
+33.04,
+39.17,
+59.11,
+77.66,
+50.92,
+66.07,
+79.39
 ],
-"sim_surv": 0.646,
-"sim_dead": 0.05,
-"sim_taken": 10.86,
+"sim_surv": 0.652,
+"sim_dead": 0.045,
+"sim_taken": 10.67,
 "sim_heal": 0.0,
-"sim_staggered": 0.56,
-"sim_sp": 25.28,
+"sim_staggered": 0.55,
+"sim_sp": 24.82,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 17.56,
-"sim_stg_kw": 6.86,
+"sim_stg_team": 17.48,
+"sim_stg_kw": 6.82,
 "sim_boss_stg": 2.0,
-"sim_thr": 54.37,
+"sim_thr": 54.1,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.056,
+"sim_clash_strong": 0.049,
 "rank_holistic": 100,
 "sim_cover": {
 "속도·행동 순서": {
@@ -3838,9 +3838,9 @@
 "화상": 0.694,
 "침잠": 0.051
 },
-"sim_kwv": 50.28,
+"sim_kwv": 49.96,
 "sim_kwv_off": 10.96,
-"sim_kwv_dmg": 22.19
+"sim_kwv_dmg": 22.02
 },
 {
 "id": 10408,
@@ -3942,7 +3942,7 @@
 "title": "20구 유로지비",
 "sim_dmg": 24.45,
 "sim_kw": 0.94,
-"sim_total": 25.39,
+"sim_total": 25.4,
 "sim_clash": 0.541,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -4005,46 +4005,46 @@
 "sinner": "료슈",
 "title": "로보토미 E.G.O:: 적안・참회",
 "sim_dmg": 48.89,
-"sim_kw": 44.88,
-"sim_total": 93.77,
-"sim_clash": 0.846,
+"sim_kw": 43.81,
+"sim_total": 92.7,
+"sim_clash": 0.819,
 "sim_unparsed": 0.0,
-"sim_transform": 0.069,
+"sim_transform": 0.074,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-58.67,
-75.04,
-91.3,
-89.3,
-79.14,
-142.24,
-120.94,
-93.49
+57.62,
+73.38,
+87.31,
+86.16,
+83.64,
+140.38,
+110.22,
+102.87
 ],
-"sim_surv": 0.794,
-"sim_dead": 0.02,
-"sim_taken": 5.69,
+"sim_surv": 0.759,
+"sim_dead": 0.035,
+"sim_taken": 6.67,
 "sim_heal": 0.0,
-"sim_staggered": 0.205,
-"sim_sp": 27.98,
+"sim_staggered": 0.285,
+"sim_sp": 26.84,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 15.79,
+"sim_stg_team": 15.8,
 "sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 48.89,
 "sim_tb": 0.0,
-"sim_bleed": 44.88,
+"sim_bleed": 43.81,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.311,
-"rank_holistic": 38,
+"rank_holistic": 37,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
-"d": 0.097,
+"d": 0.1,
 "c": 0.01
 },
 "보호막·체력 회복": {
@@ -4054,8 +4054,8 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.038,
-"c": 0.035
+"d": -0.004,
+"c": 0.031
 },
 "적 약화의 실제 수치": {
 "used": true,
@@ -4074,8 +4074,8 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.034,
-"c": 0.041
+"d": 0.014,
+"c": 0.032
 },
 "고유 자원·전용 효과": {
 "used": true,
@@ -4087,10 +4087,10 @@
 "출혈": 0.106,
 "파열": 0.031,
 "진동": 0.026,
-"화상": 0.0,
+"화상": 0.036,
 "침잠": 0.027
 },
-"sim_kwv": 47.91,
+"sim_kwv": 46.84,
 "sim_kwv_off": 45.86,
 "sim_kwv_dmg": 3.03
 },
@@ -4098,46 +4098,46 @@
 "id": 10411,
 "sinner": "료슈",
 "title": "흑수 - 묘",
-"sim_dmg": 37.68,
-"sim_kw": 29.76,
-"sim_total": 67.44,
-"sim_clash": 0.692,
+"sim_dmg": 37.47,
+"sim_kw": 29.56,
+"sim_total": 67.03,
+"sim_clash": 0.686,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.137,
+"sim_reuse": 0.133,
 "sim_curve": [
-21.32,
-36.23,
-47.41,
-65.38,
-88.52,
-79.53,
-91.83,
-109.29
+21.12,
+35.83,
+47.45,
+63.51,
+87.82,
+78.16,
+92.34,
+110.03
 ],
-"sim_surv": 0.423,
+"sim_surv": 0.416,
 "sim_dead": 0.18,
-"sim_taken": 15.96,
+"sim_taken": 16.14,
 "sim_heal": 0.0,
-"sim_staggered": 0.97,
-"sim_sp": 22.18,
+"sim_staggered": 0.985,
+"sim_sp": 22.0,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 21.78,
-"sim_stg_kw": 9.61,
-"sim_boss_stg": 2.165,
-"sim_thr": 67.44,
+"sim_stg_team": 21.66,
+"sim_stg_kw": 9.55,
+"sim_boss_stg": 2.16,
+"sim_thr": 67.03,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
-"1041103:0": 0.097,
-"1041101:0": 0.471
+"1041103:0": 0.093,
+"1041101:0": 0.461
 },
 "sim_never": [],
 "sim_clash_strong": 0.155,
-"rank_holistic": 62,
+"rank_holistic": 63,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -4162,58 +4162,58 @@
 "화상": 0.086,
 "침잠": 0.11
 },
-"sim_kwv": 55.74,
-"sim_kwv_off": 21.31,
-"sim_kwv_dmg": 16.37
+"sim_kwv": 54.33,
+"sim_kwv_off": 22.25,
+"sim_kwv_dmg": 15.22
 },
 {
 "id": 10412,
 "sinner": "료슈",
 "title": "N사 E.G.O:: 경멸, 경외",
-"sim_dmg": 62.34,
-"sim_kw": 40.26,
-"sim_total": 102.6,
-"sim_clash": 0.739,
+"sim_dmg": 65.04,
+"sim_kw": 40.1,
+"sim_total": 105.14,
+"sim_clash": 0.75,
 "sim_unparsed": 0.0,
-"sim_transform": 0.129,
+"sim_transform": 0.137,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-60.8,
-95.06,
-102.15,
-101.11,
-108.58,
-126.59,
-98.44,
-128.05
+60.93,
+90.64,
+105.19,
+109.33,
+105.73,
+136.76,
+101.67,
+130.87
 ],
-"sim_surv": 0.62,
-"sim_dead": 0.02,
-"sim_taken": 10.66,
+"sim_surv": 0.618,
+"sim_dead": 0.035,
+"sim_taken": 10.72,
 "sim_heal": 0.0,
-"sim_staggered": 0.23,
-"sim_sp": 24.41,
+"sim_staggered": 0.21,
+"sim_sp": 24.77,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 21.08,
-"sim_stg_kw": 0.94,
-"sim_boss_stg": 2.115,
-"sim_thr": 64.11,
+"sim_stg_team": 22.0,
+"sim_stg_kw": 0.98,
+"sim_boss_stg": 2.13,
+"sim_thr": 66.93,
 "sim_tb": 0.57,
-"sim_bleed": 37.91,
+"sim_bleed": 37.63,
 "sim_reuse_rate": {},
 "sim_never": [
 "e|1041202|코인 적중|Vibration|[적중시] 대상의 [진동] 횟수가 3 이상이면, [진동 폭발]. 대상의 [진동] 횟수 1 감소"
 ],
 "sim_deck_kw": "Laceration",
-"sim_clash_strong": 0.275,
-"rank_holistic": 59,
+"sim_clash_strong": 0.284,
+"rank_holistic": 60,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
-"d": 0.156,
+"d": 0.155,
 "c": 0.004
 },
 "광역 공격(가중치)": {
@@ -4223,7 +4223,7 @@
 },
 "받는 피해 감소·보호": {
 "used": true,
-"d": 0.012,
+"d": 0.011,
 "c": -0.055
 },
 "적 약화의 실제 수치": {
@@ -4253,7 +4253,7 @@
 },
 "흐트러짐 관련": {
 "used": true,
-"d": 0.012,
+"d": 0.011,
 "c": -0.055
 },
 "속도·행동 순서": {
@@ -4268,19 +4268,19 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.235,
-"c": 0.12
+"d": 0.223,
+"c": 0.083
 }
 },
 "sim_need": {
 "출혈": 0.178,
 "파열": 0.0,
-"진동": 0.202,
-"화상": 0.01,
+"진동": 0.219,
+"화상": 0.0,
 "침잠": 0.0
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 102.97,
+"sim_kwv_off": 105.55,
 "sim_kwv_dmg": 0.0
 },
 {
@@ -4314,15 +4314,15 @@
 "sim_sp": 25.88,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 34.15,
+"sim_stg_team": 34.16,
 "sim_stg_kw": 11.35,
-"sim_boss_stg": 2.685,
+"sim_boss_stg": 2.68,
 "sim_thr": 105.74,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.34,
+"sim_clash_strong": 0.324,
 "rank_holistic": 46,
 "sim_cover": {
 "추가 공격 자동 발동": {
@@ -4337,8 +4337,8 @@
 },
 "치명타": {
 "used": true,
-"d": 0.008,
-"c": 0.012
+"d": 0.012,
+"c": 0.016
 },
 "정신력 회복·소모": {
 "used": false,
@@ -4357,24 +4357,24 @@
 }
 },
 "sim_need": {
-"출혈": 0.033,
-"파열": 0.091,
-"진동": 0.03,
-"화상": 0.0,
-"침잠": 0.003
+"출혈": 0.047,
+"파열": 0.105,
+"진동": 0.045,
+"화상": 0.002,
+"침잠": 0.018
 },
-"sim_kwv": 78.17,
-"sim_kwv_off": 38.93,
-"sim_kwv_dmg": 31.67
+"sim_kwv": 78.07,
+"sim_kwv_off": 39.03,
+"sim_kwv_dmg": 31.57
 },
 {
 "id": 10414,
 "sinner": "료슈",
 "title": "로보토미 E.G.O:: 잔향・외로움",
-"sim_dmg": 70.85,
-"sim_kw": 63.73,
-"sim_total": 134.58,
-"sim_clash": 0.819,
+"sim_dmg": 70.83,
+"sim_kw": 63.56,
+"sim_total": 134.39,
+"sim_clash": 0.82,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
@@ -4382,33 +4382,33 @@
 "sim_reuse": 0.0,
 "sim_curve": [
 34.86,
-53.61,
-64.81,
-143.57,
-230.54,
-194.24,
-163.9,
-191.13
+54.06,
+64.05,
+142.96,
+229.65,
+192.8,
+164.88,
+191.86
 ],
-"sim_surv": 0.647,
+"sim_surv": 0.643,
 "sim_dead": 0.04,
-"sim_taken": 9.54,
+"sim_taken": 9.64,
 "sim_heal": 0.0,
-"sim_staggered": 0.51,
-"sim_sp": 26.4,
+"sim_staggered": 0.52,
+"sim_sp": 26.48,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 43.64,
-"sim_stg_kw": 20.75,
+"sim_stg_team": 43.59,
+"sim_stg_kw": 20.7,
 "sim_boss_stg": 2.915,
-"sim_thr": 134.07,
-"sim_tb": 0.52,
+"sim_thr": 133.88,
+"sim_tb": 0.51,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Sinking",
 "sim_clash_strong": 0.378,
-"rank_holistic": 70,
+"rank_holistic": 71,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -4422,13 +4422,13 @@
 },
 "보호막·체력 회복": {
 "used": true,
-"d": -0.0,
-"c": -0.002
+"d": 0.002,
+"c": 0.005
 },
 "정신력 회복·소모": {
 "used": true,
-"d": -0.0,
-"c": -0.002
+"d": 0.002,
+"c": 0.005
 },
 "흐트러짐 관련": {
 "used": false,
@@ -4442,8 +4442,8 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.011,
-"c": 0.033
+"d": 0.009,
+"c": 0.041
 },
 "고유 자원·전용 효과": {
 "used": true,
@@ -4459,50 +4459,50 @@
 "침잠": 0.267
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 154.81,
+"sim_kwv_off": 154.58,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10415,
 "sinner": "료슈",
 "title": "거미집의 검",
-"sim_dmg": 126.6,
-"sim_kw": 55.48,
-"sim_total": 182.08,
-"sim_clash": 0.915,
+"sim_dmg": 131.57,
+"sim_kw": 55.39,
+"sim_total": 186.97,
+"sim_clash": 0.924,
 "sim_unparsed": 0.0,
-"sim_transform": 0.125,
+"sim_transform": 0.124,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-66.5,
-87.66,
-105.68,
-173.9,
-211.68,
-339.28,
-221.5,
-250.43
+67.27,
+85.72,
+110.19,
+177.4,
+210.84,
+357.62,
+228.09,
+258.6
 ],
-"sim_surv": 0.795,
+"sim_surv": 0.815,
 "sim_dead": 0.0,
-"sim_taken": 6.74,
+"sim_taken": 6.09,
 "sim_heal": 0.0,
 "sim_staggered": 0.02,
-"sim_sp": 28.28,
+"sim_sp": 28.61,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 58.28,
-"sim_stg_kw": 17.39,
-"sim_boss_stg": 3.06,
-"sim_thr": 180.44,
+"sim_stg_team": 59.91,
+"sim_stg_kw": 17.4,
+"sim_boss_stg": 3.065,
+"sim_thr": 185.44,
 "sim_tb": 0.0,
-"sim_bleed": 1.64,
+"sim_bleed": 1.52,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Combustion",
-"sim_clash_strong": 0.323,
+"sim_clash_strong": 0.393,
 "rank_holistic": 4,
 "sim_cover": {
 "추가 공격 자동 발동": {
@@ -4512,13 +4512,13 @@
 },
 "스킬 변경·형태 전환": {
 "used": true,
-"d": -0.01,
-"c": -0.006
+"d": 0.026,
+"c": 0.023
 },
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.104,
-"c": 0.011
+"d": 0.113,
+"c": -0.029
 },
 "보호막·체력 회복": {
 "used": false,
@@ -4532,13 +4532,13 @@
 },
 "파괴 불가 코인": {
 "used": true,
-"d": -0.01,
-"c": -0.006
+"d": 0.026,
+"c": 0.023
 },
 "치명타": {
 "used": true,
-"d": 0.098,
-"c": -0.012
+"d": 0.106,
+"c": 0.006
 },
 "정신력 회복·소모": {
 "used": false,
@@ -4558,65 +4558,65 @@
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
 "d": 0.026,
-"c": 0.006
+"c": -0.015
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.454,
-"c": 0.026
+"d": 0.44,
+"c": -0.006
 }
 },
 "sim_need": {
-"출혈": 0.155,
-"파열": 0.046,
-"진동": 0.0,
-"화상": 0.209,
-"침잠": 0.029
+"출혈": 0.156,
+"파열": 0.042,
+"진동": 0.019,
+"화상": 0.21,
+"침잠": 0.052
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 199.47,
+"sim_kwv_off": 204.36,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10416,
 "sinner": "료슈",
 "title": "오트쿠튀르:: 르누아르 신발관",
-"sim_dmg": 84.79,
-"sim_kw": 8.45,
-"sim_total": 93.24,
-"sim_clash": 0.879,
+"sim_dmg": 84.5,
+"sim_kw": 8.41,
+"sim_total": 92.9,
+"sim_clash": 0.877,
 "sim_unparsed": 0.0,
 "sim_transform": 0.104,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-33.2,
-36.53,
-63.83,
-131.1,
-142.42,
-109.12,
-140.5,
-89.2
+33.35,
+36.4,
+63.04,
+130.68,
+143.31,
+108.74,
+138.66,
+89.05
 ],
-"sim_surv": 0.917,
+"sim_surv": 0.916,
 "sim_dead": 0.0,
-"sim_taken": 2.93,
+"sim_taken": 2.97,
 "sim_heal": 0.0,
 "sim_staggered": 0.005,
-"sim_sp": 30.89,
+"sim_sp": 30.81,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 32.85,
-"sim_stg_kw": 5.46,
-"sim_boss_stg": 2.415,
-"sim_thr": 84.79,
-"sim_tb": 8.45,
+"sim_stg_team": 32.73,
+"sim_stg_kw": 5.43,
+"sim_boss_stg": 2.41,
+"sim_thr": 84.5,
+"sim_tb": 8.41,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.446,
+"sim_clash_strong": 0.445,
 "rank_holistic": 26,
 "sim_cover": {
 "스킬 변경·형태 전환": {
@@ -4636,8 +4636,8 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.109,
-"c": -0.033
+"d": 0.112,
+"c": -0.03
 },
 "고유 자원·전용 효과": {
 "used": true,
@@ -4646,24 +4646,24 @@
 }
 },
 "sim_need": {
-"출혈": 0.033,
+"출혈": 0.029,
 "파열": 0.0,
-"진동": 0.214,
-"화상": 0.008,
+"진동": 0.21,
+"화상": 0.003,
 "침잠": 0.0
 },
-"sim_kwv": 28.99,
+"sim_kwv": 28.67,
 "sim_kwv_off": 61.26,
-"sim_kwv_dmg": 23.53
+"sim_kwv_dmg": 23.24
 },
 {
 "id": 10501,
 "sinner": "뫼르소",
 "title": "LCB 수감자",
-"sim_dmg": 12.19,
+"sim_dmg": 12.21,
 "sim_kw": 1.56,
-"sim_total": 13.75,
-"sim_clash": 0.233,
+"sim_total": 13.77,
+"sim_clash": 0.235,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
@@ -4672,25 +4672,25 @@
 "sim_curve": [
 3.56,
 3.77,
-4.11,
-28.93,
-30.69,
+4.22,
+28.88,
+30.79,
 5.1,
-8.04,
-25.82
+7.87,
+25.97
 ],
-"sim_surv": 0.599,
+"sim_surv": 0.6,
 "sim_dead": 0.0,
-"sim_taken": 14.6,
+"sim_taken": 14.59,
 "sim_heal": 0.0,
 "sim_staggered": 0.32,
-"sim_sp": 8.57,
+"sim_sp": 8.63,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 4.95,
 "sim_stg_kw": 1.01,
 "sim_boss_stg": 2.0,
-"sim_thr": 12.19,
+"sim_thr": 12.21,
 "sim_tb": 1.56,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -4706,14 +4706,14 @@
 },
 "sim_need": {
 "출혈": 0.036,
-"파열": 0.128,
+"파열": 0.121,
 "진동": 0.148,
 "화상": 0.225,
-"침잠": 0.181
+"침잠": 0.175
 },
-"sim_kwv": 0.95,
+"sim_kwv": 0.97,
 "sim_kwv_off": 12.25,
-"sim_kwv_dmg": -0.06
+"sim_kwv_dmg": -0.04
 },
 {
 "id": 10502,
@@ -4721,7 +4721,7 @@
 "title": "남부 리우 협회 6과",
 "sim_dmg": 19.72,
 "sim_kw": 25.59,
-"sim_total": 45.31,
+"sim_total": 45.3,
 "sim_clash": 0.413,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -4730,12 +4730,12 @@
 "sim_reuse": 0.0,
 "sim_curve": [
 21.3,
-26.03,
+26.02,
 28.02,
 51.76,
-62.46,
-40.31,
-59.38,
+62.45,
+40.3,
+59.37,
 73.2
 ],
 "sim_surv": 0.561,
@@ -4746,16 +4746,16 @@
 "sim_sp": 14.99,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 14.63,
+"sim_stg_team": 14.64,
 "sim_stg_kw": 8.27,
 "sim_boss_stg": 2.0,
-"sim_thr": 45.31,
+"sim_thr": 45.3,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.053,
-"rank_holistic": 137,
+"rank_holistic": 139,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -4805,7 +4805,7 @@
 "sim_sp": 19.52,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 9.37,
+"sim_stg_team": 9.38,
 "sim_stg_kw": 2.92,
 "sim_boss_stg": 2.0,
 "sim_thr": 29.02,
@@ -4814,7 +4814,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.028,
-"rank_holistic": 139,
+"rank_holistic": 138,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -4838,8 +4838,8 @@
 "sinner": "뫼르소",
 "title": "N사 큰 망치",
 "sim_dmg": 15.96,
-"sim_kw": 39.3,
-"sim_total": 55.26,
+"sim_kw": 39.34,
+"sim_total": 55.3,
 "sim_clash": 0.453,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -4847,13 +4847,13 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-46.05,
-56.27,
-63.82,
-45.01,
+46.46,
+56.34,
+63.73,
+45.03,
 31.32,
-84.16,
-83.45,
+84.12,
+83.41,
 31.98
 ],
 "sim_surv": 0.678,
@@ -4864,12 +4864,12 @@
 "sim_sp": 18.73,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 5.15,
+"sim_stg_team": 5.16,
 "sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 15.96,
 "sim_tb": 0.0,
-"sim_bleed": 39.3,
+"sim_bleed": 39.34,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.029,
@@ -4877,7 +4877,7 @@
 "sim_cover": {
 "보호막·체력 회복": {
 "used": true,
-"d": -0.015,
+"d": -0.016,
 "c": 0.022
 },
 "흐트러짐 관련": {
@@ -4893,7 +4893,7 @@
 "화상": 0.085,
 "침잠": 0.067
 },
-"sim_kwv": 39.3,
+"sim_kwv": 39.34,
 "sim_kwv_off": 15.96,
 "sim_kwv_dmg": 0.0
 },
@@ -4901,43 +4901,43 @@
 "id": 10505,
 "sinner": "뫼르소",
 "title": "장미스패너 공방 해결사",
-"sim_dmg": 18.52,
-"sim_kw": 1.8,
-"sim_total": 20.32,
-"sim_clash": 0.623,
+"sim_dmg": 18.12,
+"sim_kw": 1.78,
+"sim_total": 19.91,
+"sim_clash": 0.616,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-7.85,
-11.08,
-15.5,
-20.71,
-31.7,
-18.01,
-19.59,
-38.15
+7.92,
+10.89,
+14.69,
+20.87,
+32.25,
+17.93,
+19.04,
+35.65
 ],
-"sim_surv": 0.491,
+"sim_surv": 0.477,
 "sim_dead": 0.15,
-"sim_taken": 16.0,
+"sim_taken": 16.43,
 "sim_heal": 0.0,
-"sim_staggered": 0.82,
-"sim_sp": 20.7,
+"sim_staggered": 0.875,
+"sim_sp": 20.51,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 7.15,
-"sim_stg_kw": 1.16,
+"sim_stg_team": 7.01,
+"sim_stg_kw": 1.15,
 "sim_boss_stg": 2.0,
-"sim_thr": 18.52,
-"sim_tb": 1.8,
+"sim_thr": 18.12,
+"sim_tb": 1.78,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.05,
-"rank_holistic": 146,
+"rank_holistic": 144,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -4946,8 +4946,8 @@
 },
 "흐트러짐 관련": {
 "used": true,
-"d": 0.053,
-"c": -0.012
+"d": -0.012,
+"c": -0.04
 },
 "속도·행동 순서": {
 "used": false,
@@ -4956,28 +4956,28 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.061,
-"c": -0.017
+"d": -0.004,
+"c": -0.045
 }
 },
 "sim_need": {
 "출혈": 0.074,
 "파열": 0.005,
-"진동": 0.533,
-"화상": 0.018,
+"진동": 0.501,
+"화상": 0.2,
 "침잠": 0.0
 },
-"sim_kwv": 10.13,
+"sim_kwv": 9.72,
 "sim_kwv_off": 9.55,
-"sim_kwv_dmg": 8.97
+"sim_kwv_dmg": 8.57
 },
 {
 "id": 10506,
 "sinner": "뫼르소",
 "title": "R사 제 4무리 코뿔소팀",
 "sim_dmg": 27.94,
-"sim_kw": 31.02,
-"sim_total": 58.97,
+"sim_kw": 31.12,
+"sim_total": 59.06,
 "sim_clash": 0.662,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -4985,10 +4985,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-50.33,
-68.17,
-73.98,
-49.42,
+50.74,
+68.39,
+74.05,
+49.43,
 44.16,
 74.54,
 65.68,
@@ -5007,7 +5007,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 27.94,
 "sim_tb": 0.0,
-"sim_bleed": 31.02,
+"sim_bleed": 31.12,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.071,
@@ -5026,7 +5026,7 @@
 "화상": 0.005,
 "침잠": 0.003
 },
-"sim_kwv": 34.94,
+"sim_kwv": 35.04,
 "sim_kwv_off": 24.02,
 "sim_kwv_dmg": 3.92
 },
@@ -5035,8 +5035,8 @@
 "sinner": "뫼르소",
 "title": "중지 작은 아우",
 "sim_dmg": 21.62,
-"sim_kw": 39.05,
-"sim_total": 60.67,
+"sim_kw": 39.19,
+"sim_total": 60.8,
 "sim_clash": 0.58,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -5044,13 +5044,13 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-45.6,
-57.97,
-64.11,
-57.44,
+45.9,
+58.38,
+64.4,
+57.58,
 40.53,
-90.82,
-84.91,
+90.78,
+84.88,
 43.96
 ],
 "sim_surv": 0.573,
@@ -5066,7 +5066,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 21.62,
 "sim_tb": 0.0,
-"sim_bleed": 39.05,
+"sim_bleed": 39.19,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.051,
@@ -5090,7 +5090,7 @@
 "화상": 0.092,
 "침잠": 0.107
 },
-"sim_kwv": 39.05,
+"sim_kwv": 39.19,
 "sim_kwv_off": 21.62,
 "sim_kwv_dmg": 0.0
 },
@@ -5174,51 +5174,51 @@
 "화상": 0.109,
 "침잠": 0.033
 },
-"sim_kwv": 12.87,
-"sim_kwv_off": 20.81,
-"sim_kwv_dmg": 12.87
+"sim_kwv": 12.22,
+"sim_kwv_off": 21.46,
+"sim_kwv_dmg": 12.22
 },
 {
 "id": 10509,
 "sinner": "뫼르소",
 "title": "데드레빗츠 보스",
-"sim_dmg": 23.79,
+"sim_dmg": 23.8,
 "sim_kw": 14.35,
-"sim_total": 38.13,
-"sim_clash": 0.75,
+"sim_total": 38.14,
+"sim_clash": 0.735,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-25.16,
-25.2,
-34.61,
-45.69,
-50.81,
-34.8,
-39.11,
-49.68
+25.59,
+26.25,
+32.42,
+44.2,
+53.28,
+33.97,
+38.39,
+51.03
 ],
-"sim_surv": 0.635,
-"sim_dead": 0.055,
-"sim_taken": 11.17,
+"sim_surv": 0.633,
+"sim_dead": 0.06,
+"sim_taken": 11.23,
 "sim_heal": 0.0,
-"sim_staggered": 0.555,
-"sim_sp": 25.93,
+"sim_staggered": 0.53,
+"sim_sp": 25.49,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 12.32,
 "sim_stg_kw": 4.63,
 "sim_boss_stg": 2.0,
-"sim_thr": 38.13,
+"sim_thr": 38.14,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.132,
-"rank_holistic": 96,
+"rank_holistic": 94,
 "sim_cover": {
 "적 약화의 실제 수치": {
 "used": true,
@@ -5243,9 +5243,9 @@
 "화상": 0.0,
 "침잠": 0.041
 },
-"sim_kwv": 29.08,
+"sim_kwv": 29.09,
 "sim_kwv_off": 13.69,
-"sim_kwv_dmg": 10.1
+"sim_kwv_dmg": 10.11
 },
 {
 "id": 10510,
@@ -5320,42 +5320,42 @@
 "id": 10511,
 "sinner": "뫼르소",
 "title": "서부 섕크 협회 3과",
-"sim_dmg": 36.63,
-"sim_kw": 11.19,
-"sim_total": 47.82,
-"sim_clash": 0.715,
+"sim_dmg": 35.88,
+"sim_kw": 11.51,
+"sim_total": 47.39,
+"sim_clash": 0.705,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-20.8,
-28.89,
-34.68,
-47.0,
-72.34,
-45.87,
-59.02,
-73.92
+20.33,
+29.17,
+33.24,
+45.68,
+71.83,
+46.76,
+57.77,
+74.32
 ],
-"sim_surv": 0.52,
-"sim_dead": 0.155,
-"sim_taken": 13.46,
+"sim_surv": 0.519,
+"sim_dead": 0.145,
+"sim_taken": 13.49,
 "sim_heal": 0.0,
-"sim_staggered": 0.755,
-"sim_sp": 23.79,
+"sim_staggered": 0.78,
+"sim_sp": 23.58,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 15.44,
-"sim_stg_kw": 3.61,
+"sim_stg_team": 15.31,
+"sim_stg_kw": 3.72,
 "sim_boss_stg": 2.0,
-"sim_thr": 47.82,
+"sim_thr": 47.39,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.106,
+"sim_clash_strong": 0.113,
 "rank_holistic": 90,
 "sim_cover": {
 "스킬 재사용": {
@@ -5365,8 +5365,8 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": -0.083,
-"c": 0.008
+"d": -0.111,
+"c": -0.023
 },
 "치명타": {
 "used": true,
@@ -5380,13 +5380,13 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": -0.03,
-"c": 0.025
+"d": -0.056,
+"c": -0.006
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.043,
-"c": 0.009
+"d": -0.019,
+"c": -0.05
 }
 },
 "sim_need": {
@@ -5396,57 +5396,57 @@
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 21.38,
+"sim_kwv": 21.06,
 "sim_kwv_off": 30.05,
-"sim_kwv_dmg": 6.58
+"sim_kwv_dmg": 5.83
 },
 {
 "id": 10512,
 "sinner": "뫼르소",
 "title": "동부 엄지 카포IIII",
-"sim_dmg": 106.28,
-"sim_kw": 34.52,
-"sim_total": 140.8,
+"sim_dmg": 104.37,
+"sim_kw": 34.31,
+"sim_total": 138.69,
 "sim_clash": 0.998,
 "sim_unparsed": 0.0,
-"sim_transform": 0.109,
+"sim_transform": 0.106,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-67.49,
-77.08,
-106.51,
-180.14,
-132.72,
-204.4,
-172.99,
-185.05
+69.43,
+80.27,
+102.76,
+166.86,
+137.33,
+190.61,
+176.45,
+185.78
 ],
-"sim_surv": 0.841,
+"sim_surv": 0.816,
 "sim_dead": 0.0,
-"sim_taken": 5.27,
+"sim_taken": 6.1,
 "sim_heal": 0.0,
-"sim_staggered": 0.085,
-"sim_sp": 32.63,
+"sim_staggered": 0.105,
+"sim_sp": 32.47,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 46.5,
-"sim_stg_kw": 12.17,
+"sim_stg_team": 45.81,
+"sim_stg_kw": 12.09,
 "sim_boss_stg": 2.97,
-"sim_thr": 137.62,
-"sim_tb": 3.17,
+"sim_thr": 135.57,
+"sim_tb": 3.11,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Combustion",
-"sim_clash_strong": 0.903,
-"rank_holistic": 25,
+"sim_clash_strong": 0.902,
+"rank_holistic": 24,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
-"d": 0.085,
-"c": 0.0
+"d": 0.074,
+"c": 0.004
 },
 "스킬 변경·형태 전환": {
 "used": false,
@@ -5475,24 +5475,24 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": -0.001,
-"c": 0.007
+"d": -0.013,
+"c": 0.011
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.333,
-"c": -0.007
+"d": 0.325,
+"c": -0.003
 }
 },
 "sim_need": {
-"출혈": 0.059,
-"파열": 0.001,
-"진동": 0.105,
-"화상": 0.084,
-"침잠": 0.042
+"출혈": 0.053,
+"파열": 0.0,
+"진동": 0.102,
+"화상": 0.065,
+"침잠": 0.03
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 149.8,
+"sim_kwv_off": 147.66,
 "sim_kwv_dmg": 0.0
 },
 {
@@ -5500,8 +5500,8 @@
 "sinner": "뫼르소",
 "title": "라만차랜드 왕자",
 "sim_dmg": 61.49,
-"sim_kw": 44.42,
-"sim_total": 105.92,
+"sim_kw": 44.51,
+"sim_total": 106.0,
 "sim_clash": 0.839,
 "sim_unparsed": 0.0,
 "sim_transform": 0.091,
@@ -5509,10 +5509,10 @@
 "sim_shared": 1,
 "sim_reuse": 0.0,
 "sim_curve": [
-72.19,
-87.48,
-102.44,
-102.85,
+72.49,
+87.75,
+102.55,
+102.84,
 102.85,
 134.02,
 119.25,
@@ -5526,17 +5526,17 @@
 "sim_sp": 28.1,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 20.39,
+"sim_stg_team": 20.4,
 "sim_stg_kw": 0.53,
 "sim_boss_stg": 2.0,
 "sim_thr": 63.14,
 "sim_tb": 0.0,
-"sim_bleed": 42.77,
+"sim_bleed": 42.86,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
 "sim_clash_strong": 0.336,
-"rank_holistic": 28,
+"rank_holistic": 27,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -5565,7 +5565,7 @@
 },
 "공명 조건 효과": {
 "used": true,
-"d": -0.02,
+"d": -0.019,
 "c": -0.056
 },
 "사망·부활·불사 효과": {
@@ -5597,16 +5597,16 @@
 "침잠": 0.0
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 106.44,
+"sim_kwv_off": 106.53,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10514,
 "sinner": "뫼르소",
 "title": "로보토미 E.G.O:: 호넷【변조】",
-"sim_dmg": 64.48,
-"sim_kw": 43.99,
-"sim_total": 108.48,
+"sim_dmg": 64.47,
+"sim_kw": 44.03,
+"sim_total": 108.5,
 "sim_clash": 0.798,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -5614,14 +5614,14 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-70.48,
-86.22,
-95.4,
-95.94,
+70.84,
+86.36,
+95.24,
+95.91,
 108.16,
-132.39,
+132.33,
 123.16,
-156.07
+156.01
 ],
 "sim_surv": 0.601,
 "sim_dead": 0.09,
@@ -5631,12 +5631,12 @@
 "sim_sp": 24.94,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 22.7,
+"sim_stg_team": 22.71,
 "sim_stg_kw": 1.88,
-"sim_boss_stg": 2.165,
-"sim_thr": 70.29,
+"sim_boss_stg": 2.16,
+"sim_thr": 70.28,
 "sim_tb": 0.0,
-"sim_bleed": 38.18,
+"sim_bleed": 38.22,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
@@ -5680,68 +5680,68 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.161,
-"c": -0.024
+"d": 0.176,
+"c": -0.006
 }
 },
 "sim_need": {
 "출혈": 0.396,
 "파열": 0.0,
 "진동": 0.0,
-"화상": 0.361,
+"화상": 0.337,
 "침잠": 0.0
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 110.35,
+"sim_kwv_off": 110.38,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10515,
 "sinner": "뫼르소",
 "title": "약지 야수파 스튜던트",
-"sim_dmg": 60.38,
-"sim_kw": 43.47,
-"sim_total": 103.85,
-"sim_clash": 0.816,
+"sim_dmg": 57.78,
+"sim_kw": 43.37,
+"sim_total": 101.14,
+"sim_clash": 0.829,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-73.82,
-87.85,
-96.03,
-89.47,
-93.84,
-138.11,
-116.44,
-135.21
+71.03,
+85.14,
+92.04,
+88.41,
+89.24,
+140.97,
+110.51,
+131.79
 ],
-"sim_surv": 0.612,
-"sim_dead": 0.085,
-"sim_taken": 10.89,
+"sim_surv": 0.553,
+"sim_dead": 0.09,
+"sim_taken": 12.53,
 "sim_heal": 0.0,
-"sim_staggered": 0.645,
-"sim_sp": 26.42,
+"sim_staggered": 0.815,
+"sim_sp": 26.39,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 20.31,
-"sim_stg_kw": 0.8,
-"sim_boss_stg": 2.03,
-"sim_thr": 62.87,
+"sim_stg_team": 19.45,
+"sim_stg_kw": 0.79,
+"sim_boss_stg": 2.035,
+"sim_thr": 60.21,
 "sim_tb": 0.0,
-"sim_bleed": 40.97,
+"sim_bleed": 40.93,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
 "sim_clash_strong": 0.305,
-"rank_holistic": 61,
+"rank_holistic": 59,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
-"d": 0.015,
-"c": -0.008
+"d": -0.016,
+"c": -0.017
 },
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -5755,8 +5755,8 @@
 },
 "파괴 불가 코인": {
 "used": true,
-"d": 0.015,
-"c": -0.008
+"d": -0.016,
+"c": -0.017
 },
 "정신력 회복·소모": {
 "used": false,
@@ -5770,68 +5770,68 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.116,
-"c": 0.01
+"d": 0.088,
+"c": 0.001
 }
 },
 "sim_need": {
-"출혈": 0.407,
-"파열": 0.15,
+"출혈": 0.374,
+"파열": 0.115,
 "진동": 0.0,
 "화상": 0.129,
 "침잠": 0.36
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 104.65,
+"sim_kwv_off": 101.94,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10601,
 "sinner": "홍루",
 "title": "LCB 수감자",
-"sim_dmg": 15.22,
-"sim_kw": 11.18,
-"sim_total": 26.4,
-"sim_clash": 0.624,
+"sim_dmg": 15.37,
+"sim_kw": 11.11,
+"sim_total": 26.48,
+"sim_clash": 0.62,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-15.56,
-15.11,
-15.34,
-18.24,
-40.67,
-32.43,
-29.22,
-44.61
+15.62,
+14.52,
+15.38,
+22.7,
+40.26,
+32.28,
+28.77,
+42.28
 ],
-"sim_surv": 0.233,
-"sim_dead": 0.33,
-"sim_taken": 20.56,
+"sim_surv": 0.298,
+"sim_dead": 0.305,
+"sim_taken": 18.9,
 "sim_heal": 0.0,
-"sim_staggered": 1.685,
-"sim_sp": 30.08,
+"sim_staggered": 1.565,
+"sim_sp": 30.0,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 8.53,
-"sim_stg_kw": 3.61,
+"sim_stg_team": 8.55,
+"sim_stg_kw": 3.59,
 "sim_boss_stg": 2.0,
-"sim_thr": 26.4,
+"sim_thr": 26.48,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Sinking",
-"sim_clash_strong": 0.101,
+"sim_clash_strong": 0.102,
 "rank_holistic": 170,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": true,
-"d": 0.375,
-"c": 0.285
+"d": 0.401,
+"c": 0.327
 }
 },
 "sim_need": {
@@ -5839,10 +5839,10 @@
 "파열": 0.067,
 "진동": 0.025,
 "화상": 0.076,
-"침잠": 0.126
+"침잠": 0.091
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 30.01,
+"sim_kwv_off": 30.07,
 "sim_kwv_dmg": 0.0
 },
 {
@@ -5850,8 +5850,8 @@
 "sinner": "홍루",
 "title": "흑운회 와카슈",
 "sim_dmg": 13.11,
-"sim_kw": 52.55,
-"sim_total": 65.66,
+"sim_kw": 52.73,
+"sim_total": 65.83,
 "sim_clash": 0.488,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -5859,14 +5859,14 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-50.89,
-61.89,
-71.82,
-53.84,
+51.28,
+62.31,
+72.17,
+53.91,
 24.45,
-109.64,
-114.87,
-37.85
+109.75,
+115.0,
+37.79
 ],
 "sim_surv": 0.408,
 "sim_dead": 0.195,
@@ -5881,11 +5881,11 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 13.11,
 "sim_tb": 0.0,
-"sim_bleed": 52.55,
+"sim_bleed": 52.73,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.037,
-"rank_holistic": 154,
+"rank_holistic": 155,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -5900,52 +5900,52 @@
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 33.07,
-"sim_kwv_off": 32.59,
-"sim_kwv_dmg": -19.48
+"sim_kwv": 33.31,
+"sim_kwv_off": 32.53,
+"sim_kwv_dmg": -19.42
 },
 {
 "id": 10603,
 "sinner": "홍루",
 "title": "콩콩이파 두목",
-"sim_dmg": 48.59,
-"sim_kw": 32.17,
-"sim_total": 80.76,
-"sim_clash": 0.61,
+"sim_dmg": 49.81,
+"sim_kw": 32.59,
+"sim_total": 82.4,
+"sim_clash": 0.614,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.062,
+"sim_reuse": 0.066,
 "sim_curve": [
-53.21,
-72.01,
-74.76,
-62.95,
-72.48,
-103.52,
-96.59,
-110.55
+54.67,
+70.89,
+76.66,
+73.01,
+71.6,
+106.79,
+101.95,
+103.65
 ],
-"sim_surv": 0.546,
+"sim_surv": 0.555,
 "sim_dead": 0.105,
-"sim_taken": 13.9,
+"sim_taken": 13.62,
 "sim_heal": 0.0,
-"sim_staggered": 0.92,
-"sim_sp": 27.02,
+"sim_staggered": 0.915,
+"sim_sp": 27.4,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 15.7,
+"sim_stg_team": 16.09,
 "sim_stg_kw": 0.0,
-"sim_boss_stg": 2.0,
-"sim_thr": 48.59,
+"sim_boss_stg": 2.01,
+"sim_thr": 49.81,
 "sim_tb": 0.0,
-"sim_bleed": 32.17,
+"sim_bleed": 32.59,
 "sim_reuse_rate": {
-"1060302:0": 0.228
+"1060302:0": 0.244
 },
 "sim_never": [],
-"sim_clash_strong": 0.316,
+"sim_clash_strong": 0.321,
 "rank_holistic": 97,
 "sim_cover": {
 "스킬 재사용": {
@@ -5965,20 +5965,20 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.169,
-"c": 0.035
+"d": 0.154,
+"c": -0.006
 }
 },
 "sim_need": {
-"출혈": 0.055,
+"출혈": 0.029,
 "파열": 0.036,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.015
 },
-"sim_kwv": 35.3,
+"sim_kwv": 36.94,
 "sim_kwv_off": 45.46,
-"sim_kwv_dmg": 3.13
+"sim_kwv_dmg": 4.35
 },
 {
 "id": 10604,
@@ -5994,7 +5994,7 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-15.04,
+15.03,
 24.25,
 22.66,
 33.97,
@@ -6099,9 +6099,9 @@
 "화상": 0.093,
 "침잠": 0.096
 },
-"sim_kwv": 15.92,
-"sim_kwv_off": 21.9,
-"sim_kwv_dmg": 2.82
+"sim_kwv": 15.87,
+"sim_kwv_off": 21.95,
+"sim_kwv_dmg": 2.77
 },
 {
 "id": 10606,
@@ -6147,8 +6147,8 @@
 "sim_cover": {
 "보호막·체력 회복": {
 "used": true,
-"d": -0.022,
-"c": -0.026
+"d": -0.021,
+"c": -0.028
 },
 "속도·행동 순서": {
 "used": false,
@@ -6172,8 +6172,8 @@
 "sinner": "홍루",
 "title": "갈고리 사무소 해결사",
 "sim_dmg": 15.39,
-"sim_kw": 43.59,
-"sim_total": 58.98,
+"sim_kw": 43.73,
+"sim_total": 59.11,
 "sim_clash": 0.413,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -6181,10 +6181,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-48.69,
-54.34,
-57.11,
-45.89,
+49.21,
+54.68,
+57.27,
+45.99,
 32.49,
 98.54,
 85.37,
@@ -6203,11 +6203,11 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 15.39,
 "sim_tb": 0.0,
-"sim_bleed": 43.59,
+"sim_bleed": 43.73,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.02,
-"rank_holistic": 157,
+"rank_holistic": 158,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": false,
@@ -6216,7 +6216,7 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.073,
+"d": 0.072,
 "c": 0.099
 }
 },
@@ -6227,7 +6227,7 @@
 "화상": 0.212,
 "침잠": 0.342
 },
-"sim_kwv": 42.84,
+"sim_kwv": 42.98,
 "sim_kwv_off": 16.14,
 "sim_kwv_dmg": -0.75
 },
@@ -6235,37 +6235,37 @@
 "id": 10608,
 "sinner": "홍루",
 "title": "남부 디에치 협회 4과",
-"sim_dmg": 24.54,
-"sim_kw": 15.61,
-"sim_total": 40.15,
-"sim_clash": 0.55,
+"sim_dmg": 24.2,
+"sim_kw": 15.56,
+"sim_total": 39.76,
+"sim_clash": 0.526,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-20.63,
-31.02,
-31.95,
-36.1,
-59.39,
-42.07,
-35.48,
-64.57
+19.54,
+26.88,
+28.34,
+35.9,
+58.89,
+43.48,
+36.79,
+68.31
 ],
-"sim_surv": 0.423,
-"sim_dead": 0.155,
-"sim_taken": 17.46,
+"sim_surv": 0.391,
+"sim_dead": 0.18,
+"sim_taken": 18.44,
 "sim_heal": 0.0,
-"sim_staggered": 0.965,
-"sim_sp": 21.2,
+"sim_staggered": 1.045,
+"sim_sp": 19.95,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 12.97,
-"sim_stg_kw": 5.04,
+"sim_stg_team": 12.85,
+"sim_stg_kw": 5.03,
 "sim_boss_stg": 2.0,
-"sim_thr": 40.15,
+"sim_thr": 39.76,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
@@ -6273,7 +6273,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.046,
-"rank_holistic": 138,
+"rank_holistic": 137,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -6308,61 +6308,61 @@
 "화상": 0.0,
 "침잠": 0.164
 },
-"sim_kwv": 24.81,
+"sim_kwv": 24.41,
 "sim_kwv_off": 20.38,
-"sim_kwv_dmg": 4.16
+"sim_kwv_dmg": 3.82
 },
 {
 "id": 10609,
 "sinner": "홍루",
 "title": "20구 유로지비",
-"sim_dmg": 32.57,
-"sim_kw": 7.8,
-"sim_total": 40.37,
-"sim_clash": 0.668,
+"sim_dmg": 32.24,
+"sim_kw": 8.24,
+"sim_total": 40.48,
+"sim_clash": 0.682,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-15.78,
-24.48,
-23.27,
-40.18,
-61.38,
-38.25,
-46.47,
-73.16
+17.62,
+22.1,
+23.7,
+41.67,
+52.67,
+46.43,
+49.14,
+70.49
 ],
-"sim_surv": 0.497,
-"sim_dead": 0.15,
-"sim_taken": 14.22,
+"sim_surv": 0.478,
+"sim_dead": 0.16,
+"sim_taken": 14.76,
 "sim_heal": 0.0,
-"sim_staggered": 1.07,
-"sim_sp": 22.41,
+"sim_staggered": 1.16,
+"sim_sp": 22.79,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 14.78,
-"sim_stg_kw": 4.26,
-"sim_boss_stg": 2.0,
-"sim_thr": 34.99,
-"sim_tb": 5.38,
+"sim_stg_team": 14.77,
+"sim_stg_kw": 4.36,
+"sim_boss_stg": 2.005,
+"sim_thr": 35.23,
+"sim_tb": 5.25,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.127,
+"sim_clash_strong": 0.151,
 "rank_holistic": 105,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.071,
-"c": -0.027
+"d": 0.036,
+"c": -0.009
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.215,
-"c": -0.07
+"d": 0.202,
+"c": 0.02
 },
 "고유 자원·전용 효과": {
 "used": false,
@@ -6371,15 +6371,15 @@
 }
 },
 "sim_need": {
-"출혈": 0.084,
-"파열": 0.202,
-"진동": 0.379,
-"화상": 0.144,
-"침잠": 0.063
+"출혈": 0.0,
+"파열": 0.0,
+"진동": 0.279,
+"화상": 0.065,
+"침잠": 0.0
 },
-"sim_kwv": 19.69,
-"sim_kwv_off": 19.56,
-"sim_kwv_dmg": 13.01
+"sim_kwv": 19.54,
+"sim_kwv_off": 20.05,
+"sim_kwv_dmg": 12.19
 },
 {
 "id": 10610,
@@ -6459,37 +6459,37 @@
 "id": 10611,
 "sinner": "홍루",
 "title": "마침표 사무소 대표",
-"sim_dmg": 56.5,
+"sim_dmg": 56.59,
 "sim_kw": 0.0,
-"sim_total": 56.5,
-"sim_clash": 0.859,
+"sim_total": 56.59,
+"sim_clash": 0.861,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-39.19,
+39.43,
 36.45,
-37.9,
+38.22,
 66.94,
-81.5,
-49.6,
-71.24,
-69.21
+81.28,
+49.75,
+71.06,
+69.56
 ],
-"sim_surv": 0.67,
+"sim_surv": 0.672,
 "sim_dead": 0.04,
-"sim_taken": 9.32,
+"sim_taken": 9.25,
 "sim_heal": 0.0,
-"sim_staggered": 0.535,
-"sim_sp": 28.31,
+"sim_staggered": 0.525,
+"sim_sp": 28.41,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 18.25,
+"sim_stg_team": 18.28,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 56.5,
+"sim_thr": 56.59,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -6509,8 +6509,8 @@
 },
 "치명타": {
 "used": true,
-"d": 0.09,
-"c": 0.023
+"d": 0.083,
+"c": 0.046
 },
 "공명 조건 효과": {
 "used": false,
@@ -6520,7 +6520,7 @@
 "흐트러짐 관련": {
 "used": true,
 "d": 0.048,
-"c": 0.006
+"c": 0.015
 },
 "속도·행동 순서": {
 "used": false,
@@ -6540,55 +6540,55 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.0,
+"파열": 0.002,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 9.42,
-"sim_kwv_off": 47.08,
-"sim_kwv_dmg": 9.42
+"sim_kwv": 9.73,
+"sim_kwv_off": 46.86,
+"sim_kwv_dmg": 9.73
 },
 {
 "id": 10612,
 "sinner": "홍루",
 "title": "R사 제 4무리 순록팀",
-"sim_dmg": 39.86,
-"sim_kw": 26.1,
-"sim_total": 65.96,
-"sim_clash": 0.586,
+"sim_dmg": 39.4,
+"sim_kw": 25.81,
+"sim_total": 65.21,
+"sim_clash": 0.584,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-21.42,
-38.13,
-39.49,
-62.29,
-96.26,
-66.91,
-81.08,
-122.06
+20.79,
+35.87,
+39.3,
+58.78,
+94.02,
+69.86,
+85.04,
+117.99
 ],
-"sim_surv": 0.351,
-"sim_dead": 0.215,
-"sim_taken": 17.88,
+"sim_surv": 0.337,
+"sim_dead": 0.235,
+"sim_taken": 18.27,
 "sim_heal": 0.0,
-"sim_staggered": 1.445,
-"sim_sp": 16.09,
+"sim_staggered": 1.49,
+"sim_sp": 15.82,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 21.3,
-"sim_stg_kw": 8.43,
-"sim_boss_stg": 2.18,
-"sim_thr": 65.96,
+"sim_stg_team": 21.07,
+"sim_stg_kw": 8.34,
+"sim_boss_stg": 2.19,
+"sim_thr": 65.21,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.166,
+"sim_clash_strong": 0.156,
 "rank_holistic": 84,
 "sim_cover": {
 "광역 공격(가중치)": {
@@ -6609,61 +6609,61 @@
 },
 "sim_need": {
 "출혈": 0.045,
-"파열": 0.103,
+"파열": 0.101,
 "진동": 0.036,
 "화상": 0.073,
 "침잠": 0.049
 },
-"sim_kwv": 58.99,
+"sim_kwv": 58.15,
 "sim_kwv_off": 15.4,
-"sim_kwv_dmg": 24.46
+"sim_kwv_dmg": 24.0
 },
 {
 "id": 10613,
 "sinner": "홍루",
 "title": "홍원 군주",
-"sim_dmg": 49.37,
-"sim_kw": 14.21,
-"sim_total": 63.58,
-"sim_clash": 0.722,
+"sim_dmg": 46.94,
+"sim_kw": 13.69,
+"sim_total": 60.64,
+"sim_clash": 0.725,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-34.13,
-44.61,
-42.92,
-56.44,
-80.47,
-63.93,
-92.78,
-93.38
+34.18,
+42.99,
+47.15,
+55.78,
+86.89,
+55.89,
+74.76,
+87.45
 ],
-"sim_surv": 0.461,
+"sim_surv": 0.467,
 "sim_dead": 0.115,
-"sim_taken": 14.0,
+"sim_taken": 13.81,
 "sim_heal": 0.0,
-"sim_staggered": 0.85,
-"sim_sp": 18.35,
-"sim_ally_sp": 1.24,
+"sim_staggered": 0.905,
+"sim_sp": 18.65,
+"sim_ally_sp": 2.5,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 20.54,
-"sim_stg_kw": 4.59,
-"sim_boss_stg": 2.045,
-"sim_thr": 63.58,
+"sim_stg_team": 19.59,
+"sim_stg_kw": 4.42,
+"sim_boss_stg": 2.035,
+"sim_thr": 60.64,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.145,
-"rank_holistic": 9,
+"sim_clash_strong": 0.156,
+"rank_holistic": 10,
 "sim_cover": {
 "추가 공격 자동 발동": {
-"used": true,
-"d": 0.02,
-"c": 0.022
+"used": false,
+"d": 0.0,
+"c": 0.0
 },
 "광역 공격(가중치)": {
 "used": false,
@@ -6682,8 +6682,8 @@
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.087,
-"c": 0.039
+"d": 0.047,
+"c": 0.074
 },
 "파괴 불가 코인": {
 "used": false,
@@ -6692,13 +6692,13 @@
 },
 "치명타": {
 "used": true,
-"d": 0.086,
-"c": 0.024
+"d": 0.009,
+"c": 0.025
 },
 "정신력 회복·소모": {
-"used": true,
-"d": 0.02,
-"c": 0.022
+"used": false,
+"d": 0.0,
+"c": 0.0
 },
 "공명 조건 효과": {
 "used": false,
@@ -6712,61 +6712,61 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.211,
-"c": 0.006
+"d": -0.39,
+"c": -0.022
 }
 },
 "sim_need": {
-"출혈": 0.029,
-"파열": 0.293,
-"진동": 0.027,
-"화상": 0.146,
-"침잠": 0.108
+"출혈": 0.031,
+"파열": 0.308,
+"진동": 0.031,
+"화상": 0.111,
+"침잠": 0.018
 },
-"sim_kwv": 42.91,
-"sim_kwv_off": 25.26,
-"sim_kwv_dmg": 24.11
+"sim_kwv": 38.07,
+"sim_kwv_off": 26.98,
+"sim_kwv_dmg": 19.96
 },
 {
 "id": 10614,
 "sinner": "홍루",
 "title": "거미집 약지 아비",
-"sim_dmg": 131.24,
-"sim_kw": 39.05,
-"sim_total": 170.29,
-"sim_clash": 0.91,
+"sim_dmg": 129.77,
+"sim_kw": 40.63,
+"sim_total": 170.39,
+"sim_clash": 0.907,
 "sim_unparsed": 0.0,
 "sim_transform": 0.125,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-68.71,
-94.17,
-107.62,
-113.31,
-507.0,
-159.84,
-158.13,
-153.51
+69.94,
+92.3,
+108.93,
+117.17,
+506.39,
+158.25,
+153.12,
+157.06
 ],
-"sim_surv": 0.801,
+"sim_surv": 0.796,
 "sim_dead": 0.0,
-"sim_taken": 6.54,
+"sim_taken": 6.69,
 "sim_heal": 0.0,
 "sim_staggered": 0.04,
-"sim_sp": 33.47,
-"sim_ally_sp": 0.57,
+"sim_sp": 33.34,
+"sim_ally_sp": 1.25,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 42.59,
+"sim_stg_team": 42.13,
 "sim_stg_kw": 0.2,
-"sim_boss_stg": 2.96,
-"sim_thr": 131.86,
+"sim_boss_stg": 2.955,
+"sim_thr": 130.39,
 "sim_tb": 0.0,
-"sim_bleed": 38.42,
+"sim_bleed": 40.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.331,
+"sim_clash_strong": 0.35,
 "rank_holistic": 2,
 "sim_cover": {
 "스킬 변경·형태 전환": {
@@ -6776,18 +6776,18 @@
 },
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.083,
-"c": -0.023
+"d": 0.093,
+"c": 0.014
 },
 "보호막·체력 회복": {
 "used": true,
-"d": 0.061,
-"c": -0.028
+"d": 0.095,
+"c": 0.039
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.029,
-"c": -0.017
+"d": 0.031,
+"c": 0.026
 },
 "적 약화의 실제 수치": {
 "used": false,
@@ -6801,8 +6801,8 @@
 },
 "정신력 회복·소모": {
 "used": true,
-"d": 0.039,
-"c": -0.011
+"d": 0.051,
+"c": 0.036
 },
 "사망·부활·불사 효과": {
 "used": false,
@@ -6821,28 +6821,28 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.039,
-"c": -0.117
+"d": -0.025,
+"c": -0.07
 }
 },
 "sim_need": {
-"출혈": 0.228,
-"파열": 0.01,
+"출혈": 0.236,
+"파열": 0.0,
 "진동": 0.0,
-"화상": 0.0,
+"화상": 0.004,
 "침잠": 0.0
 },
-"sim_kwv": 95.7,
-"sim_kwv_off": 74.79,
-"sim_kwv_dmg": 57.27
+"sim_kwv": 93.31,
+"sim_kwv_off": 77.29,
+"sim_kwv_dmg": 53.3
 },
 {
 "id": 10615,
 "sinner": "홍루",
 "title": "S사 추노꾼",
 "sim_dmg": 70.3,
-"sim_kw": 54.71,
-"sim_total": 125.01,
+"sim_kw": 54.78,
+"sim_total": 125.07,
 "sim_clash": 0.809,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -6850,10 +6850,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.191,
 "sim_curve": [
-66.61,
-88.8,
-105.27,
-111.13,
+67.16,
+88.77,
+105.28,
+111.15,
 127.18,
 177.99,
 130.37,
@@ -6869,16 +6869,16 @@
 "sim_ally_hp": 0.0,
 "sim_stg_team": 22.71,
 "sim_stg_kw": 0.0,
-"sim_boss_stg": 2.06,
+"sim_boss_stg": 2.055,
 "sim_thr": 70.3,
 "sim_tb": 0.0,
-"sim_bleed": 54.71,
+"sim_bleed": 54.78,
 "sim_reuse_rate": {
 "1061502:0": 0.616
 },
 "sim_never": [],
-"sim_clash_strong": 0.339,
-"rank_holistic": 37,
+"sim_clash_strong": 0.331,
+"rank_holistic": 38,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -6892,7 +6892,7 @@
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": -0.046,
+"d": -0.047,
 "c": -0.026
 },
 "파괴 불가 코인": {
@@ -6902,7 +6902,7 @@
 },
 "치명타": {
 "used": true,
-"d": -0.006,
+"d": -0.007,
 "c": -0.015
 },
 "속도·행동 순서": {
@@ -6917,8 +6917,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.132,
-"c": 0.003
+"d": 0.147,
+"c": 0.013
 }
 },
 "sim_need": {
@@ -6928,7 +6928,7 @@
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 97.16,
+"sim_kwv": 97.23,
 "sim_kwv_off": 27.85,
 "sim_kwv_dmg": 42.45
 },
@@ -6965,7 +6965,7 @@
 "sim_ally_hp": 0.0,
 "sim_stg_team": 28.29,
 "sim_stg_kw": 7.08,
-"sim_boss_stg": 2.38,
+"sim_boss_stg": 2.365,
 "sim_thr": 87.58,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
@@ -6980,8 +6980,8 @@
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.018,
-"c": -0.032
+"d": 0.025,
+"c": -0.019
 },
 "적 약화의 실제 수치": {
 "used": true,
@@ -7005,8 +7005,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.344,
-"c": 0.016
+"d": 0.335,
+"c": 0.007
 }
 },
 "sim_need": {
@@ -7077,8 +7077,8 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.118,
-"c": -0.004
+"d": 0.116,
+"c": 0.001
 },
 "고유 자원·전용 효과": {
 "used": true,
@@ -7128,7 +7128,7 @@
 "sim_sp": 11.88,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 4.55,
+"sim_stg_team": 4.56,
 "sim_stg_kw": 0.58,
 "sim_boss_stg": 2.0,
 "sim_thr": 12.32,
@@ -7149,7 +7149,7 @@
 "출혈": 0.0,
 "파열": 0.0,
 "진동": 0.0,
-"화상": 0.215,
+"화상": 0.198,
 "침잠": 0.0
 },
 "sim_kwv": 0.24,
@@ -7160,37 +7160,37 @@
 "id": 10702,
 "sinner": "히스클리프",
 "title": "남부 시 협회 5과",
-"sim_dmg": 12.63,
+"sim_dmg": 12.48,
 "sim_kw": 0.0,
-"sim_total": 12.63,
-"sim_clash": 0.333,
+"sim_total": 12.48,
+"sim_clash": 0.342,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-8.65,
-5.35,
-3.69,
-9.49,
-27.44,
-7.76,
-8.54,
-30.12
+7.58,
+5.02,
+4.09,
+10.98,
+26.8,
+8.46,
+8.55,
+28.36
 ],
-"sim_surv": 0.28,
-"sim_dead": 0.205,
-"sim_taken": 23.89,
+"sim_surv": 0.292,
+"sim_dead": 0.19,
+"sim_taken": 23.49,
 "sim_heal": 0.0,
-"sim_staggered": 1.73,
-"sim_sp": 10.73,
+"sim_staggered": 1.715,
+"sim_sp": 10.82,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 4.08,
+"sim_stg_team": 4.03,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 12.63,
+"sim_thr": 12.48,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -7211,47 +7211,47 @@
 "화상": 0.029,
 "침잠": 0.103
 },
-"sim_kwv": 0.8,
+"sim_kwv": 0.65,
 "sim_kwv_off": 11.83,
-"sim_kwv_dmg": 0.8
+"sim_kwv_dmg": 0.65
 },
 {
 "id": 10703,
 "sinner": "히스클리프",
 "title": "R사 제 4무리 토끼팀",
-"sim_dmg": 34.64,
+"sim_dmg": 34.41,
 "sim_kw": 40.88,
-"sim_total": 75.52,
-"sim_clash": 0.61,
+"sim_total": 75.29,
+"sim_clash": 0.605,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-64.33,
-73.38,
-73.36,
-58.56,
-55.9,
-111.65,
-96.85,
-70.13
+61.0,
+70.37,
+71.22,
+63.34,
+60.43,
+113.12,
+94.57,
+68.27
 ],
-"sim_surv": 0.196,
-"sim_dead": 0.365,
-"sim_taken": 21.82,
+"sim_surv": 0.193,
+"sim_dead": 0.37,
+"sim_taken": 21.8,
 "sim_heal": 0.0,
-"sim_staggered": 1.76,
-"sim_sp": 19.46,
+"sim_staggered": 1.755,
+"sim_sp": 19.02,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 11.44,
-"sim_stg_kw": 0.25,
+"sim_stg_team": 11.36,
+"sim_stg_kw": 0.24,
 "sim_boss_stg": 2.0,
-"sim_thr": 35.4,
+"sim_thr": 35.15,
 "sim_tb": 0.0,
-"sim_bleed": 40.12,
+"sim_bleed": 40.14,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
@@ -7260,13 +7260,13 @@
 "sim_cover": {
 "공명 조건 효과": {
 "used": true,
-"d": -0.003,
-"c": 0.01
+"d": 0.004,
+"c": 0.016
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.13,
-"c": 0.126
+"d": 0.119,
+"c": 0.104
 }
 },
 "sim_need": {
@@ -7274,53 +7274,53 @@
 "파열": 0.0,
 "진동": 0.0,
 "화상": 0.001,
-"침잠": 0.103
+"침잠": 0.096
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 75.77,
+"sim_kwv_off": 75.53,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10704,
 "sinner": "히스클리프",
 "title": "N사 작은 망치",
-"sim_dmg": 14.03,
-"sim_kw": 38.47,
-"sim_total": 52.5,
-"sim_clash": 0.485,
+"sim_dmg": 13.74,
+"sim_kw": 38.55,
+"sim_total": 52.29,
+"sim_clash": 0.486,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-44.66,
-59.15,
-61.38,
-46.49,
-28.41,
-76.12,
-69.08,
-34.68
+44.09,
+59.1,
+61.32,
+47.56,
+26.4,
+75.49,
+68.46,
+35.9
 ],
-"sim_surv": 0.363,
-"sim_dead": 0.215,
-"sim_taken": 19.5,
+"sim_surv": 0.338,
+"sim_dead": 0.225,
+"sim_taken": 20.27,
 "sim_heal": 0.0,
-"sim_staggered": 1.36,
-"sim_sp": 17.01,
+"sim_staggered": 1.435,
+"sim_sp": 16.57,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 4.53,
+"sim_stg_team": 4.44,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 14.03,
+"sim_thr": 13.74,
 "sim_tb": 0.0,
-"sim_bleed": 38.47,
+"sim_bleed": 38.55,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.082,
-"rank_holistic": 165,
+"rank_holistic": 164,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": true,
@@ -7350,43 +7350,43 @@
 "화상": 0.161,
 "침잠": 0.126
 },
-"sim_kwv": 38.47,
-"sim_kwv_off": 14.03,
+"sim_kwv": 38.55,
+"sim_kwv_off": 13.74,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10705,
 "sinner": "히스클리프",
 "title": "로보토미 E.G.O:: 여우비",
-"sim_dmg": 27.9,
-"sim_kw": 13.12,
+"sim_dmg": 27.84,
+"sim_kw": 13.19,
 "sim_total": 41.02,
-"sim_clash": 0.441,
+"sim_clash": 0.442,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
-"sim_panic": 0.055,
+"sim_panic": 0.054,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-12.08,
-22.78,
-31.28,
-59.11,
-72.81,
-22.86,
-41.75,
-65.54
+11.9,
+22.87,
+30.12,
+58.35,
+72.78,
+24.15,
+41.94,
+66.08
 ],
-"sim_surv": 0.609,
+"sim_surv": 0.61,
 "sim_dead": 0.02,
-"sim_taken": 13.59,
+"sim_taken": 13.56,
 "sim_heal": 0.0,
 "sim_staggered": 0.33,
-"sim_sp": -13.04,
+"sim_sp": -13.12,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 13.25,
-"sim_stg_kw": 4.24,
+"sim_stg_kw": 4.26,
 "sim_boss_stg": 2.0,
 "sim_thr": 41.02,
 "sim_tb": 0.0,
@@ -7399,8 +7399,8 @@
 "sim_cover": {
 "정신력 회복·소모": {
 "used": true,
-"d": -0.075,
-"c": -0.03
+"d": 0.024,
+"c": -0.005
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": false,
@@ -7421,7 +7421,7 @@
 "침잠": 0.096
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 45.26,
+"sim_kwv_off": 45.29,
 "sim_kwv_dmg": 0.0
 },
 {
@@ -7482,8 +7482,8 @@
 "sinner": "히스클리프",
 "title": "피쿼드호 작살잡이",
 "sim_dmg": 33.74,
-"sim_kw": 37.55,
-"sim_total": 71.29,
+"sim_kw": 37.65,
+"sim_total": 71.39,
 "sim_clash": 0.548,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -7491,10 +7491,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-52.29,
-62.23,
-65.56,
-60.15,
+52.59,
+62.56,
+65.77,
+60.14,
 59.44,
 105.45,
 93.97,
@@ -7513,11 +7513,11 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 33.74,
 "sim_tb": 0.0,
-"sim_bleed": 37.55,
+"sim_bleed": 37.65,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.046,
-"rank_holistic": 101,
+"rank_holistic": 102,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -7542,51 +7542,51 @@
 "화상": 0.049,
 "침잠": 0.042
 },
-"sim_kwv": 40.09,
-"sim_kwv_off": 31.2,
-"sim_kwv_dmg": 2.54
+"sim_kwv": 40.99,
+"sim_kwv_off": 30.4,
+"sim_kwv_dmg": 3.34
 },
 {
 "id": 10708,
 "sinner": "히스클리프",
 "title": "남부 외우피 협회 3과",
 "sim_dmg": 39.0,
-"sim_kw": 1.27,
-"sim_total": 40.28,
-"sim_clash": 0.693,
+"sim_kw": 1.26,
+"sim_total": 40.25,
+"sim_clash": 0.697,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-14.87,
-19.13,
-25.04,
-46.2,
-63.5,
-34.82,
-49.71,
-68.93
+15.15,
+18.68,
+25.37,
+45.68,
+64.26,
+33.69,
+51.04,
+68.15
 ],
-"sim_surv": 0.58,
-"sim_dead": 0.1,
-"sim_taken": 13.46,
+"sim_surv": 0.583,
+"sim_dead": 0.095,
+"sim_taken": 13.36,
 "sim_heal": 0.0,
-"sim_staggered": 0.645,
-"sim_sp": 23.12,
+"sim_staggered": 0.65,
+"sim_sp": 23.19,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 13.01,
+"sim_stg_team": 13.0,
 "sim_stg_kw": 0.41,
 "sim_boss_stg": 2.0,
-"sim_thr": 40.28,
+"sim_thr": 40.25,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.184,
-"rank_holistic": 95,
+"rank_holistic": 96,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -7607,13 +7607,13 @@
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.032,
-"진동": 0.624,
+"진동": 0.621,
 "화상": 0.125,
-"침잠": 0.038
+"침잠": 0.034
 },
-"sim_kwv": 24.95,
-"sim_kwv_off": 15.73,
-"sim_kwv_dmg": 23.27
+"sim_kwv": 26.35,
+"sim_kwv_off": 14.32,
+"sim_kwv_dmg": 24.68
 },
 {
 "id": 10709,
@@ -7816,13 +7816,13 @@
 "sim_ally_hp": 0.0,
 "sim_stg_team": 23.35,
 "sim_stg_kw": 0.0,
-"sim_boss_stg": 2.26,
+"sim_boss_stg": 2.255,
 "sim_thr": 72.28,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.39,
+"sim_clash_strong": 0.401,
 "rank_holistic": 53,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
@@ -7842,8 +7842,8 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.2,
-"c": -0.039
+"d": 0.168,
+"c": -0.022
 },
 "고유 자원·전용 효과": {
 "used": true,
@@ -7867,8 +7867,8 @@
 "sinner": "히스클리프",
 "title": "흑운회 와카슈",
 "sim_dmg": 53.52,
-"sim_kw": 55.04,
-"sim_total": 108.56,
+"sim_kw": 55.18,
+"sim_total": 108.7,
 "sim_clash": 0.789,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -7876,14 +7876,14 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-75.37,
-93.0,
-110.33,
-95.12,
+75.54,
+93.31,
+110.61,
+95.18,
 89.1,
-171.45,
-115.03,
-119.09
+171.63,
+115.09,
+119.14
 ],
 "sim_surv": 0.749,
 "sim_dead": 0.005,
@@ -7898,11 +7898,11 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 53.52,
 "sim_tb": 0.0,
-"sim_bleed": 55.04,
+"sim_bleed": 55.18,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.2,
-"rank_holistic": 44,
+"rank_holistic": 45,
 "sim_cover": {
 "스킬 재사용": {
 "used": false,
@@ -7936,20 +7936,20 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.171,
+"d": 0.17,
 "c": 0.083
 }
 },
 "sim_need": {
 "출혈": 0.232,
-"파열": 0.081,
+"파열": 0.032,
 "진동": 0.047,
-"화상": 0.007,
+"화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 70.3,
-"sim_kwv_off": 38.26,
-"sim_kwv_dmg": 15.26
+"sim_kwv": 70.15,
+"sim_kwv_off": 38.55,
+"sim_kwv_dmg": 14.97
 },
 {
 "id": 10713,
@@ -7983,7 +7983,7 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 16.6,
-"sim_stg_kw": 4.82,
+"sim_stg_kw": 4.83,
 "sim_boss_stg": 2.0,
 "sim_thr": 51.39,
 "sim_tb": 0.0,
@@ -7995,8 +7995,8 @@
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
-"d": 0.055,
-"c": 0.063
+"d": 0.061,
+"c": 0.071
 },
 "보호막·체력 회복": {
 "used": false,
@@ -8010,8 +8010,8 @@
 },
 "파괴 불가 코인": {
 "used": true,
-"d": 0.055,
-"c": 0.063
+"d": 0.061,
+"c": 0.071
 },
 "고유 자원·전용 효과": {
 "used": true,
@@ -8020,13 +8020,13 @@
 }
 },
 "sim_need": {
-"출혈": 0.068,
+"출혈": 0.02,
 "파열": 0.168,
-"진동": 0.066,
-"화상": 0.247,
+"진동": 0.019,
+"화상": 0.214,
 "침잠": 0.279
 },
-"sim_kwv": 35.24,
+"sim_kwv": 35.25,
 "sim_kwv_off": 20.98,
 "sim_kwv_dmg": 15.48
 },
@@ -8034,37 +8034,37 @@
 "id": 10714,
 "sinner": "히스클리프",
 "title": "흑수 - 유 필두",
-"sim_dmg": 57.73,
-"sim_kw": 26.67,
-"sim_total": 84.39,
-"sim_clash": 0.76,
+"sim_dmg": 57.5,
+"sim_kw": 26.83,
+"sim_total": 84.33,
+"sim_clash": 0.763,
 "sim_unparsed": 0.0,
-"sim_transform": 0.069,
+"sim_transform": 0.068,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.156,
+"sim_reuse": 0.148,
 "sim_curve": [
-43.16,
-47.46,
-57.84,
-91.86,
-105.1,
-90.19,
-123.13,
-116.43
+43.25,
+49.03,
+58.38,
+88.82,
+97.3,
+93.58,
+127.51,
+116.76
 ],
-"sim_surv": 0.291,
-"sim_dead": 0.025,
-"sim_taken": 22.68,
+"sim_surv": 0.282,
+"sim_dead": 0.03,
+"sim_taken": 22.97,
 "sim_heal": 0.0,
-"sim_staggered": 0.43,
-"sim_sp": 20.09,
+"sim_staggered": 0.455,
+"sim_sp": 20.1,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 27.26,
-"sim_stg_kw": 8.61,
+"sim_stg_team": 27.24,
+"sim_stg_kw": 8.67,
 "sim_boss_stg": 2.35,
-"sim_thr": 84.39,
+"sim_thr": 84.33,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -8080,7 +8080,7 @@
 },
 "스킬 변경·형태 전환": {
 "used": true,
-"d": -0.037,
+"d": -0.038,
 "c": -0.014
 },
 "보호막·체력 회복": {
@@ -8095,7 +8095,7 @@
 },
 "파괴 불가 코인": {
 "used": true,
-"d": -0.037,
+"d": -0.038,
 "c": -0.014
 },
 "사망·부활·불사 효과": {
@@ -8115,63 +8115,63 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.142,
-"c": -0.042
+"d": 0.221,
+"c": 0.051
 }
 },
 "sim_need": {
-"출혈": 0.055,
-"파열": 0.42,
-"진동": 0.052,
+"출혈": 0.133,
+"파열": 0.437,
+"진동": 0.133,
 "화상": 0.403,
 "침잠": 0.108
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 93.01,
+"sim_kwv_off": 93.0,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10715,
 "sinner": "히스클리프",
 "title": "중지 작은 형님",
-"sim_dmg": 69.5,
-"sim_kw": 55.45,
-"sim_total": 124.95,
-"sim_clash": 0.883,
+"sim_dmg": 70.06,
+"sim_kw": 56.24,
+"sim_total": 126.3,
+"sim_clash": 0.867,
 "sim_unparsed": 0.0,
-"sim_transform": 0.061,
+"sim_transform": 0.064,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-74.21,
-108.68,
-129.02,
-96.16,
-109.45,
-174.24,
-123.25,
-184.56
+72.27,
+108.35,
+129.92,
+96.21,
+109.66,
+177.5,
+121.78,
+194.71
 ],
-"sim_surv": 0.833,
+"sim_surv": 0.81,
 "sim_dead": 0.0,
-"sim_taken": 6.23,
+"sim_taken": 7.1,
 "sim_heal": 0.0,
-"sim_staggered": 0.015,
-"sim_sp": 29.84,
+"sim_staggered": 0.025,
+"sim_sp": 29.21,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 23.91,
+"sim_stg_team": 24.1,
 "sim_stg_kw": 1.46,
 "sim_boss_stg": 2.035,
-"sim_thr": 73.72,
-"sim_tb": 0.15,
-"sim_bleed": 51.08,
+"sim_thr": 74.27,
+"sim_tb": 0.16,
+"sim_bleed": 51.87,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
 "sim_clash_strong": 0.395,
-"rank_holistic": 6,
+"rank_holistic": 5,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -8185,7 +8185,7 @@
 },
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.02,
+"d": 0.019,
 "c": -0.02
 },
 "자신·아군에게 거는 강화 상태": {
@@ -8210,7 +8210,7 @@
 },
 "공명 조건 효과": {
 "used": true,
-"d": -0.019,
+"d": -0.018,
 "c": 0.004
 },
 "사망·부활·불사 효과": {
@@ -8238,49 +8238,49 @@
 "출혈": 0.053,
 "파열": 0.0,
 "진동": 0.0,
-"화상": 0.047,
+"화상": 0.035,
 "침잠": 0.0
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 126.26,
+"sim_kwv_off": 127.6,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10716,
 "sinner": "히스클리프",
 "title": "거미집 엄지 제자",
-"sim_dmg": 75.52,
-"sim_kw": 29.08,
-"sim_total": 104.6,
-"sim_clash": 0.906,
+"sim_dmg": 73.93,
+"sim_kw": 28.99,
+"sim_total": 102.92,
+"sim_clash": 0.899,
 "sim_unparsed": 0.0,
-"sim_transform": 0.094,
+"sim_transform": 0.089,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-32.03,
-56.36,
-72.7,
-144.73,
-134.53,
-118.11,
-156.02,
-122.32
+30.59,
+57.66,
+74.88,
+142.01,
+133.15,
+112.82,
+151.98,
+120.3
 ],
-"sim_surv": 0.775,
-"sim_dead": 0.01,
-"sim_taken": 7.71,
+"sim_surv": 0.774,
+"sim_dead": 0.005,
+"sim_taken": 7.76,
 "sim_heal": 0.0,
-"sim_staggered": 0.08,
-"sim_sp": 28.94,
+"sim_staggered": 0.075,
+"sim_sp": 28.55,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 34.3,
-"sim_stg_kw": 9.91,
-"sim_boss_stg": 2.625,
-"sim_thr": 103.0,
-"sim_tb": 1.6,
+"sim_stg_team": 33.78,
+"sim_stg_kw": 9.9,
+"sim_boss_stg": 2.6,
+"sim_thr": 101.29,
+"sim_tb": 1.64,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
@@ -8290,8 +8290,8 @@
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
-"d": 0.111,
-"c": 0.004
+"d": 0.097,
+"c": 0.009
 },
 "스킬 변경·형태 전환": {
 "used": false,
@@ -8337,51 +8337,51 @@
 "sim_need": {
 "출혈": 0.017,
 "파열": 0.0,
-"진동": 0.321,
+"진동": 0.319,
 "화상": 0.248,
-"침잠": 0.0
+"침잠": 0.025
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 112.91,
+"sim_kwv_off": 111.18,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10717,
 "sinner": "히스클리프",
 "title": "오트쿠튀르:: 르루주 바느질의 왕",
-"sim_dmg": 99.52,
-"sim_kw": 41.76,
-"sim_total": 141.27,
-"sim_clash": 0.869,
+"sim_dmg": 99.32,
+"sim_kw": 43.04,
+"sim_total": 142.36,
+"sim_clash": 0.831,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-71.7,
-94.43,
-112.79,
-200.34,
-124.81,
-135.03,
-225.86,
-165.22
+68.52,
+94.26,
+109.7,
+196.74,
+126.03,
+144.41,
+227.5,
+171.69
 ],
-"sim_surv": 0.967,
+"sim_surv": 0.958,
 "sim_dead": 0.0,
-"sim_taken": 7.54,
+"sim_taken": 8.43,
 "sim_heal": 0.0,
-"sim_staggered": 0.02,
-"sim_sp": 28.56,
+"sim_staggered": 0.025,
+"sim_sp": 27.12,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 32.14,
+"sim_stg_team": 32.09,
 "sim_stg_kw": -0.0,
-"sim_boss_stg": 2.565,
-"sim_thr": 99.52,
+"sim_boss_stg": 2.61,
+"sim_thr": 99.32,
 "sim_tb": 0.0,
-"sim_bleed": 41.76,
+"sim_bleed": 43.04,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.402,
@@ -8394,8 +8394,8 @@
 },
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.008,
-"c": 0.0
+"d": -0.012,
+"c": -0.013
 },
 "보호막·체력 회복": {
 "used": false,
@@ -8424,20 +8424,20 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.392,
-"c": 0.174
+"d": 0.385,
+"c": 0.116
 }
 },
 "sim_need": {
-"출혈": 0.104,
+"출혈": 0.066,
 "파열": 0.0,
 "진동": 0.013,
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 79.89,
-"sim_kwv_off": 61.39,
-"sim_kwv_dmg": 38.13
+"sim_kwv": 79.77,
+"sim_kwv_off": 62.59,
+"sim_kwv_dmg": 36.73
 },
 {
 "id": 10801,
@@ -8470,7 +8470,7 @@
 "sim_sp": 12.73,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 2.49,
+"sim_stg_team": 2.5,
 "sim_stg_kw": 0.53,
 "sim_boss_stg": 2.0,
 "sim_thr": 6.08,
@@ -8529,7 +8529,7 @@
 "sim_sp": 20.08,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 14.96,
+"sim_stg_team": 14.97,
 "sim_stg_kw": 5.95,
 "sim_boss_stg": 2.0,
 "sim_thr": 46.32,
@@ -8537,8 +8537,8 @@
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.189,
-"rank_holistic": 99,
+"sim_clash_strong": 0.191,
+"rank_holistic": 101,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -8547,8 +8547,8 @@
 },
 "공명 조건 효과": {
 "used": true,
-"d": 0.151,
-"c": 0.107
+"d": 0.102,
+"c": 0.065
 },
 "흐트러짐 관련": {
 "used": false,
@@ -8622,7 +8622,7 @@
 },
 "sim_need": {
 "출혈": 0.12,
-"파열": 0.17,
+"파열": 0.12,
 "진동": 0.12,
 "화상": 0.246,
 "침잠": 0.215
@@ -8662,7 +8662,7 @@
 "sim_sp": 10.22,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 9.05,
+"sim_stg_team": 9.06,
 "sim_stg_kw": 4.34,
 "sim_boss_stg": 2.0,
 "sim_thr": 26.74,
@@ -8688,7 +8688,7 @@
 "sim_need": {
 "출혈": 0.082,
 "파열": 0.152,
-"진동": 0.244,
+"진동": 0.232,
 "화상": 0.07,
 "침잠": 0.194
 },
@@ -8770,42 +8770,42 @@
 "id": 10806,
 "sinner": "이스마엘",
 "title": "남부 리우 협회 4과",
-"sim_dmg": 51.43,
-"sim_kw": 19.71,
-"sim_total": 71.14,
-"sim_clash": 0.763,
+"sim_dmg": 49.81,
+"sim_kw": 19.67,
+"sim_total": 69.48,
+"sim_clash": 0.731,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-29.25,
-44.77,
-50.11,
-90.1,
-95.33,
-72.32,
-100.25,
-87.01
+26.07,
+43.71,
+51.05,
+89.8,
+100.86,
+65.68,
+98.47,
+80.17
 ],
-"sim_surv": 0.688,
-"sim_dead": 0.04,
-"sim_taken": 10.01,
+"sim_surv": 0.684,
+"sim_dead": 0.02,
+"sim_taken": 10.12,
 "sim_heal": 0.0,
-"sim_staggered": 0.46,
-"sim_sp": 24.33,
+"sim_staggered": 0.435,
+"sim_sp": 23.06,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 22.98,
-"sim_stg_kw": 6.37,
-"sim_boss_stg": 2.05,
-"sim_thr": 71.14,
+"sim_stg_team": 22.45,
+"sim_stg_kw": 6.35,
+"sim_boss_stg": 2.03,
+"sim_thr": 69.48,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.143,
+"sim_clash_strong": 0.14,
 "rank_holistic": 85,
 "sim_cover": {
 "사망·부활·불사 효과": {
@@ -8828,108 +8828,108 @@
 "출혈": 0.0,
 "파열": 0.001,
 "진동": 0.0,
-"화상": 0.572,
+"화상": 0.579,
 "침잠": 0.116
 },
-"sim_kwv": 56.0,
+"sim_kwv": 54.32,
 "sim_kwv_off": 21.51,
-"sim_kwv_dmg": 29.92
+"sim_kwv_dmg": 28.3
 },
 {
 "id": 10807,
 "sinner": "이스마엘",
 "title": "어금니 보트 센터 해결사",
-"sim_dmg": 19.06,
-"sim_kw": 23.41,
-"sim_total": 42.48,
-"sim_clash": 0.419,
+"sim_dmg": 18.93,
+"sim_kw": 23.22,
+"sim_total": 42.14,
+"sim_clash": 0.411,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-19.42,
-23.85,
-25.15,
-41.95,
-66.46,
-39.67,
-49.96,
-73.35
+18.87,
+23.35,
+22.67,
+39.89,
+67.01,
+42.46,
+49.89,
+73.0
 ],
-"sim_surv": 0.217,
+"sim_surv": 0.212,
 "sim_dead": 0.315,
-"sim_taken": 22.17,
+"sim_taken": 22.33,
 "sim_heal": 0.0,
 "sim_staggered": 1.7,
-"sim_sp": 15.21,
+"sim_sp": 14.77,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 13.72,
-"sim_stg_kw": 7.56,
+"sim_stg_team": 13.62,
+"sim_stg_kw": 7.5,
 "sim_boss_stg": 2.015,
-"sim_thr": 42.48,
+"sim_thr": 42.14,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Sinking",
 "sim_clash_strong": 0.055,
-"rank_holistic": 155,
+"rank_holistic": 154,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.037,
 "파열": 0.0,
 "진동": 0.037,
-"화상": 0.124,
-"침잠": 0.102
+"화상": 0.12,
+"침잠": 0.101
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 50.03,
+"sim_kwv_off": 49.65,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10808,
 "sinner": "이스마엘",
 "title": "피쿼드호 선장",
-"sim_dmg": 30.49,
-"sim_kw": 41.32,
-"sim_total": 71.82,
-"sim_clash": 0.673,
+"sim_dmg": 30.39,
+"sim_kw": 41.71,
+"sim_total": 72.1,
+"sim_clash": 0.674,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-63.32,
-70.86,
-73.83,
-60.38,
-47.36,
-106.26,
-94.36,
-58.18
+62.06,
+73.4,
+75.6,
+56.62,
+44.81,
+107.1,
+96.63,
+60.57
 ],
-"sim_surv": 0.291,
-"sim_dead": 0.295,
-"sim_taken": 19.3,
+"sim_surv": 0.304,
+"sim_dead": 0.26,
+"sim_taken": 19.0,
 "sim_heal": 0.0,
-"sim_staggered": 1.515,
-"sim_sp": 22.02,
-"sim_ally_sp": 9.05,
+"sim_staggered": 1.53,
+"sim_sp": 22.3,
+"sim_ally_sp": 8.92,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 9.98,
+"sim_stg_team": 9.95,
 "sim_stg_kw": 0.13,
 "sim_boss_stg": 2.0,
-"sim_thr": 30.91,
+"sim_thr": 30.8,
 "sim_tb": 0.0,
-"sim_bleed": 40.91,
+"sim_bleed": 41.3,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
-"sim_clash_strong": 0.096,
+"sim_clash_strong": 0.102,
 "rank_holistic": 93,
 "sim_cover": {
 "정신력 회복·소모": {
@@ -8966,44 +8966,44 @@
 "침잠": 0.0
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 71.94,
+"sim_kwv_off": 72.23,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10809,
 "sinner": "이스마엘",
 "title": "에드가 가문 버틀러",
-"sim_dmg": 14.35,
-"sim_kw": 12.64,
-"sim_total": 26.99,
-"sim_clash": 0.377,
+"sim_dmg": 14.63,
+"sim_kw": 12.31,
+"sim_total": 26.94,
+"sim_clash": 0.392,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-12.39,
-15.88,
-14.23,
-22.28,
-48.71,
-22.38,
-27.76,
-52.31
+11.54,
+14.04,
+16.11,
+22.15,
+49.9,
+23.76,
+27.72,
+50.32
 ],
-"sim_surv": 0.167,
-"sim_dead": 0.385,
-"sim_taken": 24.61,
+"sim_surv": 0.255,
+"sim_dead": 0.3,
+"sim_taken": 22.01,
 "sim_heal": 0.0,
-"sim_staggered": 1.775,
-"sim_sp": 12.7,
+"sim_staggered": 1.565,
+"sim_sp": 13.42,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 8.72,
-"sim_stg_kw": 4.08,
+"sim_stg_team": 8.7,
+"sim_stg_kw": 3.98,
 "sim_boss_stg": 2.0,
-"sim_thr": 26.99,
+"sim_thr": 26.94,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -9028,8 +9028,8 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.31,
-"c": 0.123
+"d": 0.369,
+"c": 0.163
 },
 "고유 자원·전용 효과": {
 "used": false,
@@ -9042,48 +9042,48 @@
 "파열": 0.055,
 "진동": 0.081,
 "화상": 0.147,
-"침잠": 0.014
+"침잠": 0.098
 },
-"sim_kwv": 17.25,
+"sim_kwv": 17.1,
 "sim_kwv_off": 13.82,
-"sim_kwv_dmg": 0.53
+"sim_kwv_dmg": 0.81
 },
 {
 "id": 10810,
 "sinner": "이스마엘",
 "title": "서부 츠바이 협회 3과",
-"sim_dmg": 34.74,
-"sim_kw": 3.05,
-"sim_total": 37.8,
-"sim_clash": 0.642,
+"sim_dmg": 35.23,
+"sim_kw": 3.15,
+"sim_total": 38.38,
+"sim_clash": 0.65,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-20.15,
-18.39,
-21.03,
-39.35,
-66.14,
-28.4,
-41.3,
-67.61
+19.77,
+18.8,
+21.35,
+41.0,
+63.79,
+29.45,
+41.49,
+71.36
 ],
-"sim_surv": 0.755,
+"sim_surv": 0.761,
 "sim_dead": 0.0,
-"sim_taken": 9.22,
+"sim_taken": 9.03,
 "sim_heal": 0.0,
-"sim_staggered": 0.12,
-"sim_sp": 22.97,
+"sim_staggered": 0.125,
+"sim_sp": 23.2,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 13.2,
-"sim_stg_kw": 1.97,
+"sim_stg_team": 13.42,
+"sim_stg_kw": 2.03,
 "sim_boss_stg": 2.0,
-"sim_thr": 34.74,
-"sim_tb": 3.05,
+"sim_thr": 35.23,
+"sim_tb": 3.15,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
@@ -9118,47 +9118,47 @@
 "화상": 0.076,
 "침잠": 0.064
 },
-"sim_kwv": 0.41,
+"sim_kwv": 0.96,
 "sim_kwv_off": 36.3,
-"sim_kwv_dmg": -1.56
+"sim_kwv_dmg": -1.07
 },
 {
 "id": 10811,
 "sinner": "이스마엘",
 "title": "흑운회 부조장",
-"sim_dmg": 52.18,
-"sim_kw": 52.65,
-"sim_total": 104.83,
-"sim_clash": 0.828,
+"sim_dmg": 53.86,
+"sim_kw": 51.67,
+"sim_total": 105.53,
+"sim_clash": 0.848,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-79.49,
-92.5,
-106.13,
-91.8,
-78.85,
-169.02,
-106.38,
-114.48
+82.19,
+92.9,
+116.15,
+90.23,
+80.38,
+166.33,
+102.78,
+113.25
 ],
-"sim_surv": 0.716,
-"sim_dead": 0.035,
-"sim_taken": 8.56,
+"sim_surv": 0.731,
+"sim_dead": 0.04,
+"sim_taken": 8.12,
 "sim_heal": 0.0,
-"sim_staggered": 0.48,
-"sim_sp": 27.03,
+"sim_staggered": 0.435,
+"sim_sp": 27.89,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 16.85,
-"sim_stg_kw": 0.0,
+"sim_stg_team": 17.4,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 52.18,
+"sim_thr": 53.86,
 "sim_tb": 0.0,
-"sim_bleed": 52.65,
+"sim_bleed": 51.67,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.277,
@@ -9166,13 +9166,13 @@
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": -0.008,
-"c": -0.009
+"d": -0.018,
+"c": 0.009
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.026,
-"c": -0.031
+"d": 0.017,
+"c": -0.013
 },
 "공명 조건 효과": {
 "used": false,
@@ -9191,67 +9191,67 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.257,
-"c": 0.114
+"d": 0.27,
+"c": 0.181
 }
 },
 "sim_need": {
-"출혈": 0.309,
+"출혈": 0.297,
 "파열": 0.0,
 "진동": 0.0,
 "화상": 0.053,
 "침잠": 0.0
 },
-"sim_kwv": 73.09,
-"sim_kwv_off": 31.74,
-"sim_kwv_dmg": 20.44
+"sim_kwv": 73.71,
+"sim_kwv_off": 31.82,
+"sim_kwv_dmg": 22.04
 },
 {
 "id": 10812,
 "sinner": "이스마엘",
 "title": "가주 후보",
-"sim_dmg": 46.06,
-"sim_kw": 36.09,
-"sim_total": 82.15,
-"sim_clash": 0.775,
+"sim_dmg": 44.49,
+"sim_kw": 34.77,
+"sim_total": 79.26,
+"sim_clash": 0.756,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-33.08,
-43.75,
-59.58,
-87.55,
-103.94,
-95.02,
-120.36,
-113.95
+34.94,
+43.16,
+56.95,
+83.05,
+102.14,
+88.62,
+115.99,
+109.28
 ],
-"sim_surv": 0.589,
-"sim_dead": 0.11,
-"sim_taken": 11.24,
+"sim_surv": 0.525,
+"sim_dead": 0.135,
+"sim_taken": 12.99,
 "sim_heal": 0.0,
-"sim_staggered": 0.78,
-"sim_sp": 24.5,
+"sim_staggered": 0.95,
+"sim_sp": 23.43,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 26.54,
-"sim_stg_kw": 11.66,
-"sim_boss_stg": 2.305,
-"sim_thr": 82.15,
+"sim_stg_team": 25.61,
+"sim_stg_kw": 11.23,
+"sim_boss_stg": 2.32,
+"sim_thr": 79.26,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.139,
-"rank_holistic": 60,
+"rank_holistic": 61,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.011,
-"c": -0.01
+"d": 0.04,
+"c": 0.02
 },
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -9270,8 +9270,8 @@
 },
 "치명타": {
 "used": true,
-"d": 0.132,
-"c": 0.059
+"d": 0.152,
+"c": 0.115
 },
 "사망·부활·불사 효과": {
 "used": false,
@@ -9285,20 +9285,20 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.017,
-"c": -0.01
+"d": 0.046,
+"c": 0.02
 }
 },
 "sim_need": {
-"출혈": 0.049,
-"파열": 0.428,
-"진동": 0.032,
-"화상": 0.144,
-"침잠": 0.084
+"출혈": 0.025,
+"파열": 0.421,
+"진동": 0.021,
+"화상": 0.123,
+"침잠": 0.062
 },
-"sim_kwv": 71.22,
+"sim_kwv": 67.9,
 "sim_kwv_off": 22.59,
-"sim_kwv_dmg": 23.47
+"sim_kwv_dmg": 21.9
 },
 {
 "id": 10813,
@@ -9340,7 +9340,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Sinking",
-"sim_clash_strong": 0.384,
+"sim_clash_strong": 0.39,
 "rank_holistic": 68,
 "sim_cover": {
 "추가 공격 자동 발동": {
@@ -9365,8 +9365,8 @@
 },
 "정신력 회복·소모": {
 "used": true,
-"d": 0.028,
-"c": 0.026
+"d": -0.0,
+"c": 0.001
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": false,
@@ -9381,8 +9381,8 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.0,
-"진동": 0.211,
+"파열": 0.027,
+"진동": 0.199,
 "화상": 0.0,
 "침잠": 0.127
 },
@@ -9394,130 +9394,130 @@
 "id": 10814,
 "sinner": "이스마엘",
 "title": "거미집 중지 제자",
-"sim_dmg": 52.87,
-"sim_kw": 41.6,
-"sim_total": 94.47,
-"sim_clash": 0.809,
+"sim_dmg": 54.16,
+"sim_kw": 40.77,
+"sim_total": 94.93,
+"sim_clash": 0.794,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-67.06,
-87.63,
-99.85,
-93.35,
-84.72,
-123.96,
-102.49,
-96.69
+67.18,
+87.11,
+100.49,
+89.81,
+91.01,
+124.16,
+105.47,
+94.23
 ],
-"sim_surv": 0.786,
-"sim_dead": 0.0,
-"sim_taken": 7.78,
+"sim_surv": 0.79,
+"sim_dead": 0.005,
+"sim_taken": 7.6,
 "sim_heal": 0.0,
-"sim_staggered": 0.055,
-"sim_sp": 30.48,
+"sim_staggered": 0.05,
+"sim_sp": 29.68,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 17.73,
-"sim_stg_kw": 0.66,
+"sim_stg_team": 18.19,
+"sim_stg_kw": 0.69,
 "sim_boss_stg": 2.0,
-"sim_thr": 54.9,
+"sim_thr": 56.31,
 "sim_tb": 0.0,
-"sim_bleed": 39.57,
+"sim_bleed": 38.62,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
-"sim_clash_strong": 0.271,
+"sim_clash_strong": 0.281,
 "rank_holistic": 33,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.024,
-"c": 0.02
+"d": -0.016,
+"c": -0.046
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.003,
-"c": 0.005
+"d": -0.016,
+"c": -0.09
 },
 "정신력 회복·소모": {
 "used": true,
-"d": 0.022,
-"c": 0.113
+"d": -0.004,
+"c": 0.035
 },
 "공명 조건 효과": {
 "used": true,
-"d": 0.019,
-"c": 0.023
+"d": -0.008,
+"c": -0.027
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.003,
-"c": 0.005
+"d": -0.016,
+"c": -0.09
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.099,
-"c": -0.014
+"d": 0.079,
+"c": -0.048
 }
 },
 "sim_need": {
 "출혈": 0.255,
-"파열": 0.052,
-"진동": 0.003,
-"화상": 0.242,
-"침잠": 0.0
+"파열": 0.108,
+"진동": 0.097,
+"화상": 0.229,
+"침잠": 0.082
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 95.13,
+"sim_kwv_off": 95.62,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10815,
 "sinner": "이스마엘",
 "title": "LCD 현장추리팀",
-"sim_dmg": 98.12,
-"sim_kw": 47.11,
-"sim_total": 145.23,
+"sim_dmg": 99.14,
+"sim_kw": 47.09,
+"sim_total": 146.23,
 "sim_clash": 0.85,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.434,
+"sim_reuse": 0.424,
 "sim_curve": [
-61.42,
-81.06,
-125.84,
-165.04,
-154.68,
-196.06,
-197.04,
-180.69
+60.11,
+79.79,
+123.2,
+166.07,
+157.51,
+191.56,
+203.73,
+187.84
 ],
-"sim_surv": 0.75,
-"sim_dead": 0.005,
-"sim_taken": 8.66,
+"sim_surv": 0.749,
+"sim_dead": 0.0,
+"sim_taken": 8.7,
 "sim_heal": 0.0,
-"sim_staggered": 0.05,
-"sim_sp": 28.36,
+"sim_staggered": 0.035,
+"sim_sp": 28.45,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 31.69,
+"sim_stg_team": 32.03,
 "sim_stg_kw": 0.0,
-"sim_boss_stg": 2.625,
-"sim_thr": 98.12,
+"sim_boss_stg": 2.65,
+"sim_thr": 99.14,
 "sim_tb": 0.0,
-"sim_bleed": 47.11,
+"sim_bleed": 47.09,
 "sim_reuse_rate": {
-"1081502:0": 0.519,
-"1081501:0": 0.705
+"1081502:0": 0.526,
+"1081501:0": 0.676
 },
 "sim_never": [],
-"sim_clash_strong": 0.259,
+"sim_clash_strong": 0.253,
 "rank_holistic": 16,
 "sim_cover": {
 "추가 공격 자동 발동": {
@@ -9532,8 +9532,8 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.106,
-"c": 0.023
+"d": 0.152,
+"c": 0.076
 },
 "적 약화의 실제 수치": {
 "used": false,
@@ -9547,18 +9547,18 @@
 },
 "치명타": {
 "used": true,
-"d": -0.022,
-"c": -0.042
+"d": 0.006,
+"c": -0.015
 },
 "정신력 회복·소모": {
 "used": true,
-"d": 0.095,
-"c": -0.03
+"d": 0.131,
+"c": -0.002
 },
 "공명 조건 효과": {
 "used": true,
-"d": 0.095,
-"c": -0.03
+"d": 0.131,
+"c": -0.002
 },
 "사망·부활·불사 효과": {
 "used": false,
@@ -9572,75 +9572,75 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.106,
-"c": 0.023
+"d": 0.152,
+"c": 0.076
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.418,
-"c": -0.006
+"d": 0.423,
+"c": 0.031
 }
 },
 "sim_need": {
-"출혈": 0.182,
+"출혈": 0.195,
 "파열": 0.0,
 "진동": 0.0,
-"화상": 0.035,
-"침잠": 0.017
+"화상": 0.015,
+"침잠": 0.0
 },
-"sim_kwv": 118.09,
+"sim_kwv": 119.09,
 "sim_kwv_off": 27.14,
-"sim_kwv_dmg": 70.98
+"sim_kwv_dmg": 72.0
 },
 {
 "id": 10816,
 "sinner": "이스마엘",
 "title": "오트쿠튀르:: 르루주 부티크",
-"sim_dmg": 63.17,
-"sim_kw": 36.13,
-"sim_total": 99.3,
-"sim_clash": 0.927,
+"sim_dmg": 63.42,
+"sim_kw": 36.14,
+"sim_total": 99.56,
+"sim_clash": 0.928,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-82.67,
-87.67,
-101.15,
-94.81,
-89.79,
-121.12,
-103.15,
-114.02
+83.09,
+88.31,
+100.76,
+94.21,
+93.41,
+119.25,
+106.17,
+111.31
 ],
-"sim_surv": 0.765,
+"sim_surv": 0.766,
 "sim_dead": 0.0,
-"sim_taken": 6.85,
+"sim_taken": 6.81,
 "sim_heal": 0.0,
-"sim_staggered": 0.075,
-"sim_sp": 30.49,
+"sim_staggered": 0.07,
+"sim_sp": 30.72,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 20.4,
-"sim_stg_kw": 0.0,
-"sim_boss_stg": 2.005,
-"sim_thr": 63.17,
+"sim_stg_team": 20.49,
+"sim_stg_kw": -0.0,
+"sim_boss_stg": 2.01,
+"sim_thr": 63.42,
 "sim_tb": 0.0,
-"sim_bleed": 36.13,
+"sim_bleed": 36.14,
 "sim_reuse_rate": {
 "1081603:0": 0.0,
 "1081602:0": 0.0
 },
 "sim_never": [],
-"sim_clash_strong": 0.55,
-"rank_holistic": 21,
+"sim_clash_strong": 0.554,
+"rank_holistic": 20,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
-"d": -0.013,
-"c": 0.023
+"d": -0.016,
+"c": 0.026
 },
 "보호막·체력 회복": {
 "used": false,
@@ -9649,13 +9649,13 @@
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": -0.008,
-"c": 0.028
+"d": -0.019,
+"c": 0.025
 },
 "파괴 불가 코인": {
 "used": true,
-"d": -0.013,
-"c": 0.023
+"d": -0.016,
+"c": 0.026
 },
 "공명 조건 효과": {
 "used": false,
@@ -9669,28 +9669,28 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.282,
-"c": 0.037
+"d": 0.28,
+"c": 0.04
 }
 },
 "sim_need": {
-"출혈": 0.099,
+"출혈": 0.1,
 "파열": 0.0,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 67.8,
+"sim_kwv": 68.06,
 "sim_kwv_off": 31.5,
-"sim_kwv_dmg": 31.67
+"sim_kwv_dmg": 31.92
 },
 {
 "id": 10901,
 "sinner": "로쟈",
 "title": "LCB 수감자",
 "sim_dmg": 8.2,
-"sim_kw": 42.82,
-"sim_total": 51.02,
+"sim_kw": 42.88,
+"sim_total": 51.08,
 "sim_clash": 0.208,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -9698,13 +9698,13 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-46.17,
-50.65,
-55.15,
-30.37,
+46.56,
+50.63,
+55.22,
+30.34,
 21.62,
-98.66,
-85.42,
+98.7,
+85.45,
 20.14
 ],
 "sim_surv": 0.188,
@@ -9720,11 +9720,11 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 8.2,
 "sim_tb": 0.0,
-"sim_bleed": 42.82,
+"sim_bleed": 42.88,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.002,
-"rank_holistic": 174,
+"rank_holistic": 175,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -9733,7 +9733,7 @@
 "화상": 0.142,
 "침잠": 0.193
 },
-"sim_kwv": 43.0,
+"sim_kwv": 43.06,
 "sim_kwv_off": 8.02,
 "sim_kwv_dmg": 0.18
 },
@@ -9742,8 +9742,8 @@
 "sinner": "로쟈",
 "title": "흑운회 와카슈",
 "sim_dmg": 15.32,
-"sim_kw": 40.79,
-"sim_total": 56.12,
+"sim_kw": 40.81,
+"sim_total": 56.13,
 "sim_clash": 0.421,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -9751,10 +9751,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-44.72,
+44.93,
 60.61,
-67.39,
-40.1,
+67.29,
+40.12,
 30.47,
 91.07,
 82.17,
@@ -9773,7 +9773,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 15.32,
 "sim_tb": 0.0,
-"sim_bleed": 40.79,
+"sim_bleed": 40.81,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.049,
@@ -9797,9 +9797,9 @@
 "화상": 0.179,
 "침잠": 0.126
 },
-"sim_kwv": 44.35,
-"sim_kwv_off": 11.76,
-"sim_kwv_dmg": 3.56
+"sim_kwv": 44.46,
+"sim_kwv_off": 11.67,
+"sim_kwv_dmg": 3.65
 },
 {
 "id": 10903,
@@ -9858,8 +9858,8 @@
 "sinner": "로쟈",
 "title": "N사 중간 망치",
 "sim_dmg": 9.62,
-"sim_kw": 42.9,
-"sim_total": 52.52,
+"sim_kw": 43.03,
+"sim_total": 52.66,
 "sim_clash": 0.252,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -9867,10 +9867,10 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-46.21,
-49.16,
-49.69,
-36.77,
+46.57,
+49.54,
+49.87,
+36.9,
 24.12,
 92.78,
 80.24,
@@ -9885,11 +9885,11 @@
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 3.11,
-"sim_stg_kw": -0.0,
+"sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
 "sim_thr": 9.62,
 "sim_tb": 0.0,
-"sim_bleed": 42.9,
+"sim_bleed": 43.03,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.001,
@@ -9913,7 +9913,7 @@
 "화상": 0.354,
 "침잠": 0.188
 },
-"sim_kwv": 42.9,
+"sim_kwv": 43.03,
 "sim_kwv_off": 9.62,
 "sim_kwv_dmg": 0.0
 },
@@ -9932,13 +9932,13 @@
 "sim_reuse": 0.142,
 "sim_curve": [
 12.21,
-11.06,
+11.07,
 13.57,
 21.79,
 48.12,
 19.84,
 22.79,
-40.76
+40.77
 ],
 "sim_surv": 0.355,
 "sim_dead": 0.205,
@@ -9984,9 +9984,9 @@
 "화상": 0.075,
 "침잠": 0.029
 },
-"sim_kwv": 7.38,
-"sim_kwv_off": 15.19,
-"sim_kwv_dmg": 5.19
+"sim_kwv": 7.4,
+"sim_kwv_off": 15.17,
+"sim_kwv_dmg": 5.21
 },
 {
 "id": 10906,
@@ -10043,50 +10043,50 @@
 },
 "sim_need": {
 "출혈": 0.092,
-"파열": 0.19,
+"파열": 0.211,
 "진동": 0.092,
 "화상": 0.237,
 "침잠": 0.142
 },
-"sim_kwv": 3.83,
-"sim_kwv_off": 13.0,
-"sim_kwv_dmg": 3.83
+"sim_kwv": 3.82,
+"sim_kwv_off": 13.01,
+"sim_kwv_dmg": 3.82
 },
 {
 "id": 10907,
 "sinner": "로쟈",
 "title": "남부 디에치 협회 4과",
-"sim_dmg": 37.1,
-"sim_kw": 22.59,
-"sim_total": 59.68,
-"sim_clash": 0.589,
+"sim_dmg": 37.19,
+"sim_kw": 22.48,
+"sim_total": 59.67,
+"sim_clash": 0.591,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-29.37,
-43.38,
-45.88,
-79.18,
-81.54,
-44.25,
-80.75,
-73.14
+30.63,
+42.12,
+44.64,
+79.64,
+83.5,
+46.46,
+80.26,
+70.07
 ],
-"sim_surv": 0.666,
+"sim_surv": 0.662,
 "sim_dead": 0.0,
-"sim_taken": 12.07,
+"sim_taken": 12.22,
 "sim_heal": 0.0,
-"sim_staggered": 0.135,
-"sim_sp": 24.71,
+"sim_staggered": 0.17,
+"sim_sp": 24.79,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
 "sim_stg_team": 19.28,
-"sim_stg_kw": 7.3,
+"sim_stg_kw": 7.26,
 "sim_boss_stg": 2.0,
-"sim_thr": 59.68,
+"sim_thr": 59.67,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -10096,8 +10096,8 @@
 "sim_cover": {
 "보호막·체력 회복": {
 "used": true,
-"d": 0.039,
-"c": -0.004
+"d": -0.001,
+"c": -0.008
 },
 "흐트러짐 관련": {
 "used": false,
@@ -10106,8 +10106,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.072,
-"c": -0.169
+"d": -0.062,
+"c": -0.142
 }
 },
 "sim_need": {
@@ -10117,51 +10117,51 @@
 "화상": 0.105,
 "침잠": 0.305
 },
-"sim_kwv": 38.76,
+"sim_kwv": 38.7,
 "sim_kwv_off": 28.23,
-"sim_kwv_dmg": 8.87
+"sim_kwv_dmg": 8.96
 },
 {
 "id": 10908,
 "sinner": "로쟈",
 "title": "남부 리우 협회 4과 부장",
-"sim_dmg": 59.25,
-"sim_kw": 19.18,
-"sim_total": 78.43,
-"sim_clash": 0.846,
+"sim_dmg": 58.97,
+"sim_kw": 19.15,
+"sim_total": 78.11,
+"sim_clash": 0.845,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-37.22,
-54.19,
-63.25,
-90.07,
-96.27,
-79.04,
-122.18,
-85.2
+36.96,
+53.44,
+60.81,
+91.05,
+98.07,
+79.86,
+119.17,
+85.55
 ],
-"sim_surv": 0.69,
-"sim_dead": 0.03,
-"sim_taken": 9.96,
+"sim_surv": 0.689,
+"sim_dead": 0.045,
+"sim_taken": 9.99,
 "sim_heal": 0.0,
-"sim_staggered": 0.445,
-"sim_sp": 27.66,
+"sim_staggered": 0.45,
+"sim_sp": 27.43,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 25.33,
+"sim_stg_team": 25.24,
 "sim_stg_kw": 6.19,
 "sim_boss_stg": 2.14,
-"sim_thr": 78.43,
+"sim_thr": 78.11,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.241,
-"rank_holistic": 71,
+"sim_clash_strong": 0.232,
+"rank_holistic": 70,
 "sim_cover": {
 "공명 조건 효과": {
 "used": false,
@@ -10181,50 +10181,50 @@
 "화상": 0.656,
 "침잠": 0.168
 },
-"sim_kwv": 63.01,
+"sim_kwv": 62.7,
 "sim_kwv_off": 21.61,
-"sim_kwv_dmg": 37.64
+"sim_kwv_dmg": 37.36
 },
 {
 "id": 10909,
 "sinner": "로쟈",
 "title": "T사 2등급 징수직 직원",
-"sim_dmg": 19.35,
-"sim_kw": 1.26,
-"sim_total": 20.61,
-"sim_clash": 0.652,
+"sim_dmg": 20.26,
+"sim_kw": 1.15,
+"sim_total": 21.42,
+"sim_clash": 0.678,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-5.34,
-10.68,
-12.29,
-21.07,
-36.25,
-19.36,
-19.49,
-40.4
+8.23,
+11.08,
+13.84,
+21.5,
+39.55,
+19.46,
+20.51,
+37.15
 ],
-"sim_surv": 0.549,
-"sim_dead": 0.09,
-"sim_taken": 15.69,
+"sim_surv": 0.567,
+"sim_dead": 0.095,
+"sim_taken": 15.08,
 "sim_heal": 0.0,
-"sim_staggered": 0.87,
-"sim_sp": 21.12,
+"sim_staggered": 0.775,
+"sim_sp": 22.42,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 7.06,
-"sim_stg_kw": 0.81,
+"sim_stg_team": 7.29,
+"sim_stg_kw": 0.74,
 "sim_boss_stg": 2.0,
-"sim_thr": 19.35,
-"sim_tb": 1.26,
+"sim_thr": 20.26,
+"sim_tb": 1.15,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.069,
+"sim_clash_strong": 0.049,
 "rank_holistic": 113,
 "sim_cover": {
 "보호막·체력 회복": {
@@ -10234,8 +10234,8 @@
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.025,
-"c": 0.034
+"d": 0.038,
+"c": 0.033
 },
 "흐트러짐 관련": {
 "used": false,
@@ -10244,30 +10244,30 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.025,
-"c": 0.034
+"d": 0.038,
+"c": 0.033
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.08,
-"c": 0.013
+"d": 0.056,
+"c": 0.0
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.411,
-"c": -0.25
+"d": -0.435,
+"c": -0.22
 }
 },
 "sim_need": {
-"출혈": 0.204,
-"파열": 0.337,
-"진동": 0.583,
-"화상": 0.4,
-"침잠": 0.251
+"출혈": 0.138,
+"파열": 0.049,
+"진동": 0.494,
+"화상": 0.192,
+"침잠": 0.062
 },
-"sim_kwv": 10.53,
-"sim_kwv_off": 9.63,
-"sim_kwv_dmg": 9.72
+"sim_kwv": 11.73,
+"sim_kwv_off": 9.27,
+"sim_kwv_dmg": 10.99
 },
 {
 "id": 10910,
@@ -10351,22 +10351,22 @@
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.077,
+"파열": 0.08,
 "진동": 0.0,
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 21.31,
-"sim_kwv_off": 52.28,
-"sim_kwv_dmg": 4.07
+"sim_kwv": 22.65,
+"sim_kwv_off": 50.94,
+"sim_kwv_dmg": 5.41
 },
 {
 "id": 10911,
 "sinner": "로쟈",
 "title": "라만차랜드 공주",
 "sim_dmg": 40.25,
-"sim_kw": 43.65,
-"sim_total": 83.9,
+"sim_kw": 43.7,
+"sim_total": 83.95,
 "sim_clash": 0.77,
 "sim_unparsed": 0.357,
 "sim_transform": 0.036,
@@ -10374,13 +10374,13 @@
 "sim_shared": 1,
 "sim_reuse": 0.0,
 "sim_curve": [
-58.67,
-76.13,
-83.14,
-77.58,
+59.12,
+76.1,
+83.19,
+77.56,
 66.14,
-119.39,
-106.71,
+119.35,
+106.68,
 83.47
 ],
 "sim_surv": 0.638,
@@ -10394,9 +10394,9 @@
 "sim_stg_team": 13.92,
 "sim_stg_kw": 0.92,
 "sim_boss_stg": 2.0,
-"sim_thr": 43.11,
+"sim_thr": 43.1,
 "sim_tb": 0.0,
-"sim_bleed": 40.8,
+"sim_bleed": 40.85,
 "sim_reuse_rate": {},
 "sim_never": [
 "r|1091101|None|대상의 [출혈]이 1 이상이면, 자신의 [축제의 열기] 1당 피해량 +1.5% (최대 15%)",
@@ -10428,61 +10428,61 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.037,
-"c": -0.028
+"d": 0.041,
+"c": -0.029
 }
 },
 "sim_need": {
-"출혈": 0.429,
+"출혈": 0.428,
 "파열": 0.094,
 "진동": 0.037,
-"화상": 0.034,
-"침잠": 0.0
+"화상": 0.072,
+"침잠": 0.005
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 84.82,
+"sim_kwv_off": 84.87,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10913,
 "sinner": "로쟈",
 "title": "로보토미 E.G.O:: 눈물로 벼려낸 검",
-"sim_dmg": 52.69,
-"sim_kw": 23.32,
-"sim_total": 76.01,
-"sim_clash": 0.839,
+"sim_dmg": 52.59,
+"sim_kw": 22.99,
+"sim_total": 75.58,
+"sim_clash": 0.838,
 "sim_unparsed": 0.0,
-"sim_transform": 0.315,
-"sim_panic": 0.062,
+"sim_transform": 0.311,
+"sim_panic": 0.059,
 "sim_shared": 0,
 "sim_reuse": 0.022,
 "sim_curve": [
-23.22,
-59.59,
+23.89,
+59.25,
 58.22,
-90.0,
-98.72,
-72.14,
-119.45,
-86.72
+90.77,
+101.72,
+69.99,
+114.45,
+86.35
 ],
-"sim_surv": 0.793,
+"sim_surv": 0.791,
 "sim_dead": 0.0,
-"sim_taken": 7.62,
+"sim_taken": 7.67,
 "sim_heal": 0.0,
-"sim_staggered": 0.02,
-"sim_sp": 3.66,
+"sim_staggered": 0.025,
+"sim_sp": 4.0,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 24.55,
-"sim_stg_kw": 7.53,
-"sim_boss_stg": 2.17,
-"sim_thr": 76.01,
+"sim_stg_team": 24.42,
+"sim_stg_kw": 7.43,
+"sim_boss_stg": 2.165,
+"sim_thr": 75.58,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.531,
+"sim_clash_strong": 0.539,
 "rank_holistic": 35,
 "sim_cover": {
 "스킬 변경·형태 전환": {
@@ -10502,8 +10502,8 @@
 },
 "정신력 회복·소모": {
 "used": true,
-"d": -0.014,
-"c": -0.004
+"d": -0.022,
+"c": 0.009
 },
 "사망·부활·불사 효과": {
 "used": false,
@@ -10523,51 +10523,51 @@
 "화상": 0.002,
 "침잠": 0.128
 },
-"sim_kwv": 36.29,
+"sim_kwv": 35.76,
 "sim_kwv_off": 47.25,
-"sim_kwv_dmg": 5.44
+"sim_kwv_dmg": 5.34
 },
 {
 "id": 10914,
 "sinner": "로쟈",
 "title": "R사 제 4무리 순록팀",
-"sim_dmg": 33.74,
-"sim_kw": 22.63,
-"sim_total": 56.36,
-"sim_clash": 0.543,
+"sim_dmg": 32.73,
+"sim_kw": 21.36,
+"sim_total": 54.1,
+"sim_clash": 0.513,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-18.38,
-27.02,
-29.58,
-63.52,
-84.89,
-58.93,
-83.48,
-85.11
+15.17,
+27.99,
+27.84,
+59.52,
+81.0,
+52.42,
+78.28,
+90.56
 ],
-"sim_surv": 0.478,
-"sim_dead": 0.13,
-"sim_taken": 15.78,
+"sim_surv": 0.454,
+"sim_dead": 0.135,
+"sim_taken": 16.51,
 "sim_heal": 0.0,
-"sim_staggered": 0.92,
-"sim_sp": 12.37,
+"sim_staggered": 0.99,
+"sim_sp": 11.22,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 18.21,
-"sim_stg_kw": 7.31,
-"sim_boss_stg": 2.085,
-"sim_thr": 56.36,
+"sim_stg_team": 17.48,
+"sim_stg_kw": 6.9,
+"sim_boss_stg": 2.065,
+"sim_thr": 54.1,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.117,
-"rank_holistic": 74,
+"rank_holistic": 73,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -10592,54 +10592,54 @@
 },
 "sim_need": {
 "출혈": 0.16,
-"파열": 0.202,
+"파열": 0.244,
 "진동": 0.152,
 "화상": 0.224,
 "침잠": 0.474
 },
-"sim_kwv": 46.84,
+"sim_kwv": 44.15,
 "sim_kwv_off": 16.84,
-"sim_kwv_dmg": 16.9
+"sim_kwv_dmg": 15.89
 },
 {
 "id": 10915,
 "sinner": "로쟈",
 "title": "약지 야수파 도슨트",
-"sim_dmg": 80.41,
-"sim_kw": 41.61,
-"sim_total": 122.02,
-"sim_clash": 0.885,
+"sim_dmg": 81.64,
+"sim_kw": 41.92,
+"sim_total": 123.56,
+"sim_clash": 0.88,
 "sim_unparsed": 0.0,
-"sim_transform": 0.099,
+"sim_transform": 0.101,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.346,
+"sim_reuse": 0.354,
 "sim_curve": [
-81.33,
-109.23,
-117.4,
-119.42,
-131.97,
-141.66,
-127.49,
-147.67
+77.51,
+107.69,
+119.45,
+126.02,
+136.76,
+143.26,
+131.87,
+145.89
 ],
-"sim_surv": 0.682,
-"sim_dead": 0.035,
-"sim_taken": 9.55,
+"sim_surv": 0.704,
+"sim_dead": 0.015,
+"sim_taken": 8.88,
 "sim_heal": 0.0,
-"sim_staggered": 0.335,
-"sim_sp": 29.33,
+"sim_staggered": 0.275,
+"sim_sp": 29.18,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 26.84,
-"sim_stg_kw": 0.86,
-"sim_boss_stg": 2.295,
-"sim_thr": 83.08,
+"sim_stg_team": 27.25,
+"sim_stg_kw": 0.87,
+"sim_boss_stg": 2.31,
+"sim_thr": 84.33,
 "sim_tb": 0.0,
-"sim_bleed": 38.94,
+"sim_bleed": 39.23,
 "sim_reuse_rate": {
-"1091501:0": 0.942
+"1091501:0": 0.948
 },
 "sim_never": [],
 "sim_deck_kw": "Laceration",
@@ -10674,51 +10674,51 @@
 },
 "sim_need": {
 "출혈": 0.449,
-"파열": 0.181,
+"파열": 0.098,
 "진동": 0.121,
 "화상": 0.255,
 "침잠": 0.409
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 122.88,
+"sim_kwv_off": 124.43,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10916,
 "sinner": "로쟈",
 "title": "거미집 엄지 아비",
-"sim_dmg": 118.86,
-"sim_kw": 21.19,
-"sim_total": 140.05,
-"sim_clash": 0.829,
+"sim_dmg": 118.64,
+"sim_kw": 21.2,
+"sim_total": 139.84,
+"sim_clash": 0.831,
 "sim_unparsed": 0.0,
-"sim_transform": 0.11,
+"sim_transform": 0.109,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-46.58,
-57.29,
-73.08,
-108.7,
-147.98,
-195.44,
-314.07,
-177.29
+47.27,
+58.47,
+73.15,
+109.35,
+150.38,
+195.03,
+305.68,
+179.41
 ],
-"sim_surv": 0.706,
+"sim_surv": 0.704,
 "sim_dead": 0.01,
-"sim_taken": 9.66,
+"sim_taken": 9.72,
 "sim_heal": 0.0,
-"sim_staggered": 0.2,
-"sim_sp": 26.71,
+"sim_staggered": 0.21,
+"sim_sp": 26.91,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 45.59,
+"sim_stg_team": 45.53,
 "sim_stg_kw": 7.2,
-"sim_boss_stg": 2.9,
-"sim_thr": 138.96,
-"sim_tb": 1.1,
+"sim_boss_stg": 2.895,
+"sim_thr": 138.75,
+"sim_tb": 1.09,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
@@ -10738,8 +10738,8 @@
 },
 "보호막·체력 회복": {
 "used": true,
-"d": 0.066,
-"c": 0.031
+"d": 0.062,
+"c": 0.003
 },
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -10768,62 +10768,62 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.001,
-"c": 0.021
+"d": -0.003,
+"c": 0.03
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.226,
-"c": -0.1
+"d": 0.222,
+"c": -0.091
 }
 },
 "sim_need": {
-"출혈": 0.062,
+"출혈": 0.044,
 "파열": 0.038,
-"진동": 0.326,
-"화상": 0.369,
-"침잠": 0.05
+"진동": 0.323,
+"화상": 0.365,
+"침잠": 0.057
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 146.15,
+"sim_kwv_off": 145.95,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10917,
 "sinner": "로쟈",
 "title": "오트쿠튀르:: 수선실",
-"sim_dmg": 39.17,
-"sim_kw": 4.7,
-"sim_total": 43.87,
-"sim_clash": 0.923,
+"sim_dmg": 38.99,
+"sim_kw": 4.72,
+"sim_total": 43.71,
+"sim_clash": 0.915,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-26.86,
-40.2,
-30.34,
-39.98,
-57.51,
-47.85,
-45.54,
-62.69
+25.92,
+38.49,
+29.24,
+44.84,
+53.13,
+50.77,
+45.61,
+61.68
 ],
-"sim_surv": 0.526,
-"sim_dead": 0.04,
-"sim_taken": 15.93,
+"sim_surv": 0.528,
+"sim_dead": 0.055,
+"sim_taken": 15.87,
 "sim_heal": 0.0,
-"sim_staggered": 0.84,
-"sim_sp": 25.03,
+"sim_staggered": 0.83,
+"sim_sp": 24.66,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 15.69,
-"sim_stg_kw": 3.04,
+"sim_stg_team": 15.65,
+"sim_stg_kw": 3.05,
 "sim_boss_stg": 2.0,
-"sim_thr": 39.17,
-"sim_tb": 4.7,
+"sim_thr": 38.99,
+"sim_tb": 4.72,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
@@ -10857,7 +10857,7 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": -0.007,
+"d": -0.004,
 "c": -0.01
 },
 "고유 자원·전용 효과": {
@@ -10867,15 +10867,15 @@
 }
 },
 "sim_need": {
-"출혈": 0.056,
-"파열": 0.117,
-"진동": 0.231,
+"출혈": 0.033,
+"파열": 0.096,
+"진동": 0.213,
 "화상": 0.0,
-"침잠": 0.039
+"침잠": 0.016
 },
-"sim_kwv": 20.66,
-"sim_kwv_off": 21.55,
-"sim_kwv_dmg": 17.62
+"sim_kwv": 20.79,
+"sim_kwv_off": 21.25,
+"sim_kwv_dmg": 17.74
 },
 {
 "id": 11001,
@@ -10941,8 +10941,8 @@
 "sinner": "싱클레어",
 "title": "검계 살수",
 "sim_dmg": 22.83,
-"sim_kw": 34.91,
-"sim_total": 57.74,
+"sim_kw": 34.99,
+"sim_total": 57.83,
 "sim_clash": 0.452,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -10950,13 +10950,13 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-49.76,
-60.44,
-63.72,
-46.84,
+50.3,
+60.56,
+63.97,
+46.88,
 43.89,
-87.19,
-67.36,
+87.03,
+67.27,
 42.71
 ],
 "sim_surv": 0.572,
@@ -10972,10 +10972,10 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 22.83,
 "sim_tb": 0.0,
-"sim_bleed": 34.91,
+"sim_bleed": 34.99,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.06,
+"sim_clash_strong": 0.062,
 "rank_holistic": 131,
 "sim_cover": {
 "치명타": {
@@ -10996,7 +10996,7 @@
 "화상": 0.043,
 "침잠": 0.029
 },
-"sim_kwv": 35.73,
+"sim_kwv": 35.81,
 "sim_kwv_off": 22.01,
 "sim_kwv_dmg": 0.82
 },
@@ -11021,7 +11021,7 @@
 23.0,
 2.89,
 2.92,
-17.76
+17.77
 ],
 "sim_surv": 0.533,
 "sim_dead": 0.04,
@@ -11138,27 +11138,27 @@
 "sinner": "싱클레어",
 "title": "쥐어들 자",
 "sim_dmg": 49.86,
-"sim_kw": 43.93,
-"sim_total": 93.79,
-"sim_clash": 0.654,
+"sim_kw": 43.95,
+"sim_total": 93.81,
+"sim_clash": 0.653,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.019,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-87.17,
-94.57,
-91.79,
-78.75,
-92.3,
-124.3,
-91.35,
-90.06
+87.62,
+94.68,
+91.71,
+78.8,
+91.73,
+124.47,
+91.3,
+90.13
 ],
-"sim_surv": 0.507,
+"sim_surv": 0.508,
 "sim_dead": 0.085,
-"sim_taken": 15.79,
+"sim_taken": 15.77,
 "sim_heal": 0.0,
 "sim_staggered": 0.9,
 "sim_sp": -17.3,
@@ -11167,19 +11167,19 @@
 "sim_stg_team": 17.49,
 "sim_stg_kw": 1.38,
 "sim_boss_stg": 2.0,
-"sim_thr": 54.14,
+"sim_thr": 54.13,
 "sim_tb": 0.0,
-"sim_bleed": 39.65,
+"sim_bleed": 39.67,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
-"sim_clash_strong": 0.531,
-"rank_holistic": 144,
+"sim_clash_strong": 0.55,
+"rank_holistic": 146,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": true,
-"d": 0.286,
-"c": 0.047
+"d": 0.289,
+"c": 0.053
 },
 "흐트러짐 관련": {
 "used": false,
@@ -11194,13 +11194,13 @@
 },
 "sim_need": {
 "출혈": 0.059,
-"파열": 0.053,
-"진동": 0.014,
+"파열": 0.035,
+"진동": 0.021,
 "화상": 0.0,
 "침잠": 0.049
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 95.17,
+"sim_kwv_off": 95.19,
 "sim_kwv_dmg": 0.0
 },
 {
@@ -11404,45 +11404,45 @@
 "id": 11009,
 "sinner": "싱클레어",
 "title": "새벽 사무소 해결사",
-"sim_dmg": 22.56,
-"sim_kw": 25.66,
-"sim_total": 48.22,
-"sim_clash": 0.527,
+"sim_dmg": 21.71,
+"sim_kw": 25.28,
+"sim_total": 46.99,
+"sim_clash": 0.51,
 "sim_unparsed": 0.0,
-"sim_transform": 0.043,
+"sim_transform": 0.041,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.066,
+"sim_reuse": 0.062,
 "sim_curve": [
-24.06,
-33.29,
-39.44,
-55.81,
-68.41,
-45.52,
-55.02,
-64.21
+22.47,
+31.84,
+38.38,
+54.08,
+66.84,
+44.82,
+53.75,
+63.76
 ],
-"sim_surv": 0.359,
+"sim_surv": 0.34,
 "sim_dead": 0.21,
-"sim_taken": 17.22,
+"sim_taken": 17.71,
 "sim_heal": 0.0,
-"sim_staggered": 1.47,
-"sim_sp": 11.26,
+"sim_staggered": 1.54,
+"sim_sp": 10.82,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 15.57,
-"sim_stg_kw": 8.29,
+"sim_stg_team": 15.18,
+"sim_stg_kw": 8.17,
 "sim_boss_stg": 2.0,
-"sim_thr": 48.22,
+"sim_thr": 46.99,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
-"1100901:0": 0.474
+"1100901:0": 0.467
 },
 "sim_never": [],
 "sim_clash_strong": 0.109,
-"rank_holistic": 103,
+"rank_holistic": 99,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -11451,13 +11451,13 @@
 },
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.036,
-"c": 0.027
+"d": -0.007,
+"c": 0.002
 },
 "정신력 회복·소모": {
 "used": true,
-"d": -0.461,
-"c": -0.304
+"d": -0.456,
+"c": -0.297
 },
 "공명 조건 효과": {
 "used": true,
@@ -11476,13 +11476,13 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.013,
-"c": -0.047
+"d": 0.016,
+"c": -0.002
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.027,
-"c": -0.062
+"d": -0.045,
+"c": -0.069
 }
 },
 "sim_need": {
@@ -11492,9 +11492,9 @@
 "화상": 0.175,
 "침잠": 0.0
 },
-"sim_kwv": 42.37,
+"sim_kwv": 41.02,
 "sim_kwv_off": 14.14,
-"sim_kwv_dmg": 8.42
+"sim_kwv_dmg": 7.57
 },
 {
 "id": 11010,
@@ -11536,7 +11536,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.05,
-"rank_holistic": 121,
+"rank_holistic": 120,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -11566,51 +11566,51 @@
 "화상": 0.186,
 "침잠": 0.068
 },
-"sim_kwv": 7.68,
-"sim_kwv_off": 12.98,
-"sim_kwv_dmg": 7.09
+"sim_kwv": 7.78,
+"sim_kwv_off": 12.88,
+"sim_kwv_dmg": 7.19
 },
 {
 "id": 11011,
 "sinner": "싱클레어",
 "title": "북부 제뱌찌 협회 3과",
-"sim_dmg": 39.73,
-"sim_kw": 22.46,
-"sim_total": 62.19,
-"sim_clash": 0.744,
+"sim_dmg": 40.02,
+"sim_kw": 22.67,
+"sim_total": 62.69,
+"sim_clash": 0.738,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-25.99,
-36.49,
-47.09,
-77.93,
-93.82,
-63.73,
-85.08,
-67.35
+25.39,
+35.49,
+46.44,
+80.97,
+91.08,
+64.29,
+89.09,
+68.8
 ],
-"sim_surv": 0.126,
+"sim_surv": 0.127,
 "sim_dead": 0.18,
-"sim_taken": 13.69,
+"sim_taken": 13.75,
 "sim_heal": 0.0,
-"sim_staggered": 1.02,
-"sim_sp": 19.64,
+"sim_staggered": 1.005,
+"sim_sp": 19.16,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 20.09,
-"sim_stg_kw": 7.25,
-"sim_boss_stg": 2.03,
-"sim_thr": 62.19,
+"sim_stg_team": 20.26,
+"sim_stg_kw": 7.33,
+"sim_boss_stg": 2.04,
+"sim_thr": 62.69,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.181,
-"rank_holistic": 73,
+"rank_holistic": 74,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -11619,8 +11619,8 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": -0.008,
-"c": -0.008
+"d": -0.028,
+"c": 0.025
 },
 "적 약화의 실제 수치": {
 "used": true,
@@ -11629,13 +11629,13 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": -0.008,
-"c": -0.008
+"d": -0.028,
+"c": 0.025
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.424,
-"c": 0.254
+"d": 0.417,
+"c": 0.247
 }
 },
 "sim_need": {
@@ -11645,17 +11645,17 @@
 "화상": 0.0,
 "침잠": 0.074
 },
-"sim_kwv": 32.39,
-"sim_kwv_off": 37.05,
-"sim_kwv_dmg": 2.68
+"sim_kwv": 33.93,
+"sim_kwv_off": 36.09,
+"sim_kwv_dmg": 3.93
 },
 {
 "id": 11012,
 "sinner": "싱클레어",
 "title": "중지 작은 아우",
 "sim_dmg": 46.1,
-"sim_kw": 36.53,
-"sim_total": 82.63,
+"sim_kw": 36.59,
+"sim_total": 82.7,
 "sim_clash": 0.78,
 "sim_unparsed": 0.1,
 "sim_transform": 0.0,
@@ -11663,12 +11663,12 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-60.93,
-77.09,
-89.4,
-79.17,
+61.32,
+77.21,
+89.41,
+79.21,
 68.69,
-114.1,
+114.06,
 95.82,
 75.85
 ],
@@ -11685,7 +11685,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 46.1,
 "sim_tb": 0.0,
-"sim_bleed": 36.53,
+"sim_bleed": 36.59,
 "sim_reuse_rate": {},
 "sim_never": [
 "r|1101203|2|[앙갚음 장부 [싱클레어]] 10당 피해량 +15% (최대 45%)",
@@ -11711,7 +11711,7 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.008,
+"d": -0.009,
 "c": -0.022
 }
 },
@@ -11722,46 +11722,46 @@
 "화상": 0.033,
 "침잠": 0.0
 },
-"sim_kwv": 49.04,
-"sim_kwv_off": 33.59,
-"sim_kwv_dmg": 12.51
+"sim_kwv": 49.02,
+"sim_kwv_off": 33.67,
+"sim_kwv_dmg": 12.43
 },
 {
 "id": 11013,
 "sinner": "싱클레어",
 "title": "동부 엄지 솔다토II",
-"sim_dmg": 48.97,
-"sim_kw": 21.99,
-"sim_total": 70.97,
-"sim_clash": 0.811,
+"sim_dmg": 49.7,
+"sim_kw": 21.85,
+"sim_total": 71.55,
+"sim_clash": 0.815,
 "sim_unparsed": 0.095,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-46.21,
-56.02,
-55.92,
-77.09,
-81.29,
-68.67,
-100.09,
-82.45
+48.36,
+52.62,
+58.87,
+80.27,
+79.27,
+68.98,
+98.93,
+85.08
 ],
-"sim_surv": 0.669,
-"sim_dead": 0.03,
-"sim_taken": 11.22,
+"sim_surv": 0.711,
+"sim_dead": 0.015,
+"sim_taken": 9.8,
 "sim_heal": 0.0,
-"sim_staggered": 0.605,
-"sim_sp": 25.37,
+"sim_staggered": 0.5,
+"sim_sp": 25.88,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 23.12,
-"sim_stg_kw": 7.3,
+"sim_stg_team": 23.31,
+"sim_stg_kw": 7.25,
 "sim_boss_stg": 2.065,
-"sim_thr": 70.36,
-"sim_tb": 0.61,
+"sim_thr": 70.95,
+"sim_tb": 0.59,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [
@@ -11773,8 +11773,8 @@
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
-"d": 0.155,
-"c": 0.062
+"d": 0.172,
+"c": 0.121
 },
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -11783,78 +11783,78 @@
 },
 "파괴 불가 코인": {
 "used": true,
-"d": 0.155,
-"c": 0.062
+"d": 0.172,
+"c": 0.121
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.035,
-"c": 0.069
+"d": -0.005,
+"c": 0.002
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.258,
-"c": 0.107
+"d": 0.212,
+"c": 0.035
 }
 },
 "sim_need": {
-"출혈": 0.044,
+"출혈": 0.005,
 "파열": 0.019,
-"진동": 0.402,
-"화상": 0.344,
+"진동": 0.393,
+"화상": 0.346,
 "침잠": 0.009
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 77.65,
+"sim_kwv_off": 78.21,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 11014,
 "sinner": "싱클레어",
 "title": "흑수 - 유",
-"sim_dmg": 53.07,
-"sim_kw": 22.57,
-"sim_total": 75.64,
+"sim_dmg": 53.79,
+"sim_kw": 22.6,
+"sim_total": 76.39,
 "sim_clash": 0.776,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.138,
+"sim_reuse": 0.126,
 "sim_curve": [
-38.69,
-48.43,
-56.19,
-85.77,
-98.03,
-76.83,
-105.25,
-95.9
+38.38,
+43.37,
+56.12,
+90.68,
+100.38,
+75.43,
+111.54,
+95.23
 ],
-"sim_surv": 0.596,
-"sim_dead": 0.075,
-"sim_taken": 11.98,
+"sim_surv": 0.614,
+"sim_dead": 0.065,
+"sim_taken": 11.46,
 "sim_heal": 0.0,
-"sim_staggered": 0.74,
-"sim_sp": 24.52,
+"sim_staggered": 0.615,
+"sim_sp": 24.89,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 24.43,
-"sim_stg_kw": 7.29,
-"sim_boss_stg": 2.105,
-"sim_thr": 75.64,
+"sim_stg_team": 24.68,
+"sim_stg_kw": 7.3,
+"sim_boss_stg": 2.125,
+"sim_thr": 76.39,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Combustion",
 "sim_clash_strong": 0.237,
-"rank_holistic": 45,
+"rank_holistic": 44,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
-"d": 0.022,
-"c": 0.001
+"d": 0.067,
+"c": 0.032
 },
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -11863,13 +11863,13 @@
 },
 "파괴 불가 코인": {
 "used": true,
-"d": 0.022,
-"c": 0.001
+"d": 0.067,
+"c": 0.032
 },
 "공명 조건 효과": {
 "used": true,
-"d": 0.051,
-"c": 0.014
+"d": 0.09,
+"c": 0.077
 },
 "사망·부활·불사 효과": {
 "used": false,
@@ -11893,60 +11893,60 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.109,
-"c": 0.053
+"d": 0.149,
+"c": 0.084
 }
 },
 "sim_need": {
-"출혈": 0.12,
+"출혈": 0.119,
 "파열": 0.412,
-"진동": 0.118,
-"화상": 0.438,
+"진동": 0.116,
+"화상": 0.469,
 "침잠": 0.114
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 82.93,
+"sim_kwv_off": 83.69,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 11015,
 "sinner": "싱클레어",
 "title": "거미집 소지 제자",
-"sim_dmg": 42.48,
-"sim_kw": 40.57,
-"sim_total": 83.05,
-"sim_clash": 0.684,
+"sim_dmg": 40.14,
+"sim_kw": 40.4,
+"sim_total": 80.55,
+"sim_clash": 0.694,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.193,
+"sim_reuse": 0.196,
 "sim_curve": [
-59.05,
-72.33,
-72.33,
-76.02,
-63.16,
-113.16,
-109.85,
-98.47
+58.29,
+71.83,
+72.87,
+74.14,
+60.25,
+112.48,
+104.1,
+90.4
 ],
-"sim_surv": 0.374,
-"sim_dead": 0.235,
-"sim_taken": 16.76,
+"sim_surv": 0.389,
+"sim_dead": 0.195,
+"sim_taken": 16.36,
 "sim_heal": 0.0,
-"sim_staggered": 0.98,
-"sim_sp": 21.67,
+"sim_staggered": 1.04,
+"sim_sp": 22.02,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 13.72,
+"sim_stg_team": 12.97,
 "sim_stg_kw": 0.0,
-"sim_boss_stg": 2.005,
-"sim_thr": 42.48,
+"sim_boss_stg": 2.0,
+"sim_thr": 40.14,
 "sim_tb": 0.0,
-"sim_bleed": 40.57,
+"sim_bleed": 40.4,
 "sim_reuse_rate": {
-"1101502:1": 0.229
+"1101502:1": 0.215
 },
 "sim_never": [],
 "sim_clash_strong": 0.161,
@@ -11969,7 +11969,7 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": -0.003,
+"d": -0.004,
 "c": 0.005
 },
 "파괴 불가 코인": {
@@ -11979,7 +11979,7 @@
 },
 "치명타": {
 "used": true,
-"d": 0.18,
+"d": 0.179,
 "c": 0.031
 },
 "정신력 회복·소모": {
@@ -11994,7 +11994,7 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": -0.003,
+"d": -0.004,
 "c": 0.005
 },
 "고유 자원·전용 효과": {
@@ -12010,51 +12010,51 @@
 "화상": 0.081,
 "침잠": 0.028
 },
-"sim_kwv": 66.25,
+"sim_kwv": 63.74,
 "sim_kwv_off": 16.8,
-"sim_kwv_dmg": 25.68
+"sim_kwv_dmg": 23.34
 },
 {
 "id": 11016,
 "sinner": "싱클레어",
 "title": "오트쿠튀르:: 르루주 붉은 신",
-"sim_dmg": 28.6,
-"sim_kw": 43.95,
-"sim_total": 72.55,
-"sim_clash": 0.694,
+"sim_dmg": 27.89,
+"sim_kw": 44.02,
+"sim_total": 71.92,
+"sim_clash": 0.679,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_reuse": 0.0,
 "sim_curve": [
-57.08,
-66.18,
-78.6,
-76.02,
-60.55,
-98.69,
-89.07,
-54.2
+58.07,
+66.08,
+77.46,
+75.16,
+60.2,
+98.75,
+89.46,
+50.16
 ],
-"sim_surv": 0.569,
-"sim_dead": 0.04,
-"sim_taken": 14.32,
+"sim_surv": 0.562,
+"sim_dead": 0.045,
+"sim_taken": 14.53,
 "sim_heal": 0.0,
-"sim_staggered": 0.345,
-"sim_sp": 24.33,
+"sim_staggered": 0.355,
+"sim_sp": 24.0,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 9.24,
+"sim_stg_team": 9.01,
 "sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 28.6,
+"sim_thr": 27.89,
 "sim_tb": 0.0,
-"sim_bleed": 43.95,
+"sim_bleed": 44.02,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.17,
-"rank_holistic": 10,
+"rank_holistic": 9,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -12108,30 +12108,30 @@
 },
 "흐트러짐 관련": {
 "used": true,
-"d": -0.063,
+"d": -0.06,
 "c": -0.053
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": -0.024,
+"d": -0.025,
 "c": -0.072
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.127,
+"d": 0.126,
 "c": 0.141
 }
 },
 "sim_need": {
-"출혈": 0.216,
+"출혈": 0.212,
 "파열": 0.0,
-"진동": 0.113,
-"화상": 0.126,
-"침잠": 0.004
+"진동": 0.1,
+"화상": 0.121,
+"침잠": 0.0
 },
-"sim_kwv": 56.58,
+"sim_kwv": 55.94,
 "sim_kwv_off": 15.97,
-"sim_kwv_dmg": 12.63
+"sim_kwv_dmg": 11.92
 },
 {
 "id": 11101,
@@ -12260,10 +12260,10 @@
 "id": 11103,
 "sinner": "오티스",
 "title": "G사 부장",
-"sim_dmg": 7.71,
-"sim_kw": 6.77,
-"sim_total": 14.48,
-"sim_clash": 0.374,
+"sim_dmg": 7.63,
+"sim_kw": 6.71,
+"sim_total": 14.34,
+"sim_clash": 0.371,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
@@ -12271,26 +12271,26 @@
 "sim_reuse": 0.0,
 "sim_curve": [
 5.93,
-9.4,
+9.25,
 8.18,
-11.91,
-29.18,
-13.61,
-12.4,
-25.23
+11.58,
+28.91,
+13.43,
+12.31,
+25.17
 ],
-"sim_surv": 0.279,
-"sim_dead": 0.28,
-"sim_taken": 22.09,
+"sim_surv": 0.273,
+"sim_dead": 0.285,
+"sim_taken": 22.26,
 "sim_heal": 0.0,
-"sim_staggered": 1.275,
-"sim_sp": 12.55,
+"sim_staggered": 1.285,
+"sim_sp": 12.48,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 4.68,
-"sim_stg_kw": 2.19,
+"sim_stg_team": 4.63,
+"sim_stg_kw": 2.17,
 "sim_boss_stg": 2.0,
-"sim_thr": 14.48,
+"sim_thr": 14.34,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -12311,9 +12311,9 @@
 "화상": 0.213,
 "침잠": 0.367
 },
-"sim_kwv": 11.37,
+"sim_kwv": 11.21,
 "sim_kwv_off": 5.3,
-"sim_kwv_dmg": 2.41
+"sim_kwv_dmg": 2.33
 },
 {
 "id": 11104,
@@ -12346,7 +12346,7 @@
 "sim_sp": 29.26,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 14.25,
+"sim_stg_team": 14.26,
 "sim_stg_kw": 5.57,
 "sim_boss_stg": 2.0,
 "sim_thr": 44.12,
@@ -12413,7 +12413,7 @@
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.089,
+"sim_clash_strong": 0.086,
 "rank_holistic": 134,
 "sim_cover": {
 "흐트러짐 관련": {
@@ -12431,48 +12431,48 @@
 "출혈": 0.0,
 "파열": 0.028,
 "진동": 0.226,
-"화상": 0.086,
+"화상": 0.048,
 "침잠": 0.033
 },
-"sim_kwv": 5.58,
-"sim_kwv_off": 20.43,
-"sim_kwv_dmg": 2.71
+"sim_kwv": 5.69,
+"sim_kwv_off": 20.32,
+"sim_kwv_dmg": 2.82
 },
 {
 "id": 11106,
 "sinner": "오티스",
 "title": "남부 섕크 협회 4과",
-"sim_dmg": 15.34,
+"sim_dmg": 15.17,
 "sim_kw": 0.0,
-"sim_total": 15.34,
-"sim_clash": 0.474,
+"sim_total": 15.17,
+"sim_clash": 0.472,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-6.15,
-8.27,
-9.02,
-10.6,
-37.01,
-12.41,
-13.04,
-26.26
+6.16,
+7.84,
+8.32,
+11.14,
+36.74,
+12.7,
+12.83,
+25.63
 ],
-"sim_surv": 0.462,
-"sim_dead": 0.115,
-"sim_taken": 17.85,
+"sim_surv": 0.454,
+"sim_dead": 0.12,
+"sim_taken": 18.11,
 "sim_heal": 0.0,
-"sim_staggered": 0.445,
-"sim_sp": 17.93,
+"sim_staggered": 0.465,
+"sim_sp": 17.94,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 4.96,
+"sim_stg_team": 4.9,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 15.34,
+"sim_thr": 15.17,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -12518,9 +12518,9 @@
 "화상": 0.208,
 "침잠": 0.016
 },
-"sim_kwv": 1.51,
-"sim_kwv_off": 13.83,
-"sim_kwv_dmg": 1.51
+"sim_kwv": 1.24,
+"sim_kwv_off": 13.93,
+"sim_kwv_dmg": 1.24
 },
 {
 "id": 11107,
@@ -12536,7 +12536,7 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-22.09,
+22.07,
 38.65,
 44.81,
 63.56,
@@ -12561,7 +12561,7 @@
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.292,
+"sim_clash_strong": 0.294,
 "rank_holistic": 119,
 "sim_cover": {
 "광역 공격(가중치)": {
@@ -12595,37 +12595,37 @@
 "id": 11108,
 "sinner": "오티스",
 "title": "워더링하이츠 치프 버틀러",
-"sim_dmg": 40.79,
-"sim_kw": 27.01,
-"sim_total": 67.8,
-"sim_clash": 0.804,
+"sim_dmg": 39.51,
+"sim_kw": 25.68,
+"sim_total": 65.19,
+"sim_clash": 0.777,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-45.49,
-57.97,
-61.56,
-78.67,
-77.43,
-69.69,
-75.64,
-75.91
+44.75,
+55.58,
+56.52,
+73.79,
+80.85,
+61.93,
+76.23,
+71.89
 ],
-"sim_surv": 0.485,
-"sim_dead": 0.145,
-"sim_taken": 13.81,
+"sim_surv": 0.45,
+"sim_dead": 0.16,
+"sim_taken": 14.73,
 "sim_heal": 0.0,
-"sim_staggered": 1.095,
-"sim_sp": 31.32,
+"sim_staggered": 1.195,
+"sim_sp": 30.27,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 21.9,
-"sim_stg_kw": 8.72,
-"sim_boss_stg": 2.065,
-"sim_thr": 67.8,
+"sim_stg_team": 21.06,
+"sim_stg_kw": 8.3,
+"sim_boss_stg": 2.06,
+"sim_thr": 65.19,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -12645,8 +12645,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.132,
-"c": 0.018
+"d": -0.163,
+"c": -0.004
 }
 },
 "sim_need": {
@@ -12656,50 +12656,50 @@
 "화상": 0.0,
 "침잠": 0.368
 },
-"sim_kwv": 48.71,
+"sim_kwv": 45.68,
 "sim_kwv_off": 27.81,
-"sim_kwv_dmg": 12.98
+"sim_kwv_dmg": 11.7
 },
 {
 "id": 11109,
 "sinner": "오티스",
 "title": "약지 점묘파 스튜던트",
-"sim_dmg": 22.12,
+"sim_dmg": 21.95,
 "sim_kw": 36.08,
-"sim_total": 58.19,
-"sim_clash": 0.674,
+"sim_total": 58.03,
+"sim_clash": 0.655,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.122,
+"sim_reuse": 0.113,
 "sim_curve": [
-50.66,
-60.15,
-64.48,
-50.18,
-34.18,
-89.28,
-74.75,
-41.89
+50.49,
+58.7,
+66.47,
+50.25,
+38.49,
+88.58,
+72.56,
+38.73
 ],
-"sim_surv": 0.392,
-"sim_dead": 0.23,
-"sim_taken": 16.41,
+"sim_surv": 0.411,
+"sim_dead": 0.215,
+"sim_taken": 15.9,
 "sim_heal": 0.0,
-"sim_staggered": 1.26,
-"sim_sp": 21.37,
+"sim_staggered": 1.2,
+"sim_sp": 21.4,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 7.14,
+"sim_stg_team": 7.09,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 22.12,
+"sim_thr": 21.95,
 "sim_tb": 0.0,
 "sim_bleed": 36.08,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.033,
+"sim_clash_strong": 0.031,
 "rank_holistic": 117,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
@@ -12737,54 +12737,54 @@
 "출혈": 0.445,
 "파열": 0.0,
 "진동": 0.074,
-"화상": 0.273,
+"화상": 0.219,
 "침잠": 0.131
 },
-"sim_kwv": 45.91,
+"sim_kwv": 45.74,
 "sim_kwv_off": 12.29,
-"sim_kwv_dmg": 9.83
+"sim_kwv_dmg": 9.66
 },
 {
 "id": 11110,
 "sinner": "오티스",
 "title": "W사 3등급 정리 요원 팀장",
-"sim_dmg": 27.07,
-"sim_kw": 8.14,
-"sim_total": 35.21,
-"sim_clash": 0.708,
+"sim_dmg": 26.8,
+"sim_kw": 7.83,
+"sim_total": 34.63,
+"sim_clash": 0.717,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-12.88,
-20.43,
-22.92,
-34.09,
-54.81,
-36.98,
-37.74,
-61.81
+14.83,
+19.66,
+25.07,
+34.41,
+51.24,
+34.89,
+39.93,
+57.05
 ],
-"sim_surv": 0.485,
-"sim_dead": 0.17,
-"sim_taken": 14.21,
+"sim_surv": 0.467,
+"sim_dead": 0.185,
+"sim_taken": 14.7,
 "sim_heal": 0.0,
-"sim_staggered": 1.065,
-"sim_sp": 22.21,
+"sim_staggered": 1.19,
+"sim_sp": 22.36,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 11.37,
-"sim_stg_kw": 2.63,
+"sim_stg_team": 11.19,
+"sim_stg_kw": 2.53,
 "sim_boss_stg": 2.0,
-"sim_thr": 35.21,
+"sim_thr": 34.63,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.132,
-"rank_holistic": 88,
+"sim_clash_strong": 0.119,
+"rank_holistic": 87,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -12792,9 +12792,9 @@
 "c": 0.0
 },
 "적 약화의 실제 수치": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": -0.013,
+"c": 0.024
 },
 "공명 조건 효과": {
 "used": false,
@@ -12802,9 +12802,9 @@
 "c": 0.0
 },
 "속도·행동 순서": {
-"used": false,
-"d": 0.0,
-"c": 0.0
+"used": true,
+"d": -0.013,
+"c": 0.024
 },
 "고유 자원·전용 효과": {
 "used": false,
@@ -12813,53 +12813,53 @@
 }
 },
 "sim_need": {
-"출혈": 0.012,
-"파열": 0.134,
-"진동": 0.014,
-"화상": 0.068,
-"침잠": 0.046
+"출혈": 0.048,
+"파열": 0.0,
+"진동": 0.047,
+"화상": 0.083,
+"침잠": 0.0
 },
-"sim_kwv": 20.77,
-"sim_kwv_off": 17.07,
-"sim_kwv_dmg": 10.0
+"sim_kwv": 19.63,
+"sim_kwv_off": 17.53,
+"sim_kwv_dmg": 9.27
 },
 {
 "id": 11111,
 "sinner": "오티스",
 "title": "라만차랜드 이발사",
-"sim_dmg": 58.0,
-"sim_kw": 41.32,
-"sim_total": 99.32,
-"sim_clash": 0.807,
+"sim_dmg": 58.3,
+"sim_kw": 41.81,
+"sim_total": 100.11,
+"sim_clash": 0.808,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 1,
 "sim_reuse": 0.0,
 "sim_curve": [
-67.21,
-81.54,
-92.93,
-81.7,
-94.29,
-135.46,
-116.01,
-125.38
+67.16,
+81.39,
+93.68,
+83.64,
+95.47,
+135.54,
+119.34,
+124.64
 ],
-"sim_surv": 0.833,
+"sim_surv": 0.835,
 "sim_dead": 0.055,
-"sim_taken": 10.14,
-"sim_heal": 5.58,
-"sim_staggered": 0.375,
-"sim_sp": 23.32,
+"sim_taken": 9.97,
+"sim_heal": 5.46,
+"sim_staggered": 0.365,
+"sim_sp": 23.25,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 18.73,
+"sim_stg_team": 18.84,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 58.0,
+"sim_thr": 58.3,
 "sim_tb": 0.0,
-"sim_bleed": 41.32,
+"sim_bleed": 41.81,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.199,
@@ -12867,17 +12867,17 @@
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.004,
+"d": 0.005,
 "c": -0.036
 },
 "보호막·체력 회복": {
 "used": true,
-"d": 0.054,
+"d": 0.056,
 "c": 0.016
 },
 "사망·부활·불사 효과": {
 "used": true,
-"d": 0.061,
+"d": 0.063,
 "c": 0.046
 },
 "속도·행동 순서": {
@@ -12887,7 +12887,7 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": -0.002,
+"d": -0.001,
 "c": -0.068
 }
 },
@@ -12898,50 +12898,50 @@
 "화상": 0.078,
 "침잠": 0.0
 },
-"sim_kwv": 67.44,
+"sim_kwv": 68.23,
 "sim_kwv_off": 31.88,
-"sim_kwv_dmg": 26.12
+"sim_kwv_dmg": 26.42
 },
 {
 "id": 11112,
 "sinner": "오티스",
 "title": "흑수 - 묘",
-"sim_dmg": 28.43,
-"sim_kw": 21.47,
-"sim_total": 49.91,
-"sim_clash": 0.679,
+"sim_dmg": 28.59,
+"sim_kw": 21.38,
+"sim_total": 49.96,
+"sim_clash": 0.675,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.11,
 "sim_curve": [
-19.18,
-31.73,
-36.39,
-48.88,
-62.62,
-57.88,
-61.22,
-81.34
+19.71,
+33.15,
+36.0,
+49.8,
+63.54,
+55.88,
+64.15,
+77.46
 ],
-"sim_surv": 0.281,
-"sim_dead": 0.29,
-"sim_taken": 19.97,
+"sim_surv": 0.295,
+"sim_dead": 0.285,
+"sim_taken": 19.58,
 "sim_heal": 0.0,
-"sim_staggered": 1.575,
-"sim_sp": 21.02,
+"sim_staggered": 1.5,
+"sim_sp": 21.16,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 16.12,
-"sim_stg_kw": 6.93,
-"sim_boss_stg": 2.045,
-"sim_thr": 49.91,
+"sim_stg_team": 16.14,
+"sim_stg_kw": 6.91,
+"sim_boss_stg": 2.05,
+"sim_thr": 49.96,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
-"1111201:0": 0.407,
-"1111203:0": 0.084
+"1111201:0": 0.397,
+"1111203:0": 0.089
 },
 "sim_never": [],
 "sim_clash_strong": 0.11,
@@ -12975,46 +12975,46 @@
 "화상": 0.0,
 "침잠": 0.026
 },
-"sim_kwv": 39.41,
+"sim_kwv": 39.46,
 "sim_kwv_off": 17.42,
-"sim_kwv_dmg": 11.01
+"sim_kwv_dmg": 11.17
 },
 {
 "id": 11113,
 "sinner": "오티스",
 "title": "T사 3등급 강력징수직 직원",
 "sim_dmg": 45.0,
-"sim_kw": 4.19,
-"sim_total": 49.19,
-"sim_clash": 0.779,
+"sim_kw": 4.23,
+"sim_total": 49.23,
+"sim_clash": 0.771,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-24.19,
-31.35,
-36.53,
-50.77,
-73.26,
-45.64,
-62.35,
-69.39
+24.44,
+31.11,
+35.46,
+49.83,
+72.36,
+46.4,
+61.81,
+72.46
 ],
-"sim_surv": 0.585,
-"sim_dead": 0.115,
-"sim_taken": 11.85,
+"sim_surv": 0.575,
+"sim_dead": 0.125,
+"sim_taken": 12.15,
 "sim_heal": 0.0,
-"sim_staggered": 0.81,
-"sim_sp": 25.61,
+"sim_staggered": 0.835,
+"sim_sp": 25.33,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 17.24,
-"sim_stg_kw": 2.71,
+"sim_stg_team": 17.27,
+"sim_stg_kw": 2.74,
 "sim_boss_stg": 2.0,
 "sim_thr": 45.0,
-"sim_tb": 4.19,
+"sim_tb": 4.23,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
@@ -13043,8 +13043,8 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.109,
-"c": 0.02
+"d": 0.02,
+"c": -0.022
 },
 "고유 자원·전용 효과": {
 "used": true,
@@ -13056,10 +13056,10 @@
 "출혈": 0.0,
 "파열": 0.012,
 "진동": 0.405,
-"화상": 0.006,
+"화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 20.87,
+"sim_kwv": 20.9,
 "sim_kwv_off": 26.84,
 "sim_kwv_dmg": 18.16
 },
@@ -13067,43 +13067,43 @@
 "id": 11115,
 "sinner": "오티스",
 "title": "거미집 중지 아비",
-"sim_dmg": 71.37,
-"sim_kw": 49.81,
-"sim_total": 121.19,
-"sim_clash": 0.856,
+"sim_dmg": 72.26,
+"sim_kw": 51.46,
+"sim_total": 123.72,
+"sim_clash": 0.897,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-85.41,
-107.25,
-115.26,
-109.61,
-132.62,
-143.44,
-121.15,
-154.75
+95.89,
+107.35,
+127.78,
+99.97,
+136.79,
+149.53,
+119.11,
+153.34
 ],
-"sim_surv": 0.764,
+"sim_surv": 0.789,
 "sim_dead": 0.0,
-"sim_taken": 8.9,
+"sim_taken": 7.95,
 "sim_heal": 0.0,
-"sim_staggered": 0.325,
-"sim_sp": 29.55,
+"sim_staggered": 0.345,
+"sim_sp": 31.15,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 23.63,
-"sim_stg_kw": 0.58,
-"sim_boss_stg": 2.05,
-"sim_thr": 73.17,
+"sim_stg_team": 23.96,
+"sim_stg_kw": 0.61,
+"sim_boss_stg": 2.055,
+"sim_thr": 74.16,
 "sim_tb": 0.0,
-"sim_bleed": 48.02,
+"sim_bleed": 49.56,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Laceration",
-"sim_clash_strong": 0.396,
+"sim_clash_strong": 0.35,
 "rank_holistic": 11,
 "sim_cover": {
 "추가 공격 자동 발동": {
@@ -13113,8 +13113,8 @@
 },
 "스킬 변경·형태 전환": {
 "used": true,
-"d": 0.004,
-"c": 0.01
+"d": 0.04,
+"c": 0.045
 },
 "받는 피해 감소·보호": {
 "used": false,
@@ -13123,28 +13123,28 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.009,
-"c": -0.016
+"d": 0.044,
+"c": 0.05
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": -0.002,
-"c": -0.01
+"d": 0.008,
+"c": 0.001
 },
 "파괴 불가 코인": {
 "used": true,
-"d": 0.004,
-"c": 0.01
+"d": 0.04,
+"c": 0.045
 },
 "정신력 회복·소모": {
 "used": true,
-"d": 0.021,
-"c": -0.008
+"d": 0.054,
+"c": 0.039
 },
 "공명 조건 효과": {
 "used": true,
-"d": 0.018,
-"c": -0.034
+"d": 0.088,
+"c": 0.034
 },
 "사망·부활·불사 효과": {
 "used": true,
@@ -13158,62 +13158,62 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": -0.002,
-"c": -0.01
+"d": 0.008,
+"c": 0.001
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.096,
-"c": -0.039
+"d": 0.122,
+"c": 0.004
 }
 },
 "sim_need": {
-"출혈": 0.367,
-"파열": 0.025,
-"진동": 0.0,
-"화상": 0.325,
+"출혈": 0.38,
+"파열": 0.031,
+"진동": 0.014,
+"화상": 0.383,
 "침잠": 0.0
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 121.76,
+"sim_kwv_off": 124.33,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 11116,
 "sinner": "오티스",
 "title": "쐐기 사무소 대표",
-"sim_dmg": 96.3,
-"sim_kw": 4.18,
-"sim_total": 100.48,
-"sim_clash": 0.875,
+"sim_dmg": 96.96,
+"sim_kw": 4.29,
+"sim_total": 101.26,
+"sim_clash": 0.876,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-38.71,
-43.44,
-54.32,
-150.59,
-101.96,
-87.67,
-190.02,
-137.13
+36.72,
+45.47,
+53.57,
+149.25,
+106.79,
+89.94,
+193.27,
+135.06
 ],
-"sim_surv": 0.986,
+"sim_surv": 0.989,
 "sim_dead": 0.0,
-"sim_taken": 7.4,
-"sim_heal": 6.89,
+"sim_taken": 6.99,
+"sim_heal": 6.59,
 "sim_staggered": 0.01,
-"sim_sp": 28.52,
+"sim_sp": 28.6,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 33.8,
-"sim_stg_kw": 2.7,
-"sim_boss_stg": 2.45,
-"sim_thr": 96.3,
-"sim_tb": 4.18,
+"sim_stg_team": 34.1,
+"sim_stg_kw": 2.77,
+"sim_boss_stg": 2.46,
+"sim_thr": 96.96,
+"sim_tb": 4.29,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
@@ -13237,13 +13237,13 @@
 },
 "보호막·체력 회복": {
 "used": true,
-"d": 0.035,
-"c": 0.049
+"d": 0.058,
+"c": 0.063
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.09,
-"c": 0.018
+"d": 0.108,
+"c": 0.031
 },
 "적 약화의 실제 수치": {
 "used": false,
@@ -13257,8 +13257,8 @@
 },
 "치명타": {
 "used": true,
-"d": 0.117,
-"c": 0.042
+"d": 0.16,
+"c": 0.007
 },
 "사망·부활·불사 효과": {
 "used": false,
@@ -13272,25 +13272,25 @@
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.004,
-"c": 0.023
+"d": 0.023,
+"c": 0.036
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.307,
-"c": 0.2
+"d": 0.32,
+"c": 0.213
 }
 },
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
-"진동": 0.163,
+"진동": 0.179,
 "화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 41.51,
-"sim_kwv_off": 57.49,
-"sim_kwv_dmg": 38.81
+"sim_kwv": 42.52,
+"sim_kwv_off": 57.21,
+"sim_kwv_dmg": 39.75
 },
 {
 "id": 11201,
@@ -13355,43 +13355,43 @@
 "id": 11202,
 "sinner": "그레고르",
 "title": "남부 리우 협회 6과",
-"sim_dmg": 20.35,
-"sim_kw": 23.68,
-"sim_total": 44.03,
-"sim_clash": 0.455,
+"sim_dmg": 20.67,
+"sim_kw": 24.04,
+"sim_total": 44.71,
+"sim_clash": 0.471,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-20.86,
-28.15,
-28.53,
-41.59,
-62.07,
-43.38,
-54.67,
-72.96
+20.7,
+30.08,
+30.19,
+43.28,
+62.21,
+43.18,
+55.81,
+72.22
 ],
-"sim_surv": 0.081,
-"sim_dead": 0.43,
-"sim_taken": 23.74,
+"sim_surv": 0.144,
+"sim_dead": 0.4,
+"sim_taken": 22.07,
 "sim_heal": 0.0,
-"sim_staggered": 1.895,
-"sim_sp": 15.26,
+"sim_staggered": 1.87,
+"sim_sp": 16.26,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 14.22,
-"sim_stg_kw": 7.65,
+"sim_stg_team": 14.44,
+"sim_stg_kw": 7.77,
 "sim_boss_stg": 2.0,
-"sim_thr": 44.03,
+"sim_thr": 44.71,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.012,
-"rank_holistic": 158,
+"rank_holistic": 157,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -13406,9 +13406,9 @@
 "화상": 0.589,
 "침잠": 0.13
 },
-"sim_kwv": 42.92,
+"sim_kwv": 43.72,
 "sim_kwv_off": 8.76,
-"sim_kwv_dmg": 11.59
+"sim_kwv_dmg": 11.91
 },
 {
 "id": 11203,
@@ -13474,8 +13474,8 @@
 "sinner": "그레고르",
 "title": "료. 고. 파. 조수",
 "sim_dmg": 8.07,
-"sim_kw": 42.49,
-"sim_total": 50.56,
+"sim_kw": 42.54,
+"sim_total": 50.6,
 "sim_clash": 0.226,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -13483,13 +13483,13 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-41.91,
-50.08,
-58.77,
-44.6,
+42.17,
+50.28,
+58.78,
+44.52,
 20.54,
-76.89,
-71.98,
+76.86,
+71.96,
 39.73
 ],
 "sim_surv": 0.156,
@@ -13505,7 +13505,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 8.07,
 "sim_tb": 0.0,
-"sim_bleed": 42.49,
+"sim_bleed": 42.54,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.035,
@@ -13523,7 +13523,7 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": -0.009,
+"d": -0.01,
 "c": 0.003
 }
 },
@@ -13534,7 +13534,7 @@
 "화상": 0.328,
 "침잠": 0.369
 },
-"sim_kwv": 44.79,
+"sim_kwv": 44.84,
 "sim_kwv_off": 5.77,
 "sim_kwv_dmg": 2.3
 },
@@ -13544,7 +13544,7 @@
 "title": "장미스패너 공방 해결사",
 "sim_dmg": 8.1,
 "sim_kw": 4.8,
-"sim_total": 12.9,
+"sim_total": 12.89,
 "sim_clash": 0.245,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -13552,7 +13552,7 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-3.56,
+3.53,
 8.94,
 4.33,
 7.88,
@@ -13666,8 +13666,8 @@
 "sinner": "그레고르",
 "title": "쌍갈고리 해적단 부선장",
 "sim_dmg": 28.78,
-"sim_kw": 40.95,
-"sim_total": 69.73,
+"sim_kw": 41.02,
+"sim_total": 69.79,
 "sim_clash": 0.59,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -13675,13 +13675,13 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-53.47,
-63.44,
-73.26,
-54.49,
+53.9,
+63.71,
+73.3,
+54.54,
 48.83,
-111.75,
-92.97,
+111.58,
+92.86,
 59.63
 ],
 "sim_surv": 0.302,
@@ -13697,7 +13697,7 @@
 "sim_boss_stg": 2.0,
 "sim_thr": 28.78,
 "sim_tb": 0.0,
-"sim_bleed": 40.95,
+"sim_bleed": 41.02,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.078,
@@ -13705,7 +13705,7 @@
 "sim_cover": {
 "치명타": {
 "used": true,
-"d": 0.076,
+"d": 0.077,
 "c": -0.023
 },
 "고유 자원·전용 효과": {
@@ -13718,10 +13718,10 @@
 "출혈": 0.486,
 "파열": 0.046,
 "진동": 0.0,
-"화상": 0.163,
+"화상": 0.124,
 "침잠": 0.002
 },
-"sim_kwv": 59.57,
+"sim_kwv": 59.64,
 "sim_kwv_off": 10.16,
 "sim_kwv_dmg": 18.62
 },
@@ -13729,42 +13729,42 @@
 "id": 11208,
 "sinner": "그레고르",
 "title": "흑운회 부조장",
-"sim_dmg": 18.82,
-"sim_kw": 41.11,
-"sim_total": 59.92,
-"sim_clash": 0.732,
+"sim_dmg": 18.87,
+"sim_kw": 40.94,
+"sim_total": 59.81,
+"sim_clash": 0.71,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-49.82,
-64.69,
-70.53,
-58.66,
-29.8,
-88.24,
-83.99,
-33.68
+49.94,
+63.99,
+71.12,
+56.79,
+31.1,
+86.95,
+83.78,
+34.83
 ],
-"sim_surv": 0.539,
-"sim_dead": 0.12,
-"sim_taken": 14.16,
+"sim_surv": 0.542,
+"sim_dead": 0.105,
+"sim_taken": 14.06,
 "sim_heal": 0.0,
-"sim_staggered": 0.845,
-"sim_sp": 24.21,
+"sim_staggered": 0.81,
+"sim_sp": 23.66,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 6.08,
-"sim_stg_kw": 0.0,
+"sim_stg_team": 6.1,
+"sim_stg_kw": -0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 18.82,
+"sim_thr": 18.87,
 "sim_tb": 0.0,
-"sim_bleed": 41.11,
+"sim_bleed": 40.94,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.105,
+"sim_clash_strong": 0.109,
 "rank_holistic": 127,
 "sim_cover": {
 "속도·행동 순서": {
@@ -13780,9 +13780,9 @@
 "화상": 0.099,
 "침잠": 0.146
 },
-"sim_kwv": 50.7,
+"sim_kwv": 50.58,
 "sim_kwv_off": 9.23,
-"sim_kwv_dmg": 9.59
+"sim_kwv_dmg": 9.64
 },
 {
 "id": 11209,
@@ -13869,17 +13869,17 @@
 "화상": 0.126,
 "침잠": 0.522
 },
-"sim_kwv": 39.51,
-"sim_kwv_off": 12.54,
-"sim_kwv_dmg": 15.71
+"sim_kwv": 38.36,
+"sim_kwv_off": 13.69,
+"sim_kwv_dmg": 14.56
 },
 {
 "id": 11210,
 "sinner": "그레고르",
 "title": "라만차랜드 신부",
 "sim_dmg": 34.77,
-"sim_kw": 36.68,
-"sim_total": 71.45,
+"sim_kw": 36.8,
+"sim_total": 71.58,
 "sim_clash": 0.683,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -13887,10 +13887,10 @@
 "sim_shared": 1,
 "sim_reuse": 0.013,
 "sim_curve": [
-53.39,
-63.21,
-66.26,
-63.38,
+53.91,
+63.51,
+66.47,
+63.35,
 60.37,
 96.39,
 88.89,
@@ -13904,12 +13904,12 @@
 "sim_sp": 21.8,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 11.63,
+"sim_stg_team": 11.64,
 "sim_stg_kw": 0.4,
 "sim_boss_stg": 2.0,
 "sim_thr": 36.02,
 "sim_tb": 0.0,
-"sim_bleed": 35.44,
+"sim_bleed": 35.56,
 "sim_reuse_rate": {
 "1121003:0": 0.083
 },
@@ -13925,7 +13925,7 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.03,
+"d": 0.031,
 "c": 0.066
 }
 },
@@ -13937,60 +13937,60 @@
 "침잠": 0.1
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 71.85,
+"sim_kwv_off": 71.97,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 11211,
 "sinner": "그레고르",
 "title": "불주먹 사무소 생존자",
-"sim_dmg": 58.7,
-"sim_kw": 22.55,
-"sim_total": 81.25,
-"sim_clash": 0.742,
+"sim_dmg": 58.93,
+"sim_kw": 22.57,
+"sim_total": 81.5,
+"sim_clash": 0.747,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-35.84,
-46.19,
-49.01,
-93.84,
-115.54,
-89.92,
-123.35,
-96.29
+35.99,
+46.13,
+48.84,
+95.63,
+114.98,
+88.95,
+124.66,
+96.82
 ],
-"sim_surv": 0.716,
+"sim_surv": 0.727,
 "sim_dead": 0.005,
-"sim_taken": 9.71,
+"sim_taken": 9.33,
 "sim_heal": 0.0,
-"sim_staggered": 0.34,
-"sim_sp": 23.11,
+"sim_staggered": 0.315,
+"sim_sp": 23.29,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 26.24,
-"sim_stg_kw": 7.28,
+"sim_stg_team": 26.33,
+"sim_stg_kw": 7.29,
 "sim_boss_stg": 2.245,
-"sim_thr": 81.25,
+"sim_thr": 81.5,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.258,
+"sim_clash_strong": 0.263,
 "rank_holistic": 58,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": -0.048,
-"c": -0.02
+"d": -0.031,
+"c": 0.0
 },
 "사망·부활·불사 효과": {
 "used": true,
-"d": -0.048,
-"c": -0.02
+"d": -0.031,
+"c": 0.0
 },
 "흐트러짐 관련": {
 "used": false,
@@ -14004,58 +14004,58 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.147,
-"c": -0.051
+"d": 0.174,
+"c": -0.01
 }
 },
 "sim_need": {
-"출혈": 0.0,
+"출혈": 0.065,
 "파열": 0.147,
-"진동": 0.0,
-"화상": 0.435,
-"침잠": 0.149
+"진동": 0.06,
+"화상": 0.446,
+"침잠": 0.147
 },
-"sim_kwv": 60.97,
+"sim_kwv": 61.23,
 "sim_kwv_off": 27.56,
-"sim_kwv_dmg": 31.14
+"sim_kwv_dmg": 31.37
 },
 {
 "id": 11213,
 "sinner": "그레고르",
 "title": "밤의 송곳 카피타노",
-"sim_dmg": 43.71,
-"sim_kw": 35.27,
-"sim_total": 78.98,
-"sim_clash": 0.788,
+"sim_dmg": 44.23,
+"sim_kw": 35.18,
+"sim_total": 79.41,
+"sim_clash": 0.793,
 "sim_unparsed": 0.0,
 "sim_transform": 0.039,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-63.84,
-72.35,
-79.4,
-71.41,
-67.64,
-108.5,
-80.68,
-88.02
+65.0,
+73.3,
+79.87,
+71.16,
+66.61,
+107.38,
+81.44,
+90.5
 ],
-"sim_surv": 0.559,
-"sim_dead": 0.13,
-"sim_taken": 12.36,
+"sim_surv": 0.568,
+"sim_dead": 0.135,
+"sim_taken": 12.12,
 "sim_heal": 0.0,
-"sim_staggered": 0.88,
-"sim_sp": 25.4,
+"sim_staggered": 0.855,
+"sim_sp": 25.61,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 15.24,
+"sim_stg_team": 15.41,
 "sim_stg_kw": 1.12,
 "sim_boss_stg": 2.005,
-"sim_thr": 45.98,
-"sim_tb": 0.61,
-"sim_bleed": 32.39,
+"sim_thr": 46.48,
+"sim_tb": 0.6,
+"sim_bleed": 32.32,
 "sim_reuse_rate": {},
 "sim_never": [
 "r|1121306|None|대상에게 [보호막]이 있으면, 피해량 +30% (집중 전투일 경우, 본체 또는 부위로 판정)"
@@ -14066,22 +14066,22 @@
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
-"d": 0.142,
-"c": 0.085
+"d": 0.13,
+"c": 0.041
 },
 "보호막·체력 회복": {
 "used": true,
-"d": 0.075,
-"c": 0.036
+"d": 0.066,
+"c": 0.016
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": -0.001,
-"c": -0.045
+"d": 0.007,
+"c": -0.037
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.046,
+"d": 0.045,
 "c": 0.015
 },
 "파괴 불가 코인": {
@@ -14096,7 +14096,7 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.046,
+"d": 0.045,
 "c": 0.015
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
@@ -14106,7 +14106,7 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.126,
+"d": 0.125,
 "c": 0.095
 }
 },
@@ -14118,44 +14118,44 @@
 "침잠": 0.089
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 79.49,
+"sim_kwv_off": 79.93,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 11214,
 "sinner": "그레고르",
 "title": "로보토미 E.G.O:: 램프",
-"sim_dmg": 59.16,
-"sim_kw": 35.4,
-"sim_total": 94.56,
-"sim_clash": 0.845,
+"sim_dmg": 59.93,
+"sim_kw": 35.29,
+"sim_total": 95.22,
+"sim_clash": 0.855,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-48.93,
-62.86,
-78.4,
-115.35,
-95.56,
-119.69,
-131.57,
-104.1
+49.97,
+65.04,
+72.17,
+119.77,
+98.17,
+128.68,
+128.05,
+99.94
 ],
-"sim_surv": 0.827,
+"sim_surv": 0.834,
 "sim_dead": 0.0,
-"sim_taken": 6.26,
+"sim_taken": 6.02,
 "sim_heal": 0.0,
-"sim_staggered": 0.01,
-"sim_sp": 27.31,
+"sim_staggered": 0.005,
+"sim_sp": 27.87,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 30.54,
-"sim_stg_kw": 11.43,
-"sim_boss_stg": 2.46,
-"sim_thr": 94.56,
+"sim_stg_team": 30.76,
+"sim_stg_kw": 11.4,
+"sim_boss_stg": 2.475,
+"sim_thr": 95.22,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -14191,8 +14191,8 @@
 },
 "공명 조건 효과": {
 "used": true,
-"d": -0.013,
-"c": 0.012
+"d": 0.02,
+"c": 0.052
 },
 "사망·부활·불사 효과": {
 "used": true,
@@ -14201,61 +14201,61 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": -0.004,
-"c": 0.138
+"d": 0.025,
+"c": 0.153
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.05,
-"c": 0.041
+"d": 0.078,
+"c": 0.056
 }
 },
 "sim_need": {
 "출혈": 0.0,
 "파열": 0.0,
 "진동": 0.0,
-"화상": 0.066,
-"침잠": 0.052
+"화상": 0.029,
+"침잠": 0.106
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 105.99,
+"sim_kwv_off": 106.62,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 11215,
 "sinner": "그레고르",
 "title": "LCE E.G.O:: AEDD",
-"sim_dmg": 44.35,
-"sim_kw": 17.09,
-"sim_total": 61.43,
+"sim_dmg": 44.1,
+"sim_kw": 16.94,
+"sim_total": 61.03,
 "sim_clash": 0.789,
 "sim_unparsed": 0.0,
-"sim_transform": 0.028,
+"sim_transform": 0.026,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-29.36,
-35.23,
-43.11,
-64.64,
-78.07,
-52.79,
-91.98,
-96.3
+29.62,
+34.53,
+43.1,
+65.2,
+78.73,
+53.97,
+88.23,
+94.89
 ],
-"sim_surv": 0.761,
+"sim_surv": 0.757,
 "sim_dead": 0.005,
-"sim_taken": 8.65,
+"sim_taken": 8.8,
 "sim_heal": 0.0,
-"sim_staggered": 0.175,
-"sim_sp": 27.54,
+"sim_staggered": 0.185,
+"sim_sp": 27.58,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 19.84,
-"sim_stg_kw": 5.52,
-"sim_boss_stg": 2.035,
-"sim_thr": 61.43,
+"sim_stg_team": 19.72,
+"sim_stg_kw": 5.47,
+"sim_boss_stg": 2.025,
+"sim_thr": 61.03,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -14267,8 +14267,8 @@
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
-"d": -0.005,
-"c": -0.013
+"d": -0.024,
+"c": -0.005
 },
 "스킬 변경·형태 전환": {
 "used": false,
@@ -14315,60 +14315,60 @@
 "출혈": 0.029,
 "파열": 0.0,
 "진동": 0.032,
-"화상": 0.037,
+"화상": 0.0,
 "침잠": 0.0
 },
-"sim_kwv": 42.88,
+"sim_kwv": 42.43,
 "sim_kwv_off": 24.08,
-"sim_kwv_dmg": 20.27
+"sim_kwv_dmg": 20.02
 },
 {
 "id": 11216,
 "sinner": "그레고르",
 "title": "새벽 사무소 대표",
-"sim_dmg": 88.2,
-"sim_kw": 39.43,
-"sim_total": 127.63,
-"sim_clash": 0.882,
+"sim_dmg": 86.23,
+"sim_kw": 38.89,
+"sim_total": 125.12,
+"sim_clash": 0.873,
 "sim_unparsed": 0.0,
-"sim_transform": 0.068,
+"sim_transform": 0.064,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-42.08,
-60.14,
-74.24,
-135.81,
-158.59,
-172.09,
-200.35,
-177.75
+41.94,
+58.41,
+73.66,
+133.69,
+153.19,
+168.13,
+191.72,
+180.23
 ],
-"sim_surv": 0.35,
-"sim_dead": 0.02,
-"sim_taken": 23.28,
+"sim_surv": 0.325,
+"sim_dead": 0.01,
+"sim_taken": 24.17,
 "sim_heal": 0.0,
-"sim_staggered": 0.09,
-"sim_sp": 28.86,
+"sim_staggered": 0.115,
+"sim_sp": 28.68,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 41.4,
-"sim_stg_kw": 12.91,
-"sim_boss_stg": 2.85,
-"sim_thr": 127.09,
-"sim_tb": 0.54,
+"sim_stg_team": 40.6,
+"sim_stg_kw": 12.74,
+"sim_boss_stg": 2.83,
+"sim_thr": 124.59,
+"sim_tb": 0.53,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_deck_kw": "Combustion",
-"sim_clash_strong": 0.318,
+"sim_clash_strong": 0.324,
 "rank_holistic": 17,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
-"d": 0.061,
-"c": -0.056
+"d": 0.059,
+"c": -0.053
 },
 "스킬 변경·형태 전환": {
 "used": false,
@@ -14377,8 +14377,8 @@
 },
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.107,
-"c": -0.031
+"d": 0.098,
+"c": -0.048
 },
 "보호막·체력 회복": {
 "used": false,
@@ -14397,13 +14397,13 @@
 },
 "사망·부활·불사 효과": {
 "used": true,
-"d": 0.078,
-"c": -0.027
+"d": 0.059,
+"c": -0.048
 },
 "흐트러짐 관련": {
 "used": true,
-"d": 0.078,
-"c": -0.027
+"d": 0.059,
+"c": -0.048
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
@@ -14424,49 +14424,49 @@
 "침잠": 0.159
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 140.0,
+"sim_kwv_off": 137.33,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 11217,
 "sinner": "그레고르",
 "title": "오트쿠튀르:: 르루주 B2F 타래둥지",
-"sim_dmg": 61.98,
-"sim_kw": 46.94,
-"sim_total": 108.93,
-"sim_clash": 0.725,
+"sim_dmg": 61.65,
+"sim_kw": 46.84,
+"sim_total": 108.48,
+"sim_clash": 0.723,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-75.44,
-93.14,
-104.1,
-98.28,
-94.63,
-149.94,
-122.73,
-133.15
+75.96,
+92.83,
+103.69,
+97.68,
+93.9,
+149.42,
+122.8,
+131.59
 ],
-"sim_surv": 0.736,
+"sim_surv": 0.734,
 "sim_dead": 0.015,
-"sim_taken": 9.51,
+"sim_taken": 9.58,
 "sim_heal": 0.0,
 "sim_staggered": 0.105,
-"sim_sp": 23.97,
+"sim_sp": 23.94,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 12.42,
-"sim_stg_team": 20.02,
+"sim_stg_team": 19.92,
 "sim_stg_kw": 0.0,
 "sim_boss_stg": 2.0,
-"sim_thr": 61.98,
+"sim_thr": 61.65,
 "sim_tb": 0.0,
-"sim_bleed": 46.94,
+"sim_bleed": 46.84,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.164,
+"sim_clash_strong": 0.163,
 "rank_holistic": 14,
 "sim_cover": {
 "보호막·체력 회복": {
@@ -14476,8 +14476,8 @@
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": -0.008,
-"c": -0.062
+"d": 0.013,
+"c": -0.021
 },
 "적 약화의 실제 수치": {
 "used": false,
@@ -14507,52 +14507,52 @@
 "화상": 0.072,
 "침잠": 0.038
 },
-"sim_kwv": 75.83,
-"sim_kwv_off": 33.09,
-"sim_kwv_dmg": 28.89
+"sim_kwv": 75.5,
+"sim_kwv_off": 32.99,
+"sim_kwv_dmg": 28.66
 },
 {
 "id": 11212,
 "sinner": "그레고르",
 "title": "흑수 - 사",
-"sim_dmg": 48.33,
-"sim_kw": 16.57,
-"sim_total": 64.9,
-"sim_clash": 0.653,
+"sim_dmg": 51.02,
+"sim_kw": 16.95,
+"sim_total": 67.97,
+"sim_clash": 0.676,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.025,
+"sim_reuse": 0.028,
 "sim_curve": [
-20.75,
-38.07,
-43.42,
-58.12,
-74.75,
-74.51,
-91.04,
-118.57
+25.33,
+41.04,
+43.8,
+66.6,
+74.6,
+75.43,
+103.34,
+113.66
 ],
-"sim_surv": 0.434,
-"sim_dead": 0.19,
-"sim_taken": 15.9,
+"sim_surv": 0.479,
+"sim_dead": 0.175,
+"sim_taken": 14.63,
 "sim_heal": 0.0,
-"sim_staggered": 1.25,
-"sim_sp": 19.58,
+"sim_staggered": 1.08,
+"sim_sp": 20.53,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 20.96,
-"sim_stg_kw": 5.35,
-"sim_boss_stg": 2.16,
-"sim_thr": 64.9,
+"sim_stg_team": 21.96,
+"sim_stg_kw": 5.48,
+"sim_boss_stg": 2.2,
+"sim_thr": 67.97,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
-"1121202:0": 0.089
+"1121202:0": 0.095
 },
 "sim_never": [],
-"sim_clash_strong": 0.154,
+"sim_clash_strong": 0.161,
 "rank_holistic": 56,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
@@ -14572,8 +14572,8 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.02,
-"c": -0.045
+"d": -0.058,
+"c": -0.091
 }
 },
 "sim_need": {
@@ -14583,52 +14583,52 @@
 "화상": 0.096,
 "침잠": 0.0
 },
-"sim_kwv": 50.67,
+"sim_kwv": 53.87,
 "sim_kwv_off": 19.58,
-"sim_kwv_dmg": 28.75
+"sim_kwv_dmg": 31.44
 },
 {
 "id": 10912,
 "sinner": "로쟈",
 "title": "흑수 - 사",
-"sim_dmg": 49.49,
-"sim_kw": 18.92,
-"sim_total": 68.41,
-"sim_clash": 0.748,
+"sim_dmg": 50.34,
+"sim_kw": 18.64,
+"sim_total": 68.98,
+"sim_clash": 0.752,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.152,
+"sim_reuse": 0.153,
 "sim_curve": [
-28.6,
-41.42,
-47.94,
-74.46,
-88.18,
-70.57,
-104.16,
-91.97
+27.68,
+43.66,
+48.35,
+73.1,
+88.23,
+70.75,
+106.18,
+93.89
 ],
-"sim_surv": 0.554,
-"sim_dead": 0.115,
-"sim_taken": 12.53,
+"sim_surv": 0.547,
+"sim_dead": 0.12,
+"sim_taken": 12.71,
 "sim_heal": 0.0,
-"sim_staggered": 0.885,
-"sim_sp": 22.78,
+"sim_staggered": 0.945,
+"sim_sp": 23.33,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 22.1,
-"sim_stg_kw": 6.11,
-"sim_boss_stg": 2.09,
-"sim_thr": 68.41,
+"sim_stg_team": 22.29,
+"sim_stg_kw": 6.02,
+"sim_boss_stg": 2.095,
+"sim_thr": 68.98,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
 "1091202:0": 0.143
 },
 "sim_never": [],
-"sim_clash_strong": 0.272,
+"sim_clash_strong": 0.283,
 "rank_holistic": 49,
 "sim_cover": {
 "적 약화의 실제 수치": {
@@ -14638,8 +14638,8 @@
 },
 "치명타": {
 "used": true,
-"d": 0.171,
-"c": 0.038
+"d": 0.178,
+"c": 0.029
 },
 "속도·행동 순서": {
 "used": false,
@@ -14648,20 +14648,20 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.033,
-"c": 0.024
+"d": 0.05,
+"c": 0.022
 }
 },
 "sim_need": {
 "출혈": 0.0,
-"파열": 0.374,
+"파열": 0.386,
 "진동": 0.0,
 "화상": 0.093,
 "침잠": 0.041
 },
-"sim_kwv": 47.81,
-"sim_kwv_off": 26.71,
-"sim_kwv_dmg": 22.78
+"sim_kwv": 48.82,
+"sim_kwv_off": 26.18,
+"sim_kwv_dmg": 24.16
 },
 {
 "id": 10212,
@@ -14696,7 +14696,7 @@
 "sim_ally_hp": 0.0,
 "sim_stg_team": 26.65,
 "sim_stg_kw": 11.05,
-"sim_boss_stg": 2.305,
+"sim_boss_stg": 2.295,
 "sim_thr": 82.5,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
@@ -14707,7 +14707,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.157,
-"rank_holistic": 24,
+"rank_holistic": 25,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -14721,7 +14721,7 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.269,
+"d": 0.268,
 "c": 0.041
 },
 "고유 자원·전용 효과": {
@@ -14745,37 +14745,37 @@
 "id": 10214,
 "sinner": "파우스트",
 "title": "검지 수행자: 【쪽지】",
-"sim_dmg": 82.64,
-"sim_kw": 23.4,
-"sim_total": 106.03,
-"sim_clash": 0.905,
+"sim_dmg": 82.78,
+"sim_kw": 23.47,
+"sim_total": 106.25,
+"sim_clash": 0.908,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-36.66,
-64.23,
-83.25,
-149.55,
-120.23,
-123.7,
-148.79,
-121.87
+37.41,
+63.59,
+84.36,
+149.82,
+117.11,
+125.14,
+149.78,
+122.78
 ],
-"sim_surv": 0.694,
+"sim_surv": 0.699,
 "sim_dead": 0.03,
-"sim_taken": 8.86,
+"sim_taken": 8.73,
 "sim_heal": 0.0,
-"sim_staggered": 0.305,
-"sim_sp": 34.83,
+"sim_staggered": 0.3,
+"sim_sp": 34.92,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 34.25,
-"sim_stg_kw": 7.56,
+"sim_stg_team": 34.33,
+"sim_stg_kw": 7.58,
 "sim_boss_stg": 2.625,
-"sim_thr": 106.03,
+"sim_thr": 106.25,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -14795,8 +14795,8 @@
 },
 "치명타": {
 "used": true,
-"d": -0.015,
-"c": -0.022
+"d": 0.027,
+"c": -0.028
 },
 "정신력 회복·소모": {
 "used": false,
@@ -14816,22 +14816,22 @@
 },
 "sim_need": {
 "출혈": 0.086,
-"파열": 0.097,
+"파열": 0.095,
 "진동": 0.09,
 "화상": 0.049,
 "침잠": 0.098
 },
-"sim_kwv": 62.83,
+"sim_kwv": 63.06,
 "sim_kwv_off": 50.77,
-"sim_kwv_dmg": 31.87
+"sim_kwv_dmg": 32.01
 },
 {
 "id": 11114,
 "sinner": "오티스",
 "title": "LCA 우제트 선봉 3팀 팀장",
-"sim_dmg": 72.72,
-"sim_kw": 22.28,
-"sim_total": 95.0,
+"sim_dmg": 72.84,
+"sim_kw": 22.27,
+"sim_total": 95.11,
 "sim_clash": 0.887,
 "sim_unparsed": 0.0,
 "sim_transform": 0.0,
@@ -14839,27 +14839,27 @@
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-76.7,
-72.25,
-82.19,
-115.06,
-101.08,
-102.17,
-123.75,
-86.8
+77.46,
+70.83,
+82.51,
+114.5,
+101.29,
+100.91,
+126.51,
+86.86
 ],
 "sim_surv": 0.804,
 "sim_dead": 0.0,
 "sim_taken": 6.34,
 "sim_heal": 0.0,
 "sim_staggered": 0.03,
-"sim_sp": 29.38,
+"sim_sp": 29.44,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 30.73,
+"sim_stg_team": 30.77,
 "sim_stg_kw": 7.24,
 "sim_boss_stg": 2.46,
-"sim_thr": 94.86,
+"sim_thr": 94.97,
 "sim_tb": 0.14,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
@@ -14870,22 +14870,22 @@
 "sim_cover": {
 "받는 피해 감소·보호": {
 "used": true,
-"d": 0.094,
+"d": 0.098,
 "c": -0.019
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.057,
+"d": 0.061,
 "c": 0.0
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
-"d": 0.054,
+"d": 0.058,
 "c": 0.006
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.365,
+"d": 0.367,
 "c": 0.102
 }
 },
@@ -14894,52 +14894,52 @@
 "파열": 0.0,
 "진동": 0.217,
 "화상": 0.0,
-"침잠": 0.182
+"침잠": 0.186
 },
 "sim_kwv": 0.0,
-"sim_kwv_off": 102.1,
+"sim_kwv_off": 102.21,
 "sim_kwv_dmg": 0.0
 },
 {
 "id": 10314,
 "sinner": "돈키호테",
 "title": "검지 대행자 - 개화 E.G.O:: 대행",
-"sim_dmg": 90.1,
-"sim_kw": 13.68,
-"sim_total": 103.77,
-"sim_clash": 0.869,
+"sim_dmg": 91.91,
+"sim_kw": 13.62,
+"sim_total": 105.53,
+"sim_clash": 0.87,
 "sim_unparsed": 0.0,
-"sim_transform": 0.842,
+"sim_transform": 0.848,
 "sim_panic": 0.0,
 "sim_shared": 0,
 "sim_reuse": 0.0,
 "sim_curve": [
-31.98,
-59.62,
-77.72,
-140.09,
-131.34,
-127.1,
-153.02,
-109.33
+33.03,
+60.86,
+75.78,
+146.28,
+126.22,
+128.68,
+157.46,
+115.95
 ],
-"sim_surv": 0.721,
-"sim_dead": 0.035,
-"sim_taken": 8.07,
+"sim_surv": 0.741,
+"sim_dead": 0.025,
+"sim_taken": 7.48,
 "sim_heal": 0.0,
-"sim_staggered": 0.315,
-"sim_sp": 29.83,
+"sim_staggered": 0.265,
+"sim_sp": 29.62,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 33.52,
-"sim_stg_kw": 4.42,
-"sim_boss_stg": 2.615,
-"sim_thr": 103.77,
+"sim_stg_team": 34.1,
+"sim_stg_kw": 4.4,
+"sim_boss_stg": 2.61,
+"sim_thr": 105.53,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {},
 "sim_never": [],
-"sim_clash_strong": 0.529,
+"sim_clash_strong": 0.521,
 "rank_holistic": 23,
 "sim_cover": {
 "스킬 변경·형태 전환": {
@@ -14982,56 +14982,56 @@
 "출혈": 0.0,
 "파열": 0.0,
 "진동": 0.0,
-"화상": 0.046,
-"침잠": 0.1
+"화상": 0.03,
+"침잠": 0.085
 },
-"sim_kwv": 45.7,
+"sim_kwv": 47.43,
 "sim_kwv_off": 62.5,
-"sim_kwv_dmg": 27.6
+"sim_kwv_dmg": 29.41
 },
 {
 "id": 10516,
 "sinner": "뫼르소",
 "title": "흑수 - 사 필두",
-"sim_dmg": 85.17,
-"sim_kw": 19.04,
-"sim_total": 104.21,
-"sim_clash": 0.825,
+"sim_dmg": 84.82,
+"sim_kw": 19.09,
+"sim_total": 103.91,
+"sim_clash": 0.855,
 "sim_unparsed": 0.0,
-"sim_transform": 0.065,
+"sim_transform": 0.063,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.102,
+"sim_reuse": 0.104,
 "sim_curve": [
-41.69,
-53.49,
-73.24,
-108.15,
-102.43,
-144.47,
-180.67,
-129.56
+42.91,
+57.78,
+73.86,
+108.4,
+101.84,
+130.51,
+177.17,
+138.8
 ],
-"sim_surv": 0.767,
+"sim_surv": 0.776,
 "sim_dead": 0.0,
-"sim_taken": 7.88,
+"sim_taken": 7.58,
 "sim_heal": 0.0,
-"sim_staggered": 0.07,
-"sim_sp": 27.23,
+"sim_staggered": 0.055,
+"sim_sp": 27.91,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 33.66,
-"sim_stg_kw": 6.15,
-"sim_boss_stg": 2.56,
-"sim_thr": 104.21,
+"sim_stg_team": 33.57,
+"sim_stg_kw": 6.17,
+"sim_boss_stg": 2.55,
+"sim_thr": 103.91,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
-"1051602:0": 0.301
+"1051602:0": 0.303
 },
 "sim_never": [],
 "sim_clash_strong": 0.386,
-"rank_holistic": 5,
+"rank_holistic": 6,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -15045,8 +15045,8 @@
 },
 "적 약화의 실제 수치": {
 "used": true,
-"d": 0.004,
-"c": 0.0
+"d": 0.052,
+"c": -0.032
 },
 "파괴 불가 코인": {
 "used": false,
@@ -15055,8 +15055,8 @@
 },
 "치명타": {
 "used": true,
-"d": 0.065,
-"c": -0.031
+"d": 0.059,
+"c": -0.014
 },
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": true,
@@ -15065,71 +15065,71 @@
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.205,
-"c": -0.091
+"d": 0.169,
+"c": -0.107
 }
 },
 "sim_need": {
-"출혈": 0.024,
+"출혈": 0.0,
 "파열": 0.207,
-"진동": 0.025,
+"진동": 0.0,
 "화상": 0.008,
 "침잠": 0.0
 },
-"sim_kwv": 70.69,
-"sim_kwv_off": 39.67,
-"sim_kwv_dmg": 45.5
+"sim_kwv": 70.28,
+"sim_kwv_off": 39.8,
+"sim_kwv_dmg": 45.02
 },
 {
 "id": 11018,
 "sinner": "싱클레어",
 "title": "취수야객",
-"sim_dmg": 108.08,
-"sim_kw": 35.83,
-"sim_total": 143.91,
-"sim_clash": 0.909,
+"sim_dmg": 106.29,
+"sim_kw": 36.3,
+"sim_total": 142.58,
+"sim_clash": 0.91,
 "sim_unparsed": 0.0,
-"sim_transform": 0.062,
+"sim_transform": 0.058,
 "sim_panic": 0.0,
 "sim_shared": 0,
-"sim_reuse": 0.176,
+"sim_reuse": 0.171,
 "sim_curve": [
-54.42,
-84.27,
-106.31,
-194.32,
-144.57,
-189.0,
-182.9,
-195.5
+54.37,
+82.32,
+105.71,
+186.77,
+144.69,
+186.23,
+184.68,
+195.89
 ],
-"sim_surv": 0.909,
+"sim_surv": 0.896,
 "sim_dead": 0.0,
-"sim_taken": 7.71,
+"sim_taken": 8.16,
 "sim_heal": 0.0,
-"sim_staggered": 0.055,
-"sim_sp": 29.76,
+"sim_staggered": 0.07,
+"sim_sp": 29.6,
 "sim_ally_sp": 0.0,
 "sim_ally_hp": 0.0,
-"sim_stg_team": 46.48,
-"sim_stg_kw": 11.57,
+"sim_stg_team": 46.07,
+"sim_stg_kw": 11.73,
 "sim_boss_stg": 2.995,
-"sim_thr": 143.91,
+"sim_thr": 142.58,
 "sim_tb": 0.0,
 "sim_bleed": 0.0,
 "sim_reuse_rate": {
-"1101802:0": 0.392
+"1101802:0": 0.383
 },
 "sim_never": [
 "r|1101803|None|[사용시] 자신에게 [정신 각성[취기]]가 있으면, 크리티컬 피해량 +20%"
 ],
-"sim_clash_strong": 0.45,
-"rank_holistic": 20,
+"sim_clash_strong": 0.49,
+"rank_holistic": 21,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
-"d": -0.248,
-"c": -0.027
+"d": -0.264,
+"c": -0.04
 },
 "스킬 변경·형태 전환": {
 "used": false,
@@ -15138,13 +15138,13 @@
 },
 "광역 공격(가중치)": {
 "used": true,
-"d": 0.04,
-"c": -0.034
+"d": 0.029,
+"c": -0.047
 },
 "자신·아군에게 거는 강화 상태": {
 "used": true,
-"d": 0.011,
-"c": 0.005
+"d": -0.012,
+"c": -0.008
 },
 "적 약화의 실제 수치": {
 "used": false,
@@ -15153,8 +15153,8 @@
 },
 "파괴 불가 코인": {
 "used": true,
-"d": 0.027,
-"c": 0.0
+"d": 0.017,
+"c": -0.013
 },
 "공명 조건 효과": {
 "used": false,
@@ -15163,24 +15163,24 @@
 },
 "속도·행동 순서": {
 "used": true,
-"d": 0.065,
-"c": 0.032
+"d": 0.057,
+"c": 0.018
 },
 "고유 자원·전용 효과": {
 "used": true,
-"d": 0.211,
-"c": -0.028
+"d": 0.201,
+"c": -0.041
 }
 },
 "sim_need": {
-"출혈": 0.0,
-"파열": 0.141,
-"진동": 0.0,
+"출혈": 0.067,
+"파열": 0.126,
+"진동": 0.062,
 "화상": 0.0,
-"침잠": 0.0
+"침잠": 0.039
 },
-"sim_kwv": 86.33,
+"sim_kwv": 85.17,
 "sim_kwv_off": 69.15,
-"sim_kwv_dmg": 38.93
+"sim_kwv_dmg": 37.14
 }
 ]
