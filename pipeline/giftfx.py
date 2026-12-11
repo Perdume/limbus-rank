@@ -30,6 +30,7 @@ import re
 from collections import defaultdict
 
 import giftreg as GR
+import mech as MX
 from giftval import BL, CH, CHRE, SPECIAL_ST, ident_attr, sdesc
 
 ST = {"화상": "Combustion", "진동": "Vibration", "파열": "Burst", "침잠": "Sinking", "출혈": "Laceration"}
@@ -147,6 +148,11 @@ class GiftRun:
         self.mate_cut = {}
         self.mate_pre = False
         self.tags = {s["id"]: skill_tags(s) for s in ident["skills"] + ident.get("extra_skills", [])}
+        # 메커니즘 스크립트가 더하는 스킬 태그 (mech GIFT_TAGS): 패시브가 스킬을 "…하는 스킬로 취급"하는 것 (2026-12-11 르누아르 브랜드 매니저 돈키호테:
+        # "[약속된 못]을 부여하는 스킬이 [충전] 횟수를 소모하는 스킬로 취급됨" -> S2·S3 충전소모)
+        for sid, extra in (getattr(MX.get(ident.get("id")), "GIFT_TAGS", None) or {}).items():
+            if sid in self.tags:
+                self.tags[sid] = set(self.tags[sid]) | set(extra)
         self.has_add = any(c["op"] == "ADD" for s in ident["skills"] for c in s.get("coins", []))
         self.sins = {s.get("sin_kr") for s in ident["skills"] if s.get("def_type") == "ATTACK"}
         atk = [s for s in ident["skills"] if s.get("def_type") == "ATTACK" and s.get("deck_count", 0) > 0]

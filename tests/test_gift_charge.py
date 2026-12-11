@@ -251,3 +251,22 @@ def test_one_more_glass_refund_after_jewel():
     g.spent = {"Charge": 20}
     assert abs(g.attack_end(s3) - 75.0) < 1e-9
     assert me.get("Charge", True) == 10
+
+
+def test_promised_nail_skills_count_as_charge_spend():
+    """르누아르 브랜드 매니저 돈키호테 (2026-12-11): 패시브 "[약속된 못]을 부여하는 스킬이 [충전] 횟수를 소모하는 스킬로 취급됨".
+    S2·S3 가 기프트의 충전 소모 스킬 조건을 받고, 못을 줄 때 소모한 [보존] 이 그 스킬의 소모량(used_charge)에 든다. 전에는 둘 다 없어 0."""
+    p = os.path.join(ROOT, "data", "identities.json")
+    if not os.path.exists(p) or not os.path.isdir(os.path.join(ROOT, "sources", "story-data", "kr")):
+        return
+    xs = {x["id"]: x for x in json.load(open(p, encoding="utf-8"))}
+    x = xs.get(10315)
+    if not x:
+        return
+    g = GF.GiftRun(x, [(9184, 0)], collections.Counter({"충전획득": 5, "충전소모": 5}), slot=3)
+    for sid in (1031502, 1031503):
+        assert "충전소모" in g.tags[sid], sid
+    assert "충전소모" not in g.tags[1031501]
+    r = sim.run_identity(x, {}, "boss", sim.load_defs(), seed=1, trials=3, gifts=g)
+    assert r and g.CH == "보존"
+    assert g.v.get(("ch_used", 9184), 0) > 0   # 제 5종의 누적 소모 장부가 [보존] 소모를 본다
