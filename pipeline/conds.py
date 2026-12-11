@@ -117,8 +117,8 @@ def state_clause(seg):
         return ([("me", "@빈 가중치", False)], "sum", "per", 1.0, 0.0)
     m = SP_CMP.search(seg) or SP_MAX.search(seg)
     if m:
-        if WHO(m.group(1)) == "tg":
-            return False   # 적의 정신력은 시뮬이 따로 세지 않는다
+        if WHO(m.group(1)) == "tg" or re.match(r"\s*(?:\S+\s*)?인\s*(?:대상|적|타겟)", seg[m.end():]):
+            return False   # 적의 정신력은 시뮬이 따로 세지 않는다. "정신력이 0 미만인 대상과 합 진행 시" (11108) 도 대상 것 (2026-12-11)
         if m.re is SP_MAX:
             return ([("me", "@정신력", False)], "sum", "ge", 45.0, -99.0)
         return ([("me", "@정신력", False)], "sum", OPS[m.group(3)], float(m.group(2)), -99.0)
@@ -285,8 +285,9 @@ class Parser:
         text = re.sub(r"(\[(?:[^\[\]]|\[[^\[\]]*\])+\])\s*(?:을|를)\s*보유(?:하였|했|하고 있)거나\s*(?:이 (?:코인|스킬)에서\s*)?소모(?:하였|했)(?:다면|으면)",
                       lambda m_: f"{m_.group(1)}이 있거나 소모한 {m_.group(1)}이 1 이상이면", text)
         # "이 코인 효과로 [작열 추진탄]을 소모하였다면", "이 스킬에서 [X]를 3개 소모했으면" -> 이번 스킬에서 소모한 양
-        text = re.sub(r"(?:이 (?:코인|스킬)(?: 효과로|에서|으로)\s*)?(\[(?:[^\[\]]|\[[^\[\]]*\])+\])\s*(?:을|를)?\s*(?:(\d+)\s*개\s*)?소모(?:하였|했)(?:다면|으면)",
-                      lambda m_: f"소모한 {m_.group(1)}이 {m_.group(2) or 1} 이상이면", text)
+        # "스킬 사용 시 [진동] 횟수를 소모했으면" (11105 S3), "[충전] 횟수를 15 소모했다면" (10106 S3) (2026-12-11): 위력·횟수 말, 개 없는 수가 끼어도 같은 뜻
+        text = re.sub(r"(?:이 (?:코인|스킬)(?: 효과로|에서|으로)\s*|스킬 사용\s*시\s*)?(\[(?:[^\[\]]|\[[^\[\]]*\])+\])\s*(횟수|위력)?\s*(?:을|를)?\s*(?:(\d+)\s*(?:개\s*)?)?소모(?:하였|했)(?:다면|으면)",
+                      lambda m_: f"소모한 {m_.group(1)}{' ' + m_.group(2) if m_.group(2) else ''}이 {m_.group(3) or 1} 이상이면", text)
         if header:
             header = _two_th(header.replace("대상(본체)", "대상"))   # 머리 줄의 범위·문턱 둘도 둘 다 이어받게 (5차)
             header = re.sub(r"\s*\(턴\s*당\s*(?:최대\s*)?\d+\s*회\)", "", PAIR_RESO.sub("공명 수 2 이상이면,", header))
