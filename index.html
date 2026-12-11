@@ -813,7 +813,7 @@ for (const t of ["overall","mirror"]) $("ds-" + t).onclick = () => { S.deckSort 
 for (const t of ["all","keyword","hybrid","assoc","mixed"]) $("d-" + t).onclick = () => { S.deckType = t; S.open = null; render(); };
 $("v-list").onclick = () => { S.view = "list"; S.open = null; render(); };
 $("v-tier").onclick = () => { S.view = "tier"; S.open = null; render(); };
-Promise.all([fetch("metrics.json").then(r => r.json()), fetch("details.json").then(r => r.json()), fetch("gifts.json").then(r => r.json()).catch(() => null), fetch("craft.json").then(r => r.json()).catch(() => null), fetch("guides.json").then(r => r.json()).catch(() => null)]).then(([m, d, gf, cf, gd]) => {
+Promise.all([fetch("metrics.json?v=bb53f51e4c").then(r => r.json()), fetch("details.json?v=d12932c674").then(r => r.json()), fetch("gifts.json?v=003c233d8c").then(r => r.json()).catch(() => null), fetch("craft.json?v=549e27b907").then(r => r.json()).catch(() => null), fetch("guides.json?v=8eeddf58b7").then(r => r.json()).catch(() => null)]).then(([m, d, gf, cf, gd]) => {
   S.data = m; S.details = d; S.gifts = gf; S.craft = cf; S.guides = gd;
   fillSelect($("g-kw"), ["범용","화상","출혈","진동","파열","침잠","호흡","충전","참격","관통","타격"], "전체"); fillSelect($("g-tier"), ["1","2","3","4","5","EX"], "전체");
   const a = m.assumptions, date = (m.sources.static?.commit_date || "").slice(0, 10);
