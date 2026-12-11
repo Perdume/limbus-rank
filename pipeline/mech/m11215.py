@@ -31,6 +31,11 @@ STING_PCT = {"질투": (0.08, 0.40)}   # 그 밖 속성: (0.04, 0.20)   # 고압
 def TEXT(ident):
     for p_ in ident["passives"]:   # 누적 소모 줄: 스크립트가 모든 소모를 한 장부로 센다 (공통 규칙과 두 번 세지 않게 뺀다)
         p_["desc_kr"] = p_["desc_kr"].replace(CUM_LINE, "")
+    # S3 '[전투 시작시] [고전압 외피]를 [충전]만큼 얻음 (최대 5)' 은 skill_use 가 낸다. 데이터 부여(HighVoltageExoshell 1,
+    # GiveBuffOnBattleStartByDuplicateStack_Charge)는 공통 규칙이 '양을 못 읽는 조건부 부여'로 보고 절반 확률로 1 을 또 줬다 (2026-12-11 Gemini 대조) -> 뺀다
+    for s_ in ident["skills"]:
+        if s_["id"] in S3_IDS:
+            s_["buffs"] = [b for b in s_["buffs"] if b["keyword"] != "HighVoltageExoshell"]
 
 
 def setup(cx):
