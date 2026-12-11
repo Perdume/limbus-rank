@@ -151,3 +151,105 @@ def test_paju_rupture_effect_and_keyword_identity():
     assert abs(sim.tg_bonus(fx, IDS[11018], s, tg)[0] - 0.1) < 1e-9
     other = next(i for i in IDS.values() if not {"파열", "호흡"} & set(i.get("keywords_kr") or ()))
     assert sim.tg_bonus(fx, other, s, tg)[0] == 0
+
+
+# ── 절차탁춘 복각 기프트 9308~9313 (2026-12-11 사용자 "절차탁준 복각 에깊 반영되어있는지 봐바") ──
+import collections  # noqa: E402
+import giftfx as GF  # noqa: E402
+import giftreg as GR  # noqa: E402
+
+
+def _gr(iid, gift, ta=None, T=None):
+    x = IDS[iid]
+    g = GF.GiftRun(x, [(gift, 0)], collections.Counter(T or {}), slot=3, team_assoc=ta or {})
+    me, tg = sim.Unit({}), sim.Unit({}, is_tg=True)
+    g.begin(me, tg, random.Random(1))
+    me.state["속도"], tg.state["속도"] = 5, 5
+    g.turn_start(0)
+    return g, me, tg, {s["id"]: s for s in x["skills"] + x.get("extra_skills", [])}
+
+
+def test_bokgak_gifts_data():
+    G = {g["id"]: g for g in json.load(open(os.path.join(ROOT, "data", "gifts.json"), encoding="utf-8"))["gifts"]}
+    for i in range(9308, 9313):
+        assert G[i]["tier"] == "3" and G[i]["current"] and G[i]["themes"] == ["절차탁춘 BokGak"] and not G[i]["hard_only"] and G[i].get("manual")
+    assert [G[i]["keyword"] for i in range(9308, 9314)] == ["파열", "파열", "진동", "호흡", "호흡", "파열"]
+    assert G[9313]["hard_only"] and sorted(G[9313]["themes"]) == ["넘쳐흐른 탐식", "파죽지세"]
+    assert G[9819]["themes"] == ["절차탁춘", "절차탁춘 BokGak"]   # 원래 절차탁춘 전용 기프트도 복각 테마팩에서 나옴
+    assert G[9312]["identities"] == [11018] and 10516 in G[9311]["identities"]
+    rev = {json.loads(l)["id"] for l in open(os.path.join(ROOT, "data", "gift_review.jsonl"), encoding="utf-8") if l.strip()}
+    assert set(range(9308, 9314)) <= rev and set(range(9308, 9314)) <= set(GR.REG)
+
+
+def test_bokgak_speed_h_and_leader():
+    g, me, tg, S = _gr(11018, 9308, ta={"H사": 5})
+    me.state["속도"] = 9
+    o = g.mods(S[1101803], 0, {})   # 진진종참: 오만 3코인 S3
+    assert abs(o["dmg"] - (0.3 + 0.5 / 3 + 0.2)) < 1e-9
+    o = g.mods(S[1101805], 0, {})   # 진 - 진진종참 (S3 강화, 1코인)
+    assert abs(o["dmg"] - (0.3 + 0.5 + 0.2)) < 1e-9
+    o = g.mods(S[1101801], 0, {})
+    assert abs(o["dmg"] - 0.3) < 1e-9 and o["coin"] == 0   # 싱클레어는 필두가 아님
+    g, me, tg, S = _gr(10516, 9308, ta={"H사": 4})
+    o = g.mods(S[1051601], 0, {})
+    assert o["dmg"] == 0 and o["coin"] == 1   # 느리고 H사 4명: 필두 코인 위력 +1 만
+
+
+def test_bokgak_red_fan_ishmael():
+    g, me, tg, S = _gr(10812, 9309)
+    tg.state["부정 효과+"] = 6
+    o = g.mods(S[1081202], 0, {})
+    assert abs(o["dmg"] - 0.2) < 1e-9 and o["final"] == 2   # 4코인: 8/4
+    tg.add("Burst", 20, 10)
+    g.mate_pre = True   # 팀원 소모(_mates_cut)를 빼고 본다
+    g.skill_use(S[1081203])   # 적춘 (1코인)
+    assert g.coin_hit(S[1081203], 0, True, False, 50.0)[0] == 50.0
+    g, me, tg, S = _gr(10115, 9309)   # 다른 인격은 6개 미만이면 없음
+    assert g.mods(next(iter(S.values())), 0, {})["dmg"] == 0
+
+
+def test_bokgak_bottle_sinclair_and_crit():
+    g, me, tg, S = _gr(11018, 9312, T={"호흡획득": 5})
+    assert me.get("정신 각성[취기]") == 1   # 첫 등장
+    tg.add("Burst", 15, 1)
+    assert g.mods(S[1101802], 0, {})["final"] == 2   # 3코인: 8/3 버림
+    g.skill_use(S[1101801])
+    g.coin_hit(S[1101801], 0, True, True, 10.0)
+    g.turn_start(1)
+    assert abs(g.static(S[1101801], True) - (1.2 + (0.2 if GF.GiftRun.tag(g, S[1101801], "파열") else 0.1))) < 1e-9
+
+
+def test_bokgak_seven_badge():
+    g, me, tg, S = _gr(10115, 9313)
+    tg.add("Burst", 60, 1)
+    assert g.mods(next(iter(S.values())), 0, {})["clash"] == 2
+    g, me, tg, S = _gr(10102, 9313, ta={"세븐 협회": 4})
+    tg.add("Burst", 30, 7)
+    o = g.mods(next(s for s in S.values() if s.get("slot") == "S1"), 0, {})
+    assert (o["clash"], o["final"], o["coin"], o["dmg"]) == (4, 2, 2, 0.0)   # 내성 취약이 아니면 +70% 없음
+
+
+def test_bokgak_snake_scarf_poison():
+    g, me, tg, S = _gr(10912, 9311)
+    me.add("사완", 3)
+    g.turn_start(1)
+    s3 = S[1091203]   # 절명사난: 사용 때 [주살【독】]
+    g.skill_use(s3)
+    assert tg.get("주살【독】") == 5 and g.mods(s3, 1, {})["final"] == 1   # 3코인: 5/3
+    assert abs(g.static(s3, True) - 1.5) < 1e-9   # [사완] 3 -> [크리티컬 피해량 증가] 3
+    g.attack_end(s3)
+    assert tg.get("Burst", True) == 3 and me.get("Breath") == 5 and me.get("Breath", True) == 2
+    m, cx = MX.get(10516), _cx()
+    m.setup(cx)
+    cx.me.state["주살【독】 부여"] = 1
+    m.coin_hit(cx, IDS[10516]["skills"][0], 0, True, False)
+    assert cx.tg.get("주살【독】") == 5   # 스크립트 장부가 기프트가 준 표식을 받음
+
+
+def test_bokgak_black_mask_horse():
+    g, me, tg, S = _gr(10114, 9310)
+    assert me.get("적진 주파") == 3
+    me.state["속도"] = 8
+    assert g.mods(S[1011403], 0, {})["coin"] == 2 and g.mods(S[1011401], 0, {})["coin"] == 0
+    g, me, tg, S = _gr(10115, 9310)
+    assert not g.H   # 다른 인격은 효과 없음 (흐트러짐 내성·회복은 방어)

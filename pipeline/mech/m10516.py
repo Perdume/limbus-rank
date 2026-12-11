@@ -79,9 +79,12 @@ def _cut(cx, by_buff):
             t.add("방어 레벨 감소" if cx.rnd.random() < 0.5 else "공격 레벨 감소", 1)
         if m["v"] == 0:
             cx.kw += t.get("Burst")
+            cx.me.state["주살【독】 파열 피해"] = cx.me.state.get("주살【독】 파열 피해", 0.0) + t.get("Burst")   # 기프트 뱀 비늘 목도리(9311)가 읽음
 
 
 def coin_hit(cx, skill, i, head, crit):
+    if cx.me.state.pop("주살【독】 부여", 0) and cx.mem["v"] <= 0:   # 기프트 뱀 비늘 목도리(9311): 이 스킬 사용 때 메인 타겟에게 [주살【독】]
+        cx.mem["v"] = BASE
     for kind, need_crit in _coin(skill, i):
         if need_crit and not crit:
             continue

@@ -51,6 +51,8 @@ def _sync(cx):
 
 
 def coin_hit(cx, skill, i, head, crit):
+    if cx.me.state.pop("주살【독】 부여", 0) and cx.mem["v"] <= 0:   # 기프트 뱀 비늘 목도리(9311): 이 스킬 사용 때 메인 타겟에게 [주살【독】]
+        cx.mem["v"] = BASE
     t, m = cx.tg, cx.mem
     use, give = _coin(skill, i)
     for n, need_crit in use:
@@ -62,6 +64,7 @@ def coin_hit(cx, skill, i, head, crit):
             t.add("방어 레벨 감소" if cx.rnd.random() < 0.5 else "공격 레벨 감소", 1)
         if m["v"] == 0:
             cx.kw += t.get("Burst")
+            cx.me.state["주살【독】 파열 피해"] = cx.me.state.get("주살【독】 파열 피해", 0.0) + t.get("Burst")   # 기프트 뱀 비늘 목도리(9311)가 읽음
             if cx.me.get("관통 피해량 증가", ) + cx.me.next.get("관통 피해량 증가", [0])[0] < PIERCE_CAP:
                 cx.me.add("관통 피해량 증가", 1, nxt=True)
     if give and m["v"] <= 0:

@@ -1,0 +1,174 @@
+{
+ "_note": "2026-12-10 패치 '절차탁춘 BokGak'(절차탁춘 복각, 테마팩 1130, 이벤트 60) 전용 기프트 9308~9312 와 하드 전용 9313. openlethe 원본(281f0bf)에 아직 없어 팬 사이트 연심의 GitHub 저장소 (yeon-sim/yeon-sim.github.io f78c5ff, 2026-12-10 14:49 KST) data/egogift/ego-gift-story-cultivation-BokGak.json 과 data/floor_data/mirrordungeon-theme-floor-t2·t4·t5.json 에서 옮김 (2026-12-11 사용자 '절차탁준 복각 에깊 반영되어있는지 봐바'). 이름·설명은 story-data KR_EGOgift_cultivation-BokGak.json. 9308~9312 는 복각 테마팩이 나오는 동안(이벤트 기간)만 얻을 수 있을 수 있으나 지금 거울 던전에 나오는 것으로 둠(가정). 9313 은 그 저장소에서 하드 테마팩 탐식-2(1311)·파열-2(1408) 전용 풀에만 있고 'difficulty: hard' 라 하드 전용으로 둠. 원본에 같은 id 가 생기면 원본이 쓰임.",
+ "ego-gift-mirrordungeon": [
+  {
+   "id": 9308,
+   "attributeType": "INDIGO",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9308,
+     "abilityIDList": [
+      9308,
+      93081,
+      93082
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_3"
+   ],
+   "keyword": "Burst",
+   "lockType": false,
+   "price": 268
+  },
+  {
+   "id": 9309,
+   "attributeType": "VIOLET",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9309,
+     "abilityIDList": [
+      9309,
+      93091,
+      93092,
+      93093,
+      93094,
+      93095
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_3"
+   ],
+   "keyword": "Burst",
+   "lockType": false,
+   "price": 258
+  },
+  {
+   "id": 9310,
+   "attributeType": "AMBER",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9310,
+     "abilityIDList": [
+      9310,
+      93101
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_3"
+   ],
+   "keyword": "Vibration",
+   "lockType": false,
+   "price": 248
+  },
+  {
+   "id": 9311,
+   "attributeType": "AZURE",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9311,
+     "abilityIDList": [
+      9311,
+      93111,
+      93112,
+      93113,
+      93114
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_3"
+   ],
+   "keyword": "Breath",
+   "lockType": false,
+   "price": 248
+  },
+  {
+   "id": 9312,
+   "attributeType": "CRIMSON",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9312,
+     "abilityIDList": [
+      9312,
+      93121,
+      93122,
+      93123
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_3"
+   ],
+   "keyword": "Breath",
+   "lockType": false,
+   "price": 248
+  },
+  {
+   "id": 9313,
+   "attributeType": "SHAMROCK",
+   "upgradeDataList": [
+    {
+     "upgradeLevel": 0,
+     "localizeID": 9313,
+     "abilityIDList": [
+      9313,
+      93131,
+      93132
+     ]
+    }
+   ],
+   "tag": [
+    "TIER_3"
+   ],
+   "keyword": "Burst",
+   "lockType": false,
+   "price": 247
+  }
+ ],
+ "mirrordungeon-theme-floor": [
+  {
+   "id": 1130,
+   "desc": "절차탁춘 BokGak",
+   "relatedEventId": 60,
+   "specificEgoGiftPool": [
+    9819,
+    9820,
+    9821,
+    9822,
+    9823,
+    9824,
+    9826,
+    9308,
+    9309,
+    9310,
+    9311,
+    9312
+   ]
+  },
+  {
+   "id": 1311,
+   "desc": "탐식-2",
+   "specificEgoGiftPool": [
+    9313
+   ]
+  },
+  {
+   "id": 1408,
+   "desc": "파열-2",
+   "specificEgoGiftPool": [
+    9313
+   ]
+  }
+ ],
+ "hard_only": [
+  9313
+ ]
+}
