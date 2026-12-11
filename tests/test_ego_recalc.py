@@ -43,12 +43,12 @@ def test_weight_add_and_aoe_mult():
 
 
 def test_ego_metrics_low_target_bonus_and_no_mutation():
-    # 오혈읍루 이스마엘: 가중치 7, 보스 한 부위 → 빈 자리 6 x 15% = +90% (전에는 +15% 한 번), 총 피해는 한 대상 피해 x 1.6
+    # 오혈읍루 이스마엘: 가중치 7, 보스 한 부위 → 빈 자리 (6 − 광역 값이 채운 0.6) x 15% = +81% (전에는 +15% 한 번), 총 피해는 한 대상 피해 x 1.6
     s = EGOS[20811]["awakening"]
     before = copy.deepcopy({k: v for k, v in s.items() if k != "metrics"})
     m = score.ego_skill_metrics(s, A, None)
     assert {k: v for k, v in s.items() if k != "metrics"} == before
-    assert abs(m["low_tg_dmg"] - 0.75) < 1e-6 and m["atk_weight_cond"] == 7
+    assert abs(m["low_tg_dmg"] - (0.15 * 5.4 - 0.15)) < 1e-6 and m["atk_weight_cond"] == 7
     assert abs(m["dmg_total_cond"] - m["dmg_cond"] * 1.6) < 1e-6
     assert abs(m["dmg_total_sp45"] - m["dmg_sp45"] * 1.6) < 1e-6
     assert m["sp_drain"] == 30

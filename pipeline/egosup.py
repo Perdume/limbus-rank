@@ -83,8 +83,10 @@ def derive(id_rows, cfg=None, sim_state=None):
     d0, d45, w0, w45 = (mean(k) for k in ("rot_dmg_sp0", "rot_dmg_sp45", "rot_clash_win_sp0", "rot_clash_win_sp45"))
     if d45 and w45:
         slope = (d45 * w45 - d0 * w0) / 45                      # 정신력 1당 스킬 1번 기대 피해 (합에서 지면 0)
-        dup1 = 0.1 * (d0 + d45) / 2 * (w0 + w45) / 2             # 중간 정신력에서 [피해량 증가] 1
-        C["sp_per10"] = round(10 * slope / dup1, 3)
+        # 1점(pt_dmg)은 정신력 45·합 승리 기준 회전 피해의 10% 다. 전에는 정신력 10 을 '중간 정신력·합 승률 반영' 기준의
+        # [피해량 증가] 1 (0.1 x (d0 + d45) / 2 x (w0 + w45) / 2) 로 나눠 점수를 낸 뒤 pt_dmg 를 곱해, 정신력 0 → 45 가
+        # 정신력 45 의 기대 피해보다 큰 값이 됐다 (1.76배). 같은 기준(d45)으로 나눈다 (2026-12-11 "좀 튀는게 있는데 … 공즉시색, 홀리데이").
+        C["sp_per10"] = round(10 * slope / (0.1 * d45), 3)
         C["sp_gain"] = round(10 * (w0 + w45) / 2 + st.get("sp_team", 5), 2)
     C["ally_hp"] = med("hp")
     C["ally_taken"] = round(C["ally_hp"] * (st.get("hp_turn", 0.04) + st.get("hp_clash", 0.06) * (1 - (w0 + w45) / 2)), 2)

@@ -106,9 +106,43 @@ def ego_weight_add(s):
     return max(plain, alt)
 
 
-def aoe_mult(w, A):
-    """광역 값: 인격과 같은 규칙 (score.py aoe_fix). 가중치 1 은 1배, 2 는 1 + aoe_value, 3 이상은 1 + 2 x aoe_value."""
-    return 1 + A.get("aoe_value", 0.3) * min(max((w or 1) - 1, 0), 2)
+def aoe_mult(w, A, sub=1.0):
+    """광역 값: 인격과 같은 규칙 (score.py aoe_fix). 가중치 1 은 1배, 2 는 1 + aoe_value, 3 이상은 1 + 2 x aoe_value.
+    sub: 서브 타겟이 받는 피해 배수 (하모니 '서브 타겟에게 가하는 피해량 -50%' = 0.5)."""
+    return 1 + A.get("aoe_value", 0.3) * min(max((w or 1) - 1, 0), 2) * sub
+
+
+# 튀는 E.G.O 점검 (2026-12-11 사용자 "좀 튀는게 있는데 하모니, 눈물로 벼려낸 검, 공즉시색, 홀리데이")
+EGO_SUB = re.compile(r"서브 타겟에게 가하는 피해량\s*-\s*(\d+(?:\.\d+)?)\s*%")
+EGO_OWN_STACK = re.compile(r"자신의 \[([^\[\]]+)\]\s*1\s*당,?\s*피해량\s*\+\s*(\d+(?:\.\d+)?)\s*%")
+EGO_SELF_DMG = re.compile(r"(\d+)\s*~\s*(\d+)\s*만큼 체력 피해 입음")
+
+
+def sub_target_mult(s):
+    """'서브 타겟에게 가하는 피해량 -N%' 가 있으면 1 − N/100. 광역 값(추가 대상 몫)에만 곱한다."""
+    m = EGO_SUB.search(s.get("desc_kr") or "")
+    return 1 - float(m.group(1)) / 100 if m else 1.0
+
+
+def empty_slots(w, A):
+    """'이 스킬 공격 가중치보다 낮은 공격 대상 1당' 의 빈 칸 수. 대상은 sim_state.targets(보스 한 부위 = 1)인데,
+    광역 값(aoe_mult)이 추가 대상을 aoe_value x min(가중치 − 1, 2) 칸 채운 것으로 세므로 그만큼은 빈 칸이 아니다.
+    전에는 빈 칸 전부(가중치 − 1)의 보너스와 광역 1.6배를 같이 받았다 (눈물로 벼려낸 검: +100% 에 1.6배)."""
+    w = w or 1
+    return max(0.0, w - A.get("sim_state", {}).get("targets", 1) - A.get("aoe_value", 0.3) * min(max(w - 1, 0), 2))
+
+
+def ego_own_stack(s, uses):
+    """'자신의 [X] 1당 피해량 +N%' 의 X 를 이 스킬이 '[공격 종료시] [X] K 얻음' 으로 쌓는 경우 [(X, N/100, 한 번 평균 수치)].
+    쓰고 나서 얻으므로 첫 사용은 0, i 번째는 K x (i − 1). 한 전투 uses 번 쓰는 평균 (다른 비용·재사용과 같은 ego_reuse_uses).
+    전에는 늘 1 로 셌다 (눈물로 벼려낸 검 +50%). 아군 사망으로 얻는 몫은 보스전 가정이라 0."""
+    d = s.get("desc_kr") or ""
+    out = []
+    for m in EGO_OWN_STACK.finditer(d):
+        g = re.search(r"\[공격 종료시\]\s*\[" + re.escape(m.group(1)) + r"\]\s*(\d+)\s*얻음", d)
+        if g:
+            out.append((m.group(1), float(m.group(2)) / 100, sum(int(g.group(1)) * i for i in range(uses)) / uses))
+    return out
 
 
 def ego_skill_metrics(s, A, panel, names=()):
@@ -144,17 +178,33 @@ def ego_skill_metrics(s, A, panel, names=()):
         add = fmax(l for d in c.get("desc_kr", []) for l in [d.replace("\n", " ")])
         coins.append({**c, "cond_dmg": c.get("cond_dmg", c.get("dmg_bonus", 0)) + add} if add else c)
     m_ = EGO_LOW_TG.search(s.get("desc_kr") or "")
+    low = 0.0
     if m_:
         x = float(m_.group(1)) / 100
-        empty = max(0, w1 - A.get("sim_state", {}).get("targets", 1))
-        cd["dmg"] = round(cd.get("dmg", 0) - x + x * empty, 4)
-    m = skill_metrics({**s, "cond": cd, "coins": coins}, A, panel)
+        low = x * empty_slots(w1, A) - x
+        cd["dmg"] = round(cd.get("dmg", 0) + low, 4)
+    for _, x, avg in ego_own_stack(s, max(1, A.get("ego_reuse_uses", 2))):
+        cd["dmg"] = round(cd.get("dmg", 0) - x + x * avg, 4)
+    # '대상이 아군이면' 에만 주는 부여(스크립트 …IfAlly…: 눈물로 벼려낸 검 [양극성]의 아군 [호흡] 5·횟수 3·[충전] 6)는
+    # 적을 치는 쪽 값에서 뺀다. 데이터 대상이 Target 이라 적에게 건 상태이상으로 세고 있었다 (2026-12-11).
+    buffs = [b for b in s.get("buffs") or [] if "IfAlly" not in (b.get("script") or "")]
+    m = skill_metrics({**s, "cond": cd, "coins": coins, "buffs": buffs}, A, panel)
     hit = s["def_type"] in ("ATTACK", "COUNTER") and not (NOHIT & set(s.get("skill_scripts") or []))
+    sub = sub_target_mult(s)
     for tag, w in (("sp45", w0), ("sp0", w0), ("cond", w1)):
         for nr in ("", "_nr"):
-            m[f"dmg_total_{tag}{nr}"] = (m[f"dmg_{tag}{nr}"] * aoe_mult(w, A)) if hit else 0.0
+            m[f"dmg_total_{tag}{nr}"] = (m[f"dmg_{tag}{nr}"] * aoe_mult(w, A, sub)) if hit else 0.0
     m["atk_weight_cond"] = w1
-    m["low_tg_dmg"] = round(cd["dmg"] - (s.get("cond") or {}).get("dmg", 0), 4) if m_ else 0.0
+    m["low_tg_dmg"] = round(low, 4)
+    # 재사용할 때마다 자기 체력을 깎는 코인 (하모니 3번 코인 '4 ~ 8 만큼 체력 피해 입음 … 이후 이 코인 재사용'): 평균 x 재사용 횟수
+    ru = {i: ex for i, _, ex in m.get("reuse_coins") or []}
+    shp = 0.0
+    for i, c in enumerate(s.get("coins") or [], 1):
+        for d in c.get("desc_kr", []):
+            g = EGO_SELF_DMG.search(d)
+            if g:
+                shp += (int(g.group(1)) + int(g.group(2))) / 2 * (ru.get(i, 0.0) if "재사용" in d else 1.0)
+    m["self_hp_dmg"] = round(shp, 3)
     drain = sum(int(a) * int(b) for a, b in EGO_SP_DRAIN.findall(s.get("desc_kr") or ""))
     m["sp_drain"] = drain
     return m
@@ -600,6 +650,11 @@ def main():
         # 서포트 효과 (2026-12-04 사용자 "딜적인 부분뿐만 아니라 서포트부분도 고려해야할거같애, 특이 에고쪽"):
         # 아군 회복·보호막·버프와 적 디버프를 서포트 점수로 (pipeline/egosup.py). 계산식에는 log(1 + 점수)
         sup_, why_ = ESUP.ego_support(e, ESC, (1.0, RN - 1.0), id_names.get(e["sinner_kr"], ()))
+        shp_ = (e.get("awk_blend") or (a or {}).get("metrics") or {}).get("self_hp_dmg", 0)
+        if shp_:   # 재사용 자기 체력 피해: 체력 1 = 피해 hp_rate (자기 체력 % 소모 줄과 같은 값)
+            v_ = round(shp_ * ESC.get("hp_rate", 1.0) / ESC["pt_dmg"], 2)
+            sup_ = round(sup_ - v_, 2)
+            why_ = why_ + [(f"재사용 자기 체력 피해 {shp_:.0f}", -v_, "")]
         r["support_pts"] = sup_
         r["ego_support"] = round(math.log1p(max(0.0, sup_)), 4)
         # 종합·거울 던전은 피해 + 서포트 환산 피해(총 효과)와 자원당 효과로 본다

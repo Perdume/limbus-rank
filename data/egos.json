@@ -154,6 +154,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -318,6 +319,7 @@
     "status_dmg": 10.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -431,6 +433,7 @@
     "status_dmg": 10.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -602,6 +605,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -729,6 +733,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -865,6 +870,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -972,6 +978,7 @@
     "status_dmg": 12.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -1184,6 +1191,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -1367,6 +1375,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -1520,6 +1529,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -1649,6 +1659,7 @@
     "status_dmg": 1.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -1877,6 +1888,7 @@
     "status_dmg": 4.5,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -2065,6 +2077,7 @@
     "status_dmg": 7.5,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -2439,6 +2452,7 @@
     "status_dmg": 3.4,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -2672,6 +2686,7 @@
     "status_dmg": 4.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -2852,6 +2867,7 @@
     "status_dmg": 24.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -3003,6 +3019,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -3117,6 +3134,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -3300,6 +3318,7 @@
     "status_dmg": 7.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -3404,6 +3423,7 @@
     "status_dmg": 1.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -3569,6 +3589,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -3689,6 +3710,7 @@
     "status_dmg": 3.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -3832,6 +3854,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -3943,6 +3966,7 @@
     "status_dmg": 1.75,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -4156,6 +4180,7 @@
     "status_dmg": 3.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -4341,6 +4366,7 @@
     "status_dmg": 4.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -4567,22 +4593,22 @@
     "exp_power_sp45": 11.7,
     "dmg_sp45": 70.635260625,
     "dmg_sp45_nr": 29.400000000000002,
-    "dmg_total_sp45": 113.016417,
-    "dmg_total_sp45_nr": 47.040000000000006,
+    "dmg_total_sp45": 91.82583881250001,
+    "dmg_total_sp45_nr": 38.220000000000006,
     "reuse_sp45": 3.524,
     "clash_win_sp45": 0.9200751541980413,
     "exp_power_sp0": 9.0,
     "dmg_sp0": 32.4375,
     "dmg_sp0_nr": 24.0,
-    "dmg_total_sp0": 51.900000000000006,
-    "dmg_total_sp0_nr": 38.400000000000006,
+    "dmg_total_sp0": 42.16875,
+    "dmg_total_sp0_nr": 31.200000000000003,
     "reuse_sp0": 0.938,
     "clash_win_sp0": 0.7248120114630713,
     "max_power_cond": 22.0,
     "dmg_cond": 70.635260625,
     "dmg_cond_nr": 29.400000000000002,
-    "dmg_total_cond": 113.016417,
-    "dmg_total_cond_nr": 47.040000000000006,
+    "dmg_total_cond": 91.82583881250001,
+    "dmg_total_cond_nr": 38.220000000000006,
     "reuse_cond": 3.524,
     "reuse_coins": [
      [
@@ -4599,6 +4625,7 @@
     "status_dmg": 16.310953124999997,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 21.12,
     "sp_drain": 16
    }
   },
@@ -4884,22 +4911,22 @@
     "exp_power_sp45": 8.3,
     "dmg_sp45": 47.2,
     "dmg_sp45_nr": 30.599999999999998,
-    "dmg_total_sp45": 75.52000000000001,
-    "dmg_total_sp45_nr": 48.96,
+    "dmg_total_sp45": 61.36000000000001,
+    "dmg_total_sp45_nr": 39.78,
     "reuse_sp45": 2.0,
     "clash_win_sp45": 0.9500512205164177,
     "exp_power_sp0": 11.0,
     "dmg_sp0": 58.0,
     "dmg_sp0_nr": 36.0,
-    "dmg_total_sp0": 92.80000000000001,
-    "dmg_total_sp0_nr": 57.6,
+    "dmg_total_sp0": 75.4,
+    "dmg_total_sp0_nr": 46.800000000000004,
     "reuse_sp0": 2.0,
     "clash_win_sp0": 0.982022489654276,
     "max_power_cond": 24.0,
     "dmg_cond": 63.8,
     "dmg_cond_nr": 30.599999999999998,
-    "dmg_total_cond": 102.08,
-    "dmg_total_cond_nr": 48.96,
+    "dmg_total_cond": 82.94,
+    "dmg_total_cond_nr": 39.78,
     "reuse_cond": 4.0,
     "reuse_coins": [
      [
@@ -4916,6 +4943,7 @@
     "status_dmg": 12.5,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 60.0,
     "sp_drain": 0
    }
   },
@@ -5084,6 +5112,7 @@
     "status_dmg": 8.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -5267,6 +5296,7 @@
     "status_dmg": 7.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -5397,6 +5427,7 @@
     "status_dmg": 17.5,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -5563,6 +5594,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -5702,6 +5734,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -5896,6 +5929,7 @@
     "status_dmg": 3.75,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -6066,6 +6100,7 @@
     "status_dmg": 18.75,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -6207,6 +6242,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -6299,6 +6335,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -6464,6 +6501,7 @@
     "status_dmg": 1.7999999999999998,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 24
    }
   },
@@ -6579,6 +6617,7 @@
     "status_dmg": 2.25,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -6755,6 +6794,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 6,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -6877,6 +6917,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 6,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -7082,6 +7123,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -7247,6 +7289,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -7380,6 +7423,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -7546,6 +7590,7 @@
     "status_dmg": 1.7999999999999998,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -7675,6 +7720,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -7807,6 +7853,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -7912,6 +7959,7 @@
     "status_dmg": 10.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -8075,6 +8123,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -8202,6 +8251,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -8347,6 +8397,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -8463,6 +8514,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -8598,6 +8650,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -8719,6 +8772,7 @@
     "status_dmg": 0.75,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -8899,6 +8953,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -9033,6 +9088,7 @@
     "status_dmg": 0.75,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -9249,6 +9305,7 @@
     "status_dmg": 3.5,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -9412,6 +9469,7 @@
     "status_dmg": 3.5,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -9594,6 +9652,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -9785,6 +9844,7 @@
     "status_dmg": 6.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -9949,6 +10009,7 @@
      "status_dmg": 3.25,
      "atk_weight_cond": 3,
      "low_tg_dmg": 0.0,
+     "self_hp_dmg": 0.0,
      "sp_drain": 0
     }
    }
@@ -10002,6 +10063,7 @@
    "status_dmg": 1.625,
    "atk_weight_cond": 2.0,
    "low_tg_dmg": 0.0,
+   "self_hp_dmg": 0.0,
    "sp_drain": 0.0
   }
  },
@@ -10227,6 +10289,7 @@
     "status_dmg": 4.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -10412,6 +10475,7 @@
     "status_dmg": 1.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -10544,6 +10608,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -10683,6 +10748,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -10786,6 +10852,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -10976,6 +11043,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -11119,6 +11187,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -11296,6 +11365,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -11413,6 +11483,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -11621,6 +11692,7 @@
     "status_dmg": 4.5,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -11737,6 +11809,7 @@
     "status_dmg": 2.25,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -11955,6 +12028,7 @@
     "status_dmg": 10.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -12137,6 +12211,7 @@
     "status_dmg": 10.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -12340,6 +12415,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -12506,6 +12582,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -12692,6 +12769,7 @@
     "status_dmg": 9.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -12904,6 +12982,7 @@
     "status_dmg": 9.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -13144,6 +13223,7 @@
     "status_dmg": 2.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -13358,6 +13438,7 @@
     "status_dmg": 4.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -13562,6 +13643,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -13787,6 +13869,7 @@
     "status_dmg": 1.5,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -13939,10 +14022,10 @@
      "reuse_sp0": 2.0,
      "clash_win_sp0": 0.14946001625689126,
      "max_power_cond": 19.0,
-     "dmg_cond": 92.45999999999998,
-     "dmg_cond_nr": 18.491999999999997,
-     "dmg_total_cond": 147.93599999999998,
-     "dmg_total_cond_nr": 29.587199999999996,
+     "dmg_cond": 90.39000000000001,
+     "dmg_cond_nr": 18.078000000000003,
+     "dmg_total_cond": 144.62400000000002,
+     "dmg_total_cond_nr": 28.924800000000005,
      "reuse_cond": 4.0,
      "reuse_coins": [
       [
@@ -13959,7 +14042,8 @@
      },
      "status_dmg": 1.5,
      "atk_weight_cond": 7,
-     "low_tg_dmg": 0.5,
+     "low_tg_dmg": 0.44,
+     "self_hp_dmg": 0.0,
      "sp_drain": 0
     }
    }
@@ -13999,10 +14083,10 @@
    "reuse_sp0": 1.0,
    "clash_win_sp0": 0.14946001625689126,
    "max_power_cond": 19.0,
-   "dmg_cond": 46.22999999999999,
-   "dmg_cond_nr": 9.245999999999999,
-   "dmg_total_cond": 73.96799999999999,
-   "dmg_total_cond_nr": 14.793599999999998,
+   "dmg_cond": 45.19500000000001,
+   "dmg_cond_nr": 9.039000000000001,
+   "dmg_total_cond": 72.31200000000001,
+   "dmg_total_cond_nr": 14.462400000000002,
    "reuse_cond": 2.0,
    "reuse_coins": [],
    "clash_win_cond": 0.9989583333333334,
@@ -14013,7 +14097,8 @@
    },
    "status_dmg": 0.75,
    "atk_weight_cond": 4.0,
-   "low_tg_dmg": 0.25,
+   "low_tg_dmg": 0.22,
+   "self_hp_dmg": 0.0,
    "sp_drain": 0.0
   }
  },
@@ -14148,6 +14233,7 @@
     "status_dmg": 12.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -14306,6 +14392,7 @@
     "status_dmg": 1.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -14424,6 +14511,7 @@
     "status_dmg": 8.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -14588,6 +14676,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -14738,6 +14827,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -14888,6 +14978,7 @@
     "status_dmg": 1.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -14993,6 +15084,7 @@
     "status_dmg": 2.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -15181,6 +15273,7 @@
     "status_dmg": 4.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -15291,6 +15384,7 @@
     "status_dmg": 12.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -15445,6 +15539,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -15551,6 +15646,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -15776,6 +15872,7 @@
     "status_dmg": 1.5,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -15948,6 +16045,7 @@
     "status_dmg": 18.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -16178,6 +16276,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 10,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -16344,6 +16443,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 10,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -16513,6 +16613,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -16663,6 +16764,7 @@
     "status_dmg": 9.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -16837,6 +16939,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -17003,6 +17106,7 @@
     "status_dmg": 4.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -17142,6 +17246,7 @@
     "status_dmg": 4.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -17328,6 +17433,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -17445,6 +17551,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -17588,6 +17695,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -17680,6 +17788,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -17836,6 +17945,7 @@
     "status_dmg": 3.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -17964,6 +18074,7 @@
     "status_dmg": 3.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -18151,6 +18262,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 20
    }
   },
@@ -18281,6 +18393,7 @@
     "status_dmg": 18.75,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -18483,6 +18596,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -18624,6 +18738,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 4,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -18826,6 +18941,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -19004,6 +19120,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -19119,6 +19236,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -19272,6 +19390,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -19386,6 +19505,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -19617,6 +19737,7 @@
     "status_dmg": 10.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -19797,6 +19918,7 @@
     "status_dmg": 12.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -19951,6 +20073,7 @@
     "status_dmg": 0.44999999999999996,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -20070,6 +20193,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -20235,6 +20359,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -20354,6 +20479,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -20594,6 +20720,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -20785,6 +20912,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -21029,6 +21157,7 @@
     "status_dmg": 1.95,
     "atk_weight_cond": 9,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -21157,6 +21286,7 @@
     "status_dmg": 1.9499999999999997,
     "atk_weight_cond": 9,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -21368,6 +21498,7 @@
     "status_dmg": 7.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -21615,6 +21746,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -21895,6 +22027,7 @@
     "status_dmg": 2.25,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -22156,6 +22289,7 @@
     "status_dmg": 3.25,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -22311,6 +22445,7 @@
     "status_dmg": 2.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -22473,6 +22608,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -22602,6 +22738,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -22792,6 +22929,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -22921,6 +23059,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -23060,6 +23199,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -23177,6 +23317,7 @@
     "status_dmg": 1.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -23337,6 +23478,7 @@
     "status_dmg": 1.3499999999999999,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -23448,6 +23590,7 @@
     "status_dmg": 2.6999999999999997,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -23705,6 +23848,7 @@
     "status_dmg": 1.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -23894,6 +24038,7 @@
     "status_dmg": 3.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -24084,6 +24229,7 @@
     "status_dmg": 1.5,
     "atk_weight_cond": 6,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -24243,6 +24389,7 @@
     "status_dmg": 1.5,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -24437,6 +24584,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -24588,6 +24736,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -24863,20 +25012,21 @@
     "reuse_sp0": 0.0,
     "clash_win_sp0": 0.9694016307464608,
     "max_power_cond": 24.0,
-    "dmg_cond": 100.27449999999999,
-    "dmg_cond_nr": 100.27449999999999,
-    "dmg_total_cond": 160.4392,
-    "dmg_total_cond_nr": 160.4392,
+    "dmg_cond": 78.30199999999999,
+    "dmg_cond_nr": 78.30199999999999,
+    "dmg_total_cond": 125.2832,
+    "dmg_total_cond_nr": 125.2832,
     "reuse_cond": 0.0,
     "reuse_coins": [],
     "clash_win_cond": 0.9989599929290573,
     "status": {
-     "Breath": 11.0,
-     "Charge": 12.0
+     "Breath": 3.0,
+     "Charge": 6.0
     },
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
-    "low_tg_dmg": 0.5,
+    "low_tg_dmg": 0.2,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -25078,10 +25228,10 @@
     "reuse_sp0": 0.0,
     "clash_win_sp0": 0.9927076331960536,
     "max_power_cond": 23.0,
-    "dmg_cond": 109.50900000000001,
-    "dmg_cond_nr": 109.50900000000001,
-    "dmg_total_cond": 175.21440000000004,
-    "dmg_total_cond_nr": 175.21440000000004,
+    "dmg_cond": 93.93900000000001,
+    "dmg_cond_nr": 93.93900000000001,
+    "dmg_total_cond": 150.3024,
+    "dmg_total_cond_nr": 150.3024,
     "reuse_cond": 0.0,
     "reuse_coins": [],
     "clash_win_cond": 1.0,
@@ -25091,7 +25241,8 @@
     },
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
-    "low_tg_dmg": 0.5,
+    "low_tg_dmg": 0.2,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -25266,6 +25417,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -25431,6 +25583,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -25547,6 +25700,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -25725,6 +25879,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -25833,6 +25988,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -25988,6 +26144,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -26124,6 +26281,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -26260,6 +26418,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -26348,6 +26507,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -26571,6 +26731,7 @@
     "status_dmg": 3.2,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -26746,6 +26907,7 @@
     "status_dmg": 3.2,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -26970,6 +27132,7 @@
     "status_dmg": 9.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -27118,6 +27281,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -27314,6 +27478,7 @@
     "status_dmg": 2.0999999999999996,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -27459,6 +27624,7 @@
     "status_dmg": 2.6999999999999997,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -27626,6 +27792,7 @@
     "status_dmg": 0.8999999999999999,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -27802,6 +27969,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -27931,6 +28099,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -28096,6 +28265,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -28199,6 +28369,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -28367,6 +28538,7 @@
     "status_dmg": 4.0,
     "atk_weight_cond": 2,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -28509,6 +28681,7 @@
     "status_dmg": 5.0,
     "atk_weight_cond": 4,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -28703,6 +28876,7 @@
     "status_dmg": 7.947243281249999,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -28831,6 +29005,7 @@
     "status_dmg": 4.5,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -29027,6 +29202,7 @@
     "status_dmg": 0.75,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -29188,6 +29364,7 @@
     "status_dmg": 0.75,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -29385,6 +29562,7 @@
     "status_dmg": 3.25,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -29548,6 +29726,7 @@
     "status_dmg": 3.75,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -29769,6 +29948,7 @@
     "status_dmg": 2.4,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -29968,6 +30148,7 @@
     "status_dmg": 2.4,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -30122,6 +30303,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -30288,6 +30470,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -30403,6 +30586,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -30566,6 +30750,7 @@
     "status_dmg": 3.75,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -30672,6 +30857,7 @@
     "status_dmg": 7.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -30823,6 +31009,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -30913,6 +31100,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -31059,6 +31247,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -31164,6 +31353,7 @@
     "status_dmg": 2.25,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -31359,6 +31549,7 @@
     "status_dmg": 6.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -31514,6 +31705,7 @@
     "status_dmg": 7.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -31692,6 +31884,7 @@
     "status_dmg": 8.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -31866,6 +32059,7 @@
     "status_dmg": 10.5,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -32042,6 +32236,7 @@
     "status_dmg": 7.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -32212,6 +32407,7 @@
     "status_dmg": 7.5,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -32457,6 +32653,7 @@
     "status_dmg": 1.65,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -32686,6 +32883,7 @@
     "status_dmg": 2.0999999999999996,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -32846,6 +33044,7 @@
     "status_dmg": 3.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -32968,6 +33167,7 @@
     "status_dmg": 4.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -33158,6 +33358,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 4,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -33279,6 +33480,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -33458,6 +33660,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -33577,6 +33780,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -33775,6 +33979,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -33928,6 +34133,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -34100,6 +34306,7 @@
     "status_dmg": 1.95,
     "atk_weight_cond": 4,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -34206,6 +34413,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 4,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -34400,6 +34608,7 @@
     "status_dmg": 8.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -34530,6 +34739,7 @@
     "status_dmg": 10.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -34724,6 +34934,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -34865,6 +35076,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -35069,6 +35281,7 @@
     "status_dmg": 5.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -35223,6 +35436,7 @@
     "status_dmg": 5.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -35376,6 +35590,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 1,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -35574,6 +35789,7 @@
     "status_dmg": 10.0,
     "atk_weight_cond": 9,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -35766,6 +35982,7 @@
      "status_dmg": 15.0,
      "atk_weight_cond": 10,
      "low_tg_dmg": 0.0,
+     "self_hp_dmg": 0.0,
      "sp_drain": 0
     }
    }
@@ -35818,6 +36035,7 @@
    "status_dmg": 7.5,
    "atk_weight_cond": 5.5,
    "low_tg_dmg": 0.0,
+   "self_hp_dmg": 0.0,
    "sp_drain": 0.0
   }
  },
@@ -36018,6 +36236,7 @@
     "status_dmg": 10.0,
     "atk_weight_cond": 5,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -36184,6 +36403,7 @@
     "status_dmg": 7.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -36429,6 +36649,7 @@
     "status_dmg": 4.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -36649,6 +36870,7 @@
     "status_dmg": 4.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -36832,6 +37054,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -36994,6 +37217,7 @@
     "status_dmg": 0.0,
     "atk_weight_cond": 3,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -37254,6 +37478,7 @@
     "status_dmg": 5.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -37455,6 +37680,7 @@
     "status_dmg": 5.0,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -37724,6 +37950,7 @@
     "status_dmg": 4.25,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -37943,6 +38170,7 @@
     "status_dmg": 7.25,
     "atk_weight_cond": 7,
     "low_tg_dmg": 0.0,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
@@ -38199,10 +38427,10 @@
     "reuse_sp0": 0.0,
     "clash_win_sp0": 0.9146535687986451,
     "max_power_cond": 25.0,
-    "dmg_cond": 88.03,
-    "dmg_cond_nr": 88.03,
-    "dmg_total_cond": 140.848,
-    "dmg_total_cond_nr": 140.848,
+    "dmg_cond": 84.4345,
+    "dmg_cond_nr": 84.4345,
+    "dmg_total_cond": 135.0952,
+    "dmg_total_cond_nr": 135.0952,
     "reuse_cond": 0.0,
     "reuse_coins": [],
     "clash_win_cond": 0.9999111212142112,
@@ -38212,7 +38440,8 @@
     },
     "status_dmg": 7.0,
     "atk_weight_cond": 7,
-    "low_tg_dmg": 0.75,
+    "low_tg_dmg": 0.66,
+    "self_hp_dmg": 0.0,
     "sp_drain": 30
    }
   },
@@ -38469,10 +38698,10 @@
     "reuse_sp0": 0.0,
     "clash_win_sp0": 0.9585719732613703,
     "max_power_cond": 16.0,
-    "dmg_cond": 72.61500000000001,
-    "dmg_cond_nr": 72.61500000000001,
-    "dmg_total_cond": 116.18400000000003,
-    "dmg_total_cond_nr": 116.18400000000003,
+    "dmg_cond": 69.834,
+    "dmg_cond_nr": 69.834,
+    "dmg_total_cond": 111.73440000000001,
+    "dmg_total_cond_nr": 111.73440000000001,
     "reuse_cond": 0.0,
     "reuse_coins": [],
     "clash_win_cond": 0.9677442514850999,
@@ -38482,7 +38711,8 @@
     },
     "status_dmg": 8.0,
     "atk_weight_cond": 10,
-    "low_tg_dmg": 1.2,
+    "low_tg_dmg": 1.11,
+    "self_hp_dmg": 0.0,
     "sp_drain": 0
    }
   },
