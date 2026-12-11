@@ -202,6 +202,9 @@ class Parser:
 
     def expr_value(self, expr, me, tg, spent=None):
         """"([충전] + 5)", "소모한 [진동]x2", "자신의 [보존] 위력 x 3" 같은 계산식의 값 (못 읽으면 None)."""
+        if " 또는 " in expr:   # "[A]//5*1 또는 대상의 [B]//5*1": 둘 중 큰 값 (sim.amount_refs 의 "A 5 또는 B 5당", 2026-12-11)
+            vs_ = [self.expr_value(x_, me, tg, spent) for x_ in expr.split(" 또는 ")]
+            return None if any(v_ is None for v_ in vs_) else max(vs_)
         out, pos, who, used, start = [], 0, None, False, None
         # "대상과의 속도 차이" = 자신 속도 − 대상 속도 (0 아래는 0)
         expr = re.sub(r"(?:대상과의\s*)?속도\s*차이", lambda _m: str(max(0, me.get("@속도") - tg.get("@속도"))), expr)
@@ -271,6 +274,12 @@ class Parser:
         agg = "nz" if "종류" in m.group(0) else "max" if ("또는" in head or "거나" in head or re.search(r"\]\s*(?:이나|나)\s", head)) else \
             ("sum" if ("합" in head or "+" in head or len(ts) == 1 or (op == "per" and "각각" not in head)) else "min")   # "[A], [B]당" = 합 1당
         off = re.search(r"(\d+)\s*초과하여", head)   # "10 초과하여 소모한 [충전] 1당": 10 을 넘긴 몫만
+        if agg == "max" and op == "per":
+            # "[딜리버리 캐리어] 10 또는 대상의 [파열] 6당": 항마다 '당' 수가 다르다. 앞 항을 뒤 수에 맞게 늘려 max 단계가
+            # max(A//10, B//6) 가 되게 한다 (전에는 둘 다 6당, 2026-12-11 Gemini 대조 로쟈)
+            nums = re.findall(r"\]\s*(?:위력|횟수)?\s*(\d+)\s*(?:또는|이나|,)", head)
+            if nums and len(nums) == len(ts) - 1 and all(float(x) > 0 for x in nums):
+                return (ts, agg, op, n, float(off.group(1)) if off else 0.0, [n / float(x) for x in nums] + [1.0])
         return (ts, agg, op, n, float(off.group(1)) if off else 0.0)
 
     def parse(self, line, header=None):
@@ -376,6 +385,8 @@ AGG = {"sum": sum, "max": max, "min": min, "diff": lambda v: v[0] - sum(v[1:]), 
 
 def _agg(c, me, tg, spent):
     vals = [_amount(t, me, tg, spent) for t in c[0]]
+    if len(c) > 5 and c[5]:   # 항마다 다른 '당' 수 (clause 의 "A 10 또는 B 6당"): 뒤 수 기준으로 늘린 값
+        vals = [round(v * w, 9) for v, w in zip(vals, c[5])]
     off = c[4] if len(c) > 4 else 0
     if off < 0:   # 정신력처럼 음수가 되는 값: 자르지 않는다 (off 는 표식)
         return AGG[c[1]](vals)
