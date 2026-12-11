@@ -192,7 +192,7 @@ DEATH_SAVE = re.compile(r"^(?!.*아군)(?:이번 전투에서 )?체력이 0이 �
 ALWAYS_PH = (
     (re.compile(r"흐트러짐 상태가 되면|흐트러짐 상태가 될 때"), "흐트러짐"),
     (re.compile(r"체력이 0이 되는 피해를 받"), "버팀"),
-    (re.compile(r"\[?진동 폭발\]?\s*(?:발생\s*)?시"), "진동 폭발"),
+    (re.compile(r"\[?진동 폭발\]?\s*(?:발생\s*)?시|\[?진동 폭발\]?\s*을 당하는"), "진동 폭발"),
     (re.compile(r"적이 \[침잠\] 피해를 받으면"), "침잠 발동"),
     (re.compile(r"^\s*-?\s*전투 시작(?!\s*시)"), "전투 시작"),
     (re.compile(r"전투에 (?:첫\s*)?등장할 때"), "등장"),
@@ -608,10 +608,11 @@ def any_blocks(lines):
 
 
 def join_broken(parts):
-    """문장 중간에서 끊긴 줄 ("… [보존] 횟수를" / "10 소모할 때마다 …")을 잇는다."""
+    """문장 중간에서 끊긴 줄 ("… [보존] 횟수를" / "10 소모할 때마다 …")을 잇는다.
+    '증가'·'추가'의 '가'는 조사가 아니라 끝난 문장이다 ("공격 종료 시 충전 횟수 1 증가" 다음 줄을 붙이면 아군 줄로 통째로 빠졌다, 2026-12-11 Gemini 대조)."""
     out = []
     for x in parts:
-        if out and re.search(r"(?:을|를|이|가|의)\s*$", out[-1]) and x.strip() and not x.lstrip().startswith(("-", "·")):
+        if out and re.search(r"(?:을|를|이|(?<![증추])가|의)\s*$", out[-1]) and x.strip() and not x.lstrip().startswith(("-", "·")):
             out[-1] = out[-1].rstrip() + " " + x.strip()
         else:
             out.append(x)
@@ -623,6 +624,24 @@ def bare_kw(line):
     괄호 이름 안쪽("[진동 - 분배]")과 "진동 폭발"·"호흡법" 같은 합성어는 그대로 둔다."""
     parts = re.split(f"({NEST_BR})", line)
     return "".join(x if i % 2 else BARE_KW.sub(r"[\1]", x) for i, x in enumerate(parts))
+
+
+_BARE_ST = {}
+
+
+def bare_st(line, defs):
+    """괄호 없이 쓴 상태 이름(기본 7종 밖, 정의문에 있는 이름)이 수치와 함께 나오면 괄호로 감싼다:
+    "다음 턴에 신속 2를 얻음", "속박 2,  타격 위력 증가 1을 얻음", "광신 1, 공격 위력 증가 1, 보호 3을 얻음".
+    2023년 인격 패시브가 이 꼴이라 이벤트 정규식이 못 읽고 통째로 빠졌다 (스킬 줄은 데이터 부여가 맡음, 2026-12-11 Gemini 대조).
+    이름 바로 뒤에 수치가 오는 것만 ("보호막"·"신속히" 같은 합성어, 괄호 안 이름은 그대로)."""
+    rx = _BARE_ST.get(id(defs))
+    if rx is None:
+        names = sorted((n for n in defs if len(n) >= 2 and key(n) not in KW.values() and not re.search(r"[\[\]()/{}]", n)), key=len, reverse=True)
+        rx = _BARE_ST[id(defs)] = re.compile(r"(?<![\[\w])(" + "|".join(re.escape(n) for n in names) + r")(?![\]\w])(?=\s*\d)") if names else False
+    if not rx:
+        return line
+    parts = re.split(f"({NEST_BR})", line)
+    return "".join(x if i % 2 else rx.sub(r"[\1]", x) for i, x in enumerate(parts))
 
 
 SET_RE = re.compile(r"(자신의\s*|대상의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:가|이|를|을)?\s*(\d+)\s*(?:으로|로)\s*(증가|초기화|변경)")
@@ -730,6 +749,15 @@ def shield_norm(line):
     line = re.sub(r"만큼\s*보호막", "만큼 [보호막]", line)
     return line
 ALL_LIST_RE = re.compile(r"(?:" + NEST_BR + r"\s*(?:과|와|,|및)\s*)+" + NEST_BR + r"\s*(횟수\s*)?(?:을|를)?\s*(?:전부|모두)\s*소모")
+
+
+CHOICE_NORM = re.compile(r"(\[(?:[^\[\]]|\[[^\[\]]*\])+\]\s*(?:횟수\s*)?\d+)\s*또는\s*(\[(?:[^\[\]]|\[[^\[\]]*\])+\]\s*(?:횟수\s*)?\d+\s*(?:을|를)?\s*(부여|얻음|증가))")
+
+
+def choice_norm(line):
+    """'[화상] 1 또는 [진동] 1 부여' -> '[화상] 1 부여 또는 [진동] 1 부여': 동사가 뒤에만 있어 앞 이름을 못 읽었다.
+    둘 중 하나라는 확률은 mark_prob 가 각 절반으로 (2026-12-11)."""
+    return CHOICE_NORM.sub(lambda m: f"{m.group(1)} {m.group(3)} 또는 {m.group(2)}", line)
 
 
 def expand_list(line):
@@ -842,6 +870,16 @@ def death_branch(line):
     return line
 
 
+def ev_trig_strip(prefix):
+    """패시브 앞 구절에서 '조건'이 아니라 발동 때인 말을 뺀다 ("흐트러짐 상태가 되면", "체력이 0이 되는 피해를 받았을 때",
+    "적이 [침잠] 피해를 받으면", "스킬 종료 시 해당 스킬로 체력 또는 보호막 피해를 입혔으면"): 그때 발동하는 효과라 조건으로 절반 치지 않는다.
+    '해당'의 '당'도 조건 낱말이 아니다."""
+    for rx_, _ in ALWAYS_PH:
+        prefix = rx_.sub("", prefix)
+    prefix = re.sub(r"(?:체력|보호막)?\s*(?:또는\s*(?:체력|보호막)\s*)?피해를 입혔(?:으면|다면)", "", prefix)
+    return prefix.replace("해당", "")
+
+
 def pre_cond(prefix):
     """이벤트 앞 구절에 조건 낱말이 있는가 ("[X]가 3 이상이면 [Y] 1 얻음"): 조건을 못 읽었을 때 절반으로 돌릴지 판정."""
     l_ = re.sub(r"(?:앞|뒷)면이 나오면|(?:앞|뒷)면\s*(?:이면|일 때)", "", CD.TAG_RE.sub("", prefix.lstrip().lstrip("-")))
@@ -935,7 +973,7 @@ def compile_identity(ident, defs):
             prev_line, last_line = last_line, line
             if hist:
                 hist[-1][2], hist[-1][4] = len(rules), len(events)
-            line = cut_clause(extra_hit(amount_refs(expand_list(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line))))))))))
+            line = cut_clause(extra_hit(amount_refs(expand_list(choice_norm(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line)))))))))))
             alt_ = alt_line(line)
             if alt_:
                 line = alt_[1]
@@ -1045,8 +1083,11 @@ def compile_identity(ident, defs):
             for m in EXCESS_USE_RE.finditer(line):   # "[피로 물든 손]을 10을 초과하는 만큼 소모하여": 문턱을 넘는 몫만 소모
                 events.append({"ph": ph, "coin": coin, "op": "use", "who": "me", "res": key(m.group(1)), "n": 99, "over": int(m.group(3)),
                                "cnt": bool(m.group(2)), "req": req, "line": line, "upto": True, "_at": m.start()})
-            if not any(rx.search(line) for rx in (GAIN_RE, SELFCNT_RE, CONSUME_RE, CONSUME_ALL_RE)):
+            spans_ = [m.span() for rx in (GAIN_RE, SELFCNT_RE, CONSUME_RE, CONSUME_ALL_RE) for m in rx.finditer(line)]
+            if True:   # 획득·소모 구간 밖의 부여만 ("[침잠] 1 부여 또는 [호흡] 1 얻음", 2026-12-11 전에는 획득이 한 줄에 있으면 부여를 버렸다)
                 for m in GIVE_RE.finditer(line):
+                    if any(a_ < m.end() and m.start() < b_ for a_, b_ in spans_):
+                        continue
                     res = m.group(1)
                     if key(res) in KW.values():
                         if "당" in line[:m.start()]:
@@ -1315,7 +1356,7 @@ def compile_identity(ident, defs):
                         e_["per_spec"] = hflag[2]
                         e_["cap"] = e_.get("cap") or (int(re.search(r"최대\s*(\d+)", e_["line"]).group(1)) if re.search(r"최대\s*(\d+)", e_["line"]) else None)
             hflag = None
-            line = cut_clause(amount_refs(expand_list(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line)))))))))
+            line = cut_clause(amount_refs(expand_list(choice_norm(bare_st(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line)))))), defs)))))
             palt_ = alt_line(line)
             palt_ = palt_ if palt_ and palt_[0] == "alt" else None
             if palt_:
@@ -1448,14 +1489,19 @@ def compile_identity(ident, defs):
             pspec = P.parse(line[:lc_[-1].end()] if lc_ else (line.split(",")[0] if "," in line else ""), hdr_) if ("," in line or hdr_) else None
             hflag = (len(pev), bool(hdr_) and not (pspec and pspec["gates"]) and pre_cond(hdr_),
                      pspec if pspec and pspec["per"] and not pspec["gates"] else None)
+            n0_ = len(pev)
+            spans_ = []   # 획득·소모로 읽은 구간: 같은 줄의 다른 부여("[호흡] 1 얻고 [침잠] 1 부여")는 이 구간 밖에서만 읽는다
             for rx, op in ((CONSUME_ALL_RE, "all"), (CONSUME_RE, "use"), (GAIN_RE, "gain"), (SELFCNT_RE, "gain"), (START_RE, "gain")):
                 for m in rx.finditer(line):
+                    spans_.append(m.span())
                     n = int(m.group(3)) if op == "use" else (None if op == "all" else int(m.group(m.lastindex)))
                     # "적중한 대상의 [X]를 3 소모": 대상 것 (2026-12-07 전에는 자기 소모)
                     tgt_ = op in ("use", "all") and re.search(r"(?:메인\s*)?(?:대상|타겟|적)(?:의|에게서|이 보유한)\s*$", line[:m.start()])
+                    # "[진동 폭발]을 당하는 적이 [방어 레벨 감소] 2를 얻음": 주어가 적이면 대상이 얻는다 (2026-12-11 Gemini 대조)
+                    tgt_ = tgt_ or (rx is GAIN_RE and re.search(r"(?:대상|타겟|적)이\s*$", line[:m.start()]))
                     pev.append({"ph": ph, "coin": None, "op": op, "who": "tg" if tgt_ else "me", "res": key(m.group(1)), "n": n, "line": line, "req": req, "once": once,
                                 "cnt": rx in (SELFCNT_RE, CONSUME_RE, CONSUME_ALL_RE, GAIN_RE) and bool(m.group(2)), "spec": pspec if pspec and pspec["gates"] else None,
-                                "lim": limit_of(line)})
+                                "lim": limit_of(line), "_at": m.start()})
             ps_ = pspec if pspec and pspec["gates"] else None
             if "[재장전]" in line:
                 for r_, cap_ in ammo.items():
@@ -1466,8 +1512,9 @@ def compile_identity(ident, defs):
                     pev.append({"ph": ph, "coin": None, "op": "set", "who": "me", "res": key(m.group(1)), "n": 1, "cnt": False, "raise": True,
                                 "line": line, "req": req, "once": once, "spec": ps_, "lim": limit_of(line),
                                 "half": not ps_ and bool(COND_HEAD.search(line[:m.start()]))})
-            if not any(rx.search(line) for rx in (GAIN_RE, SELFCNT_RE, CONSUME_RE, CONSUME_ALL_RE, START_RE)):
-                gm_ = list(GIVE_RE.finditer(line)) or [m for m in GIVE1_RE.finditer(line) if not EXPR_RE.search(line)]
+            if True:   # 획득·소모 구간과 겹치지 않는 부여만 (2026-12-11 전에는 획득이 한 줄에 있으면 부여를 통째로 버렸다: 10214 "[호흡] 1 얻고 [침잠] 1 부여")
+                gm_ = list(GIVE_RE.finditer(line)) or ([m for m in GIVE1_RE.finditer(line) if not EXPR_RE.search(line)] if not spans_ else [])
+                gm_ = [m for m in gm_ if not any(a_ < m.end() and m.start() < b_ for a_, b_ in spans_)]
                 for m in gm_:   # 패시브의 부여 ("크리티컬 적중 시 [홍매화] 1 부여", 숫자 없으면 1)
                     if m.group(1) not in defs and key(m.group(1)) not in KW.values():
                         continue
@@ -1489,6 +1536,17 @@ def compile_identity(ident, defs):
                 pev.append({"ph": ph, "coin": None, "op": "expr", "who": "me" if mine else "tg", "res": key(m.group(3)), "expr": m.group(1),
                             "cap": int(m.group(6)) if m.group(6) else None, "cnt": bool(m.group(4)), "req": req, "line": line, "P": P, "once": once,
                             "spec": ps_, "lim": limit_of(line)})
+            for e_ in pev[n0_:]:
+                at_ = e_.pop("_at", None)
+                # 쉼표 없는 조건("[호흡] 횟수가 4 이상이면 [신속] 2를 얻음")이나 못 읽은 조건 아래 획득·소모: 스킬 줄과 같게
+                # 앞 구절을 조건으로 읽고, 못 읽으면 절반 (2026-12-11 전에는 늘 냈다)
+                if at_ is None or pspec or e_.get("spec") or e_.get("half") or not pre_cond(ev_trig_strip(line[:at_])):
+                    continue
+                sp2_ = P.parse(line[:at_].rstrip(" ,") + ",", hdr_)
+                if sp2_ and sp2_["gates"]:
+                    e_["spec"] = sp2_
+                else:
+                    e_["half"] = True
         if phist:
             phist[-1][2], phist[-1][4] = len(prules), len(pev)
             link_alt(phist, prules, pev)
@@ -1783,6 +1841,8 @@ def def_life(defs):
 
 
 PROB_RE = re.compile(r"(?<!당 )(?<!당)(\d+)\s*%\s*확률로")
+CHOICE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:횟수\s*)?\d+\s*(?:을|를)?\s*(?:부여|얻음|얻고|증가)?\s*또는\s*(?:자신(?:의|에게)\s*|대상(?:의|에게)\s*)?"
+                       r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:횟수\s*)?\d+")
 # "[출혈] 2회 발동", "대상의 [화상] 발동. 대상의 [화상] 횟수 1 감소" (횟수 없으면 1회). "발동 시·발동할 때" 같은 조건은 아니다
 TRIG_RE = re.compile(r"(?:대상의\s*)?\[(출혈|화상)\]\s*(?:(\d+)\s*회\s*)?발동(?!\s*(?:시|할|하|한|된|되|횟수|때|여부|으로|로|했|하였))")
 
@@ -1794,6 +1854,12 @@ def mark_prob(evs):
         ms_ = PROB_RE.findall(e["line"])
         if len(ms_) == 1 and "재사용" not in e["line"] and not re.search(r"당\s*\d+\s*%\s*확률", e["line"]):
             e["prob"] = int(ms_[0]) / 100
+        # "[화상] 1 또는 [진동] 1 부여", "[침잠] 1 부여 또는 [호흡] 1 얻음": 둘 중 하나라 각각 절반 (2026-12-11 전에는 둘 다 냈다)
+        if e.get("op") in ("give", "gain", "expr") and not e.get("prob") and "또는" in e["line"]:
+            for m_ in CHOICE_RE.finditer(e["line"]):
+                if e["res"] in (key(m_.group(1)), key(m_.group(2))):
+                    e["prob"] = 0.5
+                    break
 
 
 _TGFX = {}
