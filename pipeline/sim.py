@@ -958,6 +958,9 @@ def compile_identity(ident, defs):
                                    **({"half": True} if sp_ is False else {})})
             for kind_, v_ in vital_items(line):   # 자기 체력 회복·소모 (생존 모형, 2026-12-07)
                 pre_ = line.split(",")[0] if "," in line else ""
+                if not pre_:   # 쉼표 없는 조건 "대상에게 [파열]이 10 이상 있으면 피해량의 50%만큼 체력 회복" (10605, 10302, 2026-12-11)
+                    nc_ = re.match(r"(.*?(?:이면|있으면|없으면|경우|일 때))\s", line)
+                    pre_ = nc_.group(1) if nc_ and pre_cond(nc_.group(1)) else ""
                 hs_ = P.parse(pre_, hdr) if (hdr or pre_) else None
                 if kind_ == "steal" and coin is None:   # "이 스킬에서 적중 시, 입힌 체력 피해량의 30%만큼 체력 회복": 코인마다
                     steal.append((v_, hs_ if hs_ and hs_["gates"] else None, hs_ is False or (not (hs_ and hs_["gates"]) and pre_cond(pre_))))
