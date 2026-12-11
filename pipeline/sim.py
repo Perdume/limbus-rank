@@ -300,6 +300,8 @@ CONSUME_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟�
 CONSUME_ALL_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:전부|모두) 소모(?!했다면|했으면|한 경우|하지)")
 GAIN_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:위력\s*)?(횟수\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로 )?(?:얻|획득)")   # "[맥동] 횟수 1 얻음" 도
 SELFCNT_RE = re.compile(r"자신의\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*증가")
+NEG_AFTER = re.compile(r"^[^.]*?효과(?:가|는)?\s*발동하지\s*않")   # "… [화상] 부여, [화상] 횟수 증가 효과가 발동하지 않음": 부여가 아니라 막는 줄 (2026-12-11, 10512)
+SELF_EXCL = re.compile(r"(?:자신|본인)을 제외한")   # "자신을 제외한 검계 조직원에게 [X] 부여": 아군 몫 (2026-12-11, 10508)
 GIVE1_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*()(?:을|를)?\s*부여(?!하|되)")   # 숫자 없는 "[X] 부여" (패시브)
 GIVE_RE = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로?\s*)?(?:부여|증가)")
 EXPR_RE = re.compile(r"\(([^()]{1,40})\)\s*만큼\s*(자신의\s*|자신에게\s*|대상의\s*|대상에게\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*(?:추가로\s*)?(증가|얻음|얻고|부여)(?:\.?\s*\(최대\s*(\d+)[^)]*\))?")
@@ -996,6 +998,8 @@ def compile_identity(ident, defs):
                         continue
                     # "자신의 [X] 횟수 3 증가" 는 자신, "자신이 [A]를 보유한 상태면, [B] 2 부여" 는 대상
                     pre_ = line[:m.start()]
+                    if NEG_AFTER.search(line[m.end():]) or (SELF_EXCL.search(pre_) and not self_incl(pre_) and not re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_)):
+                        continue
                     if re.search(r"자신(?:의|에게)\s*(?:\[[^\]]+\]\s*(?:과|와)\s*)?$", pre_):
                         mine = True
                     elif self_incl(pre_) and "아군" in pre_:   # "자신을 포함한 … 모든 아군 인격에게 [공격 레벨 증가] 1 부여"
@@ -1359,6 +1363,8 @@ def compile_identity(ident, defs):
                     if m.group(1) not in defs and key(m.group(1)) not in KW.values():
                         continue
                     pre_ = line[:m.start()]
+                    if NEG_AFTER.search(line[m.end():]) or (SELF_EXCL.search(pre_) and not self_incl(pre_) and not re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_)):
+                        continue
                     # 주어 없는 "[X] 횟수 1 증가" 는 자기 자원이지만, 기본 키워드 5종(대상 키워드)은 대상 것 ("- [출혈] 2 부여, [출혈] 횟수 1 증가", 2026-12-07)
                     mine = bool(re.search(r"자신(?:의|에게)\s*$", pre_)) or (not re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_) and m.group(0).endswith("증가")
                                                                           and key(m.group(1)) not in CD.ENEMY_KW)
