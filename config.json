@@ -20,6 +20,8 @@
     }
   },
   "assumptions": {
+    "effect_source": "text",
+    "_effect_source_note": "효과 JSON 층 시험 (pipeline/jsonfx.py, 2026-12-11 사용자 결정 \"직접 고치고 엔진 이관 시험\"). \"json\" 이면 인격 스킬·코인·전투 패시브 줄 중 Gemini v7 수정본 JSON 이 바로 쓸 수 있는 줄의 효과 내용(부여·획득, 위력·피해량, N당 비례, 엔진이 못 읽은 조건)을 manual/json_effects/identities.json 에서 읽는다. 시점은 엔진 것. 기본은 \"text\" (지금 엔진). 환경 변수 LIMBUS_EFFECT_SOURCE 가 이 값보다 먼저.",
     "level": 65,
     "uptie": 4,
     "threadspin": 4,
