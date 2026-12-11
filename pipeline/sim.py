@@ -545,8 +545,8 @@ def bare_use(line, hdr=None):
     if CONSUME_RE.search(line) or CONSUME_ALL_RE.search(line):
         return line
     m = BARE_USE.search(line)
-    if not m:
-        return line
+    if not m or re.search(r"(?:정신력|체력)(?:을|를|이)?\s*$", line[:m.start()]):
+        return line   # "정신력 6 소모하여": 자원 이름 없는 소모가 아니다 (SP_RE 몫, 2026-12-11 Gemini 대조 10514)
     for t in (line[:m.start()], hdr or ""):
         bs = list(re.finditer(NEST_BR + r"(\s*횟수)?", t))
         if bs:
