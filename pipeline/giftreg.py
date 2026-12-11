@@ -272,8 +272,11 @@ def g9085(R, lv, g):   # 비밀 유지 서약서: 무작위 아군 하나 피해
 
 @reg(9208)
 def g9208(R, lv, g):   # 인연 얽힘: 완전 공명 7 이상이면 이번 턴 최종 위력 +5 (전투당 1회)
+    # 출전 7명이 모두 같은 죄악 스킬을 낸 턴 (2026-12-11 공명 확률: 전에는 시뮬 본체 공명 단계가 6 까지라 한 번도 안 켜짐)
+    p = max(R.resp(x, 7) for x in ("분노", "색욕", "나태", "탐식", "우울", "오만", "질투"))
+
     def mods(s, o, turn):
-        if R.me.state.get("완전 공명", 1) >= 7 and not R.v.get(g):
+        if not R.v.get(g) and R.t.setdefault(("res", g), R.rnd.random() < p):
             R.v[g] = 1
             o["final"] += 5
     return {"mods": mods}
@@ -706,7 +709,7 @@ def g9755(R, lv, g):   # 경멸의 시선의 경멸 (편성 6번, ++ 1·6번): �
 
 @reg(9757)
 def g9757(R, lv, g):   # 대양전 접지 플러그: 피격당하면 공격자 다음 턴 [마비] 1 (보스는 매 턴 누군가를 친다)
-    p = R.resp("질투") if lv >= 1 else 0.0
+    p = R.resp("질투", 5) if lv >= 1 else 0.0   # 질투 완전 공명 5 이상
 
     def end(turn):
         R.raw("마비", 1, nxt=True)
@@ -874,7 +877,7 @@ def burned(R):
 
 @reg(9001)
 def g9001(R, lv, g):   # 지옥나비의 꿈: 화상 걸린 적에게 스킬로 [화상] 부여 시 [화상] 3/4/5 더. 분노 완전 공명이면 전투 시작 [화상] 5/6/8
-    p = R.resp("분노") * (1.3 if lv == 2 else 1)
+    p = R.resp("분노", 2 if lv == 2 else 3)   # 기본·+ 분노 완전 공명, ++ 분노 공명 (2026-12-11 공명 확률, 전에는 ++ 를 1.3배로)
 
     def add(k, pot, cnt, s, reps):
         if k in BURN and pot > 0 and burned(R):
@@ -911,7 +914,7 @@ def g9034(R, lv, g):   # 일점타격논리회로: 화상 부여 또는 질투 �
 
 @reg(9053)
 def g9053(R, lv, g):   # 먼지에서 먼지로: 웨이브 첫 턴 [화상] 5/6/8, 횟수 3. 나태 완전 공명(++ 공명)이면 전투 시작 [화상] 3/4/4, 횟수 2/2/3
-    p = R.resp("나태") * (1.3 if lv == 2 else 1)
+    p = R.resp("나태", 2 if lv == 2 else 3)   # 기본·+ 나태 완전 공명, ++ 나태 공명
 
     def start(turn):
         if turn == 0:
@@ -998,13 +1001,14 @@ def g9103(R, lv, g):   # 울화통: 화상 걸린 적에게 스킬로 화상 부
 
 @reg(9104)
 def g9104(R, lv, g):   # 불빛꽃: 분노 공명 3 이상이면 화상 스킬 합 위력 +1 (분노 완전 공명 3 또는 분노 공명 6 이면 +2). 편성 1·2번: 대상 체력% <= 대상 [화상] 이면 화상 공격 +50%
-    p = R.resp("분노")
+    # 2026-12-11 공명 확률 (Gemini 검토 22번): 분노 스킬 3개를 내면 이어 붙여 완전 공명 3 을 만들 수 있어 (연결 순서는 고름, 가정) +2.
+    # 전에는 분노 공명 확률(출전 비율 x 0.8)로 +1, 이 스킬이 분노이고 시뮬 본체 공명 단계(죄악 무관)가 높으면 +2
+    p = R.resp("분노", 3)
 
     def mods(s, o, turn):
         if R.tag(s, "화상"):
-            if R.rnd.random() < p:
-                # 공명 단계(sim state)는 이 스킬 죄악 기준이라 분노 스킬일 때만 +2 판정에 쓴다
-                o["clash"] += 2 if sin(s) == "분노" and (R.me.state.get("완전 공명", 1) >= 3 or R.me.state.get("공명", 1) >= 6) else 1
+            if R.t.setdefault(("res", g), R.rnd.random() < p):
+                o["clash"] += 2
             if R.slot in (1, 2) and R.tg.state.get("체력%", 100) <= R.tg.get("Combustion"):
                 o["dmg"] += 0.5
     return {"mods": mods}
@@ -1720,7 +1724,7 @@ def g9798(R, lv, g):
     """탐하는 가시: 스테이지 시작 [혈찬] 100. 턴 시작 [출혈]이 있는 적에게 [탐식극] 2 (모든 적이면 4, 보스 하나라 4).
     정의 [탐식극] (최대 9): 턴 종료 색욕 공명 수만큼 [출혈] 횟수 증가 (최대 5), 1 감소.
     지닌 채로 [출혈] 위력이 99 를 넘게 부여되면 넘친 만큼 [혈찬], 다음 턴 그만큼 [방어 레벨 감소] (최대 5).
-    색욕 공명 수: 공명 확률(resp)로 공명이 나면 2, 같은 확률로 1 더 (가정)"""
+    색욕 공명 수: 출전 인원 손패로 뽑음 (GiftRun.res_count)"""
     def start(turn):
         if turn == 0:
             R.me.add("혈찬", 100)
@@ -1742,8 +1746,7 @@ def g9798(R, lv, g):
 
     def end(turn):
         if R.v.get("thorn"):
-            p = R.resp("색욕")
-            n = (2 + (R.rnd.random() < p)) if R.rnd.random() < p else 0
+            n = R.res_count("색욕")   # 턴 종료 색욕 공명 수 (2026-12-11 공명 확률: 전에는 공명 확률로 2, 같은 확률로 1 더)
             if n and R.tg.get("Laceration"):
                 R.raw("Laceration", 0, min(5, n))
             R.v["thorn"] -= 1
@@ -1968,7 +1971,8 @@ def g9163(R, lv, g):   # 보석 진동자·진원점·무진팔방종: 자신의
             R.raw("Vibration", R.left, 0)
             R.me.add("Vibration", 0, min(3, R.left))
         if hit and not had:
-            R.raw("Vibration", 0, 3 if (g != 9163 or R.me.state.get("공명", 1) >= 3 and sin(s) == "나태") else 2)
+            # 보석 진동자 "해당 공격 스킬을 포함하여 나태 공명 3 이상": 이 스킬이 나태이고 나태 스킬을 낸 팀원 2명 이상 (2026-12-11 공명 확률)
+            R.raw("Vibration", 0, 3 if (g != 9163 or R.rnd.random() < R.resp("나태", 3, s)) else 2)
 
     def start(turn):   # "턴 시작 시 합 위력이 (자신의 [진동] 횟수/5)만큼": 턴 시작 값 (2026-12-11)
         R.t["vib0"] = R.me.get("Vibration", True)
@@ -2590,7 +2594,8 @@ def g9041(R, lv, g):   # 적색 지령: 스킬로 침잠 부여마다 다음 턴
 def g9049(R, lv, g):   # 가시밭길·덮칠 파도 (침잠 5인): 침잠 스킬 적중 피해 -> 턴 종료 [침잠] 3/3/4 (파도 4), 횟수 2/2/3 (3) (적당 턴 1회). 우울·색욕 완전 공명이면 [침잠] 2/2/3 (3), 횟수 3
     if g == 9176 and not R.n5("침잠부여", "침잠부여2"):
         return {}
-    p = max(R.resp("우울"), R.resp("색욕")) * (1.3 if (lv and g == 9049) else 1)
+    nres = 2 if (lv and g == 9049) else 3   # 가시밭길 +·++ 는 "우울 또는 색욕 공명", 기본·덮칠 파도는 완전 공명
+    p = max(R.resp("우울", nres), R.resp("색욕", nres))
     # 가시밭길은 "[침잠] 위력 또는 특수 침잠을 부여하는 스킬" (횟수만 거는 스킬 빠짐), 덮칠 파도는 횟수 포함 (2026-12-07 침잠 기프트 점검)
     tag = "침잠위력" if g == 9049 else "침잠"
     # "동일한 적에게는 턴 당 1회": 대상 하나에 팀 누구의 적중이든 한 번. 침잠 스킬을 가진 팀원이 있으면 매 턴 그 팀원이 친다고 본다
@@ -3022,7 +3027,7 @@ def g9747(R, lv, g):   # 흘러내린 엔케팔린: 적 침잠 횟수 감소 시
         if k == "Sinking" and R.tg.get("Sinking") and R.qc.get(g, 0) < 3:
             if R.rnd.random() < min(1.0, (R.tg.get("Sinking") + min(12, 2 * R.me.state.get("공명", 1))) / 100):
                 R.q(g, 3)
-                R.raw("Sinking", 0, 1 + (1 if R.rnd.random() < max(R.resp("우울"), R.resp("질투")) else 0))
+                R.raw("Sinking", 0, 1 + (1 if R.rnd.random() < max(R.resp("우울", 2), R.resp("질투", 2)) else 0))   # 최대 공명이 우울·질투 공명
         return False
     return {"tick": tick}
 
@@ -3165,7 +3170,7 @@ def g9063(R, lv, g):   # 추억의 펜던트·추억 (호흡 5인): 전투 시�
 
 @reg(9066)
 def g9066(R, lv, g):   # 네뷸라이저: 첫 턴 [호흡] 4/5/5, 횟수 4/4/5. 오만 완전 공명이면 전투 시작 2/3/3, 2/2/3
-    p = R.resp("오만") * (1.3 if lv == 2 else 1)
+    p = R.resp("오만", 2 if lv == 2 else 3)   # 기본·+ 오만 완전 공명, ++ 오만 공명
 
     def start(turn):
         if turn == 0:
@@ -3482,7 +3487,7 @@ def chg_ident(R):
 @reg(9043)
 def g9043(R, lv, g):   # 사원증: 충전 스킬을 쓰거나 분노 (완전) 공명이면 다음 턴 모든 아군 [충전] 횟수 3/3/4 (턴 1회)
     on = R.T.get("충전획득", 0) >= 2   # 충전 얻는 팀원이 둘 이상이면 매 턴 누군가 쓴다 (가정)
-    p = R.resp("분노")
+    p = R.resp("분노", 2 if lv else 3)   # 기본 분노 완전 공명, +·++ 분노 공명
 
     def use(s):
         if R.tag(s, "충전획득"):
@@ -3499,7 +3504,7 @@ def g9052(R, lv, g):   # 휴대용 전지 소켓: 턴 시작 무작위 아군 2/
     k = (2, 2, 3)[lv]
     nch = R.T.get("충전획득", 0)
     p = min(1.0, k / max(1, nch)) if R.ia.get("충전획득") else max(0, k - nch) / max(1, 7 - nch)
-    pr = R.resp("나태")
+    pr = R.resp("나태", 2 if lv else 3)   # 기본 나태 완전 공명, +·++ 나태 공명
 
     def start(turn):
         if R.rnd.random() < p:

@@ -225,9 +225,9 @@ def test_capo_bonus_not_capped_by_burst_count():
     x = ident()
     x["skills"][0]["desc_kr"] = "[사용시] [탄환] 1 소모"
     x2 = dict(x)
-    g, me, tg = run(x2, [(9828, 0)], slot=1)
+    # 분노 공명 4 이상: 출전 7명 모두 손패에 분노 스킬 (2026-12-11 공명 확률은 팀 T 의 손패 확률로, giftval.HAND)
+    g, me, tg = run(x2, [(9828, 0)], T=dict(TREMOR5, **{"패:분노:1.000": 7}), slot=1)
     g.turn_start(0)
-    me.state["공명"] = 4
     s = x["skills"][0]
     g.skill_use(s)
     got = [g.coin_hit(s, i, True, False, 100.0)[0] for i in range(4)]
