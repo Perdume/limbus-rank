@@ -30,6 +30,7 @@ import re
 from collections import defaultdict
 
 import giftreg as GR
+import mech as MX
 from giftval import BL, CH, CHRE, SPECIAL_ST, ident_attr, sdesc
 
 ST = {"화상": "Combustion", "진동": "Vibration", "파열": "Burst", "침잠": "Sinking", "출혈": "Laceration"}
@@ -147,6 +148,11 @@ class GiftRun:
         self.mate_cut = {}
         self.mate_pre = False
         self.tags = {s["id"]: skill_tags(s) for s in ident["skills"] + ident.get("extra_skills", [])}
+        # 메커니즘 스크립트가 더하는 스킬 태그 (mech GIFT_TAGS): 패시브가 스킬을 "…하는 스킬로 취급"하는 것 (2026-12-11 르누아르 브랜드 매니저 돈키호테:
+        # "[약속된 못]을 부여하는 스킬이 [충전] 횟수를 소모하는 스킬로 취급됨" -> S2·S3 충전소모)
+        for sid, extra in (getattr(MX.get(ident.get("id")), "GIFT_TAGS", None) or {}).items():
+            if sid in self.tags:
+                self.tags[sid] = set(self.tags[sid]) | set(extra)
         self.has_add = any(c["op"] == "ADD" for s in ident["skills"] for c in s.get("coins", []))
         self.sins = {s.get("sin_kr") for s in ident["skills"] if s.get("def_type") == "ATTACK"}
         atk = [s for s in ident["skills"] if s.get("def_type") == "ATTACK" and s.get("deck_count", 0) > 0]
@@ -1082,6 +1088,10 @@ class GiftRun:
                 if self.note is not None:
                     self.note("혈찬", x)   # sim 의 소모 장부 ([누적 소모 혈찬], 패시브 "누적으로 N 소모할 때마다")
         kw += self._sum("aend", s)
+        # '스킬 종료 시' 효과는 '공격 종료 시' 효과(aend) 뒤에 (2026-12-11 사용자 "로쟈 순록팀·장미스패너 뫼르소 수치 원인 찾아봐"):
+        # 전에는 기프트 id 순서로 한 줄에 돌아 한 잔 더!(9254) 가 돌려준 [충전] 횟수를 하츠 파워드 쥬얼(9743) 이
+        # '공격 종료 시 남은 횟수'로 다시 소모해, 마지막 코인에서 횟수를 전부 소모하는 장미스패너 뫼르소가 +75% 고정 피해를 받았다
+        kw += self._sum("send", s)
         self.dealt = 0.0
         self.in_skill = False
         return kw
