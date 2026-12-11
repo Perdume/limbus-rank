@@ -152,6 +152,7 @@ def main():
     # s1~s4: 동기화 단계별 종합 판단 (pipeline/craft_sync.py, 4단계 눈금) + 도상구축 적 내성 상성.
     # 상성: 인격 스킬이 도상구축 적에게 받는 내성 보정 배율 / 전체 인격 평균 배율 만큼 피해 지표(계산식·시뮬)를 키우거나 줄여 종합 판단을 다시 잰다.
     import craft_sim as CS
+    import par as PAR
     import craft_sync as CSY
     run_cfg = {**DEFAULT_RUN, **ccfg.get("run", {})}
     cr = one("schema-craft")[0]
@@ -193,13 +194,28 @@ def main():
         gen = [i for c in range(4) for i in sorted((i for i in ER if ER[i]["cost_sum"] == c), key=lambda i: -val[i][1])[:6]]
         return RUN.start([i for i in target if ER[i]["cost_sum"] <= sc0["StartBudget"]] + gen)
     sc0 = dials["LimtoScenarioDials"]
-    kw_runs = {}
-    for k, kw in enumerate(KW.values()):
-        tgt = [i for i in ER if kw in ER[i]["kw"]]
-        RUN.target, RUN.tb = set(tgt), tb
+
+    def run_one(job):
+        """판 하나 (목표 편성, 씨앗, 목표 가산, 시너지, 팀) -> (시작 편성, 요약). RUN 의 목표·가산은 작업마다 새로 정하고 씨앗이 작업마다 정해져
+        있어, 프로세스 여러 개로 나눠 돌려도 하나씩 돌 때와 값이 같다 (2026-12-11, 한 코어로 81초 중 88% 가 이 판들이었다)."""
+        tgt, seed, tb_, syn, team = job
+        RUN.target, RUN.tb = set(tgt), tb_
         stt = start_for(tgt)
-        rs = RUN.simulate(tgt, stt, n_runs, run_cfg["seed"] + k, tb)
-        kw_runs[kw] = dict(CS.summarize(RUN, rs, val), start=stt)
+        rs = RUN.simulate(tgt, stt, n_runs, seed, tb_)
+        return stt, CS.summarize(RUN, rs, val, syn=syn, team=team)
+    kws_ = list(KW.values())
+    deck_l = list(metrics.get("decks", []))
+    deck_tg = [[rid(i) for i in d["team"] + d.get("bench", []) if rid(i) in ER] for d in deck_l]
+    jobs_ = ([([i for i in ER if kw in ER[i]["kw"]], run_cfg["seed"] + k, tb, None, None) for k, kw in enumerate(kws_)]
+             + [([], run_cfg["seed"], 0.0, None, None)]
+             + [(tg, run_cfg["seed"], tb, d.get("synergy_bonus", 0.0), [rid(i) for i in d["team"]]) for d, tg in zip(deck_l, deck_tg)])
+    res_ = PAR.pmap(run_one, jobs_)
+    # 하나씩 돌 때 마지막 판이 RUN 에 남기던 상태(출격 인원 sortie 등, 아래 출력이 읽음)를 부모에도: 0판 실행은 상태만 정함
+    RUN.target, RUN.tb = set(jobs_[-1][0]), jobs_[-1][2]
+    RUN.simulate(jobs_[-1][0], [], 0, jobs_[-1][1], jobs_[-1][2])
+    kw_runs = {}
+    for kw, (stt, sm) in zip(kws_, res_[:len(kws_)]):
+        kw_runs[kw] = dict(sm, start=stt)
     for e in idents:
         ks = [kw_runs[k] for k in e["kw"] if k in kw_runs]
         if not ks:
@@ -215,16 +231,9 @@ def main():
     for k, e in enumerate(sorted(idents, key=lambda e: -e["craft_score"])):
         e["craft_rank"] = k + 1
     # 기준 판: 목표 없이 그때그때 가장 이득인 카드만 고른 판. 덱 판은 모두 같은 난수(seed)로 돌려 덱끼리 차이를 비교한다.
-    RUN.target, RUN.tb = set(), 0.0
-    base_start = start_for([])
-    base_run = CS.summarize(RUN, RUN.simulate([], base_start, n_runs, run_cfg["seed"], 0.0), val)
+    base_start, base_run = res_[len(kws_)]
     craft_decks = []
-    for k, d in enumerate(metrics.get("decks", [])):
-        tgt = [rid(i) for i in d["team"] + d.get("bench", []) if rid(i) in ER]
-        RUN.target, RUN.tb = set(tgt), tb
-        stt = start_for(tgt)
-        rs = RUN.simulate(tgt, stt, n_runs, run_cfg["seed"], tb)
-        sm = CS.summarize(RUN, rs, val, syn=d.get("synergy_bonus", 0.0), team=[rid(i) for i in d["team"]])
+    for k, (d, tgt, (stt, sm)) in enumerate(zip(deck_l, deck_tg, res_[len(kws_) + 1:])):
         craft_decks.append({"type": d["type"], "key": d["key"], "aliases": d.get("aliases"), "team": d["team"], "bench": d.get("bench", []),
                             "md_rank": d.get("rank"), "md_score": d.get("team_score"), "synergy": d.get("synergy_bonus"),
                             "start": stt, "start_cost": sum(ER[i]["cost_sum"] for i in stt), "seg_v": sm["seg_v"], "final": sm["seg_v"][-1],
