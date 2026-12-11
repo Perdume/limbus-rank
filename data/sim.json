@@ -213,7 +213,7 @@
 ],
 "sim_deck_kw": "Sinking",
 "sim_clash_strong": 0.062,
-"rank_holistic": 145,
+"rank_holistic": 147,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -351,7 +351,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.105,
-"rank_holistic": 106,
+"rank_holistic": 107,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -690,7 +690,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.237,
-"rank_holistic": 107,
+"rank_holistic": 106,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -843,7 +843,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.064,
-"rank_holistic": 63,
+"rank_holistic": 62,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -1207,7 +1207,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.374,
-"rank_holistic": 27,
+"rank_holistic": 29,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -1363,7 +1363,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.068,
-"rank_holistic": 147,
+"rank_holistic": 145,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -1528,7 +1528,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.025,
-"rank_holistic": 164,
+"rank_holistic": 165,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": true,
@@ -1586,7 +1586,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.243,
-"rank_holistic": 87,
+"rank_holistic": 89,
 "sim_cover": {
 "사망·부활·불사 효과": {
 "used": false,
@@ -2208,7 +2208,7 @@
 "sim_never": [],
 "sim_deck_kw": "Combustion",
 "sim_clash_strong": 0.473,
-"rank_holistic": 29,
+"rank_holistic": 28,
 "sim_cover": {
 "스킬 재사용": {
 "used": false,
@@ -2634,7 +2634,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.048,
-"rank_holistic": 102,
+"rank_holistic": 103,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -2708,7 +2708,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.166,
-"rank_holistic": 94,
+"rank_holistic": 95,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -2841,7 +2841,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.208,
-"rank_holistic": 89,
+"rank_holistic": 88,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -3508,7 +3508,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.088,
-"rank_holistic": 175,
+"rank_holistic": 174,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -3689,7 +3689,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.187,
-"rank_holistic": 120,
+"rank_holistic": 121,
 "sim_cover": {
 "진동 폭발·출혈 발동 등 상태 즉시 발동": {
 "used": false,
@@ -4040,7 +4040,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.311,
-"rank_holistic": 38,
+"rank_holistic": 37,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -4137,7 +4137,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.155,
-"rank_holistic": 62,
+"rank_holistic": 63,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -4209,7 +4209,7 @@
 ],
 "sim_deck_kw": "Laceration",
 "sim_clash_strong": 0.275,
-"rank_holistic": 59,
+"rank_holistic": 60,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -4408,7 +4408,7 @@
 "sim_never": [],
 "sim_deck_kw": "Sinking",
 "sim_clash_strong": 0.378,
-"rank_holistic": 70,
+"rank_holistic": 71,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -4755,7 +4755,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.053,
-"rank_holistic": 137,
+"rank_holistic": 139,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -4814,7 +4814,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.028,
-"rank_holistic": 139,
+"rank_holistic": 138,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -4937,7 +4937,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.05,
-"rank_holistic": 146,
+"rank_holistic": 144,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -5218,7 +5218,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.132,
-"rank_holistic": 96,
+"rank_holistic": 94,
 "sim_cover": {
 "적 약화의 실제 수치": {
 "used": true,
@@ -5441,7 +5441,7 @@
 "sim_never": [],
 "sim_deck_kw": "Combustion",
 "sim_clash_strong": 0.903,
-"rank_holistic": 25,
+"rank_holistic": 24,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -5536,7 +5536,7 @@
 "sim_never": [],
 "sim_deck_kw": "Laceration",
 "sim_clash_strong": 0.336,
-"rank_holistic": 28,
+"rank_holistic": 27,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -5736,7 +5736,7 @@
 "sim_never": [],
 "sim_deck_kw": "Laceration",
 "sim_clash_strong": 0.305,
-"rank_holistic": 61,
+"rank_holistic": 59,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -5885,7 +5885,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.037,
-"rank_holistic": 154,
+"rank_holistic": 155,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -6207,7 +6207,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.02,
-"rank_holistic": 157,
+"rank_holistic": 158,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": false,
@@ -6273,7 +6273,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.046,
-"rank_holistic": 138,
+"rank_holistic": 137,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -6658,7 +6658,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.145,
-"rank_holistic": 9,
+"rank_holistic": 10,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -6878,7 +6878,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.339,
-"rank_holistic": 37,
+"rank_holistic": 38,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -7320,7 +7320,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.082,
-"rank_holistic": 165,
+"rank_holistic": 164,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": true,
@@ -7517,7 +7517,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.046,
-"rank_holistic": 101,
+"rank_holistic": 102,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -7586,7 +7586,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.184,
-"rank_holistic": 95,
+"rank_holistic": 96,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -7902,7 +7902,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.2,
-"rank_holistic": 44,
+"rank_holistic": 45,
 "sim_cover": {
 "스킬 재사용": {
 "used": false,
@@ -8171,7 +8171,7 @@
 "sim_never": [],
 "sim_deck_kw": "Laceration",
 "sim_clash_strong": 0.395,
-"rank_holistic": 6,
+"rank_holistic": 5,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -8538,7 +8538,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.189,
-"rank_holistic": 99,
+"rank_holistic": 101,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -8876,7 +8876,7 @@
 "sim_never": [],
 "sim_deck_kw": "Sinking",
 "sim_clash_strong": 0.055,
-"rank_holistic": 155,
+"rank_holistic": 154,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.037,
@@ -9246,7 +9246,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.139,
-"rank_holistic": 60,
+"rank_holistic": 61,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": true,
@@ -9635,7 +9635,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.55,
-"rank_holistic": 21,
+"rank_holistic": 20,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -9724,7 +9724,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.002,
-"rank_holistic": 174,
+"rank_holistic": 175,
 "sim_cover": {},
 "sim_need": {
 "출혈": 0.0,
@@ -10161,7 +10161,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.241,
-"rank_holistic": 71,
+"rank_holistic": 70,
 "sim_cover": {
 "공명 조건 효과": {
 "used": false,
@@ -10567,7 +10567,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.117,
-"rank_holistic": 74,
+"rank_holistic": 73,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": false,
@@ -11174,7 +11174,7 @@
 "sim_never": [],
 "sim_deck_kw": "Laceration",
 "sim_clash_strong": 0.531,
-"rank_holistic": 144,
+"rank_holistic": 146,
 "sim_cover": {
 "정신력 회복·소모": {
 "used": true,
@@ -11442,7 +11442,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.109,
-"rank_holistic": 103,
+"rank_holistic": 99,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -11536,7 +11536,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.05,
-"rank_holistic": 121,
+"rank_holistic": 120,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -11610,7 +11610,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.181,
-"rank_holistic": 73,
+"rank_holistic": 74,
 "sim_cover": {
 "보호막·체력 회복": {
 "used": false,
@@ -11849,7 +11849,7 @@
 "sim_never": [],
 "sim_deck_kw": "Combustion",
 "sim_clash_strong": 0.237,
-"rank_holistic": 45,
+"rank_holistic": 44,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -12054,7 +12054,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.17,
-"rank_holistic": 10,
+"rank_holistic": 9,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -12784,7 +12784,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.132,
-"rank_holistic": 88,
+"rank_holistic": 87,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -13391,7 +13391,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.012,
-"rank_holistic": 158,
+"rank_holistic": 157,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -14707,7 +14707,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.157,
-"rank_holistic": 24,
+"rank_holistic": 25,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -15031,7 +15031,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.386,
-"rank_holistic": 5,
+"rank_holistic": 6,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -15124,7 +15124,7 @@
 "r|1101803|None|[사용시] 자신에게 [정신 각성[취기]]가 있으면, 크리티컬 피해량 +20%"
 ],
 "sim_clash_strong": 0.45,
-"rank_holistic": 20,
+"rank_holistic": 21,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
