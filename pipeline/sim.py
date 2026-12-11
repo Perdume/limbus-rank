@@ -1523,6 +1523,13 @@ def compile_identity(ident, defs):
         if e.get("spec") and not usable(e["spec"]):
             e["spec"] = None
             e["half"] = True
+    # 다른 인격 이름이 걸린 줄("약지 야수파 도슨트 로쟈의 '크리틱' 스킬 코인 시작 시, … [결점 보완] 얻음"): 그 인격이 같은 편성에 있어야 하는
+    # 효과라 혼자 도는 시뮬에서는 무조건이 아니라 절반 (전투 인원 조건 줄과 같은 처리, 2026-12-11 Gemini 대조 10515)
+    others_ = [n_ for i_, n_ in ID_TITLE.items() if i_ != ident.get("id") and n_ not in (ID_TITLE.get(ident.get("id")) or "")]
+    if others_:
+        for e in [e for C in skills.values() for e in C["events"]] + pev:
+            if not e.get("spec") and not e.get("half") and any(n_ in e["line"] for n_ in others_):
+                e["half"] = True
     for C in skills.values():
         C["prules"] = prules
         for w_ in C["weight"]:
@@ -3234,6 +3241,7 @@ def keyword_value(ident, row, defs, full, trials=200):
             "sim_kwv_dmg": round(full["sim_dmg"] - off["sim_dmg"], 2)}
 
 
+ID_TITLE = {}   # 인격 id -> "소속 이름 수감자" (다른 인격 이름이 걸린 줄 찾기, load_defs 가 채움)
 ID2NAME = {}   # 원본 버프 id(영문) -> 한국어 이름 (데이터의 buffs 는 영문 id, 설명문 조건은 한국어 이름)
 
 
@@ -3299,6 +3307,8 @@ def load_defs():
                 pass
     try:
         ids_ = json.load(open(os.path.join(ROOT, "data", "identities.json"), encoding="utf-8"))
+        ID_TITLE.clear()
+        ID_TITLE.update({i["id"]: f"{i.get('title_kr') or ''} {i.get('sinner_kr') or ''}".strip() for i in ids_ if i.get("title_kr")})
         used = {b["keyword"] for i in ids_ for s in i["skills"] + i.get("extra_skills", []) for b in s.get("buffs", [])}
         ASSOC_N.clear()
         for a_, n_ in Counter(a_ for a_, _ in {(a_, i["sinner_id"]) for i in ids_ for a_ in i.get("associations_kr") or []}).items():
