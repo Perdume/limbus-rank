@@ -779,7 +779,8 @@ class EgoPlan:
                         v = 0.0
                         # 이름의 [한자]·(원어) 꼬리는 떼고 비교 ("오혈읍루 - 종[終]" ↔ 설명문 "‘오혈읍루 - 종’")
                         nms = {ns(_PAREN_RE.sub("", _BRACKET_ANY_RE.sub("", n))) for n in e["names"]}
-                        if any(len(n) >= 2 and n in txt for n in nms) or (len(tn) >= 5 and tn in psv):
+                        # '[가주 후보 이스마엘 전용 상시 효과]': 칭호가 짧아도(가주 후보) 전용 묶음이면 이어짐 (2026-12-11)
+                        if any(len(n) >= 2 and n in txt for n in nms) or (len(tn) >= 5 and tn in psv) or f"{tn}{ns(p['sinner'])}전용" in psv:
                             v = 1.0
                         elif any(f"[{k}인격]" in psv for k in kw_of.get(i, ())):
                             v = c["cls_link"]
