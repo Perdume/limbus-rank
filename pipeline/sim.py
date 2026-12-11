@@ -1295,6 +1295,29 @@ def compile_identity(ident, defs):
                     elif sp_ and (sp_["gates"] or sp_["per"]):
                         r_["spec"] = sp_
                     prules.append(r_)
+            xm_ = None if re.search(r"받는|크리티컬 피해|흐트러짐 피해", line) else (XDMG_A.search(line) or XDMG_B.search(line) or XDMG_C.search(line))
+            if xm_:
+                # 패시브의 계산식 피해량 (2026-12-11 Gemini 대조): "[충전]이 2 이상이면, 피해량이 ([충전] x 3)%만큼 증가 (최대 15%)",
+                # "- 피해량 +(자신의 [보존] 위력 x 2)% (최대 10%)". 전에는 패시브 쪽이 규칙을 만들지 않아 점수 psv_parse 가 '(최대 N%)' 를
+                # 늘 켜진 값으로 넣거나(상한이 있는 줄) 0 이었다(상한이 없는 줄). 스킬 줄(XDMG)처럼 식으로 판정한다.
+                pcap_ = int(xm_.group(2)) if xm_.group(2) else None
+                ppre_ = line[:xm_.start()]
+                pex_ = xm_.group(1)
+                pxs_ = P.parse(ppre_, hdr_) if (COND_HEAD.search(ppre_) or hdr_) else None
+                bad_ = P.expr_value(pex_, Unit({}), Unit({}), {}) is None or "당" in ppre_ or pxs_ is False \
+                    or (COND_HEAD.search(ppre_) and not (pxs_ and pxs_["gates"])) \
+                    or (re.search(r"흐트러", ppre_) and not (pxs_ and pxs_["gates"]))   # "흐트러진 대상에게 가하는": 읽지 못한 대상 조건
+                if pcap_ or not bad_:   # 상한이 없는데 못 읽으면 넣지 않는다 (절반이 +50% 가 된다)
+                    r_ = {"coin": None, "mod": {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": pcap_ / 100 if pcap_ else 1.0},
+                          "line": line, "req": "win" if win_gate(line) else None, "pre": False, "val": 0.0,
+                          "slots": {int(x) for x in re.findall(r"스킬 (\d)", line)} or None, "psv_x": bool(pcap_)}
+                    if bad_:
+                        r_["half"] = True
+                    else:
+                        r_.update({"xdmg": pex_, "xcap": pcap_, "P": P})
+                        if pxs_ and pxs_["gates"]:
+                            r_["xspec"] = pxs_
+                    prules.append(r_)
             if "제거" in line and "얻" in line:
                 continue   # "전부 제거하고 다음 턴에 그만큼 얻음" 같은 이월은 그대로 둔다
             hm_ = HOLD_RE.search(line)
@@ -2088,7 +2111,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     psv_pow = row.get("psv_power") or 0
     prules = next(iter(comp.values()))["prules"] if comp else []
     # 시뮬이 판정하는 패시브 규칙의 최대치는 점수의 '조건 충족 최대치'에서 뺀다 (두 번 세지 않게)
-    psv_dmg = max(0.0, psv_dmg - sum(r["mod"]["dmg"] for r in prules if not r.get("crit")))
+    # 상한 없는 계산식 패시브 줄("+([잔향])%")은 psv_parse 가 세지 않으므로 빼지 않는다 (2026-12-11)
+    psv_dmg = max(0.0, psv_dmg - sum(r["mod"]["dmg"] for r in prules if not r.get("crit") and r.get("psv_x", True)))
     psv_pow = max(0.0, psv_pow - sum(r["mod"]["coin"] * 2.5 + r["mod"]["final"] + r["mod"]["clash"] + r["mod"]["base"] for r in prules if "⟨en⟩" not in r["line"]))
     E = ENEMIES[enemy]
     SS = _assume()["sim_state"]
