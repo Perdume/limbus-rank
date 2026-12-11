@@ -607,6 +607,8 @@ USED_AMT = re.compile(r"(?:(?:소모|감소)한\s*(?:값|양|수치)?|그 수치
 
 PER_GAIN = re.compile(r"((?:자신|대상)의\s*|소모한\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수|위력)?\s*(\d+)\s*(?:당|마다),?\s*(다음 턴에\s*)?((?:자신|대상)(?:에게|의)\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*(?:을|를)?\s*"
                       r"(\d+)\s*(?:을|를)?\s*(?:추가로\s*)?(얻음|얻고|얻|획득|부여|증가)")
+OR_PER_GAIN = re.compile(r"((?:자신|대상)의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수\s*)?(\d+)\s*또는\s*((?:자신|대상)의\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수\s*)?(\d+)\s*(?:당|마다),?\s*"
+                         r"((?:자신|대상)(?:에게|의)\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수\s*)?(?:을|를)?\s*(\d+)\s*(?:을|를)?\s*(?:추가로\s*)?(얻음|얻고|얻|획득|부여|증가)")
 BARE_AMT = re.compile(r"(?<![)\w])((?:자신|대상|메인 공격 대상)의\s*|소모한\s*)?\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(횟수)?\s*만큼\s*((?:자신|대상)(?:에게|의)\s*)?\[")
 
 
@@ -634,6 +636,11 @@ def amount_refs(line):
                             f"소모한 [{m.group(1)}]{' 횟수' if m.group(2) else ''} {m.group(3)}당 {m.group(4)}", line)
     # "[가속탄] 소모한 수치 1당," / "[X]을 소모할 때마다, 소모한 수치 2당," -> "소모한 [X] 1당,"
     line = re.sub(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:을|를)?\s*소모한\s*(?:수치|값|양)\s*(\d+)\s*당", r"소모한 [\1] \2당", line)
+    # "[딜리버리 캐리어] 5 또는 대상의 [파열] 5당 [방어 레벨 감소] 1 부여" -> "([딜리버리 캐리어]//5*1 또는 대상의 [파열]//5*1)만큼 …" (둘 중 큰 값,
+    # 전에는 뒤 항만 읽음. 2026-12-11 Gemini 대조 로쟈)
+    line = OR_PER_GAIN.sub(lambda m: f"({m.group(1) or ''}[{m.group(2)}]{' 횟수' if m.group(3) else ''}//{m.group(4)}*{m.group(12)} 또는 "
+                                     f"{m.group(5) or ''}[{m.group(6)}]{' 횟수' if m.group(7) else ''}//{m.group(8)}*{m.group(12)})만큼 "
+                                     f"{m.group(9) or ''}[{m.group(10)}]{' 횟수' if m.group(11) else ''} {'얻음' if m.group(13).startswith('얻') or m.group(13) == '획득' else m.group(13)}", line)
     if not CONVERT_RE.search(line):
         line = PER_GAIN.sub(lambda m: f"{m.group(5) or ''}({m.group(1) or ''}[{m.group(2)}]{' 횟수' if m.group(3) == '횟수' else ''}//{m.group(4)}*{m.group(9)})만큼 "
                                       f"{m.group(6) or ''}[{m.group(7)}]{' 횟수' if m.group(8) else ''} {'얻음' if m.group(10).startswith('얻') or m.group(10) == '획득' else m.group(10)}", line)
@@ -642,6 +649,8 @@ def amount_refs(line):
     line = re.sub(r"(?<![(\w])((?:진행한\s*)?합\s*(?:진행\s*)?횟수)\s*만큼", r"(\1)만큼", line)   # "[합 승리시] 합 횟수만큼 [호흡]을 얻음 (최대 10)" (11106 S3, 2026-12-11)
     # "(대상의 [파열] / 5) + 2 만큼" -> "(대상의 [파열] / 5 + 2)만큼" (괄호 밖 덧셈·뺄셈)
     line = re.sub(r"\(([^()]{1,40})\)((?:\s*[+\-]\s*\d+)+)\s*만큼", lambda m: f"({m.group(1)}{m.group(2)})만큼", line)
+    # "[지키는 검] 수치만큼 [침잠] 부여 (최대 5)", "자신의 [충전] 위력만큼 [방어 레벨 증가] 얻음": [X] 수치·위력 = [X] (2026-12-11 Gemini 대조, 로쟈)
+    line = re.sub(r"(\[(?:[^\[\]]|\[[^\[\]]*\])+\])\s*(?:수치|위력)\s*만큼(?=\s*(?:(?:자신|대상)(?:에게|의)\s*)?\[)", r"\1만큼", line)
     line = BARE_AMT.sub(lambda m: m.group(0) if re.search(r"부여(?:하|되)는\s*$", line[:m.start()]) else
                         f"({m.group(1) or ''}[{m.group(2)}]{' 횟수' if m.group(3) else ''})만큼 {m.group(4) or ''}[", line)
     if not USED_AMT.search(line):
@@ -1217,6 +1226,9 @@ def compile_identity(ident, defs):
                     and not (e["line"].lstrip().startswith("-") and TAG_LEAD_RE.match(header.get(e["coin"]) or "") and not cs_(header.get(e["coin"]))):
                 e["prehit"] = True
         covered = {e["res"] for e in events}
+        ally_only_ = all(t in s["desc_kr"] for t in ("[양극성]", "[대상 변경 불가]", "[합 불가능]"))
+        if ally_only_:   # 아군을 대상으로 쓰는 스킬: '대상'에게 주는 효과는 그 아군 몫이라 적에게 주지 않는다 (10917 르투슈 [두 가위]·[공격 위력 증가], 2026-12-11 Gemini 대조)
+            events = [e for e in events if e.get("who") != "tg"]
         # 같은 시점(스킬 사용시 / 코인 n)·같은 쪽에 설명문 획득·부여 이벤트가 있는 기본 키워드는 데이터 부여(buffs)와 겹친다
         # "- [X] 10 당 [파열] 횟수 1 추가로 증가" (계산식 하위 줄)는 머리 줄 부여에 더하는 몫이라 데이터 부여를 막지 않는다
         gained_st = {(e["coin"], e["who"], e["res"], bool(e.get("cnt"))) for e in events if e["op"] in ("gain", "give", "expr")
@@ -1230,7 +1242,7 @@ def compile_identity(ident, defs):
                            "steal": steal,
                            "weight": weight, "supp": supp, "unb": unb,
                            # [양극성]+[대상 변경 불가]+[합 불가능]: 일반 전투에서 아군을 대상으로 쓰는 스킬 (정의: 대상이 아군이면 공격이 적중하지 않음)
-                           "ally_only": all(t in s["desc_kr"] for t in ("[양극성]", "[대상 변경 불가]", "[합 불가능]")),
+                           "ally_only": ally_only_,
                            "unparsed": unparsed / total if total else 0.0, "total": total}
     # 패시브 이벤트 (자기 자원만)
     pev = []
@@ -2365,6 +2377,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         """데이터의 부여(buffs). 기본 키워드는 그대로, 그 밖의 효과는 한국어 이름으로 (설명문 조건·공용 버프 계산이 읽도록).
         같은 스킬 설명문 이벤트가 이미 그 자원을 다루면 두 번 주지 않는다."""
         k = b["keyword"]
+        if C.get("ally_only") and b["side"] == "enemy":
+            return   # 아군 대상 스킬의 '대상' 부여는 그 아군 몫 (2026-12-11)
         if b["potency"] < 0 or b["count"] < 0:
             return   # 계산식으로 정해지는 양 (데이터 자리표시 -1): 설명문의 "(...)만큼" 이벤트가 맡는다
         cb_ = COMBO_SCRIPT.match(b["script"])
