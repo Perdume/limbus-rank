@@ -1193,7 +1193,10 @@ def compile_identity(ident, defs):
         # "- [X] 10 당 [파열] 횟수 1 추가로 증가" (계산식 하위 줄)는 머리 줄 부여에 더하는 몫이라 데이터 부여를 막지 않는다
         gained = {(e["coin"], e["who"], e["res"]) for e in events if e["op"] in ("gain", "give", "expr")
                   and not (e["op"] == "expr" and e["who"] == "tg" and e["line"].lstrip().startswith("-"))}
-        skills[s["id"]] = {"rules": rules, "events": events, "transform": transform, "covered": covered, "gained": gained, "bspec": bspec, "parser": P,
+        # 계산식 이벤트만 있는 자리: 데이터의 고정 부여(스크립트 꼬리 없는 GiveBuffOnUse 등)는 설명문의 다른 줄("[파열] 1 부여")이라 막지 않는다
+        # (2026-12-11 Gemini 대조: 10511 S1 '[파열] 1 부여'가 '속도 차이만큼 [파열] 부여' 에 가려 빠졌다)
+        xgained = gained - {(e["coin"], e["who"], e["res"]) for e in events if e["op"] in ("gain", "give")}
+        skills[s["id"]] = {"rules": rules, "events": events, "transform": transform, "covered": covered, "gained": gained, "xgained": xgained, "bspec": bspec, "parser": P,
                            "steal": steal,
                            "weight": weight, "supp": supp, "unb": unb,
                            # [양극성]+[대상 변경 불가]+[합 불가능]: 일반 전투에서 아군을 대상으로 쓰는 스킬 (정의: 대상이 아군이면 공격이 적중하지 않음)
@@ -1776,6 +1779,9 @@ def tg_bonus(fxs, ident, s, tg, mres=()):
     return dmg, clash
 
 
+PLAIN_GIVE = re.compile(r"GiveBuffOn(?:Use|SucceedAttack(?:Head)?|EndSkill|WinDuel|BeforeAttack|StartDuel)")   # 계산식 꼬리 없는 고정 부여 스크립트
+
+
 def buff_at(b, when):
     """데이터 스킬 단위 부여의 시점 (2026-12-07 전에는 OnUse·WinDuel·LoseDuel 만 냈다). 처치·버림·연계·나눗셈 꼴은 모형 밖."""
     sc = b["script"]
@@ -2293,7 +2299,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             if k in C.get("covered", ()):
                 return
         else:   # 기본 키워드: 같은 시점·같은 쪽 설명문 이벤트가 이미 주면 두 번 주지 않는다 (설명문 쪽이 조건을 판정한다)
-            if (at, "tg" if b["side"] == "enemy" else "me", k) in C.get("gained", ()):
+            at_ = (at, "tg" if b["side"] == "enemy" else "me", k)
+            if at_ in C.get("gained", ()) and not (at_ in C.get("xgained", ()) and PLAIN_GIVE.fullmatch(b["script"] or "")):
                 return
         sc = b["script"]
         if "Kill" in sc:
