@@ -957,7 +957,7 @@ def compile_identity(ident, defs):
                 continue
             for res_, n_, k_, pct_ in ally_items(line):   # 아군에게 주는 체력·정신력 (팀 자원 지표 sim_ally_*, 2026-12-07)
                 events.append({"ph": ph, "coin": coin, "op": "ally", "who": "me", "res": res_, "n": n_, "k": k_, "pct": pct_, "cnt": False,
-                               "req": "head" if "앞면" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else None,
+                               "req": "crithead" if "크리티컬 앞면" in line else "head" if "앞면" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else None,
                                "line": line, "spec": None, "lim": limit_of(line), "half": bool(COND_HEAD.search(line.split("아군")[0]))})
             skip = [w for w in SKIP_WORDS if w in line]
             lose = skip == ["합 패배"] and coin is None and line.lstrip().startswith("[합 패배")   # "[합 패배] 침잠 3 얻음": 진 합 뒤 이벤트만
@@ -968,7 +968,7 @@ def compile_identity(ident, defs):
                     events.append({"ph": ph, "coin": coin, "op": "use", "who": "me", "res": key(cu_.group(1)), "n": int(cu_.group(3)), "cnt": bool(cu_.group(2)),
                                    "req": None, "line": line, "upto": "최대" in cu_.group(0), "spec": None, "lim": limit_of(line)})
                 continue
-            req = "head" if "앞면" in line else "tail" if "뒷면 적중" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else "lose" if lose else None
+            req = "crithead" if "크리티컬 앞면" in line else "head" if "앞면" in line else "tail" if "뒷면 적중" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else "lose" if lose else None
             if re.search(r"부여|얻|증가", line):   # 데이터의 조건부 부여(IfHas… 스크립트)가 판정할 설명문 조건
                 bs_ = P.parse(line, hdr)
                 if bs_ and bs_["gates"]:
@@ -1342,7 +1342,7 @@ def compile_identity(ident, defs):
             once = "첫 등장" in line or "가지고 시작" in line or bool(re.search(r"(?:전장|전투|스테이지)에\s*(?:첫\s*)?등장\s*시|스테이지 시작\s*시", line))
             if once:
                 ph = "전투 시작"
-            req = "head" if "앞면" in line else "tail" if "뒷면 적중" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else None
+            req = "crithead" if "크리티컬 앞면" in line else "head" if "앞면" in line else "tail" if "뒷면 적중" in line else "crit" if "크리티컬 적중" in line else "win" if "합 승리" in line else None
             ov = OVER_RE.search(line)
             if ov:   # 패시브의 초과분 전환 ("턴 종료시 25를 초과하는 [호흡] 위력을 최대 15까지 [월하청도]로 전환")
                 pev.append({"ph": ph, "coin": None, "op": "convert", "who": "me", "res": key(ov.group(2)), "n": int(ov.group(4) or 99), "thr": int(ov.group(1)),
@@ -2358,7 +2358,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         for e in evs:
             if e["ph"] != ph or (coin is not None and e["coin"] != coin and not e.get("any_coin")) or (coin is None and (e["coin"] is not None or e.get("any_coin")) and ph == "코인 적중"):
                 continue
-            if (e["req"] == "head" and not head) or (e["req"] == "tail" and head) or (e["req"] == "crit" and not crit) or (e["req"] == "win" and not won) or (e["req"] == "lose" and won):
+            if (e["req"] == "head" and not head) or (e["req"] == "tail" and head) or (e["req"] == "crit" and not crit) or (e["req"] == "crithead" and not (crit and head)) or (e["req"] == "win" and not won) or (e["req"] == "lose" and won):
                 continue
             if e.get("reuse") and not reuse:
                 continue
@@ -2913,7 +2913,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         fire(evs, "코인 적중", me, tg, coin=i, head=head, crit=crit, reuse=re_, prehit=True)
                         me.state["스킬 위력"] = power   # "피해량 +(이 스킬의 위력 x 5)%"
                         for r in coin_rules.get(i, []):
-                            if (r["req"] == "head" and not head) or (r["req"] == "tail" and head) or (r["req"] == "crit" and not crit) or (r["req"] == "win" and not won) or (r["req"] == "lose" and won) \
+                            if (r["req"] == "head" and not head) or (r["req"] == "tail" and head) or (r["req"] == "crit" and not crit) or (r["req"] == "crithead" and not (crit and head)) or (r["req"] == "win" and not won) or (r["req"] == "lose" and won) \
                                     or (r.get("reuse_only") and not re_):   # "[재사용 적중시] 피해량 +30%": 재사용된 코인에만 (전에는 모든 적중)
                                 continue
                             f = cjudge(r, 1.0 if me.get(r["consume"][0], r["consume"][1]) >= r["consume"][2] else 0.0) if "consume" in r else judge(r, me, tg)
@@ -2934,7 +2934,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         cbon = 0.0
                         if crit:   # 크리티컬 피해량 +X%: 치명타 몫(0.2)에 더한다
                             for r in crit_rules:
-                                if (r["coin"] is not None and r["coin"] != i) or (r["req"] == "head" and not head) or (r["req"] == "win" and not won) or (r["req"] == "lose" and won):
+                                # "[크리티컬 앞면 적중 시]" 는 크리티컬이면서 앞면일 때만 (2026-12-11 Gemini 대조, 전에는 앞면만 보았다)
+                                if (r["coin"] is not None and r["coin"] != i) or (r["req"] == "head" and not head) or (r["req"] == "crithead" and not head) or (r["req"] == "win" and not won) or (r["req"] == "lose" and won):
                                     continue
                                 cbon += r["mod"]["dmg"] * judge(r, me, tg)
                         cadd += tg_bonus(TGFX, ident, s, tg, mres_)[0]   # 대상 고유 상태의 "받는 피해량 +N%" (정의, 2026-12-07)
