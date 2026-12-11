@@ -1712,6 +1712,8 @@ def main():
     for r in id_rows:
         for c in ("c_cohesion", "c_support", "c_support_nos"):
             r[c] = max(r[c], 0.0)
+    # 종합 판단(holistic)은 피해·합·키워드·패시브·지원 4개 기준 (2026-12-11 사용자 "덱 결속 빼": 인격 점수는 혼자 체급이라
+    # 들어가는 덱 순위·팀원 지목으로 매기는 덱 결속을 뺐다. config presets.holistic._note). c_cohesion 은 계속 계산해 CSV 에 남긴다.
     if "holistic" in cfg["presets"]:
         apply_presets(id_rows, {"holistic": cfg["presets"]["holistic"]})
         # 직접 읽은 생존 보정(회복·보호막·자해 위험)도 종합 판단에 넣는다 (사용자 지시 2026-12-02 "넣어야지").
@@ -1725,7 +1727,8 @@ def main():
         for r in id_rows:
             r["tier_holistic"] = tier_of(r["rank_holistic"] - 1, len(id_rows))
     # ── 덱 점수 재계산 (사용자 지시 2026-12-02): 인격 점수가 기본, 시너지는 가산점 ──
-    # 기본 = 편성 7자리의 인격 점수 평균 (종합 판단에서 덱 결속 기준을 뺀 값: 결속은 시너지 가산점으로 따로 센다)
+    # 기본 = 편성 7자리의 인격 점수 평균 (덱 결속 기준을 뺀 값: 결속은 시너지 가산점으로 따로 센다).
+    # 2026-12-11 부터 종합 판단에도 덱 결속이 없어 score_solo 는 score_holistic 과 같다 (결속을 다시 넣어도 덱 기본엔 안 들어가게 거르는 줄은 남김)
     hw = {k: v for k, v in cfg["presets"]["holistic"]["weights"].items() if k != "c_cohesion"}
     hz = {k: Z(k) for k in hw}
     for r in id_rows:
