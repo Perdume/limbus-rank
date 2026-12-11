@@ -31,7 +31,8 @@ from collections import defaultdict
 
 import giftreg as GR
 import mech as MX
-from giftval import BL, CH, CHRE, SPECIAL_ST, ident_attr, sdesc
+from giftval import BL, CH, CHRE, HAND, SPECIAL_ST, ident_attr, sdesc
+from synergy import resonance_prob
 
 ST = {"화상": "Combustion", "진동": "Vibration", "파열": "Burst", "침잠": "Sinking", "출혈": "Laceration"}
 # 특수 상태: 기프트 원문 "[화상] 위력, 횟수 또는 특수 화상을 부여하는 스킬"의 특수 화상 (giftval.SPECIAL_ST, 정의문 "- 특수 화상": [흑염]).
@@ -127,6 +128,7 @@ class GiftRun:
         team_assoc: 출전 인원의 소속 -> 인원 수. info: 덱 맥락 사실 (fixer_last: 편성 순서가 가장 느린 해결사)."""
         self.ident = ident
         self.ia = ident_attr(ident)
+        self._res = {}   # 공명 확률 캐시 (resp): T 는 GiftRun 하나 동안 그대로
         self.assoc = set(ident.get("associations_kr") or [])
         self.name = (ident.get("title_kr") or "") + " " + (ident.get("sinner_kr") or "")
         self.T = T
@@ -252,9 +254,43 @@ class GiftRun:
             return self.rnd.random() < b
         return False
 
-    def resp(self, sin):
-        """그 죄악 (완전) 공명이 이번 턴 일어날 확률: 그 죄악 공격 스킬을 가진 출전 인원 비율 x 0.8 (가정)."""
-        return min(0.8, self.T.get("죄악:" + sin, 0) / TEAM_N * 0.8)
+    def hand_qs(self, sin, me=True):
+        """출전 인원마다 이번 턴 손패에 그 죄악 공격 스킬이 있을 확률 목록 (덱 속성 T 의 giftval.HAND 열쇠). me=False 면 자신 몫을 뺀다."""
+        qs = []
+        own = {k for k in self.ia if k.startswith(HAND + sin + ":")}
+        for k, n in self.T.items():
+            if k.startswith(HAND + sin + ":"):
+                qs += [float(k.rsplit(":", 1)[1])] * max(0, int(n) - (0 if me or k not in own else 1))
+        return qs
+
+    def resp(self, sin, n=3, s=None):
+        """그 죄악 공명이 이번 턴 n 이상일 확률 (2026-12-11 Gemini 검토 22번). 게임 설명: 같은 속성 스킬 2개 이상 = 공명,
+        3개 이상 연속으로 연결 = 완전 공명 (KR_TutorialDesc). 연결 순서는 고를 수 있어 같은 속성 n 개를 내면 완전 공명 n 으로 본다.
+        "완전 공명을 발동" = n 3 (기본값), "공명을 발동" = n 2, "공명 N 이상"·"완전 공명 N 이상" = N.
+        출전 인원마다 손패 2장에 그 죄악 스킬이 있을 확률로 n 명 이상일 확률 (포아송 이항, 덱 시너지 패시브 공명 조건 synergy.resonance_prob 와 같은 식).
+        낼 수 있으면 공명을 만든다고 본다. s 를 주면 "해당 공격 스킬을 포함하여": 이 스킬이 그 죄악이고 다른 팀원이 n - 1 명 이상.
+        전에는 그 죄악 공격 스킬을 가진 출전 인원 비율 x 0.8 이라 한두 명만 가져도 11~23% 였다 (완전 공명은 3명이 있어야 함)."""
+        if s is not None:
+            if s.get("sin_kr") != sin:
+                return 0.0
+            key = (sin, n, "own")
+            if key not in self._res:
+                self._res[key] = resonance_prob(self.hand_qs(sin, me=False), n - 1)
+            return self._res[key]
+        key = (sin, n)
+        if key not in self._res:
+            self._res[key] = resonance_prob(self.hand_qs(sin), n)
+        return self._res[key]
+
+    def res_count(self, sin):
+        """이번 턴 그 죄악 공명 수 하나를 뽑는다 (2 미만이면 공명이 아니라 0): "색욕 공명 수만큼"·"질투 공명 수 만큼"."""
+        u, c = self.rnd.random(), 0.0
+        qs = self.hand_qs(sin)
+        for k in range(len(qs), 1, -1):
+            c = self.resp(sin, k)
+            if u < c:
+                return k
+        return 0
 
     def n5(self, *attrs):
         """"…을 보유한 인격이 5인 이상" (덱 출전 인원 기준)."""
@@ -804,7 +840,8 @@ class GiftRun:
             if turn:
                 o["lvl"] += 6   # 아군 피격 시 다음 턴 모든 아군 [공격 레벨 증가] 2 (턴당 3회: 보스전이면 매 턴 채운다)
             if self.on.get(9829):
-                o["final"] += 1   # 질투 공명 수만큼 [공격 위력 증가] (최대 3): 평균 1 (가정)
+                # "전투 시작 시 질투 공명 수 만큼 [공격 위력 증가] 1 (최대 3)": 턴마다 출전 인원 손패로 질투 공명 수를 뽑는다 (2026-12-11 공명 확률, 전에는 평균 1 가정)
+                o["final"] += self.t.setdefault("envy_res", min(3, self.res_count("질투")))
                 # "중지 소속 인격이 질투 속성 기본 스킬을 사용할 때 … 이번 턴과 다음 턴에 [타격 피해량 증가] 2 얻음": 질투 기본 스킬을 쓴 턴과
                 # 그 다음 턴의 타격 스킬에만 (2026-12-07 타격 점검: 전에는 질투 스킬을 가진 중지 인격이면 늘 +20%)
                 if "중지" in self.assoc:
@@ -860,7 +897,8 @@ class GiftRun:
         if self.cho:   # [초아광축전] 10당 자신의 스킬 피해량 +10%
             o["dmg"] += (self.cho // 10) * 0.1
         if L(9828) is not None and self.slot == 1:
-            if sin == "분노" and me.state.get("공명", 1) >= 4 and addc:
+            # "분노 공명을 4 이상 발동하였다면 … 분노 속성 스킬": 이 분노 스킬 + 분노 스킬을 낸 팀원 3명 이상 (2026-12-11 공명 확률, 전에는 시뮬 본체 공명 단계)
+            if sin == "분노" and addc and self.t.setdefault(("res4", 9828), self.rnd.random() < self.resp("분노", 4, s)):
                 o["coin"] += 2
         if L(9283) is not None and self.on.get(9283):
             thumb = "엄지" in self.assoc
@@ -1094,7 +1132,9 @@ class GiftRun:
             if self.k.get("won") and self.t.get("capo_d", 0) < 2 and tg.get("Combustion") and tg.get("Vibration"):
                 self.t["capo_d"] = self.t.get("capo_d", 0) + 1
                 dd += (tg.get("Combustion") + tg.get("Vibration")) * self.mult
-            if me.state.get("공명", 1) >= 4:
+            # 분노 공명 4 이상 (2026-12-11 공명 확률): 이 스킬이 분노면 그 스킬 포함, 아니면 분노 스킬을 낸 팀원 4명 이상
+            p4 = self.resp("분노", 4, s) if s.get("sin_kr") == "분노" else self.resp("분노", 4)
+            if self.t.setdefault(("res4", 9828), self.rnd.random() < p4):
                 dd += d * 0.3
         if self.L(9296) is not None and self.cur is not None and not self.k.get("grief") and self.tsp() <= -20:
             # 대상 정신력 -20 이하 (tsp 가정, 전에는 절반의 확률). 스킬당 1회 (전에는 스킬 id 로 막아 같은 스킬을 잇달아 쓰면 두 번째부터 빠졌다)
