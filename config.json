@@ -180,11 +180,11 @@
   "ego_presets": {
     "overall": {
       "label": "종합 (조건 충족)",
+      "_note": "자원당 효과(value_efficiency, 20%)를 뺐다: 2026-12-11 사용자 \"그러면 자원 요소는 제외해봐\" (종합이 총 값과 자원 1개당 값 둘로 갈린다는 설명에 답함). 남은 비중의 합으로 나눈다. 자원은 '자원 효율' 기준과 거울 던전 기준에 남음",
       "weights": {
         "awk_value_cond": 0.35,
         "awk_clash_win_cond": 0.2,
         "awk_max_power_cond": 0.1,
-        "value_efficiency": 0.2,
         "awk_status_dmg": 0.05,
         "status_total": 0.1
       }
