@@ -224,6 +224,10 @@ def main():
     for p in manual.get("personality", []):
         if p["id"] not in have_p:
             personalities.append(dict(p, manual=True))
+    have_e = {e["id"] for e in egos}
+    for e in manual.get("ego", []):
+        if e["id"] not in have_e:
+            egos.append(dict(e, manual=True))
     for s in manual.get("skill", []):
         skills.setdefault(s["id"], s)
     for s in manual.get("passive", []):
@@ -372,6 +376,7 @@ def main():
             "awakening_next": [x for x in (sk(a.get("awakeningSkillId"), "각성 재사용") for lv in e.get("additionalList") or [] for a in lv.get("additionalList") or [])
                                if x and x["id"] != e.get("awakeningSkillId")],
             "passives": [build_passive(x, static_passive, L["pa_kr"], L["pa_en"], kw) for x in e.get("awakeningPassiveList", [])],
+            **({"manual": True} if e.get("manual") else {}),   # 수치를 manual/static 에서 손으로 넣은 E.G.O (공식 원본 대기)
         })
 
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)

@@ -43,6 +43,12 @@ def main():
         print(f"[fetch] {name}: {src['repo']}")
         out[name] = sync(src)
         print(f"        {out[name]['commit'][:10]} ({out[name]['commit_date']})")
+    # 원본에 아직 없는 새 항목을 손으로 넣은 파일 (pipeline/build.py 가 원본에 그 id 가 없을 때만 씀)
+    man = sorted(f for f in os.listdir(os.path.join(ROOT, "manual", "static")) if f.endswith(".json")) \
+        if os.path.isdir(os.path.join(ROOT, "manual", "static")) else []
+    if man:
+        out["manual"] = {"paths": [f"manual/static/{f}" for f in man],
+                         "note": "원본에 없는 새 인격·E.G.O 수치를 위키 페이지에서 손으로 넣음. 원본에 같은 id 가 생기면 원본이 쓰임"}
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
     json.dump(out, open(os.path.join(ROOT, "data", "sources.json"), "w", encoding="utf-8"), indent=2)
 

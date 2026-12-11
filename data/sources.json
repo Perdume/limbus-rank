@@ -6,11 +6,14 @@
   },
   "localize_kr": {
     "repo": "https://github.com/LimbusTraditionalMandarin/story-data",
-    "commit": "9e8d1ea7c0e766ba00d399d1c52e98a500758be6",
-    "commit_date": "2026-12-10T11:08:59+08:00"
+    "commit": "17dca1b898093915ac8de3f439189ff9000c7640",
+    "commit_date": "2026-12-10T18:06:15+08:00"
   },
   "manual": {
-    "path": "manual/static/20261210.json",
-    "note": "원본에 없는 2026-12-10 새 인격 2명 (10516, 11018) 수치를 위키 페이지에서 손으로 넣음. 원본에 같은 id 가 생기면 원본이 쓰임"
+    "paths": [
+      "manual/static/20261210-ego.json",
+      "manual/static/20261210.json"
+    ],
+    "note": "\uc6d0\ubcf8\uc5d0 \uc5c6\ub294 \uc0c8 \uc778\uaca9\u00b7E.G.O \uc218\uce58\ub97c \uc704\ud0a4 \ud398\uc774\uc9c0\uc5d0\uc11c \uc190\uc73c\ub85c \ub123\uc74c. \uc6d0\ubcf8\uc5d0 \uac19\uc740 id \uac00 \uc0dd\uae30\uba74 \uc6d0\ubcf8\uc774 \uc4f0\uc784"
   }
 }

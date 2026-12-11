@@ -539,7 +539,7 @@ function detailHtml(r) {
   const ps = d.passives.map(p => `<article class="card">
       <header><span class="slot">${esc(p.kind)}</span><h4>${esc(p.name)}</h4>${condChips(p.cond)}</header>
       <ul class="fx">${lines(p.desc)}</ul></article>`).join("");
-  const info = r.title ? `<p class="note">소속 ${esc(r.associations.replaceAll("/", ", "))} · 시즌 ${r.walpurgis ? "발푸르기스의 밤" : r.season} · 흐트러짐 구간 ${esc(r.stagger || "없음")}% · 방어 레벨 ${r.def_level}${r.manual ? ` · ${esc(r.manual)}` : ""}</p>` : "";
+  const info = r.title ? `<p class="note">소속 ${esc(r.associations.replaceAll("/", ", "))} · 시즌 ${r.walpurgis ? "발푸르기스의 밤" : r.season} · 흐트러짐 구간 ${esc(r.stagger || "없음")}% · 방어 레벨 ${r.def_level}${r.manual ? ` · ${esc(r.manual)}` : ""}</p>` : (r.manual ? `<p class="note">${esc(r.manual)}</p>` : "");
   const crit = r.title && r.p_damage != null ? `<h3 class="sec">기준별 평가 <small>전체 인격 중 백분위 (100이 최고) · 종합 판단 ${r.rank_holistic}위</small></h3><div class="crit">${CRIT.map(([k, n, why]) =>
     `<div class="cr" title="${attr(why)}"><span class="cl">${n}</span><span class="cb"><i style="width:${r["p_" + k]}%" class="${r["p_" + k] >= 70 ? "hi" : r["p_" + k] < 30 ? "lo" : ""}"></i></span><span class="cv">${r["p_" + k]}</span><span class="cw">${esc(why)}</span></div>`).join("")}</div>` : "";
   const simPct = Math.round((r.sim_w || 0) * 100);

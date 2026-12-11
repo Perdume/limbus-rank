@@ -11,6 +11,7 @@ import sim  # noqa: E402
 import mech as MX  # noqa: E402
 
 IDS = {i["id"]: i for i in json.load(open(os.path.join(ROOT, "data", "identities.json"), encoding="utf-8"))}
+EGOS = {e["id"]: e for e in json.load(open(os.path.join(ROOT, "data", "egos.json"), encoding="utf-8"))}
 
 
 def _cx():
@@ -35,6 +36,16 @@ def test_manual_identities_built_from_given_numbers():
     assert (jin["base_power"], [c["power"] for c in jin["coins"]], jin["coins"][0]["unbreakable"], jin["atk_weight"]) == (12, [14], True, 3)
     assert [p["condition"]["req"][0]["num"] if p["condition"] else None for p in s["passives"] + s["support_passives"]] == [2, None, 5]
     assert any("<H사>" in p["desc_kr"] for p in m["passives"])
+
+
+def test_manual_ego_built_from_wiki_numbers():
+    # 오혈읍루 이스마엘: 위키 사본 수치 (각성 8 +6 x2, 침식 14 -3 x3, 자원 탐식 6·우울 2·질투 2)
+    e = EGOS[20811]
+    assert e.get("manual") and e["grade"] == "WAW" and e["cost_kr"] == {"탐식": 6, "우울": 2, "질투": 2}
+    a, c = e["awakening"], e["corrosion"]
+    assert (a["base_power"], [(x["op"], x["power"], x["unbreakable"]) for x in a["coins"]], a["offense_correction"], a["sp_cost"]) == (8, [("ADD", 6, True)] * 2, 2, 10)
+    assert (c["base_power"], [(x["op"], x["power"], x["unbreakable"]) for x in c["coins"]], c["offense_correction"], c["sp_cost"]) == (14, [("SUB", 3, True)] * 3, 4, 25)
+    assert a["sin_kr"] == "탐식" and a["atk_type_kr"] == "관통" and "파열" in a["keywords_kr"]
 
 
 def test_10516_poison_ledger_feeds_heat():

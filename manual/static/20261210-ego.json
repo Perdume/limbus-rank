@@ -1,0 +1,372 @@
+{
+ "_note": "2026-12-10 패치 E.G.O 오혈읍루 이스마엘(20811). openlethe 원본에 아직 없어 위키 사본(limbuscompany.wiki.gg, 2026-12-10 08:25 UTC)에서 손으로 넣음: 각성 기본 위력 8, 코인 +6 x2(파괴 불가), 공격 레벨 +2, 정신력 10; 침식 14, 코인 -3 x3(파괴 불가), 공격 레벨 +4, 정신력 25; 공격 가중치 7(위키 칸 수, 둘 다; 같은 오혈읍루 싱클레어 21008 위키 칸 수 5·7 이 원본 targetNum 5·7 과 같고 위력·코인·공격 레벨·정신력도 원본과 같게 읽혀 읽는 법을 맞춤); 자원 탐식 6·우울 2·질투 2; 내성 분노 2·색욕 1·나태 2·탐식 0.5·우울 0.75·오만 1·질투 0.75. 틀은 같은 오혈읍루 싱클레어(21008)를 따름. GiveBuff 는 문장의 조건 없는 부여만 옮김. 오버클럭(정신력 38, 자원 9·3·3)은 파이프라인 밖. 원본에 같은 id 가 생기면 원본이 쓰임.",
+ "ego": [
+  {
+   "id": 20811,
+   "updatedDate": 20261210,
+   "characterId": 8,
+   "egoType": "WAW",
+   "season": 8000,
+   "attributeResistList": [
+    {
+     "type": "CRIMSON",
+     "value": 2
+    },
+    {
+     "type": "SCARLET",
+     "value": 1
+    },
+    {
+     "type": "AMBER",
+     "value": 2
+    },
+    {
+     "type": "SHAMROCK",
+     "value": 0.5
+    },
+    {
+     "type": "AZURE",
+     "value": 0.75
+    },
+    {
+     "type": "INDIGO",
+     "value": 1
+    },
+    {
+     "type": "VIOLET",
+     "value": 0.75
+    },
+    {
+     "type": "WHITE",
+     "value": 2
+    },
+    {
+     "type": "BLACK",
+     "value": 2
+    }
+   ],
+   "requirementList": [
+    {
+     "attributeType": "SHAMROCK",
+     "num": 6
+    },
+    {
+     "attributeType": "AZURE",
+     "num": 2
+    },
+    {
+     "attributeType": "VIOLET",
+     "num": 2
+    }
+   ],
+   "corrosionSectionList": [
+    {
+     "section": 0.5,
+     "probability": 0.25
+    },
+    {
+     "section": 0.25,
+     "probability": 0.75
+    },
+    {
+     "section": 0,
+     "probability": 1.0
+    }
+   ],
+   "awakeningPassiveList": [
+    2081111
+   ],
+   "awakeningSkillId": 2081111,
+   "corrosionSkillId": 2081121
+  }
+ ],
+ "skill": [
+  {
+   "id": 2081111,
+   "skillType": "EGO_AWAKEN",
+   "skillTier": 3,
+   "requireIDList": [],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "SHAMROCK",
+     "atkType": "PENETRATE",
+     "defType": "ATTACK",
+     "skillTargetType": "FRONT",
+     "targetNum": 7,
+     "mpUsage": 10,
+     "skillLevelCorrection": 2,
+     "defaultValue": 8,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 5,
+        "turn": 0,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 3,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnEndSkill",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "ADD",
+       "scale": 6,
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 3,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "ShamrockTakeDamageUp",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "AttackDmgDown",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "ADD",
+       "scale": 6,
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 2,
+          "turn": 0,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "YesdragonBlood",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 5,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2081121,
+   "skillType": "EGO_EROSION",
+   "skillTier": 3,
+   "requireIDList": [],
+   "skillData": [
+    {
+     "gaksungLevel": 4,
+     "attributeType": "SHAMROCK",
+     "atkType": "PENETRATE",
+     "defType": "ATTACK",
+     "skillTargetType": "RANDOM",
+     "targetNum": 7,
+     "mpUsage": 25,
+     "skillLevelCorrection": 4,
+     "defaultValue": 14,
+     "canTeamKill": true,
+     "canDuel": true,
+     "abilityScriptList": [
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 5,
+        "turn": 0,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffBeforeAttack",
+       "buffData": {
+        "buffKeyword": "Breath",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 0,
+        "turn": 3,
+        "activeRound": 0
+       }
+      },
+      {
+       "scriptName": "GiveBuffOnEndSkill",
+       "buffData": {
+        "buffKeyword": "YesdragonHarpoon",
+        "target": "Self",
+        "buffOwner": "",
+        "stack": 1,
+        "turn": 0,
+        "activeRound": 0
+       }
+      }
+     ],
+     "coinList": [
+      {
+       "operatorType": "SUB",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "ShamrockTakeDamageUp",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "AttackDmgDown",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 1
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "SUB",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 1,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      },
+      {
+       "operatorType": "SUB",
+       "scale": 3,
+       "abilityScriptList": [
+        {
+         "scriptName": "SuperCoin"
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "Burst",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 0,
+          "turn": 3,
+          "activeRound": 0
+         }
+        },
+        {
+         "scriptName": "GiveBuffOnSucceedAttack",
+         "buffData": {
+          "buffKeyword": "YesdragonBlood",
+          "target": "Target",
+          "buffOwner": "",
+          "stack": 5,
+          "turn": 0,
+          "activeRound": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "passive": [
+  {
+   "id": 2081111,
+   "requireIDList": []
+  }
+ ]
+}
