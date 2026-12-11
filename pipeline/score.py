@@ -587,16 +587,19 @@ def skill_metrics(s, A, panel, crit=None):
     bx = RU.bonus_of(rb, n_c, p, True)
     dmg, dnr, run = 0.0, 0.0, 0.0
     dm, dmn = 0.0, 0.0
+    dpw = 0.0   # 피해량 % 보정을 뺀 코인 피해 (위키 Damage Formula: [피해량 증가]·[취약]·스킬 피해량 +% 는 한 괄호에서 더함, Gemini 검토 2026-12-11)
     for i, (c, x) in enumerate(zip(s["coins"], cv)):
         run += p * x
         pw = max(0.0, cbase + run)
         f = 1 + c.get("cond_dmg", c["dmg_bonus"]) + cd["dmg"]
         dnr += f * pw
         dmg += f * pw + ex[i] * (f + bx[i]) * pw
+        dpw += pw + ex[i] * pw
         if c.get("main_only"):
             dmn += f * pw
             dm += f * pw + ex[i] * (f + bx[i]) * pw
     m["dmg_cond"] = dmg if hit else 0.0
+    m["dmg_cond_pow"] = dpw if hit else 0.0
     m["dmg_cond_nr"] = dnr if hit else 0.0
     m["dmg_main_cond"] = dm if hit else 0.0
     m["dmg_main_cond_nr"] = dmn if hit else 0.0
@@ -615,6 +618,7 @@ def skill_metrics(s, A, panel, crit=None):
         for k in ("dmg_sp45", "dmg_total_sp45", "dmg_sp0", "dmg_total_sp0", "dmg_cond", "dmg_total_cond", "dmg_main_sp45", "dmg_main_sp0", "dmg_main_cond"):
             m[k] = 0.0
             m[k + "_nr"] = 0.0
+        m["dmg_cond_pow"] = 0.0
     # 상태이상: 코인 [적중시] 부여는 재사용마다 한 번 더, [재사용 적중시]에만 붙는 부여는 재사용 횟수만큼 (정신력 높음 기준)
     st, sdmg = {}, 0.0
     coef = A.get("status_damage_coef", {})
@@ -743,7 +747,7 @@ def main():
             r[f"s{n}_max"] = m["max_power"]
         for key in ("dmg_sp45", "dmg_sp0", "dmg_total_sp45", "exp_power_sp45", "exp_power_sp0", "clash_win_sp45", "clash_win_sp0", "max_power", "min_power", "offense_level"):
             r[f"rot_{key}"] = rot(key)
-        for key in ("dmg_cond", "dmg_total_cond", "clash_win_cond", "max_power_cond", "status_dmg"):
+        for key in ("dmg_cond", "dmg_total_cond", "clash_win_cond", "max_power_cond", "status_dmg", "dmg_cond_pow"):
             r[f"rot_{key}"] = rot(key)
         # 코인 재사용 (pipeline/reuse.py): 덱 가중 기대 재사용 횟수, 재사용을 뺀 회전·한 방 피해 (직접 읽은 보정과 이중 계산 정리용)
         r["reuse_rot_sp45"] = round(rot("reuse_sp45") or 0, 3)
@@ -885,6 +889,10 @@ def main():
     A["ego_support_unit"] = {k: ESC[k] for k in ("pt_dmg", "sp_per10", "sp_gain", "hp_per10", "shield_per10", "hp_eff", "hp_rate", "ally_dmg", "ally_hp", "ally_taken")}
     A["ego_support_unit"]["protect1"] = ESC["ally"]["보호"]
     A["ego_support_unit"].update({"p_head": round(ESC["p_head"], 3), "crit": ESC["crit"]})
+    # Gemini 검토 확인 (2026-12-11): 피해량 % 버프 희석 비율, 레벨 1 값, 패시브 켜진 턴, 디버프 몫 (egosup.dyn_level_units)
+    A["ego_support_unit"].update({k: ESC[k] for k in ("dyn_k", "lvl_k", "passive_mult", "passive_always", "enemy_share_now", "enemy_share_coin") if k in ESC})
+    A["ego_support_unit"].update({"dmg_up1": ESC["ally"].get("피해량 증가"), "fragile1": ESC["enemy"].get("취약"),
+                                  "atk_lv1": ESC["ally"].get("공격 레벨 증가"), "def_down1": ESC["enemy"].get("방어 레벨 감소")})
     ego_rows = []
     id_names = {}
     for i in identities:

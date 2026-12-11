@@ -13,6 +13,8 @@ E.G.O 점수는 피해·합·위력·자원 효율·상태이상만 셌다. 아�
 - 적 디버프: 피해 키워드(화상·출혈·진동·파열·침잠)는 상태이상 피해로 이미 세므로 빼고, [취약]·[마비]·[속박]·[공격 위력 감소] 등만.
   디버프는 그 적을 상대하는 아군 몫으로 `enemy_share`(3명, 적의 행동을 약하게 하는 것) 또는 `enemy_share_taken`(7명, 받는 피해를 늘리는 것: 2026-12-11) 배.
 - E.G.O 패시브(장착 효과)는 여러 턴 켜지므로 `passive_mult` 배. 침식 스킬은 고르지 않는 스킬이라 뺀다.
+  (2026-12-11 Gemini 검토 확인: 게임 안내문 KR_TutorialDesc tutorial_403_10 "E.G.O 스킬을 사용한 다음 턴부터 해당 전투동안
+  E.G.O 패시브가 적용됩니다". passive_mult = 처음 쓴 다음 턴부터 전투 끝까지 켜진 턴 수, '[상시 효과]' 묶음은 전투 내내 passive_always.)
 점수 계산식에는 log(1 + 점수)로 넣는다 (많을수록 덜 늘게).
 
 2차 (2026-12-04 사용자 "파우스트 물주머니가 S급이라고 다들 입을 모아서 얘기하던데"): 1차는 정신력 10·체력 10%·[피해량 증가] 1 을
@@ -37,7 +39,12 @@ DEFAULT = {
     "enemy": {"취약": 1.0, "공격 위력 감소": 0.6, "위력 감소": 0.6, "합 위력 감소": 0.4, "수비 위력 감소": 0.4, "피해량 감소": 0.6,
               "공격 레벨 감소": 0.2, "방어 레벨 감소": 0.3, "속박": 0.4, "마비": 0.5, "내성 약화": 0.6, "침묵": 0.3, "무장 해제": 0.5},
     "enemy_specific": 0.6,
-    "enemy_share": 3, "enemy_share_taken": 7, "team_others": 6, "passive_mult": 2,
+    "enemy_share": 3, "enemy_share_taken": 7, "team_others": 6, "passive_mult": 4, "passive_always": 8,
+    # Gemini 검토 확인 (2026-12-11): 이번 턴에 거는 받는 피해 디버프([취약] 등 '한 턴 동안')는 그 뒤에 치는 아군만 (자신 뺀 6명의 절반),
+    # [마비] 는 '수치만큼 코인 위력이 0' 이라 한 수치가 적 코인 하나에 한 번만 쓰인다 (1명)
+    "enemy_share_now": 3, "enemy_share_coin": 1,
+    # '[재사용 적중시] 자신의 모든 체력을 소모' (오혈읍루 싱클레어) 를 조건 전부 충족에서 자기 사망으로 볼지 (사용자 결정 대기, 기본 끔)
+    "all_hp_death": False,
     "hp_eff": 0.5, "hp_rate": 1.0, "sp_gain": None, "pt_dmg": 1.0,
     "death_turns": 4,   # 자기 스킬로 죽는 E.G.O 가 잃는 턴 (가정: 대기 편성 standby.turns 8 x entry_time 0.5)
     # Gemini 대조 (2026-12-11): 코인 면·크리티컬로 켜지는 줄의 확률 (score.py 가 조건 충족 시나리오 정신력 45 의 앞면 확률·
@@ -49,6 +56,22 @@ DEFAULT = {
 }
 
 TAKEN = ("취약", "내성 약화", "방어 레벨 감소")   # 받는 피해를 늘리는 적 디버프
+COIN_ONCE = ("마비",)                                # 수치 하나가 적 코인 하나에 쓰이고 사라지는 디버프 (KR_BattleKeywords '한 턴 동안 수치만큼 코인 위력이 0')
+# 이번 턴 전체에 걸리는 때: '다음 턴', 턴 시작·전투 시작(모든 아군이 치기 전). 그 밖의 '적중 시 [취약] 부여' 는 이번 턴 뒤에 치는 아군만
+NEXT_TURN = re.compile(r"다음\s*턴")
+START_TRIG = re.compile(r"턴\s*시작\s*시|전투\s*시작\s*시|웨이브 시작")
+MID_TRIG = re.compile(r"(?:적중|승리|공격 종료|피격|사용|종료)\s*시")
+
+
+def whole_turn(line, eff):
+    """이번 턴 전체(출전 7명 모두 치기 전)에 걸리는가. eff 는 조건절을 뗀 효과절.
+    '다음 턴에 …', '턴 시작 시 …', '전투 시작 시 … 부여' 는 예, '전투 시작 시 공명했으면, 합 승리 시 … 부여' 는 아니오."""
+    if NEXT_TURN.search(eff) or START_TRIG.search(eff):
+        return True
+    return bool(START_TRIG.search(line)) and not MID_TRIG.search(eff)
+# 동적 괄호(위키 Damage Formula: 상태이상·패시브·스킬·기프트의 피해량 % 는 한 괄호에서 더함)에 드는 버프 이름
+DYN_ALLY = ("피해량 증가",)
+DYN_ENEMY = ("취약",)
 
 _N = r"(\d+)"
 
@@ -101,7 +124,43 @@ def derive(id_rows, cfg=None, sim_state=None):
         C["hp_per10"] = round(hp10 * C["hp_eff"], 3)
         C["shield_per10"] = round(hp10 * C["hp_eff"], 3)
         C["ally"] = {**C["ally"], "보호": round(0.1 * C["ally_taken"] * C["hp_rate"] / C["pt_dmg"], 3)}
+    if C["pt_dmg"] and C.get("dyn_dilute", True):
+        dyn_level_units(C, id_rows)
     return C
+
+
+def dyn_level_units(C, id_rows):
+    """Gemini 검토(2026-12-11)로 확인한 피해 공식에 맞춰 버프 값을 고친다 (위키 Damage Formula:
+    최종 피해 = 코인 x (1 + 고정 보정) x (1 + 동적 보정), 고정 = 내성·레벨 차·크리티컬·합 횟수, 동적 = [피해량 증가]·[취약]·[보호]·
+    스킬·패시브·기프트의 피해량 %, 괄호 안은 더함).
+    - [피해량 증가] 1·[취약] 1 (+10%) 은 인격 스킬에 이미 붙은 피해량 % 와 더해져 묽어지고, 상태이상 고정 피해는 늘리지 않는다.
+      한 인격의 값 = 0.1 x (회전 피해 − 상태이상 피해) / (조건 충족 피해 / 피해량 % 뺀 피해). 그 중앙값을 1점(pt_dmg)과 견준 비율 dyn_k 를 곱한다.
+      (팀원 버프·기프트가 더하는 동적 보정은 안 셈: 더 묽어질 수 있음)
+    - 레벨 차 1 = 1 / (1 + 25) 고정 괄호 (묽어지지 않음). 공격 레벨은 합에서도 3 차이당 위력 +1 (위키 Combat).
+      [방어 레벨 감소] 1 (적) = 스킬 피해의 1/26, [공격 레벨 증가] 1 = 그것 + 합 위력 1/3 (합 위력 1 = '합 위력 감소' 와 같은 0.4 가정),
+      [방어 레벨 증가] 1 = 받는 피해의 1/26 = [보호] 값 x 0.385, [공격 레벨 감소] 1 (적) = 그것 + 적 합 위력 1/3."""
+    def median(v):
+        v = sorted(v)
+        return v[len(v) // 2] if v else 0.0
+    dyn, lvl = [], []
+    for r in id_rows:
+        full, raw, cond = r.get("rot_dmg_full"), r.get("rot_dmg_cond_pow"), r.get("rot_dmg_cond")
+        if not full or not raw or not cond:
+            continue
+        skill = max(0.0, full - (r.get("rot_status_dmg") or 0))
+        dyn.append(0.1 * skill / max(1.0, cond / raw))
+        lvl.append(skill / 26)
+    if not dyn:
+        return
+    pt = C["pt_dmg"]
+    C["dyn_k"] = round(median(dyn) / pt, 3)
+    C["lvl_k"] = round(median(lvl) / pt, 3)
+    clash1 = C["enemy"].get("합 위력 감소", 0.4)
+    prot = C["ally"].get("보호", 0.8)
+    C["ally"] = {**C["ally"], **{k: round(C["ally"][k] * C["dyn_k"], 3) for k in DYN_ALLY if k in C["ally"]},
+                 "공격 레벨 증가": round(C["lvl_k"] + clash1 / 3, 3), "방어 레벨 증가": round(prot / 2.6, 3)}
+    C["enemy"] = {**C["enemy"], **{k: round(C["enemy"][k] * C["dyn_k"], 3) for k in DYN_ENEMY if k in C["enemy"]},
+                  "방어 레벨 감소": C["lvl_k"], "공격 레벨 감소": round(prot / 2.6 + clash1 / 3, 3)}
 
 
 def recipients(line, team_others=6):
@@ -163,11 +222,13 @@ def line_points(line, C, n_override=None):
     ('아군이 사망한 경우 모든 적에게 [취약] 부여' 는 적 디버프).
     n_override: 머리 줄에서 물려받은 받는 아군 수 ('- 자신과 부여 대상에게 [질투 피해량 증가] 1 부여', ego_support)."""
     items = []
+    orig = line
     m = SELF_HP.search(line)
     if m:   # 자기 체력 소모 (2026-12-11): 회복의 넘침 몫(hp_eff)은 빼지 않은 체력 10% 값
         v = int(m.group(1)) / 10 * C["hp_per10"] / max(1e-9, C.get("hp_eff", 0.5))
         items.append((f"자신 최대 체력 {m.group(1)}% 소모", -v))
     line = re.split(r"경우\s*,?\s*|(?:이면|다면|면|때)\s*,\s*", line)[-1]
+    whole = whole_turn(orig, line)
     if C.get("cond_all"):
         line = max_forms(line)
     n_ally = n_override or recipients(line, C["team_others"])
@@ -197,8 +258,14 @@ def line_points(line, C, n_override=None):
     if "부여" in line and not re.search(r"자신에게[^,.]*부여", line):
         for name, n, w in _buff_hits(line, C["enemy"], C["enemy_specific"]):
             # 받는 피해를 늘리는 디버프는 그 적을 치는 출전 전원(enemy_share_taken), 적의 행동을 약하게 하는 디버프는 그 적과 맞붙는 아군(enemy_share)
-            share = C.get("enemy_share_taken", C["enemy_share"]) if name.endswith(TAKEN) else C["enemy_share"]
-            items.append((f"적 [{name}] {n}", n * w * share))
+            # 이번 턴 중간에 거는 받는 피해 디버프는 그 뒤에 치는 아군만(enemy_share_now), 수치가 코인 하나에 쓰이는 [마비] 는 1명 (Gemini 검토 확인 2026-12-11)
+            if name.endswith(TAKEN):
+                share = C.get("enemy_share_taken", C["enemy_share"]) if whole else C.get("enemy_share_now", C["enemy_share"])
+            elif name.endswith(COIN_ONCE):
+                share = C.get("enemy_share_coin", C["enemy_share"])
+            else:
+                share = C["enemy_share"]
+            items.append((f"적 [{name}] {n}" + ("" if whole or not name.endswith(TAKEN) else " (이번 턴)"), n * w * share))
     return items
 
 
@@ -236,6 +303,9 @@ def face_factor(txt, C):
 
 
 SELF_HP = re.compile(r"자신의 최대 체력의\s*(\d+)\s*%를?\s*소모")
+# '[재사용 적중시] 자신의 모든 체력을 소모하여 …' (오혈읍루 싱클레어: 매화침 20 이거나 체력 30% 미만이면 재사용, [불허] 로 그 턴 끝에 사망).
+# 조건 전부 충족이면 재사용이 나가므로 '이후 사망' 과 같은 죽는 손해를 뺀다 (Gemini 검토 2026-12-11, 사용자 규칙 '자기 스킬로 죽는 손해는 뺀다')
+ALL_HP = re.compile(r"자신의 모든 체력을 소모")
 BLOCK_HEAD = re.compile(r"\[[^\[\]]*효과\]")
 KILL = re.compile(r"사망|처치")
 KILL_OK = re.compile(r"사망하지 않|흐트러")          # '사망하지 않았으면'(보스는 늘 참), '흐트러지거나 사망한 경우'(흐트러짐 갈래)
@@ -271,7 +341,7 @@ def id_specific(t, head, block, names):
     return "전용" in block or any(re.search(rf"{re.escape(n)}(?:이)?면\s*,", txt) for n in names)
 
 
-def line_factor(t, head, block, names, passive, self_dies, C):
+def line_factor(t, head, block, names, passive, self_dies, C, pm=None):
     """(배수, 안 센 까닭). 2026-12-11 사용자 "에고쪽 계산을 다시 해봐": 전에는 조건을 모두 떼고 효과만 셌다.
     - 인격 전용 효과('[가주 후보 이스마엘 전용 상시 효과]' 묶음, '검계 우두머리 뫼르소면,' 줄): E.G.O 혼자 값에는 안 셈
       (덱에서 그 인격과 함께 쓰면 synergy.EgoPlan 의 이어짐 점수가 맡는다).
@@ -285,7 +355,7 @@ def line_factor(t, head, block, names, passive, self_dies, C):
         return 0.0, "인격 전용"
     if KILL.search(txt) and not KILL_OK.search(txt):
         if self_dies and SELF_DEATH.search(txt):
-            return (1.0 / C["passive_mult"] if passive else 1.0), ""
+            return (1.0 / (pm or C["passive_mult"]) if passive else 1.0), ""
         if not on:
             return 0.0, "처치·사망 조건"
     if AFF.search(txt) and not on:
@@ -293,7 +363,7 @@ def line_factor(t, head, block, names, passive, self_dies, C):
     if STANDBY.search(txt) and not on:   # 인격 시뮬도 '대기' 줄은 건너뛴다 (sim.py SKIP_WORDS)
         return 0.0, "대기 해제·복귀 조건"
     if passive and ONCE.search(txt):
-        return 1.0 / C["passive_mult"], ""
+        return 1.0 / (pm or C["passive_mult"]), ""
     return 1.0, ""
 
 
@@ -306,6 +376,11 @@ def ego_support(e, cfg=None, reuse_w=(1.0, 1.0), names=()):
         C[k] = {**C[k], **v} if isinstance(v, dict) and isinstance(C.get(k), dict) else v
     nxt = [x for x in (e.get("awakening_next") or []) if x]
     self_dies = any(re.search(r"이후 사망", x.get("desc_kr") or "") for x in [e.get("awakening")] + nxt if x)
+    # 처음 쓸 때 죽는 E.G.O: 패시브는 쓴 다음 턴부터라 '[상시 효과]' 와 자신 사망 줄(한 번)만 남는다 (Gemini 검토 2026-12-11)
+    a0 = e.get("awakening")
+    dies_first = bool(a0) and (bool(re.search(r"이후 사망", a0.get("desc_kr") or "")) or bool(
+        C.get("cond_all") and C.get("all_hp_death") and ALL_HP.search("\n".join([a0["desc_kr"]] + [d for c in a0["coins"] for d in c.get("desc_kr", [])]))))
+    self_dies = self_dies or dies_first
 
     def skill_lines(s):
         # 코인 설명 한 칸 속의 '\n- …' 하위 줄도 줄로 나눈다 (가시 화원 '- (가장 높은 공명 수 - 2)만큼 회복 대상 증가 (최대 3)', 2026-12-11).
@@ -334,7 +409,12 @@ def ego_support(e, cfg=None, reuse_w=(1.0, 1.0), names=()):
             pts = line_points(t, C, n_ov)
             if not pts:
                 continue
-            f, skip = line_factor(t, head, block, names, passive, self_dies, C)
+            # 패시브 켜진 턴 수: '[상시 효과]' 묶음은 전투 내내, 나머지는 E.G.O 를 처음 쓴 다음 턴부터 (KR_TutorialDesc tutorial_403_10)
+            pm = (C.get("passive_always", C["passive_mult"]) if "상시" in block else C["passive_mult"]) if passive else 1.0
+            f, skip = line_factor(t, head, block, names, passive, self_dies, C, pm)
+            if passive and dies_first and "상시" not in block and not SELF_DEATH.search(f"{head} {t}"):
+                f, skip = 0.0, "처음 쓰고 사망, 패시브는 쓴 다음 턴부터"
+            f *= pm
             fc, fwhy = face_factor(f"{head} {t}", C)
             if t in rep or head in rep:
                 fc, fwhy = fc * 2, (fwhy + " " if fwhy else "") + "다음 턴에도"
@@ -350,6 +430,10 @@ def ego_support(e, cfg=None, reuse_w=(1.0, 1.0), names=()):
     parts, why = [], []
     if e.get("awakening"):
         t, w = score_lines(skill_lines(e["awakening"]))
+        if C.get("cond_all") and C.get("all_hp_death") and C.get("pt_dmg") and ALL_HP.search("\n".join(skill_lines(e["awakening"]))):
+            loss = C.get("ally_dmg", 10 * C["pt_dmg"]) * C.get("death_turns", 4) / C["pt_dmg"]
+            t -= loss
+            w = w + [(f"재사용으로 체력 전부 소모 뒤 사망: 남은 {C.get('death_turns', 4)}턴 피해 손해", -round(loss, 2), "자신의 모든 체력을 소모")]
         parts.append((t, reuse_w[0] if nxt else 1.0))
         why += w
     if nxt:
@@ -367,5 +451,5 @@ def ego_support(e, cfg=None, reuse_w=(1.0, 1.0), names=()):
     # 연결 4 기준에서 안 켜진다. 전에는 연결 2~4 판과 둘 다 셌다 (Gemini 대조 2026-12-11).
     psv = [p for p in e.get("passives", []) if (p.get("min_uptie") or 1) <= C.get("uptie", 4)]
     pt, pw = score_lines([l for p in psv for l in p["desc_kr"].split("\n") + [""]], passive=True)
-    why += [(a + " (패시브)", round(b * C["passive_mult"], 2), c) for a, b, c in pw]
-    return round(sk + pt * C["passive_mult"], 2), why
+    why += [(a + " (패시브)", b, c) for a, b, c in pw]
+    return round(sk + pt, 2), why
