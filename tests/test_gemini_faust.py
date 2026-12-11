@@ -37,6 +37,12 @@ def test_bare_status_names_get_brackets():
     assert sim.bare_st("신속이 있으면", defs) == "신속이 있으면"
 
 
+def test_choice_norm_puts_verb_on_both_sides():
+    assert sim.choice_norm("- [화상] 1 또는 [진동] 1 부여") == "- [화상] 1 부여 또는 [진동] 1 부여"
+    assert sim.choice_norm("[침잠] 1 부여 또는 [호흡] 1 얻음") == "[침잠] 1 부여 또는 [호흡] 1 얻음"
+    assert sim.choice_norm("[출혈] 또는 [마비]가 있으면") == "[출혈] 또는 [마비]가 있으면"
+
+
 def test_choice_line_gives_each_half():
     evs = [{"op": "give", "res": "Combustion", "line": "- [화상] 1 또는 [진동] 1 부여"},
            {"op": "give", "res": "Vibration", "line": "- [화상] 1 또는 [진동] 1 부여"},

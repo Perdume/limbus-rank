@@ -706,6 +706,15 @@ def shield_norm(line):
 ALL_LIST_RE = re.compile(r"(?:" + NEST_BR + r"\s*(?:과|와|,|및)\s*)+" + NEST_BR + r"\s*(횟수\s*)?(?:을|를)?\s*(?:전부|모두)\s*소모")
 
 
+CHOICE_NORM = re.compile(r"(\[(?:[^\[\]]|\[[^\[\]]*\])+\]\s*(?:횟수\s*)?\d+)\s*또는\s*(\[(?:[^\[\]]|\[[^\[\]]*\])+\]\s*(?:횟수\s*)?\d+\s*(?:을|를)?\s*(부여|얻음|증가))")
+
+
+def choice_norm(line):
+    """'[화상] 1 또는 [진동] 1 부여' -> '[화상] 1 부여 또는 [진동] 1 부여': 동사가 뒤에만 있어 앞 이름을 못 읽었다.
+    둘 중 하나라는 확률은 mark_prob 가 각 절반으로 (2026-12-11)."""
+    return CHOICE_NORM.sub(lambda m: f"{m.group(1)} {m.group(3)} 또는 {m.group(2)}", line)
+
+
 def expand_list(line):
     """'[A] 2, [B] 2 부여' 처럼 동사 하나에 묶인 목록을 '[A] 2 부여, [B] 2 부여' 로 풀어 각각 읽히게 한다.
     '[A]과 [B]를 전부 소모' 도 '[A] 전부 소모, [B] 전부 소모' 로."""
@@ -908,7 +917,7 @@ def compile_identity(ident, defs):
             prev_line, last_line = last_line, line
             if hist:
                 hist[-1][2], hist[-1][4] = len(rules), len(events)
-            line = cut_clause(extra_hit(amount_refs(expand_list(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line))))))))))
+            line = cut_clause(extra_hit(amount_refs(expand_list(choice_norm(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line)))))))))))
             alt_ = alt_line(line)
             if alt_:
                 line = alt_[1]
@@ -1268,7 +1277,7 @@ def compile_identity(ident, defs):
                         e_["per_spec"] = hflag[2]
                         e_["cap"] = e_.get("cap") or (int(re.search(r"최대\s*(\d+)", e_["line"]).group(1)) if re.search(r"최대\s*(\d+)", e_["line"]) else None)
             hflag = None
-            line = cut_clause(amount_refs(expand_list(bare_st(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line)))))), defs))))
+            line = cut_clause(amount_refs(expand_list(choice_norm(bare_st(bare_kw(death_branch(self_ally(shield_norm(prop_norm(build.norm_mod(line)))))), defs)))))
             palt_ = alt_line(line)
             palt_ = palt_ if palt_ and palt_[0] == "alt" else None
             if palt_:
