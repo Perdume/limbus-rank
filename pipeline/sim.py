@@ -980,6 +980,10 @@ def compile_identity(ident, defs):
                         continue
                     n = int(m.group(3)) if op in ("use",) else (None if op == "all" else int(m.group(m.lastindex)))
                     tgt_ = op in ("use", "all") and re.search(r"(?:메인\s*)?(?:대상|타겟)(?:의|에게서|이 보유한)\s*$", line[:m.start()])   # "대상의 [진동]을 4 소모"
+                    if op in ("use", "all") and not tgt_ and not re.search(r"자신(?:의|이 보유한)\s*$", line[:m.start()]):
+                        # 주어 없는 소모가 앞 조건의 대상 자원: "대상의 [포박 [홍루]]가 2 이상이면, [포박 [홍루]]를 1 소모하여" (10615, 2026-12-11)
+                        br_ = re.escape("[" + res + "]")
+                        tgt_ = bool(re.search(r"(?:대상|타겟)(?:의|에게)\s*" + br_, line[:m.start()])) and not re.search(r"자신(?:의|에게)\s*" + br_, line)
                     events.append({"ph": ph, "coin": coin, "op": op, "who": "tg" if tgt_ else "me", "res": key(res), "n": n,
                                    "cnt": bool(m.group(2)), "req": req, "line": line,
                                    "upto": op == "use" and "최대" in m.group(0), "_at": m.start()})
