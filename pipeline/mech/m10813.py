@@ -18,6 +18,18 @@ SOURCES = {"me": {L, *PAIRS.values()}}
 OWNS = {L, *PAIRS.values()}
 SAKURA = 1081303
 KOJ = 1081305
+NOTE += (" / 2026-12-11 Gemini 대조: 패시브 '낱장치기'의 '사기 저하 또는 패닉 상태인 적에게 가하는 피해량 +10%'를 공통 규칙이 조건 없이 늘 켰다 "
+         "(패시브 규칙 최대치를 점수의 psv_dmg 에서 빼고 규칙이 늘 1 이라 +10% 상시). 시뮬의 보스는 정신력이 없어(엔진 공통 결정: [침잠]은 체력 피해) "
+         "사기 저하·패닉이 되지 않으므로 0 이다. 줄을 지우면 psv_dmg(계산식 '조건 충족 최대치' 10%)가 그대로 남으므로, "
+         "표준 적이면 늘 0 인 대상 조건(conds '대상이 <…>면', 적 종류)으로 바꿔 써서 규칙은 남기고 값은 0 이 되게 한다")
+_PANIC = "사기 저하 또는 패닉 상태인 적에게 가하는 피해량 +10%"
+_PANIC_AS = "대상이 <사기 저하·패닉 상태>면 피해량 +10%"
+
+
+def TEXT(ident):
+    for p in ident["passives"]:
+        p["desc_kr"] = "\n".join(_PANIC_AS if x.strip() == _PANIC else x for x in p["desc_kr"].split("\n"))
+    return ident
 
 
 def _koj():
