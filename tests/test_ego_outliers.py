@@ -46,7 +46,7 @@ def test_stack_gained_after_use_is_averaged_over_uses():
     assert score.ego_own_stack(s, 2) == [("눈물로 벼려낸 검", 0.5, 0.5)]
     assert score.ego_own_stack(s, 3) == [("눈물로 벼려낸 검", 0.5, 1.0)]
     assert score.ego_own_stack({"desc_kr": "자신의 [탄환] 1당 피해량 +10%"}, 2) == []
-    m, b = score.ego_skill_metrics(s, A, None), score.skill_metrics(s, A, None)
+    m, b = score.ego_skill_metrics(s, {**A, "ego_cond_all": False}, None), score.skill_metrics(s, A, None)   # PR #35 규칙 (조건 전부 충족 끔)
     # 피해량: 1 + 스택 0.25 + 빈 칸 0.5 x 1.4 + [닳아버린 긍지] 0.01 (전에는 1 + 0.5 + 1.0 + 0.01)
     assert abs(m["dmg_cond"] / b["dmg_sp45"] - 1.96) < 1e-6
 

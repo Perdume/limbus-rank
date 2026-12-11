@@ -63,7 +63,7 @@ def test_main_target_only_coin_has_no_aoe():
 def test_spent_stack_supplied_only_by_itself():
     # 삼천대세계 료슈 3번 코인 '[나생]을 모두 소모하고, 소모한 수치 5당 피해량 +1% (최대 198%)': [나생]은 이 스킬의 '[공격 종료시] 1 얻음' 뿐
     # (거미집의 검 료슈는 처치 시) → 2번 사용 평균 0.5 → +0.1%, 전에는 +198%
-    _, coins, _, _ = score.ego_text_mods(awk(20409), (), None, A)
+    _, coins, _, _ = score.ego_text_mods(awk(20409), (), None, {**A, "ego_cond_all": False})   # 조건 전부 충족을 끈 PR #35 규칙
     assert abs(coins[2][1] - (0.001 - 1.98)) < 1e-9
 
 

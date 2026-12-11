@@ -12,7 +12,10 @@ import egosup as E  # noqa: E402
 EGOS = {e["id"]: e for e in json.load(open(os.path.join(ROOT, "data", "egos.json"), encoding="utf-8"))}
 CFG = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
 A = CFG["assumptions"]
-C = {**E.DEFAULT, "pt_dmg": 3.6, "ally_dmg": 36.0, "hp_per10": 3.4, "sp_per10": 1.9, "sp_gain": 6.7}
+# 이 파일은 PR #35 규칙(처치·인격 전용 조건 0, 쓰고 쌓는 자원 평균)을 본다. 2026-12-11 사용자 결정으로 기본은 조건 전부 충족
+# (ego_cond_all / cond_all True, tests/test_ego_cond_all.py) 이라 여기서는 끈다.
+A_OFF = {**A, "ego_cond_all": False}
+C = {**E.DEFAULT, "pt_dmg": 3.6, "ally_dmg": 36.0, "hp_per10": 3.4, "sp_per10": 1.9, "sp_gain": 6.7, "cond_all": False}
 
 
 def _sup(e, names=()):
@@ -68,7 +71,7 @@ def test_formula_damage_and_tier_lines():
     assert abs(m["dmg_cond"] / b["dmg_cond"] - 1.45 / 1.70) < 1e-6
     # 착영휘도: '검계 우두머리 뫼르소면, … +200%' 는 인격 전용이라 뺌
     s = EGOS[20509]["awakening"]
-    m, b = score.ego_skill_metrics(s, A, None, {"검계 우두머리 뫼르소"}), score.skill_metrics(s, A, None)
+    m, b = score.ego_skill_metrics(s, A_OFF, None, {"검계 우두머리 뫼르소"}), score.skill_metrics(s, A, None)
     assert m["dmg_cond"] < b["dmg_cond"] * 0.6
 
 

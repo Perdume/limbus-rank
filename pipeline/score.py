@@ -157,6 +157,41 @@ EGO_MULTI_TG = re.compile(r"공격 대상이 ([2-9])\s*명 이상")
 EGO_SPENT = re.compile(r"자신의 \[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:을|를)?\s*(?:모두|전부) 소모하고,?\s*소모한 수치\s*(\d+)\s*당,?\s*피해량\s*\+\s*(\d+(?:\.\d+)?)\s*%"
                        r"\s*\(\s*최대\s*(\d+(?:\.\d+)?)\s*%\s*\)")
 EGO_MAIN_ONLY = re.compile(r"메인 타겟(?:에게)?만 (?:적중|피해)")
+# 조건 전부 충족 (2026-12-11 사용자 "그런 조건은 다 만족한다는 전제로 해봐", "특정 수치가 n 이상일때나 n마다 다 만족한다는조건으로 재계산해")
+EGO_POW_FORMULA = re.compile(r"((?:최종 |코인 |합 |기본 |스킬 )?위력)\s*\+\s*\((?:[^()]|\([^()]*\))*\)\s*\(\s*최대\s*(\d+)\s*\)")
+EGO_SELF_PER = re.compile(r"자신의\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(\d+)\s*당,?\s*((?:합 |코인 |최종 |기본 )?위력|피해량)\s*\+\s*(\d+(?:\.\d+)?)\s*%?")
+EGO_ALL_SPENT = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(?:을|를)?\s*(?:전부|모두) 소모")
+EGO_SPENT_PER = re.compile(r"소모(?:값|한 수치)\s*(\d+)\s*당,?\s*((?:합 |코인 |최종 |기본 )?위력|피해량)\s*\+\s*(\d+(?:\.\d+)?)\s*%?")
+EGO_DOUBLE = re.compile(r"이 효과(?:와 최댓값)?(?:이|가)\s*2배")
+EGO_ALT = re.compile(r"(?:위 효과를\s*)?대신(?:하여)?\s*")
+_POW_KEY = {"합 위력": "clash", "코인 위력": "coin", "최종 위력": "final", "기본 위력": "base", "피해량": "dmg"}
+_MAXSTK = None
+
+
+def buff_max_stack():
+    """상태 한국어 이름 → 데이터 최대 수치 (static-data buff maxStack: [나생] 999, [잿빛 탄환] 5, [눈물로 벼려낸 검] 3).
+    원본이 없으면 빈 dict (그때 'N당' 줄은 한 번 값 그대로)."""
+    global _MAXSTK
+    if _MAXSTK is None:
+        _MAXSTK = {}
+        try:
+            with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
+                src = json.load(f)["sources"]["static"]
+            d = os.path.join(ROOT, src["dir"], src["static_path"], "buff")
+            ms = {}
+            for fn in sorted(os.listdir(d)):
+                if fn.endswith(".json"):
+                    with open(os.path.join(d, fn), encoding="utf-8-sig") as f:
+                        for b in json.load(f).get("list", []):
+                            if b.get("maxStack"):
+                                ms[b["id"]] = b["maxStack"]
+            with open(os.path.join(ROOT, "data", "keywords.json"), encoding="utf-8") as f:
+                for k, v in json.load(f).items():
+                    if k in ms and v.get("kr"):
+                        _MAXSTK[v["kr"]] = ms[k]
+        except (OSError, KeyError, ValueError):
+            pass
+    return _MAXSTK
 EGO_KW_KR = {"Combustion": "화상", "Laceration": "출혈", "Vibration": "진동", "Burst": "파열", "Sinking": "침잠", "Breath": "호흡", "Charge": "충전"}
 
 
@@ -164,7 +199,8 @@ def ego_norm_caps(line):
     """parse_mods 가 못 읽는 상한 꼴을 읽는 꼴로 바꾼다 (Gemini 대조 2026-12-11).
     - '합 위력 +1, 피해량 +6% (각각 최대 8, 최대 30%)' → 각 수치 뒤에 '(최대 8)', '(최대 30%)' (착영휘도: 합 위력 1 → 8, 피해량 6% → 30%)
     - '(최대 3, 코인당 1회)', '(최대 30%, 소수점 버림)' → '(최대 3)', '(최대 30%)'
-    - '…만큼 피해량(이) 증가 (최대 20%)' (숫자 없이 '증가') → '피해량 +20%' (하모니 '잃은 체력 비율만큼', 4번째 성냥불 '화상 위력 1당 5%만큼')"""
+    - '…만큼 피해량(이) 증가 (최대 20%)' (숫자 없이 '증가') → '피해량 +20%' (하모니 '잃은 체력 비율만큼', 4번째 성냥불 '화상 위력 1당 5%만큼')
+    - '최종 위력 + (최대 공명 수) (최대 6)' → '최종 위력 +6' (흉통 료슈, 2026-12-11 조건 전부 충족)"""
     m = EGO_CAP_EACH.search(line)
     if m:
         caps = [c.strip().replace("최대", "").strip() for c in m.group(1).split(",")]
@@ -177,6 +213,7 @@ def ego_norm_caps(line):
                 last = mm.end()
             line = out + pre[last:] + line[m.end():]
     line = EGO_CAP_TAIL.sub(lambda m: f"(최대 {m.group(1).strip()})", line)
+    line = EGO_POW_FORMULA.sub(lambda m: f"{m.group(1)} +{m.group(2)}", line)
     return EGO_INC_CAP.sub(lambda m: f"피해량 +{m.group(1)}%", line)
 
 
@@ -204,8 +241,10 @@ def ego_text_mods(s, names=(), branch=None, A=None):
     - '자신의 [X]을 모두 소모하고, 소모한 수치 N당 피해량 +K% (최대 M%)' 에서 X 를 이 스킬의 '[공격 종료시] [X] k 얻음' 으로만 얻으면
       (다른 공급은 처치 조건뿐: 삼천대세계 료슈 [나생]) M 대신 쓰고 나서 쌓이는 평균 (ego_own_stack 과 같은 규칙)."""
     A = A or {}
+    on = A.get("ego_cond_all", True)   # 조건 전부 충족 (2026-12-11 사용자 결정, config assumptions.ego_cond_all)
+    MS = buff_max_stack() if on else {}
     lines = (s.get("desc_kr") or "").split("\n")
-    idl = {t for t, h, b in ESUP.units(lines) if ESUP.id_specific(t, h, b, names)} | set(ego_superseded(s))
+    idl = ({t for t, h, b in ESUP.units(lines) if ESUP.id_specific(t, h, b, names)} if not on else set()) | set(ego_superseded(s))
     uses = max(1, A.get("ego_reuse_uses", 2))
     d = s.get("desc_kr") or ""
 
@@ -225,23 +264,69 @@ def ego_text_mods(s, names=(), branch=None, A=None):
                 x = float(g.group(2)) / 100
                 new["dmg"] -= x
                 at.append((int(g.group(1)) if g.group(1) else "last", x))
-            for g in EGO_SPENT.finditer(nl):
+            for g in EGO_SPENT.finditer(nl if not on else ""):   # 조건 전부 충족이면 상한 그대로 (삼천대세계 +198%)
                 gain = re.search(r"\[공격 종료시\]\s*\[" + re.escape(g.group(1)) + r"\]\s*(\d+)\s*얻음", d)
                 if gain and len(re.findall(re.escape(g.group(1)) + r"\]?\s*\d+\s*얻음", d)) == 1:
                     avg = sum(int(gain.group(1)) * i for i in range(uses)) / uses
                     new["dmg"] += min(float(g.group(4)), float(g.group(3)) * avg / int(g.group(2))) / 100 - float(g.group(4)) / 100
+            # '자신의 [X] N당 …+K' (상한 없음): 그 상태의 최대 수치(데이터 maxStack)까지 쌓인 것으로 ([잿빛 탄환] 1당 합 위력 +2 → 5개 +10,
+            # [닳아버린 긍지] 20당 피해량 +1% → 999 에서 +49%, [눈물로 벼려낸 검] 1당 +50% → 3개 +150%). parse_mods 는 K 한 번을 읽었다.
+            h = nl.split("\n")[0]
+            for g in EGO_SELF_PER.finditer(h):
+                k, mx = _POW_KEY.get(g.group(3)), MS.get(g.group(1))
+                if k and mx and "(최대" not in h[g.end():g.end() + 8]:
+                    new[k] += float(g.group(4)) / (100 if k == "dmg" else 1) * (mx // int(g.group(2)) - 1)
+        # '- 공격 대상이 1명이면, 이 효과가 2배로 적용됨' (삼천대세계 3번 코인): 대상 1명 갈래에서 머리 줄 피해량 2배
+        for sub in l.split("\n")[1:]:
+            if EGO_DOUBLE.search(sub) and (branch == "single" if EGO_ONE_TG.search(sub) else on):
+                new["dmg"] *= 2
         return {k: new[k] - old[k] for k in old}, at
 
     sk = {"coin": 0.0, "final": 0.0, "clash": 0.0, "base": 0.0, "dmg": 0.0}
     at_all, n_fix = [], 0
+    head, spent = "", None
     for l in lines:
         if l in idl:
             continue
         dd, at = one(l)
+        sub = l.strip().startswith("-")
+        if not sub:
+            head, spent = l, None
+            g = EGO_ALL_SPENT.search(l)
+            if g:
+                spent = g.group(1)
+        elif on and keep(head):
+            # '[잿빛 탄환]을 전부 소모하고 아래 효과 적용 / - 소모값 1당 피해량 +8%': 최대 수치(5)만큼
+            g = EGO_SPENT_PER.search(l)
+            mx = MS.get(spent) if spent else None
+            if g and mx and _POW_KEY.get(g.group(2)):
+                k = _POW_KEY[g.group(2)]
+                dd[k] = dd.get(k, 0) + float(g.group(3)) / (100 if k == "dmg" else 1) * (mx // int(g.group(1)) - 1)
+            # '- [경화막]이 있으면, 이 효과와 최댓값이 2배로 증가' (명령 : 용해): 머리 줄 피해량 한 번 더
+            if EGO_DOUBLE.search(l) and not EGO_ONE_TG.search(l):
+                dd["dmg"] = dd.get("dmg", 0) + _read(ego_norm_caps(head))["dmg"]
         for k, v in dd.items():
             sk[k] += v
         at_all += at
         n_fix += any(abs(v) > 1e-9 for v in dd.values()) or bool(at)
+    # '대신' 위력 갈래 (parse_mods 는 '대신' 줄을 안 읽음): 머리 줄 + '-' 하위 줄 묶음마다 가장 큰 쪽
+    # (오혈읍루 - 종 '[오혈]이 3 이상이면 기본 위력 +1 / - 5 이상이면, 위 효과를 대신하여 … 기본 위력 +3' → +3, 흉통 료슈 '대신 최종 위력 + (최대 공명 수) (최대 6)' → +6)
+    groups = []
+    for l in lines:
+        if l.strip().startswith("-") and groups:
+            groups[-1].append(l)
+        else:
+            groups.append([l])
+    for g in groups:
+        alts = [l for l in g if "대신" in l and l not in idl and keep(g[0])]
+        if not alts:
+            continue
+        for k in ("coin", "final", "clash", "base"):
+            plain = sum(_read(ego_norm_caps(l))[k] for l in g if "대신" not in l and l not in idl)
+            best = max(_read(ego_norm_caps(EGO_ALT.sub("", l)))[k] for l in alts)
+            if best > plain:
+                sk[k] += best - plain
+                n_fix += 1
     coins = []
     for c in s.get("coins") or []:
         cp, cdm, old = 0.0, 0.0, 0.0
@@ -328,7 +413,8 @@ def _ego_branch(s, A, panel, names, branch):
     w1 = w0 + ego_weight_add(s)
     cd = dict(s.get("cond") or {"coin": 0, "final": 0, "clash": 0, "base": 0, "dmg": 0})
     from build import parse_mods
-    idl = [t for t, h, b in ESUP.units((s.get("desc_kr") or "").split("\n")) if ESUP.id_specific(t, h, b, names)]
+    on = A.get("ego_cond_all", True)   # 조건 전부 충족이면 인격 전용 줄도 센다 (2026-12-11 사용자 결정)
+    idl = [] if on else [t for t, h, b in ESUP.units((s.get("desc_kr") or "").split("\n")) if ESUP.id_specific(t, h, b, names)]
     for k, v in parse_mods(idl + ego_superseded(s)).items():
         cd[k] = round(cd.get(k, 0) - v, 4)
     sk_fix, coin_fix, coin_at, n_fix = ego_text_mods(s, names, branch, A)
@@ -364,7 +450,7 @@ def _ego_branch(s, A, panel, names, branch):
         slots = max(0.0, w1 - A.get("sim_state", {}).get("targets", 1)) if branch == "single" else empty_slots(w1, A)
         low = x * slots - x
         cd["dmg"] = round(cd.get("dmg", 0) + low, 4)
-    for _, x, avg in ego_own_stack(s, max(1, A.get("ego_reuse_uses", 2))):
+    for _, x, avg in ([] if on else ego_own_stack(s, max(1, A.get("ego_reuse_uses", 2)))):   # 켜져 있으면 ego_text_mods 가 최대 수치로
         cd["dmg"] = round(cd.get("dmg", 0) - x + x * avg, 4)
     # '이 코인은 메인 타겟에게만 적중함', '이 코인에는 메인 타겟만 피해를 입음' (구멍 뫼르소 1번 코인 + 재사용 4회, 흉탄 이상):
     # 그 코인의 피해에는 광역 값을 곱하지 않는다 (Gemini 대조 2026-12-11)
@@ -794,7 +880,8 @@ def main():
     # 서포트 1점 = 아군 1명의 스킬 1번에 [피해량 증가] 1 = 인격 회전 피해(중앙값)의 10%. 정신력·체력·보호 값은 인격 데이터와 시뮬 가정에서 잰다.
     ESC = ESUP.derive(id_rows, cfg.get("ego_support"), A.get("sim_state", {}))
     # 코인 앞면·뒷면·크리티컬로 켜지는 서포트 줄의 확률(조건 충족 시나리오 정신력), 연결 단계 (Gemini 대조 2026-12-11)
-    ESC.update({"p_head": head_chance(A["sp_high"]), "crit": A.get("crit_rate_other", 0.15), "uptie": A.get("uptie", 4)})
+    ESC.update({"p_head": head_chance(A["sp_high"]), "crit": A.get("crit_rate_other", 0.15), "uptie": A.get("uptie", 4),
+                "cond_all": A.get("ego_cond_all", True)})
     A["ego_support_unit"] = {k: ESC[k] for k in ("pt_dmg", "sp_per10", "sp_gain", "hp_per10", "shield_per10", "hp_eff", "hp_rate", "ally_dmg", "ally_hp", "ally_taken")}
     A["ego_support_unit"]["protect1"] = ESC["ally"]["보호"]
     A["ego_support_unit"].update({"p_head": round(ESC["p_head"], 3), "crit": ESC["crit"]})

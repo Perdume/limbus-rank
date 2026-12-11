@@ -43,6 +43,9 @@ DEFAULT = {
     # Gemini 대조 (2026-12-11): 코인 면·크리티컬로 켜지는 줄의 확률 (score.py 가 조건 충족 시나리오 정신력 45 의 앞면 확률·
     # crit_rate_other 로 채움), 연결 단계 (assumptions.uptie, 그보다 높은 연결 단계 패시브는 안 셈)
     "p_head": 0.95, "crit": 0.15, "uptie": 4,
+    # 2026-12-11 사용자 "그런 조건은 다 만족한다는 전제로 해봐" (카드: 처치·인격 전용 전부), "특정 수치가 n 이상일때나 n마다 다 만족한다는조건으로":
+    # 처치·사망·인격 전용·소속 한정·대기 복귀 조건을 켜진 것으로, 'N 이상이면'·'N당' 줄은 최대치로. False 면 PR #35 규칙(0)으로 돌아감.
+    "cond_all": True,
 }
 
 TAKEN = ("취약", "내성 약화", "방어 레벨 감소")   # 받는 피해를 늘리는 적 디버프
@@ -134,6 +137,8 @@ def _buff_hits(line, table, spec_mult):
     pre = r"(?:(?:" + "|".join(SINS_KR + ATK_KR) + r"|해당 공명 속성의|해당 속성의?|가장 높은 공명 속성의|[^\s\[\],]*\s*속성의)\s*)?"
     one = rf"\[?{pre}(?:" + "|".join(re.escape(n) for n in names) + r")\]?"
     res = []
+    # '… 신속 2, 공격 레벨 증가 2, 방어 레벨 증가 2 중 무작위 1개 효과를 부여' (홀리데이 히스클리프): 이름 수로 나눈다 (2026-12-11)
+    one_of = re.search(r"중\s*(?:무작위\s*)?(?:1|한)\s*개", line)
     # '[호흡] 횟수 4 증가', '[호흡] 위력 4' 도 (2026-12-11, 아군 키워드 공급: 착영휘도·구멍 등)
     for m in re.finditer(rf"((?:{one}\s*(?:,|와|과|또는)\s*)*{one})\s*(?:을|를)?\s*(?:위력|횟수)?\s*(\d+)(?!\d)(?:\s*~\s*(\d+))?(?!\s*%)"
                          r"(?!\s*(?:을|를)?\s*(?:소모|감소|이상|이하|미만|초과))", line):
@@ -148,6 +153,8 @@ def _buff_hits(line, table, spec_mult):
                 continue
             spec = spec or nm != base
             res.append((nm, n, table[base] * (spec_mult if spec else 1.0) * pick))
+    if one_of and len(res) > 1:
+        res = [(nm, n, w / len(res)) for nm, n, w in res]
     return res
 
 
@@ -161,6 +168,8 @@ def line_points(line, C, n_override=None):
         v = int(m.group(1)) / 10 * C["hp_per10"] / max(1e-9, C.get("hp_eff", 0.5))
         items.append((f"자신 최대 체력 {m.group(1)}% 소모", -v))
     line = re.split(r"경우\s*,?\s*|(?:이면|다면|면|때)\s*,\s*", line)[-1]
+    if C.get("cond_all"):
+        line = max_forms(line)
     n_ally = n_override or recipients(line, C["team_others"])
     if n_ally:
         m = re.search(r"정신력\s*(?:을\s*)?(\d+)\s*(?:만큼\s*)?회복", line)
@@ -171,6 +180,10 @@ def line_points(line, C, n_override=None):
             or re.search(r"최대 체력(?:의)?\s*\((\d+)\s*\+[^%]*\)\s*%\s*만큼\s*(?:대상의\s*)?(?:체력\s*)?회복", line)   # "(10 + (…) / 3)%만큼 체력 회복": 식의 고정 몫만 (2026-12-07)
         if m:
             items.append((f"체력 {m.group(1)}% 회복 x {n_ally}명", int(m.group(1)) / 10 * C["hp_per10"] * n_ally))
+        g = HEAL_MORE.search(line)
+        if g and not m:   # '- 회복량이 최대 체력의 10%만큼 증가', '1개당 최대 체력의 2.5%만큼 회복량이 증가 (최대 10%)' (조건 전부 충족, 2026-12-11)
+            h = float(g.group(3) if (C.get("cond_all") and g.group(3)) else (g.group(1) or g.group(2)))
+            items.append((f"체력 회복량 +{h:g}% x {n_ally}명", h / 10 * C["hp_per10"] * n_ally))
         elif C.get("ally_hp"):   # '아군 2명의 체력 15 회복' (최대 체력 % 가 아닌 고정값, 소다): 인격 체력 중앙값(ally_hp)에 대한 비율로 (Gemini 대조 2026-12-11)
             m = re.search(r"체력\s*(\d+)\s*회복", line)
             if m:
@@ -189,10 +202,23 @@ def line_points(line, C, n_override=None):
     return items
 
 
-SUB_MORE = re.compile(r"만큼\s*(?:회복|부여)\s*대상(?:\s*수)?\s*증가\s*\(\s*최대\s*(\d+)")
-SUB_INHERIT = re.compile(r"부여 대상|회복 대상|추가(?:로)? 부여")
+SUB_MORE = re.compile(r"만큼\s*(?:회복|부여)\s*대상(?:\s*수)?\s*증가\s*\(\s*최대\s*(\d+)|(?:회복|부여) 대상(?:\s*수)?\s*\+\s*(\d+)")
+SUB_INHERIT = re.compile(r"부여 대상|회복 대상|회복받는 대상|회복량|추가(?:로)? 부여")
 SUB_ENEMY = re.compile(r"적에게|모든 적|적 \d+\s*명|무작위 적")
 FACE = re.compile(r"(앞면|뒷면)\s*(?:적중|공격)|(크리티컬)\s*(?:적중|공격)")
+SUB_REPEAT = re.compile(r"다음 턴에도 동일한 효과")
+# '회복량이 최대 체력의 10%만큼 증가' / '… 1개당 최대 체력의 2.5%만큼 회복량이 증가 (최대 10%)' (그룹 1·2 = 한 번 값, 3 = 상한)
+HEAL_MORE = re.compile(r"(?:회복량이\s*(?:최대 체력의?\s*)?(\d+(?:\.\d+)?)\s*%\s*만큼\s*증가|최대 체력의?\s*(\d+(?:\.\d+)?)\s*%\s*만큼\s*회복량이 증가)"
+                       r"(?:\s*\(\s*최대\s*(\d+(?:\.\d+)?)\s*%\s*\))?")
+# 조건 전부 충족일 때 최대치로 읽는 꼴 (2026-12-11 사용자 "특정 수치가 n 이상일때나 n마다 다 만족한다는조건으로")
+MAX_GIVE = re.compile(r"(?:을|를)?\s*\((?:[^()]|\([^()]*\))*\)\s*만큼\s*부여\s*\(\s*최대(?:\s*부여량)?\s*[:：]?\s*(\d+)\s*\)")
+MAX_HEAL = re.compile(r"\((\d+)\s*\+(?:[^()]|\([^()]*\))*\)\s*%\s*만큼\s*(체력\s*)?회복\s*\(\s*최대\s*(\d+)\s*%\s*회복\s*\)")
+
+
+def max_forms(line):
+    """'(최대 공명 수)만큼 부여 (최대 부여량 : 6)' → '6 부여', '최대 체력의 (10 + …)%만큼 체력 회복 (최대 20% 회복)' → '20%만큼 체력 회복'."""
+    line = MAX_GIVE.sub(lambda m: f" {m.group(1)} 부여", line)
+    return MAX_HEAL.sub(lambda m: f"{m.group(3)}%만큼 {m.group(2) or ''}회복", line)
 
 
 def face_factor(txt, C):
@@ -254,15 +280,17 @@ def line_factor(t, head, block, names, passive, self_dies, C):
     - '대기 해제 또는 복귀할 때': 편성 교체 때만이라 0 (인격 시뮬의 '대기' 줄과 같다).
     - '전투에 처음 등장할 때'·'전투당 1회' 패시브: 여러 턴 켜지는 몫(passive_mult) 대신 한 번."""
     txt = f"{head} {t}"
-    if id_specific(t, head, block, names):
+    on = C.get("cond_all")   # 조건 전부 충족 (2026-12-11 사용자 결정): 아래 0 규칙을 끈다. 자기 사망 줄 한 번·죽는 손해는 그대로
+    if id_specific(t, head, block, names) and not on:
         return 0.0, "인격 전용"
     if KILL.search(txt) and not KILL_OK.search(txt):
         if self_dies and SELF_DEATH.search(txt):
             return (1.0 / C["passive_mult"] if passive else 1.0), ""
-        return 0.0, "처치·사망 조건"
-    if AFF.search(txt):
+        if not on:
+            return 0.0, "처치·사망 조건"
+    if AFF.search(txt) and not on:
         return 0.0, "소속 한정"
-    if STANDBY.search(txt):   # 인격 시뮬도 '대기' 줄은 건너뛴다 (sim.py SKIP_WORDS)
+    if STANDBY.search(txt) and not on:   # 인격 시뮬도 '대기' 줄은 건너뛴다 (sim.py SKIP_WORDS)
         return 0.0, "대기 해제·복귀 조건"
     if passive and ONCE.search(txt):
         return 1.0 / C["passive_mult"], ""
@@ -292,7 +320,9 @@ def ego_support(e, cfg=None, reuse_w=(1.0, 1.0), names=()):
         for t, head, block in us:
             g = head and SUB_MORE.search(t)
             if g:
-                extra[head] = extra.get(head, 0) + int(g.group(1))
+                extra[head] = extra.get(head, 0) + int(g.group(1) or g.group(2))
+        # '- 해당 공명이 완전 공명 6 이상이면, 다음 턴에도 동일한 효과 부여' (가시 화원): 조건 전부 충족이면 머리 줄 묶음 효과가 두 턴
+        rep = {head for t, head, block in us if head and SUB_REPEAT.search(t)} if C.get("cond_all") else set()
         for t, head, block in us:
             n_ov = None
             if extra.get(t) and recipients(t, C["team_others"]):
@@ -306,6 +336,8 @@ def ego_support(e, cfg=None, reuse_w=(1.0, 1.0), names=()):
                 continue
             f, skip = line_factor(t, head, block, names, passive, self_dies, C)
             fc, fwhy = face_factor(f"{head} {t}", C)
+            if t in rep or head in rep:
+                fc, fwhy = fc * 2, (fwhy + " " if fwhy else "") + "다음 턴에도"
             for name, v in pts:
                 if v < 0:   # 자기 소모는 조건과 상관없이
                     f_ = 1.0
