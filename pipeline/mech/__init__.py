@@ -12,6 +12,7 @@
   TEXT(ident)                       설명문 고쳐 쓰기 (사본을 받아 제자리에서 바꾸거나 고친 사본을 돌려준다). 원문 꼴이 그 인격 하나뿐이라 공통 규칙으로 읽지 않을 때
   setup(cx)                         시행(8턴 전투) 시작
   turn_start(cx)                    턴 시작 (팀 공급·정의 효과 뒤, 이벤트 앞)
+  pick(cx, skill)                   이번 턴 쓸 스킬을 정한 뒤 (손패·'…로 발동' 강화형 뒤): 바꿔 쓸 스킬(cx.byid 의 스킬)을 돌려주면 그 스킬로 (None 이면 그대로, 2026-12-12)
   skill_use(cx, skill)              스킬 사용 시 (합 전)
   coin_hit(cx, skill, i, head, crit)  코인 i 적중 뒤
   attack_end(cx, skill)             공격 종료
@@ -42,6 +43,7 @@ class Ctx:
         self.hpmax = 100.0    # 최대 체력 (자신 체력은 me.hp)
         self.hand = []        # skill_use 때 손에 남은 스킬 (쓴 스킬은 빠짐, 2026-12-11)
         self.discard = lambda card: None   # [버림]: 손에 남은 스킬을 패널에서 뺌, 이번 덱 순환에서 빠짐 (sim 이 채움)
+        self.byid = {}        # 스킬 id -> 스킬 (pick 훅용, sim 이 채움)
         self.xlog = None      # 강화·추가 스킬 사용 기록 [(스킬, 턴)] (sim 이 채움, extra_hit.hit 이 더함, 2026-12-12)
 
 

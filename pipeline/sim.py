@@ -3028,6 +3028,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         me, tg = Unit(caps, dual), Unit({k_: v_ for k_, v_ in caps.items() if k_ not in KW.values()}, is_tg=True)
         me.block = tg.block = BLK
         cx = MX.Ctx(me, tg, rnd)
+        cx.byid = {s_["id"]: s_ for s_ in byname.values()}   # pick 훅이 바꿔 넣을 스킬 (이름 표의 스킬, TEXT 로 고친 사본)
         xlog = cx.xlog = []   # (스킬 id 또는 ("hit", 위력, 코인), 턴)
         me.hp, me.thr, me.stg, me.stg_until, me.dead, me.save = HPMAX, list(THR), 0, -1, False, None
         me.hpmax = HPMAX
@@ -3185,6 +3186,12 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                             xguess.add(byname[name]["id"])   # 조건을 못 읽어 반반으로 굴린 강화형
                         s = byname[name]
                         C = comp[s["id"]]
+                        transforms += 1
+                pk_ = getattr(M, "pick", None) if M else None
+                if pk_:   # 스크립트가 이번 턴 쓸 스킬을 바꿈 (패시브가 슬롯 스킬을 바꾸는 형태 전환, 2026-12-12 붉은 신 싱클레어 [고귀한 품격])
+                    s2_ = pk_(cx, s)
+                    if s2_ is not None and s2_["id"] != s["id"] and s2_["id"] in comp and s2_.get("coins"):
+                        s, C = s2_, comp[s2_["id"]]
                         transforms += 1
                 if s["id"] not in BASE_IDS:
                     xlog.append((s["id"], turn))
