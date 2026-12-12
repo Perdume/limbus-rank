@@ -68,6 +68,14 @@ TM.set_from_argv(sys.argv)   # --team usable|solo|full: 소속 아군 가정 (pi
 import mech as MX  # noqa: E402
 import jsonfx as JF  # noqa: E402
 import par as PAR  # noqa: E402
+import giftval as GVAL  # noqa: E402  (곁다리 키워드 side_fams)
+
+
+def deck_kws(ident):
+    """팀원이 대상에게 쌓아 준다고 볼 키워드 덱 상태이상 (영문): 인격 키워드 중 출혈·파열·진동·화상·침잠, 곁다리 계열은 뺀다
+    (giftval.side_fams, 2026-12-12 사용자 "LCCB 료슈 다시 계산해봐 / 스킬에 호흡만 붙어있는게 있으니 기존보다 대미지가 내려갈거야")."""
+    side = GVAL.side_fams(ident) if ident.get("skills") else set()
+    return [KW[k] for k in (ident.get("keywords_kr") or []) if KW.get(k) in ("Laceration", "Burst", "Vibration", "Combustion", "Sinking") and k not in side]
 
 KW = {"출혈": "Laceration", "파열": "Burst", "진동": "Vibration", "화상": "Combustion", "침잠": "Sinking", "호흡": "Breath", "충전": "Charge"}
 KR_KW = {v: k for k, v in KW.items()}
@@ -2441,7 +2449,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     gifts: 거울 던전 기프트 효과 (giftfx.GiftRun). None 이면 기프트 없이 (난수 흐름도 예전과 같다).
     block: 끌 키워드(한국어 이름, 예: ["진동", "충전"]). 자신·대상 누구도 그 키워드(특수 충전·특수 진동 포함)를 얻지 못한다 (keyword_value)."""
     G = gifts
-    kws_ = [KW[k] for k in (ident.get("keywords_kr") or []) if KW.get(k) in ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")]
+    kws_ = deck_kws(ident)
     if supply is None and G is None and len(kws_) > 1 and DUAL_SUPPLY == "best":
         # 이중 키워드 인격 (출혈·파열 등): 팀원 4명이 한 키워드만 쌓아 주는 덱으로 키워드마다 돌려 높은 쪽 (전에는 둘 다 4명분이라 공급을 두 번 셌다, 2026-12-07)
         outs = [o for o in (run_identity(ident, row, enemy, defs, turns, seed, trials, supply=[k], never=never) for k in kws_) if o]
@@ -2499,7 +2507,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             v_[0] += 1
             v_[1] += f
         return f
-    team_kw = [KW[k] for k in (ident.get("keywords_kr") or []) if KW.get(k) in ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")]
+    team_kw = deck_kws(ident)
     neg_dist = TEAM_NEG_BY.get(team_kw[0] if team_kw else "")
     if supply is not None:
         team_kw = list(supply)
