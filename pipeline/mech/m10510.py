@@ -42,8 +42,12 @@ def TEXT(ident):
     return ident
 
 
+_LOADED = []   # 2026-12-12: 아군이 0명이어도 한 번만 읽게 (빈 _ALLY 로 매 턴 identities.json 을 다시 읽어 시뮬이 12초 걸렸다)
+
+
 def _allies():
-    if not _ALLY:
+    if not _LOADED:
+        _LOADED.append(1)
         try:
             with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "identities.json"), encoding="utf-8") as f:
                 ids = json.load(f)

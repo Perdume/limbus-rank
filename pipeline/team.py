@@ -46,6 +46,11 @@ def _data():
         except (OSError, ValueError, KeyError):
             rows = []
         tier = {r["id"]: r.get("tier_holistic") for r in rows}
+        # 짝 인격(쐐기 사무소 해결사 돈키호테·싱클레어)은 점수 행이 하나(앞 id)라 다른 쪽 id 는 행이 없다: 같은 이름의 짝 행 티어를 물려준다
+        pair = {r["title"]: r.get("tier_holistic") for r in rows if "·" in (r.get("sinner") or "")}
+        for i in ids:
+            if i["id"] not in tier and i.get("title_kr") in pair:
+                tier[i["id"]] = pair[i["title_kr"]]
         _C["ids"] = ids
         _C["sinner"] = {i["id"]: i["sinner_id"] for i in ids}
         # 티어를 모르면 (data/metrics.json 없음) 모두 쓸만하다고 본다 = 예전 가정
