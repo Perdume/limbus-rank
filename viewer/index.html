@@ -375,7 +375,7 @@ const LABEL = {
   rot_dmg_full:"회전 피해 (조건 충족 + 상태이상)", rot_dmg_cond:"회전 피해 (조건 충족)", rot_clash_win_cond:"합 승률 (조건 충족)", rot_max_power_cond:"최대 위력 (조건 충족)",
   burst_dmg_cond:"최고 스킬 피해 (조건 충족, 추가 스킬 포함)", rot_status_dmg:"상태이상 환산 피해", counter_dmg:"반격 기대 피해 (턴당 발동률 50% 가정)", cond_gain:"조건 의존도",
   awk_dmg_total_cond:"각성 총 피해 (조건 충족)", awk_clash_win_cond:"각성 합 승률 (조건 충족)", awk_max_power_cond:"각성 최대 위력 (조건 충족)", awk_status_dmg:"상태이상 환산 피해",
-  awk_dmg_total_sp45:"각성 총 피해 (기본)", awk_clash_win_sp45:"각성 합 승률", awk_max_power:"각성 최대 위력", cost_efficiency:"자원당 피해", sp_cost_inv:"정신력 소모 적음", ego_support:"서포트 (아군 회복·버프, 적 디버프)", awk_value_cond:"총 효과 (피해 + 서포트 환산 피해)", value_efficiency:"자원당 효과 (피해 + 서포트)"
+  awk_dmg_total_sp45:"각성 총 피해 (기본)", awk_clash_win_sp45:"각성 합 승률", awk_max_power:"각성 최대 위력", cost_efficiency:"자원당 피해", sp_cost_inv:"정신력 소모 적음", ego_support:"서포트 (아군 회복·버프, 적 디버프)", awk_value_cond:"총 효과 (피해 + 서포트 환산 피해)", value_efficiency:"자원당 효과 (피해 + 서포트)", cost_pen:"필요 자원 감점"
 };
 const EXTRA = { id: ["rot_min_power","rot_exp_power_sp45","rot_dmg_total_sp45","st_화상","st_출혈","st_진동","st_파열","st_침잠","st_호흡","st_충전"], ego: [] };
 const COLS = {
@@ -721,7 +721,7 @@ function whyHtml(r) {
     return `<li>${dir} ${o.grank}위 ${esc(nameOf(o))} <small>(${esc(o.sinner)})</small>${gap ? `보다 점수 ${gap} ${dir === "바로 위" ? "낮음" : "높음"}` : josa(plain(nameOf(o)), "과", "와") + " 점수가 거의 같음"}${d.length ? `: 이 인격이 ${d.map(([k, v]) => `${esc(whyLabel(k))} ${sg2(v)}`).join(", ")}` : ""}</li>`;
   };
   const bounds = TIERS.filter(t => lastOf[t] != null && t !== "D").map(t => `${t} ${S.ranked[lastOf[t]].score.toFixed(2)} (${lastOf[t] + 1}위)`).join(" · ");
-  const detail = `<p class="note">점수 ${r.score.toFixed(2)} = 아래 몫의 합 (0이 전체 평균). 몫 = 그 기준이 평균보다 얼마나 높은지(표준 점수) × 비중${S.add && Object.keys(S.add).length ? ", 생존은 생존 보정 × " + Object.values(S.add)[0] : ""}. 괄호 안 순위는 전체 인격 ${N}개 중 순위입니다.</p>
+  const detail = `<p class="note">점수 ${r.score.toFixed(2)} = 아래 몫의 합 (0이 전체 평균). 몫 = 그 기준이 평균보다 얼마나 높은지(표준 점수) × 비중${S.tab === "ego" && S.add?.cost_pen ? ", 필요 자원 감점은 그대로 뺌 (한 번 평균 비용이 4를 넘는 만큼의 제곱 × " + (S.data.assumptions?.ego_cost_penalty?.k ?? 0.005) + ")" : S.add && Object.keys(S.add).length ? ", 생존은 생존 보정 × " + Object.values(S.add)[0] : ""}. 괄호 안 순위는 전체 인격 ${N}개 중 순위입니다.</p>
     <div class="wy">${rowsH}</div>
     <ul class="fx wcmp">${cmp(S.ranked[rank - 2], "바로 위")}${cmp(S.ranked[rank], "바로 아래")}</ul>
     <p class="note">등급 끝자리 점수: ${bounds}</p>`;

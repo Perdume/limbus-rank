@@ -757,8 +757,11 @@ def apply_presets(rows, presets):
         if not tot:
             bonus, tot = set(), sum(p["weights"].values())
         zz = lambda k, i: max(0.0, z[k].get(i, 0.0)) if k in bonus else z[k].get(i, 0.0)
+        # add: 표준 점수로 바꾸지 않고 그대로 더하는 몫 (E.G.O 필요 자원 감점 cost_pen, 2026-12-12). 탐색기 rescore 의 S.add 와 같다
+        add = (p.get("add") or {}).items()
         for r in rows:
-            r[f"score_{name}"] = round(sum(w * zz(k, r["id"]) for k, w in p["weights"].items()) / tot, 4)
+            r[f"score_{name}"] = round(sum(w * zz(k, r["id"]) for k, w in p["weights"].items()) / tot
+                                       + sum(a * (r.get(k) or 0.0) for k, a in add), 4)
         for rank, r in enumerate(sorted(rows, key=lambda r: -r[f"score_{name}"]), 1):
             r[f"rank_{name}"] = rank
     return z
@@ -1073,6 +1076,10 @@ def main():
         r["keywords"] = "/".join(sorted(set(a["keywords_kr"]) | {k for x in nxt for k in x["keywords_kr"]}, key=lambda k: (k not in a["keywords_kr"], k))[:8]) if a else ""
         r["status_total"] = sum(e.get("awk_blend", a["metrics"])["status"].values()) if a else 0
         r["cost_efficiency"] = r.get("awk_dmg_total_cond", 0) / max(1, r["cost_use_total"])
+        # 필요 자원 감점 (2026-12-12 사용자 "에고같은경우에는 필요자원이 많을수록 점점 점수를 깎는식으로 해봐"): 자원이 늘수록 깎는 폭이 커진다.
+        # 종합·기본 수치·거울 던전 점수에 그대로 더한다 (config ego_presets 의 add, assumptions.ego_cost_penalty)
+        cp_ = A.get("ego_cost_penalty") or {}
+        r["cost_pen"] = -round(cp_.get("k", 0.0) * max(0.0, r["cost_use_total"] - cp_.get("free", 4)) ** cp_.get("power", 2), 4)
         r["sp_cost_inv"] = -(r.get("awk_sp_cost_use", r.get("awk_sp_cost")) or 0)
         # 서포트 효과 (2026-12-04 사용자 "딜적인 부분뿐만 아니라 서포트부분도 고려해야할거같애, 특이 에고쪽"):
         # 아군 회복·보호막·버프와 적 디버프를 서포트 점수로 (pipeline/egosup.py). 계산식에는 log(1 + 점수)
