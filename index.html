@@ -508,7 +508,7 @@ function applyTeam() {
 function setTeam(t) {
   if (t === "solo" && !S.idSets.solo) {
     $("t-solo").disabled = true;
-    fetch("metrics_solo.json?v=048ab98812").then(r => r.json()).then(j => { S.idSets.solo = j.identities; $("t-solo").disabled = false; setTeam("solo"); })
+    fetch("metrics_solo.json?v=58f6dd3b68").then(r => r.json()).then(j => { S.idSets.solo = j.identities; $("t-solo").disabled = false; setTeam("solo"); })
       .catch(() => { $("t-solo").disabled = false; $("count").textContent = "혼자 기준 파일(metrics_solo.json)을 불러오지 못했습니다"; });
     return;
   }
@@ -1107,7 +1107,7 @@ for (const t of ["all","keyword","hybrid","assoc","mixed"]) $("d-" + t).onclick 
 for (const t of ["usable","solo"]) $("t-" + t).onclick = () => setTeam(t);
 $("v-list").onclick = () => { S.view = "list"; S.open = null; render(); };
 $("v-tier").onclick = () => { S.view = "tier"; S.open = null; render(); };
-Promise.all([fetch("metrics.json?v=c4fcdff1f6").then(r => r.json()), fetch("details.json?v=6706f868ac").then(r => r.json()), fetch("gifts.json?v=003c233d8c").then(r => r.json()).catch(() => null), fetch("craft.json?v=5731dab838").then(r => r.json()).catch(() => null), fetch("guides.json?v=e81b8e115d").then(r => r.json()).catch(() => null)]).then(([m, d, gf, cf, gd]) => {
+Promise.all([fetch("metrics.json?v=0acc7cc653").then(r => r.json()), fetch("details.json?v=3707124864").then(r => r.json()), fetch("gifts.json?v=003c233d8c").then(r => r.json()).catch(() => null), fetch("craft.json?v=a6bb68843f").then(r => r.json()).catch(() => null), fetch("guides.json?v=302eaf32d7").then(r => r.json()).catch(() => null)]).then(([m, d, gf, cf, gd]) => {
   S.data = m; S.details = d; S.gifts = gf; S.craft = cf; S.guides = gd; S.idSets = { usable: m.identities, solo: null };
   fillSelect($("g-kw"), ["범용","화상","출혈","진동","파열","침잠","호흡","충전","참격","관통","타격"], "전체"); fillSelect($("g-tier"), ["1","2","3","4","5","EX"], "전체");
   const a = m.assumptions, date = (m.sources.static?.commit_date || "").slice(0, 10);
