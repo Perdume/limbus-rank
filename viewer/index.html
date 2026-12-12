@@ -583,7 +583,11 @@ function condChips(c) {
 const WHY_NAME = { c_damage: "피해", c_clash: "합", c_keyword: "키워드 기여", c_cohesion: "덱 결속", c_support: "패시브·지원", c_versatile: "범용성", c_ease: "쉬운 운용",
   surv_mix: "생존", score_mirror: "거울 던전 계산식", gift_pts_id: "기프트", team_adj: "소속 아군 부족",
   md_rot_dmg_full: "회전 피해", burst_dmg_cond: "최고 피해", md_rot_dmg_total_cond: "광역 회전 피해", md_rot_clash_win_cond: "합", md_rot_clash_win_sp45: "합 (정신력 45)",
-  md_status_total: "상태 부여", md_rot_status_dmg: "상태이상 피해", speed_avg: "속도" };
+  md_status_total: "상태 부여", md_rot_status_dmg: "상태이상 피해", speed_avg: "속도",
+  // E.G.O (2026-12-12 사용자 "에고에서도 왜 이 점수인지 서술할 수 있게 해")
+  awk_value_cond: "총 효과", awk_dmg_total_cond: "총 피해", awk_dmg_total_sp45: "총 피해 (기본)", awk_clash_win_cond: "합", awk_clash_win_sp45: "합 (기본)",
+  awk_max_power_cond: "최대 위력", awk_max_power: "최대 위력 (기본)", awk_status_dmg: "상태이상 피해", status_total: "상태 부여",
+  value_efficiency: "자원당 효과", cost_efficiency: "자원당 피해", sp_cost_inv: "정신력 소모", ego_support: "서포트", cost_pen: "필요 자원" };
 const WHY_FACT = {
   c_damage: [["rot_dmg_full", "회전 피해"], ["burst_dmg_cond", "최고 피해"], ["rot_dmg_sp45", "기본 피해"]],
   c_clash: [["rot_max_power_cond", "최대 위력"]],
@@ -595,11 +599,11 @@ const WHY_TH = 0.05;   // 간략 설명에 이름을 올리는 몫의 크기
 const hideV = k => /clash_win/.test(k);   // 합 승률은 값을 띄우지 않는다
 const whyLabel = k => WHY_NAME[k] || String(LABEL[k] || k).replace("합 승률", "합");
 const ZC = {};
-const zf = k => ZC[k] ||= zmap(k);   // 인격 전체 기준 표준 점수 (순위 이유는 인격만)
+const zf = k => ZC[S.tab + ":" + k] ||= zmap(k);   // 지금 탭 전체(인격 또는 E.G.O) 기준 표준 점수. 두 탭에 같은 열(status_total)이 있어 탭별로 둔다
 const RK = {};
 function rankOf(r, k) {   // 전체 인격 중 높은 순 순위, 같은 값은 같은 순위
-  const m = RK[k] ||= (() => {
-    const v = S.data.identities.filter(x => !x.pending && typeof x[k] === "number").sort((a, b) => b[k] - a[k]), out = new Map();
+  const m = RK[S.tab + ":" + k] ||= (() => {
+    const v = rows().filter(x => !x.pending && typeof x[k] === "number").sort((a, b) => b[k] - a[k]), out = new Map();
     v.forEach((x, i) => out.set(x.id, i && v[i - 1][k] === x[k] ? out.get(v[i - 1].id) : i + 1));
     return out;
   })();
@@ -633,6 +637,7 @@ function whyFacts(r, k) {
     const rk = rankOf(r, f);
     return hideV(f) ? null : { t, rk, txt: `${t} ${x ? "×" : ""}${short(r[f])}${rk ? ` (${rk}위)` : ""}` };
   };
+  if (S.tab === "ego") return egoFacts(r, k, F, stat);
   if (WHY_FACT[k]) F.push(...WHY_FACT[k].map(([f, t]) => stat(f, t)).filter(Boolean));
   if (k === "c_keyword") {
     const ks = (r.keywords || "").split("/").filter(x => typeof r["st_" + x] === "number" && r["st_" + x] > 0).map(x => stat("st_" + x, `${x} 부여`));
@@ -658,15 +663,43 @@ function whyFacts(r, k) {
   if (k.startsWith("c_") || k === "score_mirror") F.push({ t: `${whyLabel(k)} 기준`, rk: rankOf(r, k), crit: 1, txt: `${whyLabel(k)} 기준 ${rankOf(r, k)}위` });
   return F;
 }
+// E.G.O 근거 수치: 그 기준의 값과 E.G.O 전체 중 순위, 그리고 값을 만든 재료 (비용·정신력·서포트). 합 승률 값은 띄우지 않고 최대 위력으로
+const EGO_FACT = { awk_clash_win_cond: [["awk_max_power_cond", "최대 위력"]], awk_clash_win_sp45: [["awk_max_power", "최대 위력"]] };
+function egoFacts(r, k, F, stat) {
+  const cost = () => ({ txt: `비용 ${r.cost || "없음"}${r.cost_use_total != null ? ` (한 번 평균 ${short(r.cost_use_total)})` : ""}` });
+  if (k === "cost_pen") {
+    F.push({ t: "한 번 평균 비용", txt: r.cost_pen ? `비용 ${r.cost} → 한 번 평균 ${short(r.cost_use_total)}, 4 넘는 만큼의 제곱 × ${S.data.assumptions?.ego_cost_penalty?.k ?? 0.005}` : `한 번 평균 비용 ${short(r.cost_use_total ?? 0)} (4 이하라 감점 없음)` });
+    return F;
+  }
+  const spu = r.awk_sp_cost_use ?? r.awk_sp_cost ?? 0;
+  if (k === "sp_cost_inv") {   // 값은 음수(적을수록 높음)라 정신력 그대로 띄운다
+    const rk = rankOf(r, k);
+    F.push({ t: whyLabel(k), rk, txt: `정신력 한 번 평균 ${short(spu)}${spu !== r.awk_sp_cost ? ` (사용 ${r.awk_sp_cost ?? 0}, 첫 사용 감소·사용 뒤 턴 종료 감소 포함)` : ""}${rk ? ` (${rk}위)` : ""}` });
+    return F;
+  }
+  if (EGO_FACT[k]) F.push(...EGO_FACT[k].map(([f, t]) => stat(f, t)).filter(Boolean));
+  else { const s = stat(k, whyLabel(k)); if (s) F.push(s); }
+  if (k === "awk_value_cond" || k === "ego_support") {
+    if (r.support_pts) F.push(stat("support_pts", "서포트"), { txt: `서포트 환산 피해 ${short(r.support_dmg ?? 0)}` });
+    if (k === "awk_value_cond") { const d = stat("awk_dmg_total_cond", "피해"); if (d) F.push(d); }
+    if (k === "ego_support" && !r.support_pts) F.push({ txt: "아군 회복·버프나 적 디버프 없음" });
+  }
+  if (k === "value_efficiency" || k === "cost_efficiency") F.push(cost());
+  if (k === "status_total" && r.keywords) F.push({ txt: "키워드 " + r.keywords.replaceAll("/", " · ") });
+  if (k === "awk_status_dmg" && !(r[k] > 0)) F.push({ txt: "상태이상을 걸지 않음" });
+  return F.filter(Boolean);
+}
 // 간략 설명에서 기준 이름 뒤 괄호에 넣을 근거: 기준 자체의 순위, 그리고 눈에 띄는 근거 수치(올린 쪽은 상위 25%, 깎은 쪽은 하위 25%) 하나
 function whyHead(r, p) {
   const N = S.ranked.length, up = p.con > 0, F = whyFacts(r, p.k), L = whyLabel(p.k);
   if (p.k === "gift_pts_id") return `배율 ×${short(r.gift_x)}, ${rankOf(r, "gift_x")}위`;
+  if (p.k === "cost_pen") return `한 번 평균 비용 ${short(r.cost_use_total ?? 0)}`;
+  if (p.k === "sp_cost_inv") return `정신력 한 번 평균 ${short(r.awk_sp_cost_use ?? r.awk_sp_cost ?? 0)}`;
   if (p.k === "surv_mix") return r.adj_surv ? `직접 읽은 보정 ${(r.adj_surv > 0 ? "+" : "") + r.adj_surv}` : `체력 ${r.hp}`;
   if (p.k === "c_support" && !up) return r.c_support > 0 ? "가산 적음" : "가산 없음";
-  const c = F.find(f => f.crit);
+  const c = F.find(f => f.crit) || (S.tab === "ego" ? F.find(f => f.t === L && f.rk) : null);   // E.G.O 는 그 기준 값의 순위가 머리
   if (p.k === "c_cohesion") { const d = F.find(f => f.deck); return up ? `${c.rk}위` + (d ? `, ${d.t} ${d.rk}위` : "") : d ? "가산 적음" : "추천 덱 출전 없음"; }
-  const fs = F.filter(f => f.rk && !f.crit);
+  const fs = F.filter(f => f.rk && !f.crit && f !== c);
   const best = fs.length ? fs.reduce((a, b) => up ? (b.rk < a.rk ? b : a) : (b.rk > a.rk ? b : a)) : null;
   const say = f => (f.t === L ? "" : f.t + " ") + f.rk + "위";
   if (!c) return best ? say(best) : "";
@@ -681,7 +714,7 @@ function basisName() {
 const sg2 = x => Math.abs(x) < 0.005 ? "0.00" : (x > 0 ? "+" : "−") + Math.abs(x).toFixed(2);
 const gap2 = x => x < 0.01 ? x.toFixed(3) : x.toFixed(2);
 function whyHtml(r) {
-  if (!r.title || r.pending || r.score == null || !S.ranked?.length) return "";
+  if (r.pending || r.score == null || !S.ranked?.length || (!r.title && S.tab !== "ego")) return "";
   const N = S.ranked.length, rank = r.grank, parts = whyParts(r);
   const leaves = parts.flatMap(p => p.kids || [p]);
   // 이름 끝에 괄호가 있으면(예: 회전 피해 (조건 충족)) 근거를 같은 괄호에 넣는다
@@ -710,7 +743,7 @@ function whyHtml(r) {
   // 자세히: 기준별 몫 막대 + 근거 수치, 앞뒤 인격과의 차이, 등급 경계
   const mx = Math.max(0.3, ...parts.flatMap(p => [p, ...(p.kids || [])]).map(p => Math.abs(p.con)));
   const bar = c => `<span class="wb"><i class="${c < 0 ? "neg" : ""}" style="${c < 0 ? "right" : "left"}:50%;width:${(Math.abs(c) / mx * 50).toFixed(1)}%"></i></span>`;
-  const wl = p => p.add != null ? `보정 ×${p.add}` : p.kids || p.k === "gift_pts_id" ? "" : `${+(p.w * 100).toFixed(1)}%`;
+  const wl = p => p.k === "cost_pen" ? "그대로 뺌" : p.add != null ? `보정 ×${p.add}` : p.kids || p.k === "gift_pts_id" ? "" : `${+(p.w * 100).toFixed(1)}%`;
   const row = (p, kid) => `<div class="wr${kid ? " kid" : ""}"><span class="wl">${esc(whyLabel(p.k))} <small>${wl(p)}</small></span>${bar(p.con)}<span class="wv">${sg2(p.con)}</span><span class="wf">${whyFacts(r, p.k).map(f => esc(f.t === whyLabel(p.k) ? f.txt.slice(f.t.length + 1) : f.txt)).join(" · ")}</span></div>`;
   const rowsH = parts.map(p => row(p) + (p.kids || []).map(c => row(c, 1)).join("")).join("");
   const cmp = (o, dir) => {
@@ -718,16 +751,16 @@ function whyHtml(r) {
     const po = Object.fromEntries(whyParts(o).flatMap(p => p.kids || [p]).map(p => [p.k, p.con]));
     const d = leaves.map(p => [p.k, p.con - (po[p.k] ?? 0)]).filter(([, v]) => Math.abs(v) >= 0.01).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
     const g = Math.abs(o.score - r.score), gap = g < 0.001 ? null : g < 0.01 ? g.toFixed(3) : g.toFixed(2);
-    return `<li>${dir} ${o.grank}위 ${esc(nameOf(o))} <small>(${esc(o.sinner)})</small>${gap ? `보다 점수 ${gap} ${dir === "바로 위" ? "낮음" : "높음"}` : josa(plain(nameOf(o)), "과", "와") + " 점수가 거의 같음"}${d.length ? `: 이 인격이 ${d.map(([k, v]) => `${esc(whyLabel(k))} ${sg2(v)}`).join(", ")}` : ""}</li>`;
+    return `<li>${dir} ${o.grank}위 ${esc(nameOf(o))} <small>(${esc(o.sinner)})</small>${gap ? `보다 점수 ${gap} ${dir === "바로 위" ? "낮음" : "높음"}` : josa(plain(nameOf(o)), "과", "와") + " 점수가 거의 같음"}${d.length ? `: 이 ${S.tab === "ego" ? "E.G.O가" : "인격이"} ${d.map(([k, v]) => `${esc(whyLabel(k))} ${sg2(v)}`).join(", ")}` : ""}</li>`;
   };
   const bounds = TIERS.filter(t => lastOf[t] != null && t !== "D").map(t => `${t} ${S.ranked[lastOf[t]].score.toFixed(2)} (${lastOf[t] + 1}위)`).join(" · ");
-  const detail = `<p class="note">점수 ${r.score.toFixed(2)} = 아래 몫의 합 (0이 전체 평균). 몫 = 그 기준이 평균보다 얼마나 높은지(표준 점수) × 비중${S.tab === "ego" && S.add?.cost_pen ? ", 필요 자원 감점은 그대로 뺌 (한 번 평균 비용이 4를 넘는 만큼의 제곱 × " + (S.data.assumptions?.ego_cost_penalty?.k ?? 0.005) + ")" : S.add && Object.keys(S.add).length ? ", 생존은 생존 보정 × " + Object.values(S.add)[0] : ""}. 괄호 안 순위는 전체 인격 ${N}개 중 순위입니다.</p>
+  const detail = `<p class="note">점수 ${r.score.toFixed(2)} = 아래 몫의 합 (0이 전체 평균). 몫 = 그 기준이 평균보다 얼마나 높은지(표준 점수) × 비중${S.tab === "ego" && S.add?.cost_pen ? ", 필요 자원 감점은 그대로 뺌 (한 번 평균 비용이 4를 넘는 만큼의 제곱 × " + (S.data.assumptions?.ego_cost_penalty?.k ?? 0.005) + ")" : S.add && Object.keys(S.add).length ? ", 생존은 생존 보정 × " + Object.values(S.add)[0] : ""}. 괄호 안 순위는 전체 ${S.tab === "ego" ? "E.G.O" : "인격"} ${N}개 중 순위입니다.</p>
     <div class="wy">${rowsH}</div>
     <ul class="fx wcmp">${cmp(S.ranked[rank - 2], "바로 위")}${cmp(S.ranked[rank], "바로 아래")}</ul>
     <p class="note">등급 끝자리 점수: ${bounds}</p>`;
   return `<h3 class="sec">순위 이유 <small>${esc(basisName())} 기준 · 전체 ${N}개 중 ${rank}위 · 점수 ${r.score.toFixed(2)}</small></h3>
     <p class="why">${esc(brief)}</p>${simLine ? `<p class="note wsim">${simLine}</p>` : ""}
-    <div class="dfolds"><details class="dfold" data-fold="why"${S.fold.why ? " open" : ""}><summary><span>자세히</span><span class="v">기준별 몫 · 앞뒤 인격 비교</span></summary><div class="dbody">${detail}</div></details></div>`;
+    <div class="dfolds"><details class="dfold" data-fold="why"${S.fold.why ? " open" : ""}><summary><span>자세히</span><span class="v">기준별 몫 · 앞뒤 ${S.tab === "ego" ? "E.G.O" : "인격"} 비교</span></summary><div class="dbody">${detail}</div></details></div>`;
 }
 function detailHtml(r) {
   if (r.pending) return `<p class="note">${esc(r.pending)}</p>`;
