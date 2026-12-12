@@ -28,7 +28,11 @@ STATE = os.path.join(ROOT, "sources", "run_state")
 # 그다음 --feedback 으로 한 번 더: 그 편성의 순위로 인격의 결속·소속 가중을 다시 계산한다 (편성은 그대로, 순위만 다시).
 # pending.py 는 원본에 아직 없는 새 E.G.O·기프트를 탐색기에 '?' 행으로 더한다 (점수 밖, 2026-12-10).
 # giftsim.py 는 두 번째 score.py 가 고른 편성과 기프트 묶음으로 기프트 있음/없음을 시뮬하고, --feedback 이 그 값을 거울 던전 점수에 넣는다.
+# --team solo 두 단계 (2026-12-12 사용자 "혼자 기준이랑 쓸만한 아군 기준 따로 잡아서 점수 보는게 맞겠지 탭 나눠봐"): 위 단계는 '쓸만한 아군' 기준
+# (같은 소속 A 티어 이상만 아군, pipeline/team.py). 소속 아군 없이 시뮬을 한 번 더 돌려 data/sim_solo.json 을 만들고, 그 값으로 인격 점수만 다시 매겨
+# viewer/metrics_solo.json (탐색기 인격 탭의 '혼자 기준') 에 쓴다. 다른 출력은 건드리지 않는다. 기프트 시뮬 몫은 쓸만한 아군 기준 값을 그대로 쓴다.
 STEPS = [["fetch.py"], ["build.py"], ["gifts.py"], ["score.py"], ["sim.py"], ["score.py"], ["giftsim.py"], ["score.py", "--feedback"],
+         ["sim.py", "--team", "solo"], ["score.py", "--feedback", "--team", "solo"],
          ["audit.py"], ["craft_sync.py"], ["craft.py"], ["flow.py"], ["guide.py"], ["pending.py"]]
 # craft_sync.py: 동기화 1~3단계로 build -> score -> sim -> score 를 따로 돌려 도상구축 단계별 점수를 만든다 (craft.py 가 씀).
 

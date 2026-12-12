@@ -3,6 +3,8 @@ import json
 import os
 import random
 
+import team as TM
+
 NOTE = ("패시브 '흑수화[묘] / 묘 필두': 아군이 주살 효과를 발동시킬 때마다 [천구성도] 1 (턴당 최대 5회), 자신이 발동시켰으면 1 더, "
         "[원호 방어] 발동 시 5. [천구성도] 정의: 최대 20, 10 이상이면 턴 종료 시 다음 턴에 [신속] 1. "
         "'주살 효과 발동' = 대상의 주살 표식이 자기 정의 조건으로 수치가 줄어드는 일 (스킬의 '[주살【독】] N 소모·감소'는 발동이 아니라 수치만 줄인다, 가정). "
@@ -148,8 +150,10 @@ def setup(cx):
     # 팀 판정은 따로 굴린다 (공용 난수를 쓰면 다른 판정이 흔들린다). 씨앗은 공용 난수 상태에서 (소비 없이)
     r = cx.mem["r"] = random.Random(hash(cx.rnd.getstate()[1]))
     cx.mem["seen"] = {}
+    # 2026-12-12: 팀원 후보는 소속 아군 가정 모드로 (pipeline/team.py: 쓸만한 아군 = 종합 A 이상인 흑수 인격만, 혼자 = 없음)
+    pool = sorted(i for i in TEAM if TM.keep(i))
     cx.mem["team"] = [{"k": TEAM[i][0], "lo": TEAM[i][1], "hi": TEAM[i][2], "coins": TEAM[i][3],
-                       "deck": [], "hand": [], "nx": 0, "gak": 0} for i in r.sample(sorted(TEAM), MATES)]
+                       "deck": [], "hand": [], "nx": 0, "gak": 0} for i in r.sample(pool, min(MATES, len(pool)))]
 
 
 def turn_start(cx):

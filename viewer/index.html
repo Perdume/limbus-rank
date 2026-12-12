@@ -299,6 +299,12 @@ table.egot td:first-child { white-space: nowrap; }
         <button id="v-list" aria-pressed="true">목록</button>
         <button id="v-tier" aria-pressed="false">티어표</button>
       </div>
+      <!-- 소속 아군 가정 (2026-12-12 사용자 "혼자 기준이랑 쓸만한 아군 기준 따로 잡아서 점수 보는게 맞겠지 탭 나눠봐", pipeline/team.py):
+           쓸만한 아군 = 같은 소속 인격이 종합 A 티어 이상인 수감자만 아군 (metrics.json), 혼자 = 소속 아군 없음 (metrics_solo.json, 처음 누를 때 불러옴) -->
+      <div class="seg" role="group" aria-label="소속 아군 가정" id="teamsw">
+        <button id="t-usable" aria-pressed="true" title="같은 소속 인격이 종합 A 티어 이상인 수감자만 아군으로 셉니다. 팀원이 쌓아 주는 키워드, 팀원이 주는 버프, 팀원이 거는 부정 효과도 그 아군에게서만 (최대 4명)">쓸만한 아군 기준</button>
+        <button id="t-solo" aria-pressed="false" title="소속 아군 없이 혼자 낼 수 있는 성능. 팀원이 쌓아 주는 키워드·버프·부정 효과도 없음">혼자 기준</button>
+      </div>
       <div class="seg" role="group" aria-label="덱 유형" id="decksw" hidden>
         <button id="d-all" aria-pressed="true">전체</button>
         <button id="d-keyword" aria-pressed="false">키워드</button>
@@ -369,7 +375,7 @@ const LABEL = {
   rot_dmg_full:"회전 피해 (조건 충족 + 상태이상)", rot_dmg_cond:"회전 피해 (조건 충족)", rot_clash_win_cond:"합 승률 (조건 충족)", rot_max_power_cond:"최대 위력 (조건 충족)",
   burst_dmg_cond:"최고 스킬 피해 (조건 충족, 추가 스킬 포함)", rot_status_dmg:"상태이상 환산 피해", counter_dmg:"반격 기대 피해 (턴당 발동률 50% 가정)", cond_gain:"조건 의존도",
   awk_dmg_total_cond:"각성 총 피해 (조건 충족)", awk_clash_win_cond:"각성 합 승률 (조건 충족)", awk_max_power_cond:"각성 최대 위력 (조건 충족)", awk_status_dmg:"상태이상 환산 피해",
-  awk_dmg_total_sp45:"각성 총 피해 (기본)", awk_clash_win_sp45:"각성 합 승률", awk_max_power:"각성 최대 위력", cost_efficiency:"자원당 피해", sp_cost_inv:"정신력 소모 적음", ego_support:"서포트 (아군 회복·버프, 적 디버프)", awk_value_cond:"총 효과 (피해 + 서포트 환산 피해)", value_efficiency:"자원당 효과 (피해 + 서포트)"
+  awk_dmg_total_sp45:"각성 총 피해 (기본)", awk_clash_win_sp45:"각성 합 승률", awk_max_power:"각성 최대 위력", cost_efficiency:"자원당 피해", sp_cost_inv:"정신력 소모 적음", ego_support:"서포트 (아군 회복·버프, 적 디버프)", awk_value_cond:"총 효과 (피해 + 서포트 환산 피해)", value_efficiency:"자원당 효과 (피해 + 서포트)", cost_pen:"필요 자원 감점"
 };
 const EXTRA = { id: ["rot_min_power","rot_exp_power_sp45","rot_dmg_total_sp45","st_화상","st_출혈","st_진동","st_파열","st_침잠","st_호흡","st_충전"], ego: [] };
 const COLS = {
@@ -389,7 +395,7 @@ const CRIT = [["damage","피해","회전 피해(60%)와 최고 피해(25%, 극�
   // 덱 결속은 2026-12-11 사용자 "덱 결속 빼"로 종합 판단에서 뺐다 (인격은 혼자 체급, 덱은 시너지). 기준별 평가에서도 뺌
   ["support","패시브·지원","아군을 강화하는 패시브와 서포트 패시브, 아군에게 쓰는 지원 스킬([양극성]), 적 약화 종류. 평균보다 낮아도 종합 점수에서 감점하지 않음"]];
 const $ = id => document.getElementById(id);
-const S = { fold: (() => { try { return JSON.parse(localStorage.getItem("limbus-fold") || "{}"); } catch { return {}; } })(), mode: "battle", craft: null, craftView: "rank", tab: "id", deckSort: "overall", gifts: null, deckType: "all", view: "list", sort: "score", dir: -1, open: null, weights: {}, data: null, details: null };
+const S = { team: "usable", idSets: null, fold: (() => { try { return JSON.parse(localStorage.getItem("limbus-fold") || "{}"); } catch { return {}; } })(), mode: "battle", craft: null, craftView: "rank", tab: "id", deckSort: "overall", gifts: null, deckType: "all", view: "list", sort: "score", dir: -1, open: null, weights: {}, data: null, details: null };
 const narrow = matchMedia("(max-width: 760px)");
 const TIERS = ["S","A","B","C","D"];
 const tierOf = (pos, n) => { const q = pos / Math.max(1, n); return q < .10 ? "S" : q < .30 ? "A" : q < .60 ? "B" : q < .85 ? "C" : "D"; };
@@ -486,7 +492,25 @@ function setPreset(name) {
   $("weights").innerHTML = [...keys].map(k => `<label class="w"><span>${esc(LABEL[k]||k)}</span><input type="range" id="w-${k}" min="0" max="100" step="5" value="${S.weights[k]}" data-k="${k}"><output>${S.weights[k]}</output></label>`).join("");
 }
 function fillSelect(el, opts, all) { el.innerHTML = `<option value="">${all}</option>` + opts.map(o => `<option>${attr(o)}</option>`).join(""); }
+// 인격 탭만 소속 아군 가정을 고른다. 덱·도상구축 탭은 늘 쓸만한 아군 기준 행 (덱 점수는 실제 편성의 팀원으로 따로 셈)
+function applyTeam() {
+  const want = S.tab === "id" && S.team === "solo" && S.idSets.solo ? S.idSets.solo : S.idSets.usable;
+  if (S.data.identities === want) return;
+  S.data.identities = want; S.idById = null;
+  for (const k in RK) delete RK[k];
+  for (const k in ZC) delete ZC[k];
+}
+function setTeam(t) {
+  if (t === "solo" && !S.idSets.solo) {
+    $("t-solo").disabled = true;
+    fetch("metrics_solo.json").then(r => r.json()).then(j => { S.idSets.solo = j.identities; $("t-solo").disabled = false; setTeam("solo"); })
+      .catch(() => { $("t-solo").disabled = false; $("count").textContent = "혼자 기준 파일(metrics_solo.json)을 불러오지 못했습니다"; });
+    return;
+  }
+  S.team = t; S.open = null; applyTeam(); render();
+}
 function setupTab() {
+  applyTeam();
   const R = rows(), isId = S.tab !== "ego";
   for (const t of ["id","ego","deck","craft"]) $("tab-" + t).setAttribute("aria-pressed", S.tab === t);
   $("preset").innerHTML = mainOf().map(([k, l]) => `<option value="${k}">${attr(l)}</option>`).join("") + `<option value="custom" disabled>고급 설정</option>`;
@@ -557,9 +581,13 @@ function condChips(c) {
 // 근거 수치는 표에 이미 있는 값만 쓰고 합 승률 값은 띄우지 않는다 (카드 선택 "표에 있는 숫자까지만", 2026-12-02 "합 승률 띄우지마").
 // 시뮬레이션은 점수만 한 줄 (사용자 "일단 왜 그 순위에 있는지 설명하는게 먼저겠지 / 시뮬레이션쪽에서는 몇점이 나왔는지만 써놔").
 const WHY_NAME = { c_damage: "피해", c_clash: "합", c_keyword: "키워드 기여", c_cohesion: "덱 결속", c_support: "패시브·지원", c_versatile: "범용성", c_ease: "쉬운 운용",
-  surv_mix: "생존", score_mirror: "거울 던전 계산식", gift_pts_id: "기프트",
+  surv_mix: "생존", score_mirror: "거울 던전 계산식", gift_pts_id: "기프트", team_adj: "소속 아군 부족",
   md_rot_dmg_full: "회전 피해", burst_dmg_cond: "최고 피해", md_rot_dmg_total_cond: "광역 회전 피해", md_rot_clash_win_cond: "합", md_rot_clash_win_sp45: "합 (정신력 45)",
-  md_status_total: "상태 부여", md_rot_status_dmg: "상태이상 피해", speed_avg: "속도" };
+  md_status_total: "상태 부여", md_rot_status_dmg: "상태이상 피해", speed_avg: "속도",
+  // E.G.O (2026-12-12 사용자 "에고에서도 왜 이 점수인지 서술할 수 있게 해")
+  awk_value_cond: "총 효과", awk_dmg_total_cond: "총 피해", awk_dmg_total_sp45: "총 피해 (기본)", awk_clash_win_cond: "합", awk_clash_win_sp45: "합 (기본)",
+  awk_max_power_cond: "최대 위력", awk_max_power: "최대 위력 (기본)", awk_status_dmg: "상태이상 피해", status_total: "상태 부여",
+  value_efficiency: "자원당 효과", cost_efficiency: "자원당 피해", sp_cost_inv: "정신력 소모", ego_support: "서포트", cost_pen: "필요 자원" };
 const WHY_FACT = {
   c_damage: [["rot_dmg_full", "회전 피해"], ["burst_dmg_cond", "최고 피해"], ["rot_dmg_sp45", "기본 피해"]],
   c_clash: [["rot_max_power_cond", "최대 위력"]],
@@ -571,11 +599,11 @@ const WHY_TH = 0.05;   // 간략 설명에 이름을 올리는 몫의 크기
 const hideV = k => /clash_win/.test(k);   // 합 승률은 값을 띄우지 않는다
 const whyLabel = k => WHY_NAME[k] || String(LABEL[k] || k).replace("합 승률", "합");
 const ZC = {};
-const zf = k => ZC[k] ||= zmap(k);   // 인격 전체 기준 표준 점수 (순위 이유는 인격만)
+const zf = k => ZC[S.tab + ":" + k] ||= zmap(k);   // 지금 탭 전체(인격 또는 E.G.O) 기준 표준 점수. 두 탭에 같은 열(status_total)이 있어 탭별로 둔다
 const RK = {};
 function rankOf(r, k) {   // 전체 인격 중 높은 순 순위, 같은 값은 같은 순위
-  const m = RK[k] ||= (() => {
-    const v = S.data.identities.filter(x => !x.pending && typeof x[k] === "number").sort((a, b) => b[k] - a[k]), out = new Map();
+  const m = RK[S.tab + ":" + k] ||= (() => {
+    const v = rows().filter(x => !x.pending && typeof x[k] === "number").sort((a, b) => b[k] - a[k]), out = new Map();
     v.forEach((x, i) => out.set(x.id, i && v[i - 1][k] === x[k] ? out.get(v[i - 1].id) : i + 1));
     return out;
   })();
@@ -596,7 +624,8 @@ function whyParts(r) {
       // 거울 던전 = 계산식 점수 + 기프트 몫. 평균과의 차이를 둘로 나누고, 계산식은 그 기준의 지표별로 한 번 더 나눈다
       const W = S.data.presets.mirror?.weights || {}, tw = Object.values(W).reduce((a, b) => a + b, 0) || 1;
       out.push({ k: "score_mirror", w, con: w * (r.score_mirror - zf("score_mirror").mu) / f.sd,
-        kids: Object.keys(W).map(j => ({ k: j, w: w * W[j] / tw, con: w / f.sd * W[j] * zf(j)(r) / tw })) });
+        kids: Object.keys(W).map(j => ({ k: j, w: w * W[j] / tw, con: w / f.sd * W[j] * zf(j)(r) / tw }))
+          .concat(r.team_adj ? [{ k: "team_adj", add: 1, con: w / f.sd * r.team_adj }] : []) });
       out.push({ k: "gift_pts_id", w, con: w * (r.gift_pts_id - zf("gift_pts_id").mu) / f.sd });
     } else out.push({ k, w, con: w * z });
   }
@@ -608,6 +637,7 @@ function whyFacts(r, k) {
     const rk = rankOf(r, f);
     return hideV(f) ? null : { t, rk, txt: `${t} ${x ? "×" : ""}${short(r[f])}${rk ? ` (${rk}위)` : ""}` };
   };
+  if (S.tab === "ego") return egoFacts(r, k, F, stat);
   if (WHY_FACT[k]) F.push(...WHY_FACT[k].map(([f, t]) => stat(f, t)).filter(Boolean));
   if (k === "c_keyword") {
     const ks = (r.keywords || "").split("/").filter(x => typeof r["st_" + x] === "number" && r["st_" + x] > 0).map(x => stat("st_" + x, `${x} 부여`));
@@ -633,15 +663,43 @@ function whyFacts(r, k) {
   if (k.startsWith("c_") || k === "score_mirror") F.push({ t: `${whyLabel(k)} 기준`, rk: rankOf(r, k), crit: 1, txt: `${whyLabel(k)} 기준 ${rankOf(r, k)}위` });
   return F;
 }
+// E.G.O 근거 수치: 그 기준의 값과 E.G.O 전체 중 순위, 그리고 값을 만든 재료 (비용·정신력·서포트). 합 승률 값은 띄우지 않고 최대 위력으로
+const EGO_FACT = { awk_clash_win_cond: [["awk_max_power_cond", "최대 위력"]], awk_clash_win_sp45: [["awk_max_power", "최대 위력"]] };
+function egoFacts(r, k, F, stat) {
+  const cost = () => ({ txt: `비용 ${r.cost || "없음"}${r.cost_use_total != null ? ` (한 번 평균 ${short(r.cost_use_total)})` : ""}` });
+  if (k === "cost_pen") {
+    F.push({ t: "한 번 평균 비용", txt: r.cost_pen ? `비용 ${r.cost} → 한 번 평균 ${short(r.cost_use_total)}, 4 넘는 만큼의 제곱 × ${S.data.assumptions?.ego_cost_penalty?.k ?? 0.005}` : `한 번 평균 비용 ${short(r.cost_use_total ?? 0)} (4 이하라 감점 없음)` });
+    return F;
+  }
+  const spu = r.awk_sp_cost_use ?? r.awk_sp_cost ?? 0;
+  if (k === "sp_cost_inv") {   // 값은 음수(적을수록 높음)라 정신력 그대로 띄운다
+    const rk = rankOf(r, k);
+    F.push({ t: whyLabel(k), rk, txt: `정신력 한 번 평균 ${short(spu)}${spu !== r.awk_sp_cost ? ` (사용 ${r.awk_sp_cost ?? 0}, 첫 사용 감소·사용 뒤 턴 종료 감소 포함)` : ""}${rk ? ` (${rk}위)` : ""}` });
+    return F;
+  }
+  if (EGO_FACT[k]) F.push(...EGO_FACT[k].map(([f, t]) => stat(f, t)).filter(Boolean));
+  else { const s = stat(k, whyLabel(k)); if (s) F.push(s); }
+  if (k === "awk_value_cond" || k === "ego_support") {
+    if (r.support_pts) F.push(stat("support_pts", "서포트"), { txt: `서포트 환산 피해 ${short(r.support_dmg ?? 0)}` });
+    if (k === "awk_value_cond") { const d = stat("awk_dmg_total_cond", "피해"); if (d) F.push(d); }
+    if (k === "ego_support" && !r.support_pts) F.push({ txt: "아군 회복·버프나 적 디버프 없음" });
+  }
+  if (k === "value_efficiency" || k === "cost_efficiency") F.push(cost());
+  if (k === "status_total" && r.keywords) F.push({ txt: "키워드 " + r.keywords.replaceAll("/", " · ") });
+  if (k === "awk_status_dmg" && !(r[k] > 0)) F.push({ txt: "상태이상을 걸지 않음" });
+  return F.filter(Boolean);
+}
 // 간략 설명에서 기준 이름 뒤 괄호에 넣을 근거: 기준 자체의 순위, 그리고 눈에 띄는 근거 수치(올린 쪽은 상위 25%, 깎은 쪽은 하위 25%) 하나
 function whyHead(r, p) {
   const N = S.ranked.length, up = p.con > 0, F = whyFacts(r, p.k), L = whyLabel(p.k);
   if (p.k === "gift_pts_id") return `배율 ×${short(r.gift_x)}, ${rankOf(r, "gift_x")}위`;
+  if (p.k === "cost_pen") return `한 번 평균 비용 ${short(r.cost_use_total ?? 0)}`;
+  if (p.k === "sp_cost_inv") return `정신력 한 번 평균 ${short(r.awk_sp_cost_use ?? r.awk_sp_cost ?? 0)}`;
   if (p.k === "surv_mix") return r.adj_surv ? `직접 읽은 보정 ${(r.adj_surv > 0 ? "+" : "") + r.adj_surv}` : `체력 ${r.hp}`;
   if (p.k === "c_support" && !up) return r.c_support > 0 ? "가산 적음" : "가산 없음";
-  const c = F.find(f => f.crit);
+  const c = F.find(f => f.crit) || (S.tab === "ego" ? F.find(f => f.t === L && f.rk) : null);   // E.G.O 는 그 기준 값의 순위가 머리
   if (p.k === "c_cohesion") { const d = F.find(f => f.deck); return up ? `${c.rk}위` + (d ? `, ${d.t} ${d.rk}위` : "") : d ? "가산 적음" : "추천 덱 출전 없음"; }
-  const fs = F.filter(f => f.rk && !f.crit);
+  const fs = F.filter(f => f.rk && !f.crit && f !== c);
   const best = fs.length ? fs.reduce((a, b) => up ? (b.rk < a.rk ? b : a) : (b.rk > a.rk ? b : a)) : null;
   const say = f => (f.t === L ? "" : f.t + " ") + f.rk + "위";
   if (!c) return best ? say(best) : "";
@@ -656,7 +714,7 @@ function basisName() {
 const sg2 = x => Math.abs(x) < 0.005 ? "0.00" : (x > 0 ? "+" : "−") + Math.abs(x).toFixed(2);
 const gap2 = x => x < 0.01 ? x.toFixed(3) : x.toFixed(2);
 function whyHtml(r) {
-  if (!r.title || r.pending || r.score == null || !S.ranked?.length) return "";
+  if (r.pending || r.score == null || !S.ranked?.length || (!r.title && S.tab !== "ego")) return "";
   const N = S.ranked.length, rank = r.grank, parts = whyParts(r);
   const leaves = parts.flatMap(p => p.kids || [p]);
   // 이름 끝에 괄호가 있으면(예: 회전 피해 (조건 충족)) 근거를 같은 괄호에 넣는다
@@ -685,7 +743,7 @@ function whyHtml(r) {
   // 자세히: 기준별 몫 막대 + 근거 수치, 앞뒤 인격과의 차이, 등급 경계
   const mx = Math.max(0.3, ...parts.flatMap(p => [p, ...(p.kids || [])]).map(p => Math.abs(p.con)));
   const bar = c => `<span class="wb"><i class="${c < 0 ? "neg" : ""}" style="${c < 0 ? "right" : "left"}:50%;width:${(Math.abs(c) / mx * 50).toFixed(1)}%"></i></span>`;
-  const wl = p => p.add != null ? `보정 ×${p.add}` : p.kids || p.k === "gift_pts_id" ? "" : `${+(p.w * 100).toFixed(1)}%`;
+  const wl = p => p.k === "cost_pen" ? "그대로 뺌" : p.add != null ? `보정 ×${p.add}` : p.kids || p.k === "gift_pts_id" ? "" : `${+(p.w * 100).toFixed(1)}%`;
   const row = (p, kid) => `<div class="wr${kid ? " kid" : ""}"><span class="wl">${esc(whyLabel(p.k))} <small>${wl(p)}</small></span>${bar(p.con)}<span class="wv">${sg2(p.con)}</span><span class="wf">${whyFacts(r, p.k).map(f => esc(f.t === whyLabel(p.k) ? f.txt.slice(f.t.length + 1) : f.txt)).join(" · ")}</span></div>`;
   const rowsH = parts.map(p => row(p) + (p.kids || []).map(c => row(c, 1)).join("")).join("");
   const cmp = (o, dir) => {
@@ -693,16 +751,16 @@ function whyHtml(r) {
     const po = Object.fromEntries(whyParts(o).flatMap(p => p.kids || [p]).map(p => [p.k, p.con]));
     const d = leaves.map(p => [p.k, p.con - (po[p.k] ?? 0)]).filter(([, v]) => Math.abs(v) >= 0.01).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
     const g = Math.abs(o.score - r.score), gap = g < 0.001 ? null : g < 0.01 ? g.toFixed(3) : g.toFixed(2);
-    return `<li>${dir} ${o.grank}위 ${esc(nameOf(o))} <small>(${esc(o.sinner)})</small>${gap ? `보다 점수 ${gap} ${dir === "바로 위" ? "낮음" : "높음"}` : josa(plain(nameOf(o)), "과", "와") + " 점수가 거의 같음"}${d.length ? `: 이 인격이 ${d.map(([k, v]) => `${esc(whyLabel(k))} ${sg2(v)}`).join(", ")}` : ""}</li>`;
+    return `<li>${dir} ${o.grank}위 ${esc(nameOf(o))} <small>(${esc(o.sinner)})</small>${gap ? `보다 점수 ${gap} ${dir === "바로 위" ? "낮음" : "높음"}` : josa(plain(nameOf(o)), "과", "와") + " 점수가 거의 같음"}${d.length ? `: 이 ${S.tab === "ego" ? "E.G.O가" : "인격이"} ${d.map(([k, v]) => `${esc(whyLabel(k))} ${sg2(v)}`).join(", ")}` : ""}</li>`;
   };
   const bounds = TIERS.filter(t => lastOf[t] != null && t !== "D").map(t => `${t} ${S.ranked[lastOf[t]].score.toFixed(2)} (${lastOf[t] + 1}위)`).join(" · ");
-  const detail = `<p class="note">점수 ${r.score.toFixed(2)} = 아래 몫의 합 (0이 전체 평균). 몫 = 그 기준이 평균보다 얼마나 높은지(표준 점수) × 비중${S.add && Object.keys(S.add).length ? ", 생존은 생존 보정 × " + Object.values(S.add)[0] : ""}. 괄호 안 순위는 전체 인격 ${N}개 중 순위입니다.</p>
+  const detail = `<p class="note">점수 ${r.score.toFixed(2)} = 아래 몫의 합 (0이 전체 평균). 몫 = 그 기준이 평균보다 얼마나 높은지(표준 점수) × 비중${S.tab === "ego" && S.add?.cost_pen ? ", 필요 자원 감점은 그대로 뺌 (한 번 평균 비용이 4를 넘는 만큼의 제곱 × " + (S.data.assumptions?.ego_cost_penalty?.k ?? 0.005) + ")" : S.add && Object.keys(S.add).length ? ", 생존은 생존 보정 × " + Object.values(S.add)[0] : ""}. 괄호 안 순위는 전체 ${S.tab === "ego" ? "E.G.O" : "인격"} ${N}개 중 순위입니다.</p>
     <div class="wy">${rowsH}</div>
     <ul class="fx wcmp">${cmp(S.ranked[rank - 2], "바로 위")}${cmp(S.ranked[rank], "바로 아래")}</ul>
     <p class="note">등급 끝자리 점수: ${bounds}</p>`;
   return `<h3 class="sec">순위 이유 <small>${esc(basisName())} 기준 · 전체 ${N}개 중 ${rank}위 · 점수 ${r.score.toFixed(2)}</small></h3>
     <p class="why">${esc(brief)}</p>${simLine ? `<p class="note wsim">${simLine}</p>` : ""}
-    <div class="dfolds"><details class="dfold" data-fold="why"${S.fold.why ? " open" : ""}><summary><span>자세히</span><span class="v">기준별 몫 · 앞뒤 인격 비교</span></summary><div class="dbody">${detail}</div></details></div>`;
+    <div class="dfolds"><details class="dfold" data-fold="why"${S.fold.why ? " open" : ""}><summary><span>자세히</span><span class="v">기준별 몫 · 앞뒤 ${S.tab === "ego" ? "E.G.O" : "인격"} 비교</span></summary><div class="dbody">${detail}</div></details></div>`;
 }
 function detailHtml(r) {
   if (r.pending) return `<p class="note">${esc(r.pending)}</p>`;
@@ -742,7 +800,7 @@ function detailHtml(r) {
   const prHtml = pr ? `<p class="note">전투 패시브 조건 ${condChips(pr.cond)} 혼자 켜지는 비율 ${pct(pr.solo)} · ${pr.deck != null ? `이 인격이 들어간 덱 평균 ${pct(pr.deck)}` : "추천 편성에 든 덱 없음"} <small>(인격 점수는 늘 켜진다고 보고, 덱 점수에서 못 켜는 만큼 뺌)</small></p>` : "";
   const EVK = { self_entry: "자신 등장", ally_entry: "아군 등장", retreat: "자신 퇴각", die: "자신이 쓰러진 뒤", last: "대기 소진" };
   const st = r.standby;
-  const depHtml = r.dep_score ? `<p class="note">소속 의존 ${sgn3(-r.dep_score)}${r.dep_sup ? ` (그중 ${esc(r.dep_fam)} 아군 지원 ${sgn3(-r.dep_sup)})` : ""}: 설명문 ${r.dep_lines}줄이 ${esc(r.dep_fam)} 팀원을 요구함. 인격 점수는 다 켜진다고 보고, 덱에서 ${esc(r.dep_fam)} 팀원이 3자리보다 적으면 모자란 만큼 출전 점수에서 뺌(팀원 0명이면 전부)</p>` : "";
+  const depHtml = r.dep_score ? `<p class="note">소속 의존 ${sgn3(-r.dep_score)}${r.dep_sup ? ` (그중 ${esc(r.dep_fam)} 아군 지원 ${sgn3(-r.dep_sup)})` : ""}: 설명문 ${r.dep_lines}줄이 ${esc(r.dep_fam)} 팀원을 요구함. 인격 점수는 ${S.team === "solo" && S.tab === "id" ? "혼자 기준" : "쓸만한 아군 기준"}(${esc(r.dep_fam)} 아군 ${r.team_have ?? 0}명)${r.team_adj ? `으로 모자란 만큼 ${sgn3(r.team_adj)} 뺌` : "으로 다 켜짐"}. 덱에서는 실제 ${esc(r.dep_fam)} 팀원이 3자리보다 적으면 모자란 만큼 출전 점수에서 뺌(팀원 0명이면 전부)</p>` : "";
   const sbHtml = depHtml + (st ? `<p class="note">대기로 쓸 때: ${st.decks ? `추천 편성 ${st.decks}개 덱에서 대기(1번 ${st.first}개), 대기 점수 평균 ${st.key?.toFixed(2)}, 서포트 패시브 ${st.sup != null ? sgn3(st.sup) : "-"}${st.rate != null ? ` (발동률 ${pct(st.rate)})` : ""}` : "추천 편성에서 대기로 뽑힌 덱 없음"}${st.ev_lines?.length ? ` · 등장·퇴각 효과 ${st.ev_lines.map(([k, v, l]) => `${EVK[k] || k} 1회 피해 몫 ${(v*100).toFixed(1)}%`).join(", ")}` : ""} <small>(서포트·등장 효과는 덱 점수 단위, 받는 사람 수와 발동률은 덱마다 다름)</small></p>` : "");
   const ptHtml = r.partners?.length ? `<h3 class="sec">잘 맞는 인격 <small>게임 시너지 표, 설명문 지목, 전용 효과 공유, 키워드 주고받기를 더한 순 · 누르면 그 인격으로 이동</small></h3><ul class="fx partners">${r.partners.filter(([j]) => IDS[j]).map(([j, v, why]) => `<li>${chip(IDS[j])} <span class="pw2">${v.toFixed(1)}</span> ${esc(why)}</li>`).join("")}</ul>${prHtml}` : prHtml;
   // E.G.O 서포트 효과 (2026-12-04): 아군 회복·보호막·버프, 적 디버프를 읽은 근거
@@ -882,6 +940,8 @@ function renderCraft() {
 function render() {
   const isDeck = S.tab === "deck", isId = S.tab !== "ego", isCraft = S.tab === "craft", isGift = S.tab === "gift" || isCraft;
   for (const id of ["l-preset","flt","adv","viewsw","count"]) { const el = $(id); (el.closest("label") || el).hidden = isDeck || (isGift && id !== "count"); }
+  $("teamsw").hidden = S.tab !== "id";
+  for (const t of ["usable","solo"]) $("t-" + t).setAttribute("aria-pressed", S.team === t);
   $("craftsw").hidden = !isCraft; $("craft").hidden = !isCraft;
   if (isCraft) {
     $("decksw").hidden = $("decksort").hidden = $("giftflt").hidden = true;
@@ -1039,14 +1099,15 @@ for (const t of CRAFT_VIEWS) $("c-" + t).onclick = () => { S.craftView = t; S.op
 for (const t of ["id","ego","deck","craft"]) $("tab-" + t).onclick = () => { S.tab = t; setupTab(); };
 for (const t of ["overall","mirror"]) $("ds-" + t).onclick = () => { S.deckSort = t; S.open = null; render(); };
 for (const t of ["all","keyword","hybrid","assoc","mixed"]) $("d-" + t).onclick = () => { S.deckType = t; S.open = null; render(); };
+for (const t of ["usable","solo"]) $("t-" + t).onclick = () => setTeam(t);
 $("v-list").onclick = () => { S.view = "list"; S.open = null; render(); };
 $("v-tier").onclick = () => { S.view = "tier"; S.open = null; render(); };
 Promise.all([fetch("metrics.json").then(r => r.json()), fetch("details.json").then(r => r.json()), fetch("gifts.json").then(r => r.json()).catch(() => null), fetch("craft.json").then(r => r.json()).catch(() => null), fetch("guides.json").then(r => r.json()).catch(() => null)]).then(([m, d, gf, cf, gd]) => {
-  S.data = m; S.details = d; S.gifts = gf; S.craft = cf; S.guides = gd;
+  S.data = m; S.details = d; S.gifts = gf; S.craft = cf; S.guides = gd; S.idSets = { usable: m.identities, solo: null };
   fillSelect($("g-kw"), ["범용","화상","출혈","진동","파열","침잠","호흡","충전","참격","관통","타격"], "전체"); fillSelect($("g-tier"), ["1","2","3","4","5","EX"], "전체");
   const a = m.assumptions, date = (m.sources.static?.commit_date || "").slice(0, 10);
   $("meta").textContent = `인격 ${m.identities.length}개 · E.G.O ${m.egos.length}개 · 기프트 ${gf?.gifts.length ?? 0}개 · 게임 데이터 ${date} 기준`;
-  $("note").textContent = `계산 기준: 레벨 ${a.level}, 동기화 ${a.uptie}단계, 정신력 ${a.sp_high}와 ${a.sp_low}. 점수는 선택한 지표를 표준화해 가중 평균한 값이라 0이 평균입니다. 티어는 점수 순으로 상위 10%가 S, 30%까지 A, 60%까지 B, 85%까지 C, 나머지가 D입니다. 기존 전투("종합 판단")는 피해, 합, 키워드 기여, 패시브·지원 4개 기준을 합친 순위이고 고급 설정에서 세부 기준을 고르거나 비중을 바꿀 수 있습니다. 패시브·지원은 설명문에서 효과 수를 센 근사치입니다. 순위 기준의 거울 던전은 거울 던전 계산식(피해와 광역, 상태이상 부여에 무게)에 기프트를 전부 든 전투 시뮬 몫을 더한 점수이고 커뮤니티 티어표가 아닙니다. 덱은 키워드, 복합 키워드, 소속을 하나의 순위로 비교합니다. "조건 충족" 지표는 스킬 설명에 적힌 조건부 위력과 피해량 증가를 최대치로 적용한 값이고, "기본" 지표는 기본 위력과 코인만 쓴 값입니다. 상태이상 피해는 부여량에 계수를 곱한 추정치입니다. 전투 패시브에 적힌 자기 강화(피해량 %, 위력 증가)는 조건을 채운 최대치로 종합 판단의 피해와 합에 반영했고, 자동으로 나가는 추가 공격(턴당 30% 발동 가정), 광역 피해(추가 대상 피해의 30%), 치명타(호흡 인격 40%, 그 외 15% 발동 가정), 파괴 불가 코인도 가정값으로 반영했습니다. 보호막·회복, 속도, 사망·부활 효과는 수치로 넣지 않았고 인격 상세의 "반영되지 않은 효과"에 표시합니다. 패시브·지원은 가산 기준이라 평균보다 낮아도 감점하지 않습니다. 행을 누르면 스킬과 패시브 원문을 볼 수 있습니다.`;
+  $("note").textContent = `계산 기준: 레벨 ${a.level}, 동기화 ${a.uptie}단계, 정신력 ${a.sp_high}와 ${a.sp_low}. 점수는 선택한 지표를 표준화해 가중 평균한 값이라 0이 평균입니다. 티어는 점수 순으로 상위 10%가 S, 30%까지 A, 60%까지 B, 85%까지 C, 나머지가 D입니다. 기존 전투("종합 판단")는 피해, 합, 키워드 기여, 패시브·지원 4개 기준을 합친 순위이고 고급 설정에서 세부 기준을 고르거나 비중을 바꿀 수 있습니다. 패시브·지원은 설명문에서 효과 수를 센 근사치입니다. 순위 기준의 거울 던전은 거울 던전 계산식(피해와 광역, 상태이상 부여에 무게)에 기프트를 전부 든 전투 시뮬 몫을 더한 점수이고 커뮤니티 티어표가 아닙니다. 덱은 키워드, 복합 키워드, 소속을 하나의 순위로 비교합니다. "조건 충족" 지표는 스킬 설명에 적힌 조건부 위력과 피해량 증가를 최대치로 적용한 값이고, "기본" 지표는 기본 위력과 코인만 쓴 값입니다. 상태이상 피해는 부여량에 계수를 곱한 추정치입니다. 전투 패시브에 적힌 자기 강화(피해량 %, 위력 증가)는 조건을 채운 최대치로 종합 판단의 피해와 합에 반영했고, 자동으로 나가는 추가 공격(턴당 30% 발동 가정), 광역 피해(추가 대상 피해의 30%), 치명타(호흡 인격 40%, 그 외 15% 발동 가정), 파괴 불가 코인도 가정값으로 반영했습니다. 보호막·회복, 속도, 사망·부활 효과는 수치로 넣지 않았고 인격 상세의 "반영되지 않은 효과"에 표시합니다. 패시브·지원은 가산 기준이라 평균보다 낮아도 감점하지 않습니다. 인격 탭의 "쓸만한 아군 기준"은 같은 소속 인격이 종합 A 티어 이상인 수감자만 소속 아군으로 세고, "혼자 기준"은 소속 아군 없이 계산합니다 (소속 아군이 있어야 켜지는 효과와 나오는 스킬이 빠짐, 키워드 덱 팀원은 두 기준 모두 그대로). 덱 순위는 실제 편성의 팀원으로 셉니다. 행을 누르면 스킬과 패시브 원문을 볼 수 있습니다.`;
   $("flt").open = !narrow.matches;
   setupTab();
 }).catch(() => { $("meta").textContent = "데이터 파일을 불러오지 못했습니다. metrics.json과 details.json이 같은 폴더에 있어야 합니다."; });

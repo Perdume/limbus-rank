@@ -9,6 +9,8 @@ NOTE += (" / 2026-12-11 Gemini 대조: S2 '날카로운 칼날'의 '- 자신 포
          "1코인 '- … 대신 [취약] 2 부여'는 머리 줄의 [앞면 적중시]·턴 당 1회를 잃고 코인 적중마다 절반 확률로 [취약] 2 를 주면서 [참격 취약] 1 도 그대로 줬다. "
          "흑운회 인격이 있는 수감자가 6명이라(ASSOC_N) 패시브 소속 인원 조건과 같이 소속 덱을 가정해 켠다: "
          "1코인 앞면 적중 때 [참격 취약] 1 대신 [취약] 2 (턴 당 1회). 데이터의 같은 부여(GiveBuffOnSucceedAttackHead1081102_Vulnerable2 = [참격 취약] 1)는 사본에서 뺀다")
+import team as TM  # noqa: E402
+
 R = "흑운도"
 SOURCES = {"me": {R}}
 S2 = 1081102
@@ -23,7 +25,10 @@ def TEXT(ident):
             continue
         s["desc_kr"] = "\n".join(x for x in s["desc_kr"].split("\n") if x.strip() != _ALLY)
         c = s["coins"][0]
-        if _ALT in c["desc_kr"] and _HEAD in c["desc_kr"]:
+        # 2026-12-12: '자신 포함 흑운회 소속이 6명 이상'은 소속 아군 가정 모드로 (pipeline/team.py). 안 되면 [참격 취약] 1 그대로, '대신' 줄만 지운다
+        if _ALT in c["desc_kr"] and 1 + TM.allies(10811, "흑운회", 5) < 6:
+            c["desc_kr"] = [d for d in c["desc_kr"] if d != _ALT]
+        elif _ALT in c["desc_kr"] and _HEAD in c["desc_kr"]:
             c["desc_kr"] = [("[앞면 적중시] [취약] 2 부여 (턴 당 1회)" if d == _HEAD else d) for d in c["desc_kr"] if d != _ALT]
             s["buffs"] = [b for b in s["buffs"] if not (b["when"] == "coin1" and b["script"].startswith("GiveBuffOnSucceedAttackHead1081102"))]
     return ident

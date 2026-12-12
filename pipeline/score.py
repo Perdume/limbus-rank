@@ -25,6 +25,9 @@ import reuse as RU   # noqa: E402  코인 재사용 규칙
 import giftval as GVAL   # noqa: E402  거울 던전 기프트 묶음
 import par as PAR   # noqa: E402  프로세스 여러 개로 나눠 돌기 (2026-12-11)
 import egosup as ESUP   # noqa: E402  E.G.O 서포트 효과 (아군 회복·버프, 적 디버프)
+import team as TM   # noqa: E402  소속 아군 가정 (2026-12-12, --team usable|solo|full)
+TM.set_from_argv(sys.argv)
+import mech as MXG   # noqa: E402  인격 스크립트의 GATED (소속 아군이 있어야 나오는 추가 스킬). team 모드를 정한 뒤 불러야 함
 
 NOHIT = {"DealNoTarget", "ChangeAttackDamageToZero"}
 
@@ -754,8 +757,11 @@ def apply_presets(rows, presets):
         if not tot:
             bonus, tot = set(), sum(p["weights"].values())
         zz = lambda k, i: max(0.0, z[k].get(i, 0.0)) if k in bonus else z[k].get(i, 0.0)
+        # add: 표준 점수로 바꾸지 않고 그대로 더하는 몫 (E.G.O 필요 자원 감점 cost_pen, 2026-12-12). 탐색기 rescore 의 S.add 와 같다
+        add = (p.get("add") or {}).items()
         for r in rows:
-            r[f"score_{name}"] = round(sum(w * zz(k, r["id"]) for k, w in p["weights"].items()) / tot, 4)
+            r[f"score_{name}"] = round(sum(w * zz(k, r["id"]) for k, w in p["weights"].items()) / tot
+                                       + sum(a * (r.get(k) or 0.0) for k, a in add), 4)
         for rank, r in enumerate(sorted(rows, key=lambda r: -r[f"score_{name}"]), 1):
             r[f"rank_{name}"] = rank
     return z
@@ -772,15 +778,24 @@ def write_csv(path, rows, cols=None):
 
 
 SIM_REUSE_RATE = {}
+SIM_XUSE = {}   # (인격 id, 스킬 id) -> 시뮬이 잰 전투(8턴)당 사용 횟수 (sim_xuse, 소속 아군 가정 모드별 시뮬 파일)
 
 
 def main():
     cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
     A = cfg["assumptions"]
     D = os.path.join(ROOT, "data")
-    if os.path.exists(os.path.join(D, "sim.json")):   # 첫 score 는 앞 실행의 sim.json, sim 뒤 두 번째 score 는 새 값을 쓴다
-        for o in json.load(open(os.path.join(D, "sim.json"), encoding="utf-8")):
+    # 소속 아군 가정 모드 (pipeline/team.py, 2026-12-12 사용자 "혼자 기준이랑 쓸만한 아군 기준 따로 잡아서 점수 보는게 맞겠지 탭 나눠봐"):
+    # 기본(usable)은 예전처럼 모든 파일을 쓰고, --team solo 는 그 모드의 시뮬(sim_solo.json)으로 인격 점수만 다시 매겨 viewer/metrics_solo.json 에만 쓴다
+    SFX = TM.suffix()
+    SIM_FILE = os.path.join(D, f"sim{SFX}.json")
+    print(f"[score] 소속 아군 가정: {TM.mode()}")
+    if os.path.exists(SIM_FILE):   # 첫 score 는 앞 실행의 sim.json, sim 뒤 두 번째 score 는 새 값을 쓴다
+        for o in json.load(open(SIM_FILE, encoding="utf-8")):
             SIM_REUSE_RATE.update(o.get("sim_reuse_rate") or {})
+            for k_, v_ in (o.get("sim_xuse") or {}).items():   # 강화·추가 스킬의 시뮬 사용 횟수 (전투당, 이 모드)
+                if k_.isdigit():
+                    SIM_XUSE[(o["id"], int(k_))] = v_["per_battle"]
     identities = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
     raw_by_id = {i["id"]: i for i in identities}     # 짝 인격을 합치기 전 원본 (덱 시너지의 죄악 확률은 수감자 자리마다 따로 본다)
     FEEDBACK = "--feedback" in sys.argv               # 두 번째 덱 계산: 앞 실행이 시너지로 고른 편성(deck_picks.json)으로 결속·소속 가중을 다시 계산
@@ -837,9 +852,13 @@ def main():
         r["rot_dmg_sp45_nr"] = rot("dmg_sp45_nr")
         r["rot_dmg_cond_nr"] = rot("dmg_cond_nr")
         r["reuse_skills"] = "; ".join(f"{s['name_kr']} {m['reuse_sp45']:.2g}~{m['reuse_cond']:.2g}" for s, m in mets if m["reuse_cond"] and s["name_kr"])
-        r["extra_dmg_cond"] = max([m["dmg_total_cond"] for s, m in mets if s["slot"] == "추가"] or [0])
+        # 소속 아군이 있어야 8턴 전투 안에 나오는 추가 스킬 (mech 스크립트의 GATED {스킬 id: (소속, 필요한 아군 수)}, 2026-12-12 홍루 '폐장'):
+        # 이 소속 아군 가정 모드(pipeline/team.py)의 아군 수가 모자라면 추가 피해·한 방 피해에서 뺀다
+        off_ = {sid_ for sid_, (as_, need_) in getattr(MXG.get(i["id"]), "GATED", {}).items() if TM.have(i["id"], as_) < need_}
+        r["team_gated"] = len(off_)
+        r["extra_dmg_cond"] = max([m["dmg_total_cond"] for s, m in mets if s["slot"] == "추가" and s["id"] not in off_] or [0])
         r["burst_dmg_cond"] = max([m["dmg_total_cond"] for s, m in deck] + [r["extra_dmg_cond"]])
-        r["burst_dmg_cond_nr"] = max([m["dmg_total_cond_nr"] for s, m in deck] + [max([m["dmg_total_cond_nr"] for s, m in mets if s["slot"] == "추가"] or [0])])
+        r["burst_dmg_cond_nr"] = max([m["dmg_total_cond_nr"] for s, m in deck] + [max([m["dmg_total_cond_nr"] for s, m in mets if s["slot"] == "추가" and s["id"] not in off_] or [0])])
         # 반격: 맞으면 공짜로 나가는 추가 공격. 가장 강한 반격 피해 x 턴당 발동률 가정.
         # 조건부 변환 반격("'정오의 해체'로 발동됨")과 "[원호 방어] 전용 스킬" 같은 전용 반격은 뺀다 (2026-12-07 전에는 그것도 골랐다)
         def counter_ok(s_):
@@ -881,18 +900,50 @@ def main():
             r["form_power_gain"] = round(A.get("form_uptime", 0.5) * max(0.0, sum(v * w for v, w in pw_form) / (sum(w for _, w in pw_form) or 1) - (r["rot_max_power_cond"] or 0)), 2)
         else:
             r["form_rot_dmg"], r["form_gain"], r["form_power_gain"] = None, 0.0, 0.0
+        # 전투당 1회로만 나가는 추가 스킬 (2026-12-12 사용자 "거미집 약지 아비가 체감성능은 그리 쎄진 않을텐데", "1번은 너무 잘못된 계산이야 이건 재계산이 필요해"):
+        # 전에는 이런 스킬도 매 턴 발동률(extra_auto_rate 0.3, 강화형 extra_swap_rate 0.15)로 회전 피해에 더해, 홍루 '폐장'(조망이 다 떨어지면 전투당 1회)이
+        # 턴마다 15% 나가는 것처럼 셌다 (추가 피해 1위). 그 스킬을 부르는 줄이 모두 '전투당 1회'면 ('- '로 시작하는 줄은 바로 윗줄의 조건까지 본다)
+        # 한 전투(once_battle_turns 턴, 시뮬 전투 길이와 같은 8)에 한 번 나간다고 보고 턴당 몫 = 피해(강화형은 회전 피해와의 차이) / 턴 수.
+        ONCE = re.compile(r"전투당 1회|스테이지당 1회")
+
+        def once_only(n_):
+            hits, parent = [], ""
+            for l_ in all_lines:
+                sub = l_.lstrip().startswith("-")
+                if not sub:
+                    parent = l_
+                if re.search(n_ + r"[’'」]?\s*(을|를|으로|로)? ?(사용|발동|변경|적용)|" + n_ + r"[’'」]?(으로|로) .{0,20}일방 ?공격", l_):
+                    hits.append(bool(ONCE.search(l_) or (sub and ONCE.search(parent))))
+            return bool(hits) and all(hits)
+
         def extra_gain(key, base_):
             gains = []
             for s_, m_ in mets:
-                if s_["slot"] != "추가" or not m_["dmg_cond"] or not s_["name_kr"] or s_["name_kr"] in form_names:
+                if s_["slot"] != "추가" or not m_["dmg_cond"] or not s_["name_kr"] or s_["name_kr"] in form_names or s_["id"] in off_:
                     continue
                 d_ = min(m_[key], 4 * base_)
                 n_ = re.escape(s_["name_kr"])
                 swap = re.search(n_ + r"[’'」]?\s*(으로|로) ?(발동|변경|적용)", txt_i)
                 used = re.search(n_ + r"[’'」]?\s*(을|를)? ?(사용|발동)|" + n_ + r"[’'」]?(으로|로) .{0,20}일방 ?공격", txt_i)
-                gains.append(A.get("extra_auto_rate", 0.3) * d_ if used and not swap else A.get("extra_swap_rate", 0.15) * max(0.0, d_ - base_))
+                auto = used and not swap
+                if once_only(n_):
+                    rate_ = 1 / A.get("once_battle_turns", 8)
+                else:
+                    rate_ = A.get("extra_auto_rate", 0.3) if auto else A.get("extra_swap_rate", 0.15)
+                # 시뮬이 그 스킬을 실제로 쓴 횟수가 있으면 가정 대신 그 빈도 (2026-12-12 사용자 "혼자 기준으로 측정할때는 좀 더 세심한 관찰이
+                # 필요하겠어 강화된 스킬 또는 추가스킬을 몇턴 주기로 사용하는지 집중적으로 봐바"): 전투당 사용 횟수 / 턴 수. 강화형 15% 가정(전투당 1.2회)이
+                # 시뮬에서는 대개 전투당 0.3~0.9회, 5~7턴째 처음 나왔다. 시뮬이 못 돌리는 스킬(스크립트가 피해를 점수 몫으로 남긴 것 등)은 가정 그대로
+                meas_ = SIM_XUSE.get((i["id"], s_["id"]))
+                if meas_ is not None:
+                    rate_ = meas_ / A.get("once_battle_turns", 8)
+                gains.append(rate_ * (d_ if auto else max(0.0, d_ - base_)))
+                if key == "dmg_cond":   # 점수가 쓴 사용 빈도 (sim_xuse 와 견주기용, 2026-12-12)
+                    x_items.append([s_["id"], s_["name_kr"], ("once_" if once_only(n_) else "") + ("auto" if auto else "swap") + ("_sim" if meas_ is not None else ""),
+                                    round(rate_ * A.get("once_battle_turns", 8), 2), round(d_, 1), round(gains[-1], 2)])
             return round(min(sum(sorted(gains, reverse=True)[:2]), 0.6 * base_), 2)
+        x_items = []
         r["extra_rot_dmg"] = extra_gain("dmg_cond", base_rot)
+        r["extra_items"] = x_items   # [스킬 id, 이름, 종류, 가정한 전투당 사용 횟수, 조건 충족 피해, 턴당 더한 몫]
         r["extra_rot_dmg_nr"] = extra_gain("dmg_cond_nr", r["rot_dmg_cond_nr"] or 0)   # 코인 재사용을 뺀 값
         # 파괴 불가 코인: 합에서 져도 남는 코인 비율 (덱 가중)
         def ub(s_):
@@ -1034,6 +1085,10 @@ def main():
         r["keywords"] = "/".join(sorted(set(a["keywords_kr"]) | {k for x in nxt for k in x["keywords_kr"]}, key=lambda k: (k not in a["keywords_kr"], k))[:8]) if a else ""
         r["status_total"] = sum(e.get("awk_blend", a["metrics"])["status"].values()) if a else 0
         r["cost_efficiency"] = r.get("awk_dmg_total_cond", 0) / max(1, r["cost_use_total"])
+        # 필요 자원 감점 (2026-12-12 사용자 "에고같은경우에는 필요자원이 많을수록 점점 점수를 깎는식으로 해봐"): 자원이 늘수록 깎는 폭이 커진다.
+        # 종합·기본 수치·거울 던전 점수에 그대로 더한다 (config ego_presets 의 add, assumptions.ego_cost_penalty)
+        cp_ = A.get("ego_cost_penalty") or {}
+        r["cost_pen"] = -round(cp_.get("k", 0.0) * max(0.0, r["cost_use_total"] - cp_.get("free", 4)) ** cp_.get("power", 2), 4)
         r["sp_cost_inv"] = -(r.get("awk_sp_cost_use", r.get("awk_sp_cost")) or 0)
         # 서포트 효과 (2026-12-04 사용자 "딜적인 부분뿐만 아니라 서포트부분도 고려해야할거같애, 특이 에고쪽"):
         # 아군 회복·보호막·버프와 적 디버프를 서포트 점수로 (pipeline/egosup.py). 계산식에는 log(1 + 점수)
@@ -1644,7 +1699,7 @@ def main():
     # 피해·키워드·합 기준을 (계산식 + 직접 읽은 보정)과 시뮬레이션 z 값의 가중 평균으로 바꾼다. 두 추정을 섞는 것이라 같은 효과를 두 번 세지 않는다.
     # 비중 = sim_weight x (해석한 조건 비율) x (팀 공용 자원 인격은 0.5: 팀 공급량이 가정값이라).
     # sim.json 은 score.py 다음에 sim.py 가 만든다. run.py 가 score.py 를 sim.py 뒤에 한 번 더 돌려 최신 값을 쓴다.
-    sim_path = os.path.join(D, "sim.json")
+    sim_path = SIM_FILE   # 소속 아군 가정 모드의 시뮬 (기본 sim.json, 혼자 기준 sim_solo.json)
     SIM_W = A.get("sim_weight", 0.4)
     simd = {o["id"]: o for o in json.load(open(sim_path, encoding="utf-8"))} if os.path.exists(sim_path) else {}
     for r in id_rows:
@@ -2116,7 +2171,7 @@ def main():
     for d in decks:
         for k in [k for k in d if k.startswith("_")]:
             del d[k]
-    if not FEEDBACK:
+    if not FEEDBACK and not SFX:
         json.dump(decks, open(picks_path, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     # 인격 상세: 잘 맞는 인격 5명, 전투 패시브 조건 발동률 (혼자 / 이 인격이 들어간 덱 평균)
     in_decks = {}
@@ -2161,6 +2216,42 @@ def main():
             d["aliases"] = [x for x in d["aliases"] if sum(1 for i in d["team"] if in_group(byid[i], x)) >= a_min]
             if not d["aliases"]:
                 del d["aliases"]
+    # ── 소속 아군 가정에 따른 인격 순위 할인 (2026-12-12 사용자 "혼자 기준이랑 쓸만한 아군 기준 따로 잡아서 점수 보는게 맞겠지 탭 나눠봐") ──
+    # 인격 점수는 설명문 조건을 다 채운다고 본다. 특정 소속 팀원이 있어야 켜지는 자기 강화 몫(dep_score: 흑수 아군이 있어야 쌓이는 [흑수환염] 등)은
+    # 지금까지 덱 점수에서만 덜었다 (dep_pen). 인격 순위도 같은 식 dep_score x (1 − min(1, 팀원 수 / dep_need)) 로 덜되,
+    # 팀원 수는 소속 아군 가정 모드(pipeline/team.py)로 센다: 쓸만한 아군 = 그 계열 인격이 종합 A 이상인 다른 수감자 수,
+    # 혼자 = 0 (짝 인격은 서로가 팀원), full = 그 계열 인격이 있는 다른 수감자 모두 (할인 없음 = 2026-12-12 전과 같음).
+    # 시뮬 몫(sim_w)은 그 모드의 시뮬이 맡고, 덱 점수(score_deck)는 실제 편성으로 따로 덜므로 여기서는 건드리지 않는다 (덱 계산이 다 끝난 뒤라 덱에 안 섞임).
+    fam_hit = lambda f_: (lambda o: f_ in {a.split(" - ")[0] for a in o.get("associations_kr") or ()})
+    for r in id_rows:
+        i_, f_, pen_ = r["id"], r.get("dep_fam"), 0.0
+        if f_ and r.get("dep_score"):
+            have_ = (slots_of[i_] - 1 if f_ in fam_of[i_] else 0) + TM.have(i_, fam_hit(f_))
+            r["team_have"] = have_
+            pen_ = r["dep_score"] * (1 - min(1.0, have_ / dep_need(i_)))
+        r["team_adj"] = round(-pen_, 4)
+        for k_ in ("score_holistic", "score_mirror", "score_mirror_gift"):
+            if pen_ and r.get(k_) is not None:
+                r[k_] = round(r[k_] - pen_, 4)
+    for name_ in ("holistic", "mirror", "mirror_gift"):
+        rs_ = sorted((r for r in id_rows if r.get(f"score_{name_}") is not None), key=lambda r: -r[f"score_{name_}"])
+        for n_, r in enumerate(rs_):
+            r[f"rank_{name_}"], r[f"tier_{name_}"] = n_ + 1, tier_of(n_, len(rs_))
+    if "holistic" in cfg["presets"]:
+        cfg["presets"]["holistic"].setdefault("add", {})["team_adj"] = 1.0   # 탐색기 목록 점수도 같은 할인을 더한다 (순위를 rank_holistic 과 맞춤)
+    n_pen = sum(1 for r in id_rows if r["team_adj"])
+    print(f"[score] 소속 아군 할인 ({TM.mode()}): 인격 {n_pen}명, 가장 큰 할인 {min([r['team_adj'] for r in id_rows] or [0]):.3f}, "
+          f"추가 스킬을 뺀 인격 {sum(1 for r in id_rows if r.get('team_gated'))}명")
+    if SFX:
+        # 혼자 기준 등 다른 모드: 인격 점수만 따로 쓴다. 기본 출력(metrics.json, CSV, 덱, 상세)은 기본 모드가 쓴 것을 그대로 둔다
+        V = os.path.join(ROOT, "viewer")
+        os.makedirs(V, exist_ok=True)
+        out_ = {"team_mode": TM.mode(), "assumptions": A, "presets": cfg["presets"],
+                "identities": [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in id_rows]}
+        json.dump(out_, open(os.path.join(D, f"metrics{SFX}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        json.dump(out_, open(os.path.join(V, f"metrics{SFX}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print(f"[score] 소속 아군 가정 {TM.mode()}: data/metrics{SFX}.json, viewer/metrics{SFX}.json (인격 {len(id_rows)}) 만 씀")
+        return
     ego_name = {e["id"]: e["name_kr"] for e in egos}
     TYPE_KR = {"keyword": "키워드", "hybrid": "복합 키워드", "assoc": "소속", "mixed": "혼합"}
     write_csv(os.path.join(D, "rankings", "deck_tiers.csv"),

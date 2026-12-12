@@ -1,4 +1,6 @@
 """거미집의 검 료슈: [얽힘] 최솟값·최댓값, 패시브 '필연쇄' 선공, S3 공격 종료 [검흔[잔상]], [지혜성도]와 '공간참 - 연'·'공간참 - 잔'."""
+import team as TM
+
 from .extra_hit import hit, trigger
 
 NOTE = ("[얽힘] (정적 데이터 SojiRyoshuEchoPast, maxStack 4): 정의 '최댓값 : {0} ({1} 증가)', 패시브 '재회' '[얽힘] 0 얻음, 편성된 거미집 소속 아군 인격"
@@ -24,7 +26,9 @@ SHIN = "신(心) - 지혜성[地慧星]"
 BURN, BLEED, BREATH = "Combustion", "Laceration", "Breath"
 S1, S2, S3, PIL, YEON, JAN = 1041501, 1041502, 1041503, 1041506, 1041508, 1041507
 BASE = {S1, S2, S3, JAN}            # 기본 공격 스킬 (공간참 - 잔은 바뀐 기본 스킬)
-SPIDER = 6                          # 가정: 편성된 거미집 소속 인격 수 (자신 포함)
+# 가정: 편성된 거미집 소속 인격 수 (자신 포함). 2026-12-12 전에는 거미집 덱 6명. 이제 소속 아군 가정 모드로 (pipeline/team.py:
+# 쓸만한 아군 = 거미집 인격이 종합 A 이상인 다른 수감자, 최대 5명. 혼자 = 자신 1명 -> 단계 0)
+SPIDER = 1 + TM.allies(10415, "거미집", 5)
 STEP = min(3, SPIDER // 3)
 ENT_MIN0, ENT_MAX0, ENT_HARD = 0 + STEP, 1 + STEP, 4
 JAN_UP = 2                          # '공간참 - 잔' 최솟값·최댓값 증가 전투당 횟수

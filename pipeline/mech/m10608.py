@@ -4,6 +4,8 @@ import json
 import os
 import random
 
+import team as TM
+
 NOTE = ("[탐구한 지식] 정의: '이 효과를 보유한 캐릭터가 마지막으로 버린 스킬의 등급 (기본값: 1)' -> 자기 버림은 값을 버린 스킬 등급으로 덮어쓴다 (시작 1, 데이터 initBuffList). "
         "패시브 '열쇠 들여다보기' 둘째 줄: 자신을 제외한 아군이 버린 스킬 등급이 [탐구한 지식]보다 높으면 +1 (등급 최대 3 이라 3 에서 멈춤). "
         "[버림] 정의: 명령 페이즈에 선택 가능한 스킬(패널) 중에서 제거, 수비·E.G.O 제외 -> 쓰는 스킬은 빠지고 속도 슬롯 하나면 슬롯에 남은 한 장만 대상 "
@@ -40,8 +42,12 @@ REAL = {"u|1060801:0"}
 _ALLY = []   # (덱 등급 목록, (속도 최소, 최대), 버림 있는 등급 집합): 다른 디에치 협회 인격
 
 
+_LOADED = []   # 2026-12-12: 아군이 0명이어도 한 번만 읽게 (빈 _ALLY 로 매 턴 identities.json 을 다시 읽어 시뮬이 12초 걸렸다)
+
+
 def _allies():
-    if not _ALLY:
+    if not _LOADED:
+        _LOADED.append(1)
         try:
             with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "identities.json"), encoding="utf-8") as f:
                 ids = json.load(f)
@@ -50,6 +56,8 @@ def _allies():
         me = next((i for i in ids if i["id"] == 10608), None)
         for i in ids:
             if not me or i["sinner_id"] == me["sinner_id"] or "DIECI" not in (i.get("associations") or ()):
+                continue
+            if not TM.keep(i["id"]):   # 2026-12-12: 소속 아군 가정 모드 (pipeline/team.py: 쓸만한 아군 = 종합 A 이상, 혼자 = 없음)
                 continue
             sk = [s for s in i["skills"] if (s.get("deck_count") or 0) > 0]
             disc = {s["tier"] for s in sk if any(x.startswith("Discard") for x in s.get("skill_scripts") or ())}

@@ -207,7 +207,10 @@ def solo_ctx(i):
     (인격 기본 점수가 소속 의존 줄을 충족으로 세고 덱에서만 할인하는 것과 같은 뜻, score.py dep_score), 그 밖의 덱 속성은 자기 하나.
     팀 키워드 공급은 같은 키워드 팀원 4명 (supply_for 의 4/4 = 1배)."""
     T = collections.Counter(W["GV"].deck_attr(parts(i)))
-    for a in KW_ATTRS | {"파열호흡"}:   # 파열호흡: 물 속의 달 인원 셈 (파열 또는 호흡 인격, giftval.ident_attr)
+    # 곁다리 키워드(스킬 덱 절반이 안 되는 스킬에만 붙은 계열, giftval.side_fams)는 자기 키워드 덱이 아니라 5명 몫으로 늘리지 않는다 (2026-12-12 LCCB 료슈)
+    side = set().union(*[GVAL.side_fams(W["idx"][p], FAM) for p in parts(i)])
+    keep = {a for f, at in FAM.items() if f not in side for a in at}
+    for a in (KW_ATTRS & keep) | {"파열호흡"}:   # 파열호흡: 물 속의 달 인원 셈 (파열 또는 호흡 인격, giftval.ident_attr)
         if T.get(a):
             T[a] = 5
     # 공명 조건 (2026-12-11 Gemini 검토 22번, GiftRun.resp): 팀원 손패 죄악은 덱마다 달라 단독 맥락은 평균 인격 팀원 (TEAM_N - 자기 자리) 명으로 본다.
@@ -216,7 +219,8 @@ def solo_ctx(i):
         T[f"{GVAL.HAND}{sn}:{q:.3f}"] += GF.TEAM_N - len(parts(i))
     IA = W["GV"].IA
     own = {S.KW[k] for k in (W["idx"][i].get("keywords_kr") or []) if S.KW.get(k) in S5}
-    sup = {k: 1.0 for k in S5 if any(IA.get(i, {}).get(a) for a in ATTR[k])
+    side_en = {S.KW[f] for f in side if S.KW.get(f) in S5}
+    sup = {k: 1.0 for k in S5 if any(IA.get(i, {}).get(a) for a in ATTR[k]) and k not in side_en
            and (k in own or k in ("Burst", "Sinking") or (k == "Vibration" and IA.get(i, {}).get("진동폭발")))}
     return dict(T), {a: 5 for a in team_assoc(parts(i))}, sup
 
