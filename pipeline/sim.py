@@ -3000,10 +3000,21 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     me.add(e["to"], e["k"])
 
     curve = [0.0] * turns
+    # 강화·추가 스킬 사용 기록 (2026-12-12 사용자 "혼자 기준으로 측정할때는 좀 더 세심한 관찰이 필요하겠어 강화된 스킬 또는 추가스킬을
+    # 몇턴 주기로 사용하는지 집중적으로 봐바"): 기본 덱 밖의 스킬이 본 흐름에서 쓰인 턴('…로 발동' 강화형, 스크립트가 바꿔 넣은 스킬)과
+    # 스크립트의 추가 일방 공격(mech.extra_hit.hit, 기본 위력·코인이 같은 스킬로 이름을 찾음)을 시행마다 모아 sim_xuse 로 낸다. 피해 계산은 그대로
+    BASE_IDS = {s_["id"] for s_ in base_sk}
+    XNAME = {s_["id"]: s_["name_kr"] for s_ in ident["skills"] + ident["extra_skills"] + ident["defense_skills"]}
+    XSIG = {}
+    for s_ in ident["extra_skills"] + ident["skills"]:
+        if s_.get("coins"):
+            XSIG.setdefault((s_.get("base_power"), tuple(c_.get("power") for c_ in s_["coins"])), s_["id"])
+    xstat, xguess = {}, set()
     for t_ in range(trials):
         me, tg = Unit(caps, dual), Unit({k_: v_ for k_, v_ in caps.items() if k_ not in KW.values()}, is_tg=True)
         me.block = tg.block = BLK
         cx = MX.Ctx(me, tg, rnd)
+        xlog = cx.xlog = []   # (스킬 id 또는 ("hit", 위력, 코인), 턴)
         me.hp, me.thr, me.stg, me.stg_until, me.dead, me.save = HPMAX, list(THR), 0, -1, False, None
         me.hpmax = HPMAX
         cx.hpmax, cx.hurt = HPMAX, False
@@ -3156,9 +3167,13 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     else:
                         ok = rnd.random() < 0.5
                     if ok and name in byname and byname[name]["coins"]:
+                        if not C["tspec"]:
+                            xguess.add(byname[name]["id"])   # 조건을 못 읽어 반반으로 굴린 강화형
                         s = byname[name]
                         C = comp[s["id"]]
                         transforms += 1
+                if s["id"] not in BASE_IDS:
+                    xlog.append((s["id"], turn))
                 rules, evs = C["rules"], C["events"]
                 if G:
                     G.skill_use(s)
@@ -3608,10 +3623,38 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     del u.st[k]
         curve[turns - 1] += tot_dmg + tot_kw - mark_
         surv += max(-1.0, me.hp / HPMAX)
+        xseen, xvia = {}, {}
+        for k_, t__ in xlog:
+            v_ = "main"
+            if isinstance(k_, tuple):   # 스크립트 추가 공격: 기본 위력·코인이 같은 스킬
+                k_, v_ = XSIG.get(k_[1:], f"{k_[1]}+{'/'.join(str(c_) for c_ in k_[2])}"), "hit"
+            xseen.setdefault(k_, []).append(t__)
+            xvia.setdefault(k_, set()).add(v_)
+        for k_, ts_ in xseen.items():
+            st_ = xstat.setdefault(k_, {"n": 0, "tri": 0, "first": 0, "turns": [0] * turns, "gap": 0, "ng": 0, "via": set()})
+            st_["via"] |= xvia[k_]
+            st_["n"] += len(ts_)
+            st_["tri"] += 1
+            st_["first"] += ts_[0]
+            dts = sorted(set(ts_))
+            for t__ in dts:
+                st_["turns"][t__] += 1
+            for a_, b_ in zip(dts, dts[1:]):
+                st_["gap"] += b_ - a_
+                st_["ng"] += 1
     n = trials * turns
+    xuse = {str(k_): {"name": XNAME.get(k_, k_ if isinstance(k_, str) else ""), "via": "/".join(sorted(v_["via"])),
+                      "per_battle": round(v_["n"] / trials, 2),                 # 전투(8턴)당 사용 횟수
+                      "battles": round(v_["tri"] / trials, 3),                  # 한 번이라도 쓴 전투 비율
+                      "first": round(v_["first"] / v_["tri"] + 1, 2),           # 처음 쓴 턴 평균 (1부터)
+                      "gap": round(v_["gap"] / v_["ng"], 2) if v_["ng"] else None,   # 다시 쓰기까지 턴 수 평균
+                      "by_turn": [round(x_ / trials, 3) for x_ in v_["turns"]],  # 턴마다 쓴 전투 비율
+                      **({"guess": True} if k_ in xguess else {})}
+            for k_, v_ in xstat.items()}
     return {"sim_dmg": round(tot_dmg / n, 2), "sim_kw": round(tot_kw / n, 2), "sim_total": round((tot_dmg + tot_kw) / n, 2),
             "sim_clash": round(wins / clashes, 3) if clashes else None, "sim_unparsed": round(unp, 3),
             "sim_transform": round(transforms / n, 3), "sim_panic": round(panics / n, 3), "sim_shared": 1 if shared else 0,
+            "sim_xuse": xuse,
             "sim_reuse": round(reuses / n, 3), "sim_curve": [round(c_ / trials, 2) for c_ in curve],
             # 팀 자원 (2026-12-07): 생존(전투 끝 체력/최대, 음수는 사망 뒤 더 맞은 몫), 받은·회복 체력, 흐트러짐, 정신력, 아군 회복,
             # 보스 흐트러짐 팀 몫(문턱 피해 x V_STG), 문턱 피해(진동 폭발 환산 제외, 출혈 포함), 진동 폭발 환산 키워드 피해

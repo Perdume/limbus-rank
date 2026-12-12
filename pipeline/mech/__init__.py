@@ -42,6 +42,7 @@ class Ctx:
         self.hpmax = 100.0    # 최대 체력 (자신 체력은 me.hp)
         self.hand = []        # skill_use 때 손에 남은 스킬 (쓴 스킬은 빠짐, 2026-12-11)
         self.discard = lambda card: None   # [버림]: 손에 남은 스킬을 패널에서 뺌, 이번 덱 순환에서 빠짐 (sim 이 채움)
+        self.xlog = None      # 강화·추가 스킬 사용 기록 [(스킬, 턴)] (sim 이 채움, extra_hit.hit 이 더함, 2026-12-12)
 
 
 def load():

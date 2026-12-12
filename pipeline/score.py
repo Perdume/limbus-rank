@@ -920,11 +920,18 @@ def main():
                 used = re.search(n_ + r"[’'」]?\s*(을|를)? ?(사용|발동)|" + n_ + r"[’'」]?(으로|로) .{0,20}일방 ?공격", txt_i)
                 auto = used and not swap
                 if once_only(n_):
-                    gains.append((d_ if auto else max(0.0, d_ - base_)) / A.get("once_battle_turns", 8))
+                    rate_ = 1 / A.get("once_battle_turns", 8)
+                    gains.append((d_ if auto else max(0.0, d_ - base_)) * rate_)
                 else:
-                    gains.append(A.get("extra_auto_rate", 0.3) * d_ if auto else A.get("extra_swap_rate", 0.15) * max(0.0, d_ - base_))
+                    rate_ = A.get("extra_auto_rate", 0.3) if auto else A.get("extra_swap_rate", 0.15)
+                    gains.append(rate_ * (d_ if auto else max(0.0, d_ - base_)))
+                if key == "dmg_cond":   # 점수가 가정한 사용 빈도 (sim_xuse 와 견주기용, 2026-12-12)
+                    x_items.append([s_["id"], s_["name_kr"], ("once_" if once_only(n_) else "") + ("auto" if auto else "swap"),
+                                    round(rate_ * A.get("once_battle_turns", 8), 2), round(d_, 1), round(gains[-1], 2)])
             return round(min(sum(sorted(gains, reverse=True)[:2]), 0.6 * base_), 2)
+        x_items = []
         r["extra_rot_dmg"] = extra_gain("dmg_cond", base_rot)
+        r["extra_items"] = x_items   # [스킬 id, 이름, 종류, 가정한 전투당 사용 횟수, 조건 충족 피해, 턴당 더한 몫]
         r["extra_rot_dmg_nr"] = extra_gain("dmg_cond_nr", r["rot_dmg_cond_nr"] or 0)   # 코인 재사용을 뺀 값
         # 파괴 불가 코인: 합에서 져도 남는 코인 비율 (덱 가중)
         def ub(s_):
