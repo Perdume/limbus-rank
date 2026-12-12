@@ -778,6 +778,7 @@ def write_csv(path, rows, cols=None):
 
 
 SIM_REUSE_RATE = {}
+SIM_XUSE = {}   # (인격 id, 스킬 id) -> 시뮬이 잰 전투(8턴)당 사용 횟수 (sim_xuse, 소속 아군 가정 모드별 시뮬 파일)
 
 
 def main():
@@ -792,6 +793,9 @@ def main():
     if os.path.exists(SIM_FILE):   # 첫 score 는 앞 실행의 sim.json, sim 뒤 두 번째 score 는 새 값을 쓴다
         for o in json.load(open(SIM_FILE, encoding="utf-8")):
             SIM_REUSE_RATE.update(o.get("sim_reuse_rate") or {})
+            for k_, v_ in (o.get("sim_xuse") or {}).items():   # 강화·추가 스킬의 시뮬 사용 횟수 (전투당, 이 모드)
+                if k_.isdigit():
+                    SIM_XUSE[(o["id"], int(k_))] = v_["per_battle"]
     identities = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
     raw_by_id = {i["id"]: i for i in identities}     # 짝 인격을 합치기 전 원본 (덱 시너지의 죄악 확률은 수감자 자리마다 따로 본다)
     FEEDBACK = "--feedback" in sys.argv               # 두 번째 덱 계산: 앞 실행이 시너지로 고른 편성(deck_picks.json)으로 결속·소속 가중을 다시 계산
@@ -924,12 +928,17 @@ def main():
                 auto = used and not swap
                 if once_only(n_):
                     rate_ = 1 / A.get("once_battle_turns", 8)
-                    gains.append((d_ if auto else max(0.0, d_ - base_)) * rate_)
                 else:
                     rate_ = A.get("extra_auto_rate", 0.3) if auto else A.get("extra_swap_rate", 0.15)
-                    gains.append(rate_ * (d_ if auto else max(0.0, d_ - base_)))
-                if key == "dmg_cond":   # 점수가 가정한 사용 빈도 (sim_xuse 와 견주기용, 2026-12-12)
-                    x_items.append([s_["id"], s_["name_kr"], ("once_" if once_only(n_) else "") + ("auto" if auto else "swap"),
+                # 시뮬이 그 스킬을 실제로 쓴 횟수가 있으면 가정 대신 그 빈도 (2026-12-12 사용자 "혼자 기준으로 측정할때는 좀 더 세심한 관찰이
+                # 필요하겠어 강화된 스킬 또는 추가스킬을 몇턴 주기로 사용하는지 집중적으로 봐바"): 전투당 사용 횟수 / 턴 수. 강화형 15% 가정(전투당 1.2회)이
+                # 시뮬에서는 대개 전투당 0.3~0.9회, 5~7턴째 처음 나왔다. 시뮬이 못 돌리는 스킬(스크립트가 피해를 점수 몫으로 남긴 것 등)은 가정 그대로
+                meas_ = SIM_XUSE.get((i["id"], s_["id"]))
+                if meas_ is not None:
+                    rate_ = meas_ / A.get("once_battle_turns", 8)
+                gains.append(rate_ * (d_ if auto else max(0.0, d_ - base_)))
+                if key == "dmg_cond":   # 점수가 쓴 사용 빈도 (sim_xuse 와 견주기용, 2026-12-12)
+                    x_items.append([s_["id"], s_["name_kr"], ("once_" if once_only(n_) else "") + ("auto" if auto else "swap") + ("_sim" if meas_ is not None else ""),
                                     round(rate_ * A.get("once_battle_turns", 8), 2), round(d_, 1), round(gains[-1], 2)])
             return round(min(sum(sorted(gains, reverse=True)[:2]), 0.6 * base_), 2)
         x_items = []
