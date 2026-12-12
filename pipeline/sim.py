@@ -94,6 +94,10 @@ KW5 = ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")
 # 팀원이 아군에게 주는 자기 버프 (2026-12-02 조건 해석 4차, 사용자 지시 "팀원 공급(덱 맥락) 가정으로"): 인격 id -> {자원: 턴당 양}.
 # measure_ally_supply 가 설명문 "아군에게 [신속]/방어 레벨 증가/[충전 역장]/[충전] 횟수 N 부여" 에서 잰다.
 ALLY_SUP = {}
+# 소속 아군 보정 (2026-12-12 사용자 "아군 보정을 소속을 기준으로 재측정하는게 맞을거같애", measure_assoc): main() 이 채우면 ("on")
+# 순위 시뮬(supply·gifts 없음)은 위 키워드 덱 표 대신 인격마다 소속 아군 표를 쓴다. 비면 키워드 덱 표 (기프트 시뮬·키워드 의존도·단독 실행)
+PER_SUP = {}   # 인격 -> {키워드: (턴당 위력, 순 횟수)}: 팀 공급 없이 그 인격 혼자 대상에게 더한 양 (_ts_one)
+ASSOC = {}
 ENEMIES = {
     "boss":   {"base": 5, "coin": 3, "n": 3},   # 보통 보스 한 슬롯
     "strong": {"base": 8, "coin": 4, "n": 3},   # 합이 강한 적
@@ -2450,14 +2454,15 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     block: 끌 키워드(한국어 이름, 예: ["진동", "충전"]). 자신·대상 누구도 그 키워드(특수 충전·특수 진동 포함)를 얻지 못한다 (keyword_value)."""
     G = gifts
     kws_ = deck_kws(ident)
-    if supply is None and G is None and len(kws_) > 1 and DUAL_SUPPLY == "best":
+    assoc_ = bool(ASSOC.get("on")) and supply is None and G is None   # 소속 아군 보정 (measure_assoc): 키워드 덱 하나를 고를 일이 없다
+    if supply is None and G is None and len(kws_) > 1 and DUAL_SUPPLY == "best" and not assoc_:
         # 이중 키워드 인격 (출혈·파열 등): 팀원 4명이 한 키워드만 쌓아 주는 덱으로 키워드마다 돌려 높은 쪽 (전에는 둘 다 4명분이라 공급을 두 번 셌다, 2026-12-07)
         outs = [o for o in (run_identity(ident, row, enemy, defs, turns, seed, trials, supply=[k], never=never) for k in kws_) if o]
         if not outs:
             return None
         best = max(outs, key=lambda o: o["sim_total"])
         return {**best, "sim_deck_kw": kws_[outs.index(best)] if len(outs) == len(kws_) else None}
-    if supply is None and len(kws_) > 1 and DUAL_SUPPLY == "half":
+    if supply is None and len(kws_) > 1 and DUAL_SUPPLY == "half" and not assoc_:
         supply = {k: 1.0 / len(kws_) for k in kws_}   # 키워드마다 팀원 공급 반씩
     trials = scaled(trials)   # 위의 이중 키워드 되부름은 곱하기 전 값을 넘긴다 (그 안에서 한 번 곱함)
     rnd = random.Random(seed)
@@ -2508,7 +2513,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             v_[1] += f
         return f
     team_kw = deck_kws(ident)
-    neg_dist = TEAM_NEG_BY.get(team_kw[0] if team_kw else "")
+    neg_dist = ASSOC["neg"].get(ident["id"], [1.0]) if assoc_ else TEAM_NEG_BY.get(team_kw[0] if team_kw else "")
+    assoc_sup = ASSOC["sup"].get(ident["id"], {}) if assoc_ else None
     if supply is not None:
         team_kw = list(supply)
     psv_dmg = (row.get("psv_dmg") or 0) / 100
@@ -3068,7 +3074,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 if G and turn == 0 and G.L(9253) is not None and k == "혈찬":
                     me.add(k, 300)   # 회전 목마 모형: 첫 턴 [혈찬] 300
             for k in team_kw:   # 팀원 공급: 소수 몫은 확률로 (2.87 -> 87% 로 3, 아니면 2), 팀 몫은 TEAM_KW_CAP 까지만
-                sp_, sc_ = TEAM_KW_SUPPLY_BY.get(k, TEAM_KW_SUPPLY)
+                sp_, sc_ = assoc_sup.get(k, (0.0, 0.0)) if assoc_ else TEAM_KW_SUPPLY_BY.get(k, TEAM_KW_SUPPLY)
                 if isinstance(supply, dict):
                     sp_, sc_ = sp_ * supply[k], sc_ * supply[k]
                 sp_ = max(0, min(int(sp_) + (rnd.random() < sp_ % 1), TEAM_KW_CAP[0] - tg.get(k)))
@@ -3079,7 +3085,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     tg.add(k, sp_, sc_)
                     if G:
                         G.src, G.apps = None, 1
-            for r_, v_ in ALLY_SUP.get(ident["id"], {}).items():   # 팀원이 주는 자기 버프 (덱 맥락 가정, measure_ally_supply). 팀원마다 스킬 하나씩 덩어리로
+            for r_, v_ in (ASSOC["ally"] if assoc_ else ALLY_SUP).get(ident["id"], {}).items():   # 팀원이 주는 자기 버프 (덱 맥락 가정, measure_ally_supply). 팀원마다 스킬 하나씩 덩어리로
                 n_ = ally_turn(v_, rnd)
                 if n_:
                     if r_ == "Charge":   # [보존] 처럼 자기 [충전] 증감을 대신 받는 자원이 있으면 그쪽으로
@@ -3892,23 +3898,22 @@ def load_defs():
 
 
 def _ts_one(i):
-    """measure_team_supply 의 인격 하나 몫: 팀 공급 없이 돌리며 대상 주 키워드의 더하기와 자기 타격 감소를 센다."""
+    """measure_team_supply 의 인격 하나 몫: 팀 공급 없이 돌리며 대상 5대 키워드마다 더하기와 자기 타격 감소를 센다.
+    (주 키워드 또는 None, {키워드: (턴당 위력, 턴당 순 횟수)}). 주 키워드 표는 주 키워드 값만, 소속 아군 표(measure_assoc)는 키워드마다 쓴다 (2026-12-12)."""
     kws = [KW[k] for k in (i.get("keywords_kr") or []) if KW.get(k) in KW5]
-    if not kws:
-        return None
     trials = _P["ts_trials"]
-    cur = {"kw": kws[0], "p": 0.0, "c": 0.0}
+    cur = {k: [0.0, 0.0] for k in KW5}
     o_add, o_tick = Unit.add, Unit.tick
 
     def add2(u, k, pot=0, cnt=0, nxt=False):
-        if u.is_tg and k == cur["kw"]:
-            cur["p"] += max(0, pot)
-            cur["c"] += max(0, cnt) if cnt else (1 if pot and not (u.st.get(k) or [0, 0])[1] else 0)
+        if u.is_tg and k in cur:
+            cur[k][0] += max(0, pot)
+            cur[k][1] += max(0, cnt) if cnt else (1 if pot and not (u.st.get(k) or [0, 0])[1] else 0)
         return o_add(u, k, pot, cnt, nxt)
 
     def tick2(u, k, n=1):
-        if u.is_tg and k == cur["kw"] and k in ("Burst", "Sinking", "Vibration") and u.st.get(k):
-            cur["c"] -= min(n, u.st[k][1])
+        if u.is_tg and k in ("Burst", "Sinking", "Vibration") and u.st.get(k):
+            cur[k][1] -= min(n, u.st[k][1])
         return o_tick(u, k, n)
     Unit.add, Unit.tick = add2, tick2
     try:
@@ -3917,7 +3922,7 @@ def _ts_one(i):
     finally:
         Unit.add, Unit.tick = o_add, o_tick
     n_ = scaled(trials) * 8   # run_identity 가 실제로 돈 시행 수
-    return kws[0], (cur["p"] / n_, cur["c"] / n_)
+    return i["id"], (kws[0] if kws else None), {k: (v[0] / n_, v[1] / n_) for k, v in cur.items()}
 
 
 def measure_team_supply(ids, rows, defs, mates, trials=60):
@@ -3926,9 +3931,12 @@ def measure_team_supply(ids, rows, defs, mates, trials=60):
     출혈(적 코인)·화상(턴 종료) 감소는 팀원 몫이 아니라 적·시간 몫이라 빼지 않는다."""
     acc = {}
     _P.update(defs=defs, rows=rows, ts_trials=trials)
+    PER_SUP.clear()
     for res in pmap(_ts_one, ids):
         if res:
-            acc.setdefault(res[0], []).append(res[1])
+            PER_SUP[res[0]] = res[2]
+            if res[1]:
+                acc.setdefault(res[1], []).append(res[2][res[1]])
     def top(xs):   # 키워드 덱은 그 키워드 인격 중 공급이 많은 쪽을 고른다: 위쪽 절반 평균 (2026-12-02 사용자 답 "4명이면 3~4턴에 횟수 10~20")
         xs = sorted(xs)[len(xs) // 2:]
         return sum(xs) / len(xs)
@@ -3988,7 +3996,7 @@ def ally_grants(i):
     return out
 
 
-def measure_ally_supply(ids, mates=4):
+def measure_ally_supply(ids, mates=4, kw_ctx=True):
     """인격마다 들어갈 수 있는 덱(주 키워드 덱, 소속 덱)에서 팀원 mates 명이 그 인격에게 턴마다 주는 자기 버프.
     덱마다 다른 수감자의 인격 중 그 자원을 가장 많이 주는 인격을 수감자당 하나 골라 위에서 mates 명을 더하고,
     자원마다 덱 중 가장 큰 값을 쓴다 (덱은 공급이 많은 쪽으로 짠다는 가정, 팀 키워드 공급의 위쪽 절반과 같은 생각).
@@ -3999,7 +4007,7 @@ def measure_ally_supply(ids, mates=4):
     mk = lambda i: next((KW[k] for k in (i.get("keywords_kr") or []) if k in KW), None)
     out = {}
     for x in ids:
-        ctx = [("kw", mk(x))] if mk(x) else []
+        ctx = [("kw", mk(x))] if mk(x) and kw_ctx else []   # kw_ctx=False: 소속 덱만 (measure_assoc, 2026-12-12)
         # 소속 덱 맥락은 소속 아군 가정 모드로 (2026-12-12, pipeline/team.py): 혼자면 없음, 쓸만한 아군이면 그 소속 A 티어 이상 인격만. 키워드 덱은 그대로
         ctx += [("as", a_) for a_ in x.get("associations_kr") or []] if TM.mode() != "solo" else []
         best = {}
@@ -4079,6 +4087,63 @@ def measure_neg_team(ids, mates, draws=4000, seed=1):
     return out
 
 
+def _same_assoc(a, b):
+    """소속 이름 a, b 가 같은 소속인가 ('흑수 - 사'와 '흑수 - 유'처럼 ' - ' 앞 계열이 같아도 같다, team.have 와 같은 규칙)."""
+    return a == b or a.split(" - ")[0] == b.split(" - ")[0]
+
+
+def measure_assoc(ids, mates, draws=1000, seed=1):
+    """아군 보정을 소속 아군으로 (2026-12-12 사용자 "아군 보정을 소속을 기준으로 재측정하는게 맞을거같애").
+    전에는 같은 주 키워드 인격 mates 명이 팀원이라고 보고 (키워드 덱) 키워드 공급·팀원 버프·대상 부정 효과 수를 그 풀에서 쟀고, 혼자 기준에도 그대로 남았다.
+    이제 팀원 = 나와 소속이 같은 다른 수감자의 인격 중 이 모드에서 아군으로 쓸 수 있는 것 (team.keep: 쓸만한 아군 = 종합 A 이상, 혼자 = 없음).
+      sup:  키워드 X 마다, 소속마다 수감자당 X 를 가장 많이 주는 인격 하나를 골라 위에서 mates 명의 턴당 (위력, 순 횟수) 합 (PER_SUP, 공급 없이 잰 값).
+            소속 중 가장 큰 쪽. 내 덱 키워드만 (팀원이 거는 다른 키워드의 피해를 내 몫으로 세지 않게)
+      neg:  팀원이 그 턴 대상에게 거는 다른 부정 효과 종류 수 분포. 수감자가 가장 많은 소속의 아군 중 mates 명을 뽑아 measure_neg_team 처럼
+      ally: 팀원이 주는 자기 버프 = measure_ally_supply 의 소속 덱 맥락만
+    {"on": True, "sup": {인격: {키워드: [위력, 횟수]}}, "neg": {인격: [P(0), ...]}, "ally": {인격: {...}}}"""
+    r_ = random.Random(seed)
+    sk = {i["id"]: [(s["deck_count"], {b["keyword"] for b in s.get("buffs", []) if b["side"] == "enemy" and (b["potency"] or b["count"])})
+                    for s in i["skills"] if (s.get("deck_count") or 0) > 0 and s.get("coins")] for i in ids}
+    sup, neg = {}, {}
+    for x in ids:
+        mine = x.get("associations_kr") or []
+        pools = {a: [i for i in ids if i["sinner_id"] != x["sinner_id"] and TM.keep(i["id"]) and any(_same_assoc(a, b) for b in i.get("associations_kr") or [])]
+                 for a in mine} if TM.mode() != "solo" else {}
+        best = {}
+        for k in deck_kws(x):
+            for pool in pools.values():
+                per = {}
+                for i in pool:
+                    p_, c_ = PER_SUP.get(i["id"], {}).get(k, (0.0, 0.0))
+                    c_ = max(0.0, c_)
+                    if p_ + c_ > per.get(i["sinner_id"], (0.0,))[0]:
+                        per[i["sinner_id"]] = (p_ + c_, p_, c_)
+                top = sorted(per.values(), reverse=True)[:mates]
+                if sum(t[0] for t in top) > sum(best.get(k, (0.0, 0.0))):
+                    best[k] = [round(sum(t[1] for t in top), 2), round(sum(t[2] for t in top), 2)]
+        if best:
+            sup[x["id"]] = best
+        pool = max(pools.values(), key=lambda p: len({i["sinner_id"] for i in p}), default=[])
+        by_s = {}
+        for i in pool:
+            by_s.setdefault(i["sinner_id"], []).append(i)
+        mk = (deck_kws(x) or [""])[0]
+        if not by_s:
+            neg[x["id"]] = [1.0]
+            continue
+        cnt = {}
+        for _ in range(draws):
+            st = set()
+            for s_ in r_.sample(sorted(by_s), min(mates, len(by_s))):
+                S_ = sk[r_.choice(by_s[s_])["id"]]
+                if S_:
+                    st |= r_.choices(S_, weights=[a for a, _ in S_])[0][1]
+            st.discard(mk)
+            cnt[len(st)] = cnt.get(len(st), 0) + 1
+        neg[x["id"]] = [round(cnt.get(n, 0) / draws, 3) for n in range(max(cnt) + 1)]
+    return {"on": True, "sup": sup, "neg": neg, "ally": measure_ally_supply(ids, mates, kw_ctx=False)}
+
+
 _P = {}   # 병렬 작업자에게 넘기는 공용 값 (fork 로 물려받음)
 
 
@@ -4099,7 +4164,7 @@ def _spawn_state():
     if PAR.can_fork():
         return None
     return {"_P": {k: v for k, v in _P.items() if k != "defs"}, "TEAM_KW_SUPPLY_BY": dict(TEAM_KW_SUPPLY_BY), "TEAM_NEG_BY": dict(TEAM_NEG_BY),
-            "ALLY_SUP": dict(ALLY_SUP), "TEAM_DMG": list(TEAM_DMG), "NEVER": {k: set(v) for k, v in NEVER.items()}}
+            "ALLY_SUP": dict(ALLY_SUP), "ASSOC": dict(ASSOC), "TEAM_DMG": list(TEAM_DMG), "NEVER": {k: set(v) for k, v in NEVER.items()}}
 
 
 def _spawn_init(state):
@@ -4185,6 +4250,13 @@ def main():
     json.dump({str(k): v for k, v in ALLY_SUP.items()}, open(os.path.join(D, f"sim_ally_supply{sfx}.json"), "w"), ensure_ascii=False)
     print("[sim] 팀원이 주는 자기 버프 (턴당, 인격 수·평균):", {r_: (sum(1 for v in ALLY_SUP.values() if v.get(r_)), round(sum(v[r_]["e"] for v in ALLY_SUP.values() if v.get(r_)) / max(1, sum(1 for v in ALLY_SUP.values() if v.get(r_))), 2))
                                                   for r_ in ALLY_RES})
+    # 순위 시뮬의 아군 보정은 소속 아군으로 (위 키워드 덱 표 세 개는 기프트 시뮬·키워드 의존도가 그대로 쓴다)
+    ASSOC.clear()
+    ASSOC.update(measure_assoc(ids, _assume().get("team_kw_mates", 4)))
+    json.dump({k: ({str(a): b for a, b in v.items()} if isinstance(v, dict) else v) for k, v in ASSOC.items()},
+              open(os.path.join(D, f"sim_assoc{sfx}.json"), "w"), ensure_ascii=False)
+    print("[sim] 소속 아군 보정: 키워드 공급 받는 인격", len(ASSOC["sup"]), "· 팀원 버프 받는 인격", len(ASSOC["ally"]),
+          "· 팀원 부정 효과 평균", round(sum(sum(n * p for n, p in enumerate(v)) for v in ASSOC["neg"].values()) / max(1, len(ASSOC["neg"])), 2))
     _P.update(defs=defs, rows=rows)
     TEAM_DMG[:] = []
     pre = [x for x in pmap(_pre_one, ids) if x]

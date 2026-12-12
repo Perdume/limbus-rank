@@ -302,8 +302,8 @@ table.egot td:first-child { white-space: nowrap; }
       <!-- 소속 아군 가정 (2026-12-12 사용자 "혼자 기준이랑 쓸만한 아군 기준 따로 잡아서 점수 보는게 맞겠지 탭 나눠봐", pipeline/team.py):
            쓸만한 아군 = 같은 소속 인격이 종합 A 티어 이상인 수감자만 아군 (metrics.json), 혼자 = 소속 아군 없음 (metrics_solo.json, 처음 누를 때 불러옴) -->
       <div class="seg" role="group" aria-label="소속 아군 가정" id="teamsw">
-        <button id="t-usable" aria-pressed="true" title="같은 소속 인격이 종합 A 티어 이상인 수감자만 소속 아군으로 셉니다">쓸만한 아군 기준</button>
-        <button id="t-solo" aria-pressed="false" title="같은 소속 아군 없이 혼자 낼 수 있는 성능 (키워드 덱 팀원은 그대로)">혼자 기준</button>
+        <button id="t-usable" aria-pressed="true" title="같은 소속 인격이 종합 A 티어 이상인 수감자만 아군으로 셉니다. 팀원이 쌓아 주는 키워드, 팀원이 주는 버프, 팀원이 거는 부정 효과도 그 아군에게서만 (최대 4명)">쓸만한 아군 기준</button>
+        <button id="t-solo" aria-pressed="false" title="소속 아군 없이 혼자 낼 수 있는 성능. 팀원이 쌓아 주는 키워드·버프·부정 효과도 없음">혼자 기준</button>
       </div>
       <div class="seg" role="group" aria-label="덱 유형" id="decksw" hidden>
         <button id="d-all" aria-pressed="true">전체</button>

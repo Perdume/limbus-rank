@@ -3,10 +3,13 @@ import json
 import os
 import random
 
+import team as TM
+
 NOTE = ("[속박] 정의: '이번 턴 동안 속도 -{0}' (정적 데이터 VolatileBuff, 턴 종료에 사라짐, 상한 없음, 더해짐). "
         "자기 공급은 S2 '싱싱한 재료인가?' [적중시] 다음 턴에 속박 2 하나뿐이고 시뮬은 한 턴에 스킬 하나라 혼자서는 2 가 최대 -> 4 는 팀원이 채운다. "
         "시뮬 본체의 [속박] 처리(다음 턴 몫을 턴 시작에 얹고 속도에서 빼고 턴 종료에 지움)는 게임과 같아 고칠 것이 없다. "
-        "가정(팀): 주 키워드 덱 = 출혈 인격 중 그레고르를 뺀 다른 수감자 4명(config team_kw_mates)을 시행마다 무작위로 뽑는다 "
+        "가정(팀, 2026-12-12 소속 아군으로): 료.고.파 소속 인격이 있는 다른 수감자 중 이 모드에서 아군으로 쓸 수 있는 인격(team.keep)에서 최대 4명(config team_kw_mates)을 시행마다 무작위로 뽑는다. "
+        "아래는 예전 가정(주 키워드 덱 = 출혈 인격 중 그레고르를 뺀 다른 수감자 4명)의 기록: "
         "(TEAM_NEG_BY 와 같은 풀: 키워드 중 첫 5대 키워드가 출혈. 소속 료.고.파는 2명뿐이라 덱이 안 됨). 그 47인격(11명) 중 8인격만 대상에게 [속박]을 준다: "
         "N사 큰 망치 뫼르소 S2 3(+못 5 이상이면 2), 주방장 료슈 S2 1, 피쿼드호 이상 S1 1, 검계 살수 파우스트 S2 1, 약지 파우스트·약지 아비 홍루 S2·S3 1, "
         "추노꾼 홍루 S1·S3 1, 중지 제자 이스마엘 S2 1(문신 조건). 모두 '[적중시] 다음 턴에' 부여. "
@@ -30,7 +33,8 @@ def _mates():
 
 
 def _pool():
-    """같은 주 키워드의 다른 수감자 인격: [(수감자, [(스킬, [(속박 위력, 조건부)])])]."""
+    """소속이 같은 다른 수감자 인격 중 이 모드에서 아군으로 쓸 수 있는 것: [(수감자, [(스킬, [(속박 위력, 조건부)])])].
+    2026-12-12 사용자 "아군 보정을 소속을 기준으로 재측정하는게 맞을거같애": 전에는 같은 주 키워드(출혈) 인격 풀 (sim.measure_assoc 와 같게 바꿈)."""
     try:
         with open(os.path.join(_ROOT, "data", "identities.json"), encoding="utf-8") as f:
             ids = json.load(f)
@@ -42,7 +46,9 @@ def _pool():
         return []
     out = []
     for i in ids:
-        if mk(i) != mk(me) or i["sinner_id"] == me["sinner_id"]:
+        fam = lambda a: a.split(" - ")[0]
+        if (i["sinner_id"] == me["sinner_id"] or not TM.keep(i["id"])
+                or not any(fam(a) == fam(b) for a in i.get("associations_kr") or () for b in me.get("associations_kr") or ())):
             continue
         sk = [(s, [(b["potency"], "If" in b["script"]) for b in s.get("buffs", ())
                    if b["keyword"] == "Binding" and b["side"] == "enemy" and b["potency"] > 0 and b["next_turn"]])
