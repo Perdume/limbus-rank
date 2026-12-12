@@ -881,6 +881,22 @@ def main():
             r["form_power_gain"] = round(A.get("form_uptime", 0.5) * max(0.0, sum(v * w for v, w in pw_form) / (sum(w for _, w in pw_form) or 1) - (r["rot_max_power_cond"] or 0)), 2)
         else:
             r["form_rot_dmg"], r["form_gain"], r["form_power_gain"] = None, 0.0, 0.0
+        # 전투당 1회로만 나가는 추가 스킬 (2026-12-12 사용자 "거미집 약지 아비가 체감성능은 그리 쎄진 않을텐데", "1번은 너무 잘못된 계산이야 이건 재계산이 필요해"):
+        # 전에는 이런 스킬도 매 턴 발동률(extra_auto_rate 0.3, 강화형 extra_swap_rate 0.15)로 회전 피해에 더해, 홍루 '폐장'(조망이 다 떨어지면 전투당 1회)이
+        # 턴마다 15% 나가는 것처럼 셌다 (추가 피해 1위). 그 스킬을 부르는 줄이 모두 '전투당 1회'면 ('- '로 시작하는 줄은 바로 윗줄의 조건까지 본다)
+        # 한 전투(once_battle_turns 턴, 시뮬 전투 길이와 같은 8)에 한 번 나간다고 보고 턴당 몫 = 피해(강화형은 회전 피해와의 차이) / 턴 수.
+        ONCE = re.compile(r"전투당 1회|스테이지당 1회")
+
+        def once_only(n_):
+            hits, parent = [], ""
+            for l_ in all_lines:
+                sub = l_.lstrip().startswith("-")
+                if not sub:
+                    parent = l_
+                if re.search(n_ + r"[’'」]?\s*(을|를|으로|로)? ?(사용|발동|변경|적용)|" + n_ + r"[’'」]?(으로|로) .{0,20}일방 ?공격", l_):
+                    hits.append(bool(ONCE.search(l_) or (sub and ONCE.search(parent))))
+            return bool(hits) and all(hits)
+
         def extra_gain(key, base_):
             gains = []
             for s_, m_ in mets:
@@ -890,7 +906,11 @@ def main():
                 n_ = re.escape(s_["name_kr"])
                 swap = re.search(n_ + r"[’'」]?\s*(으로|로) ?(발동|변경|적용)", txt_i)
                 used = re.search(n_ + r"[’'」]?\s*(을|를)? ?(사용|발동)|" + n_ + r"[’'」]?(으로|로) .{0,20}일방 ?공격", txt_i)
-                gains.append(A.get("extra_auto_rate", 0.3) * d_ if used and not swap else A.get("extra_swap_rate", 0.15) * max(0.0, d_ - base_))
+                auto = used and not swap
+                if once_only(n_):
+                    gains.append((d_ if auto else max(0.0, d_ - base_)) / A.get("once_battle_turns", 8))
+                else:
+                    gains.append(A.get("extra_auto_rate", 0.3) * d_ if auto else A.get("extra_swap_rate", 0.15) * max(0.0, d_ - base_))
             return round(min(sum(sorted(gains, reverse=True)[:2]), 0.6 * base_), 2)
         r["extra_rot_dmg"] = extra_gain("dmg_cond", base_rot)
         r["extra_rot_dmg_nr"] = extra_gain("dmg_cond_nr", r["rot_dmg_cond_nr"] or 0)   # 코인 재사용을 뺀 값

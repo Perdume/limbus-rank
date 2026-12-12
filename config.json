@@ -39,6 +39,8 @@
     "counter_rate": 0.5,
     "extra_auto_rate": 0.3,
     "extra_swap_rate": 0.15,
+    "once_battle_turns": 8,
+    "_once_battle_turns_note": "전투당 1회로만 나가는 추가 스킬(부르는 줄이 모두 '전투당 1회')은 매 턴 발동률(extra_auto_rate·extra_swap_rate) 대신 한 전투에 한 번으로 보고 피해를 이 턴 수로 나눠 회전 피해에 더한다. 8 = 시뮬 전투 길이(sim.run_identity turns). 2026-12-12 사용자 \"거미집 약지 아비가 체감성능은 그리 쎄진 않을텐데\", \"1번은 너무 잘못된 계산이야 이건 재계산이 필요해\" (홍루 '폐장'이 턴마다 15% 나가는 것처럼 세어져 추가 피해 1위였다).",
     "aoe_value": 0.3,
     "sim_weight": 0.4,
     "crit_rate_poise": 0.4,
