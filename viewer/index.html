@@ -287,10 +287,10 @@ table.egot td:first-child { white-space: nowrap; }
     <p class="sub" id="meta">데이터 불러오는 중</p>
   </header>
   <nav class="nav" role="group" aria-label="대상">
+    <!-- 기프트 탭(기프트 등급 목록)은 뺌: 2026-12-12 사용자 "에고 기프트 티어, 랭킹에서 빼라는거였지 거울던전에서는 에고가 뭘 더하는지는 반영해야지". 기프트 시뮬 몫은 인격·덱의 거울 던전 점수에 그대로 들어가고, 덱 카드의 기프트 묶음도 그대로. renderGifts 는 되살릴 때를 위해 남김 -->
     <button id="tab-id" aria-pressed="true">인격</button>
     <button id="tab-ego" aria-pressed="false">E.G.O</button>
     <button id="tab-deck" aria-pressed="false">덱</button>
-    <button id="tab-gift" aria-pressed="false">기프트</button>
     <button id="tab-craft" aria-pressed="false">도상구축</button>
   </nav>
   <div class="panel">
@@ -488,7 +488,7 @@ function setPreset(name) {
 function fillSelect(el, opts, all) { el.innerHTML = `<option value="">${all}</option>` + opts.map(o => `<option>${attr(o)}</option>`).join(""); }
 function setupTab() {
   const R = rows(), isId = S.tab !== "ego";
-  for (const t of ["id","ego","deck","gift","craft"]) $("tab-" + t).setAttribute("aria-pressed", S.tab === t);
+  for (const t of ["id","ego","deck","craft"]) $("tab-" + t).setAttribute("aria-pressed", S.tab === t);
   $("preset").innerHTML = mainOf().map(([k, l]) => `<option value="${k}">${attr(l)}</option>`).join("") + `<option value="custom" disabled>고급 설정</option>`;
   $("preset-adv").innerHTML = `<option value="" disabled>직접 조정</option>` + Object.entries(presets()).map(([k,p]) => `<option value="${k}">${attr(p.label)}</option>`).join("");
   const seen = []; R.forEach(r => r.sinner.split("·").forEach(x => { if (!seen.includes(x)) seen.push(x); }));
@@ -1036,7 +1036,7 @@ addEventListener("resize", fit); narrow.addEventListener("change", render);
 for (const id of ["thead","tbody","list","tiers","decks","craft","detailbox"]) $(id).addEventListener("click", act);
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("th, tr.main")) act(e); });
 for (const t of CRAFT_VIEWS) $("c-" + t).onclick = () => { S.craftView = t; S.open = null; render(); };
-for (const t of ["id","ego","deck","gift","craft"]) $("tab-" + t).onclick = () => { S.tab = t; setupTab(); };
+for (const t of ["id","ego","deck","craft"]) $("tab-" + t).onclick = () => { S.tab = t; setupTab(); };
 for (const t of ["overall","mirror"]) $("ds-" + t).onclick = () => { S.deckSort = t; S.open = null; render(); };
 for (const t of ["all","keyword","hybrid","assoc","mixed"]) $("d-" + t).onclick = () => { S.deckType = t; S.open = null; render(); };
 $("v-list").onclick = () => { S.view = "list"; S.open = null; render(); };
