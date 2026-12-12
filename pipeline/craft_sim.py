@@ -50,8 +50,9 @@ def _load_list(paths):
 
 def enemy_pool(st, cat, enemy_sets, dials, cr, run_cfg):
     """도상(1~5)마다 [(물리 내성 dict, 죄악 내성 dict, 가중)] 와 도상별 요약."""
-    units = _load_list(glob.glob(os.path.join(st, "enemy", "*.json")) + glob.glob(os.path.join(st, "abnormality-unit", "*.json")))
-    parts = _load_list(glob.glob(os.path.join(st, "abnormality-part", "*.json")) + glob.glob(os.path.join(st, "part", "*.json")))
+    # 파일 이름 순 (같은 id 는 먼저 읽은 쪽이 남으므로 운영체제마다 순서가 같아야 함)
+    units = _load_list(sorted(glob.glob(os.path.join(st, "enemy", "*.json"))) + sorted(glob.glob(os.path.join(st, "abnormality-unit", "*.json"))))
+    parts = _load_list(sorted(glob.glob(os.path.join(st, "abnormality-part", "*.json"))) + sorted(glob.glob(os.path.join(st, "part", "*.json"))))
     sets = {s["id"]: s for s in enemy_sets}
     lv = dials["LimtoEnemyLevelDials"]
 
