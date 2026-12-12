@@ -63,6 +63,8 @@ import build  # noqa: E402
 import flow   # noqa: E402
 import reuse as RU  # noqa: E402
 import conds as CD  # noqa: E402
+import team as TM  # noqa: E402
+TM.set_from_argv(sys.argv)   # --team usable|solo|full: 소속 아군 가정 (pipeline/team.py). mech 스크립트가 불러들일 때 읽으므로 먼저
 import mech as MX  # noqa: E402
 import jsonfx as JF  # noqa: E402
 import par as PAR  # noqa: E402
@@ -1531,15 +1533,17 @@ def compile_identity(ident, defs):
             am_ = next(((a_, re.search(re.escape(a_) + r"\s*소속 인격이\s*(\d+)\s*명 이상이면", line)) for a_ in ASSOC_N
                         if re.search(re.escape(a_) + r"\s*소속 인격이\s*(\d+)\s*명 이상이면", line)), None)
             if am_ and not only_other:
-                # "아군 쐐기 사무소 소속 인격이 2명 이상이면, … 해당 인원 수만큼 [쐐기 사무소] 부여": 그 소속으로 모은 편성이라고 본다 (가정)
+                # "아군 쐐기 사무소 소속 인격이 2명 이상이면, … 해당 인원 수만큼 [쐐기 사무소] 부여": 그 소속으로 모은 편성이라고 본다 (가정).
+                # 2026-12-12: 인원은 소속 아군 가정 모드로 (team.assoc_n: 쓸만한 아군 = A 티어 이상 같은 소속만, 혼자 = 자신 1명)
                 a_, m_ = am_
-                if ASSOC_N[a_] >= int(m_.group(1)):
+                an_ = TM.assoc_n(a_, ident["id"], ASSOC_N[a_])
+                if an_ >= int(m_.group(1)):
                     tail_ = line[m_.end():]
                     bm_ = re.search(r"인원 수만큼\s*\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", tail_)
                     gm_ = None if bm_ else re.search(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\s*(\d+)\s*(?:을|를)?\s*(?:얻|부여|획득)", tail_)
                     r_ = key((bm_ or gm_).group(1)) if (bm_ or gm_) else None
                     if r_:
-                        n_ = min(ASSOC_N[a_], caps.get(r_, 99)) if bm_ else int(gm_.group(2))
+                        n_ = min(an_, caps.get(r_, 99)) if bm_ else int(gm_.group(2))
                         ph_ = flow.phase_of(line)
                         pev.append({"ph": "전투 시작" if ph_ not in ("턴 시작", "전투 시작") else ph_, "coin": None, "op": "set", "who": "me", "res": r_,
                                     "n": n_, "cnt": False, "raise": True, "req": None, "line": line, "once": "첫 등장" in line, "spec": None, "lim": None})
@@ -3945,10 +3949,11 @@ def measure_ally_supply(ids, mates=4):
     out = {}
     for x in ids:
         ctx = [("kw", mk(x))] if mk(x) else []
-        ctx += [("as", a_) for a_ in x.get("associations_kr") or []]
+        # 소속 덱 맥락은 소속 아군 가정 모드로 (2026-12-12, pipeline/team.py): 혼자면 없음, 쓸만한 아군이면 그 소속 A 티어 이상 인격만. 키워드 덱은 그대로
+        ctx += [("as", a_) for a_ in x.get("associations_kr") or []] if TM.mode() != "solo" else []
         best = {}
         for kind, v in ctx:
-            pool = [i for i in ids if i["sinner_id"] != x["sinner_id"] and (mk(i) == v if kind == "kw" else v in (i.get("associations_kr") or []))]
+            pool = [i for i in ids if i["sinner_id"] != x["sinner_id"] and (mk(i) == v if kind == "kw" else (v in (i.get("associations_kr") or []) and TM.keep(i["id"])))]
             for res in ALLY_RES:
                 per = {}
                 for i in pool:
@@ -4109,20 +4114,24 @@ def _swap_one(i):
 
 def main():
     D = os.path.join(ROOT, "data")
+    # 소속 아군 가정 모드 (pipeline/team.py, 2026-12-12 사용자 "혼자 기준이랑 쓸만한 아군 기준 따로 잡아서 점수 보는게 맞겠지 탭 나눠봐"):
+    # 기본(usable)은 예전 파일 이름, --team solo 는 sim_solo.json 처럼 꼬리를 붙여 따로 쓴다
+    sfx = TM.suffix()
+    print(f"[sim] 소속 아군 가정: {TM.mode()}")
     ids = json.load(open(os.path.join(D, "identities.json"), encoding="utf-8"))
     rows = {r["id"]: r for r in json.load(open(os.path.join(D, "metrics.json"), encoding="utf-8"))["identities"]}
     defs = load_defs()
     TEAM_KW_SUPPLY_BY.clear()
     TEAM_KW_SUPPLY_BY.update(measure_team_supply(ids, rows, defs, _assume().get("team_kw_mates", 4)))
-    json.dump({k: list(v) for k, v in TEAM_KW_SUPPLY_BY.items()}, open(os.path.join(D, "sim_team_supply.json"), "w"), ensure_ascii=False)
+    json.dump({k: list(v) for k, v in TEAM_KW_SUPPLY_BY.items()}, open(os.path.join(D, f"sim_team_supply{sfx}.json"), "w"), ensure_ascii=False)
     TEAM_NEG_BY.clear()
     TEAM_NEG_BY.update(measure_neg_team(ids, _assume().get("team_kw_mates", 4)))
-    json.dump(TEAM_NEG_BY, open(os.path.join(D, "sim_team_neg.json"), "w"), ensure_ascii=False)
+    json.dump(TEAM_NEG_BY, open(os.path.join(D, f"sim_team_neg{sfx}.json"), "w"), ensure_ascii=False)
     print("[sim] 팀원이 거는 다른 부정 효과 수 평균:", {k or "무키워드": round(sum(n * p for n, p in enumerate(v)), 2) for k, v in sorted(TEAM_NEG_BY.items())})
     print("[sim] 팀 키워드 공급 (턴당 위력, 횟수):", {k: v for k, v in sorted(TEAM_KW_SUPPLY_BY.items())})
     ALLY_SUP.clear()
     ALLY_SUP.update(measure_ally_supply(ids, _assume().get("team_kw_mates", 4)))
-    json.dump({str(k): v for k, v in ALLY_SUP.items()}, open(os.path.join(D, "sim_ally_supply.json"), "w"), ensure_ascii=False)
+    json.dump({str(k): v for k, v in ALLY_SUP.items()}, open(os.path.join(D, f"sim_ally_supply{sfx}.json"), "w"), ensure_ascii=False)
     print("[sim] 팀원이 주는 자기 버프 (턴당, 인격 수·평균):", {r_: (sum(1 for v in ALLY_SUP.values() if v.get(r_)), round(sum(v[r_]["e"] for v in ALLY_SUP.values() if v.get(r_)) / max(1, sum(1 for v in ALLY_SUP.values() if v.get(r_))), 2))
                                                   for r_ in ALLY_RES})
     _P.update(defs=defs, rows=rows)
@@ -4142,11 +4151,12 @@ def main():
         out.append(o)
     # 거울 던전 스킬 교체 1회 (MD_SWAPS): 본 실행과 같은 씨앗·NEVER 로 교체 셋을 돌려 가장 좋은 것을 data/md_swap.json 에
     _P["md_base"] = {o["id"]: o["sim_total"] for o in out if o.get("sim_total")}
-    mds = dict(x for x in pmap(_swap_one, ids) if x)
-    json.dump({str(k): v for k, v in sorted(mds.items())}, open(os.path.join(D, "md_swap.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    gs_ = sorted(v["gain"] for v in mds.values())
-    print(f"[sim] 거울 던전 스킬 교체 1회: 인격 {len(mds)}명 중 교체 {sum(1 for v in mds.values() if v['kind'])}명",
-          dict(Counter(v["kind"] or "안 함" for v in mds.values())), f"8턴 피해 중앙 +{100 * gs_[len(gs_) // 2]:.1f}%" if gs_ else "")
+    if not sfx:   # 거울 던전 스킬 교체는 기본 모드에서만 (혼자 기준 점수는 같은 교체 표를 쓴다)
+        mds = dict(x for x in pmap(_swap_one, ids) if x)
+        json.dump({str(k): v for k, v in sorted(mds.items())}, open(os.path.join(D, "md_swap.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+        gs_ = sorted(v["gain"] for v in mds.values())
+        print(f"[sim] 거울 던전 스킬 교체 1회: 인격 {len(mds)}명 중 교체 {sum(1 for v in mds.values() if v['kind'])}명",
+              dict(Counter(v["kind"] or "안 함" for v in mds.values())), f"8턴 피해 중앙 +{100 * gs_[len(gs_) // 2]:.1f}%" if gs_ else "")
     idx = {i["id"]: i for i in ids}
     # 짝 인격(편성하면 다른 수감자의 인격이 자동 편성)은 score.py 처럼 한 행으로 합친다: 자리당 평균
     byid = {o["id"]: o for o in out}
@@ -4167,7 +4177,7 @@ def main():
             keep["sim_pair"] = drop["title"] + " " + drop["sinner"]
             out = [o for o in out if o is not drop]
             byid.pop(drop["id"])
-    json.dump(out, open(os.path.join(D, "sim.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    json.dump(out, open(os.path.join(D, f"sim{sfx}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(f"[sim] 인격 {len(out)}개, 표준 적 2종, 시행 {scaled(200)}회 x 8턴, 시뮬에서 한 번도 안 채워진 조건 {sum(len(v) for v in NEVER.values())}개 (인격 {len(NEVER)}명)")
 
 
