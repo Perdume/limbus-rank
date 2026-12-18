@@ -1,0 +1,4382 @@
+{
+ "meta": {
+  "built": "2026-12-18",
+  "builder": "tools/verify/v9_build_snapshot.py",
+  "our_data": "data/identities.json (2026-12-10 패치), 짝 인격 11017 -> 10316",
+  "note": "원문 줄은 WebFetch(요약 모델) 로 읽은 것이다. 표 원본 이미지·HTML 은 저장하지 않았다. tier_order 는 앞이 높다. 테스트는 이 파일만 읽고 네트워크를 쓰지 않는다."
+ },
+ "sources": [
+  {
+   "key": "gamsgo_ko",
+   "url": "https://www.gamsgo.com/ko/blog/limbus-company-tier-list",
+   "title": "림버스 컴퍼니 티어표 2026|최강 인격 순위 가이드 (GAMSGO 블로그)",
+   "published": "2026-11-17",
+   "accessed": "2026-12-18",
+   "recent": true,
+   "criteria": "일반적인 고난도 전투 성능, 합 승리 안정성과 피해량, 상태이상 중심 덱 기여도 (페이지 문구)",
+   "note": "게임 계정·재화 판매 사이트 블로그. 페이지는 총 195종(S10 A17 B35 C66 D67)이고 읽힌 줄도 195(짝 인격 쐐기 사무소 해결사 2줄 포함). 게시일(11-17) 뒤 인격 4명(건조장 이상, 타래둥지 그레고르, 흑수 - 사 필두 뫼르소, 취수야객 싱클레어)은 없음. C·D 는 WebFetch 요약기가 수감자 3명씩 나눠 읽음.",
+   "tier_order": [
+    "S",
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "lang": "ko",
+   "n_lines": 195,
+   "n_mapped_lines": 195,
+   "n_mapped_ids": 194,
+   "entries": [
+    {
+     "tier": "S",
+     "sinner": "이상",
+     "name": "거미집 검지 아비",
+     "id_raw": 10115,
+     "id": 10115,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "오티스",
+     "name": "쐐기 사무소 대표",
+     "id_raw": 11116,
+     "id": 11116,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "료슈",
+     "name": "거미집의 검",
+     "id_raw": 10415,
+     "id": 10415,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "그레고르",
+     "name": "새벽 사무소 대표",
+     "id_raw": 11216,
+     "id": 11216,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "파우스트",
+     "name": "흑수 - 묘 필두",
+     "id_raw": 10212,
+     "id": 10212,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "파우스트",
+     "name": "새벽 사무소 해결사",
+     "id_raw": 10216,
+     "id": 10216,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "돈키호테",
+     "name": "오트쿠튀르:: 르누아르 브랜드 매니저",
+     "id_raw": 10315,
+     "id": 10315,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "홍루",
+     "name": "홍원 군주",
+     "id_raw": 10613,
+     "id": 10613,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "료슈",
+     "name": "로보토미 E.G.O:: 잔향・외로움",
+     "id_raw": 10414,
+     "id": 10414,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "싱클레어",
+     "name": "오트쿠튀르:: 르루주 붉은 신",
+     "id_raw": 11016,
+     "id": 11016,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "오티스",
+     "name": "거미집 중지 아비",
+     "id_raw": 11115,
+     "id": 11115,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "이상",
+     "name": "로보토미 E.G.O:: 엄숙한 애도",
+     "id_raw": 10110,
+     "id": 10110,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "료슈",
+     "name": "오트쿠튀르:: 르누아르 신발관",
+     "id_raw": 10416,
+     "id": 10416,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "오티스",
+     "name": "LCA 우제트 선봉 3팀 팀장",
+     "id_raw": 11114,
+     "id": 11114,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "이상",
+     "name": "흑수 - 오 필두",
+     "id_raw": 10114,
+     "id": 10114,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "홍루",
+     "name": "거미집 약지 아비",
+     "id_raw": 10614,
+     "id": 10614,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "로쟈",
+     "name": "로보토미 E.G.O:: 눈물로 벼려낸 검",
+     "id_raw": 10913,
+     "id": 10913,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "로쟈",
+     "name": "오트쿠튀르:: 수선실",
+     "id_raw": 10917,
+     "id": 10917,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "홍루",
+     "name": "오트쿠튀르:: 르누아르 3F 방송실",
+     "id_raw": 10617,
+     "id": 10617,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "로쟈",
+     "name": "거미집 엄지 아비",
+     "id_raw": 10916,
+     "id": 10916,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "싱클레어",
+     "name": "새벽 사무소 해결사",
+     "id_raw": 11009,
+     "id": 11009,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "돈키호테",
+     "name": "쐐기 사무소 해결사",
+     "id_raw": 10316,
+     "id": 10316,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "히스클리프",
+     "name": "오트쿠튀르:: 르루주 바느질의 왕",
+     "id_raw": 10717,
+     "id": 10717,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "로쟈",
+     "name": "흑수 - 사",
+     "id_raw": 10912,
+     "id": 10912,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "뫼르소",
+     "name": "로보토미 E.G.O:: 호넷〖변조〗",
+     "id_raw": 10514,
+     "id": 10514,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "이스마엘",
+     "name": "정사무소 대표",
+     "id_raw": 10813,
+     "id": 10813,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "싱클레어",
+     "name": "쐐기 사무소 해결사",
+     "id_raw": 11017,
+     "id": 10316,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "그레고르",
+     "name": "밤의 송곳 카피타노",
+     "id_raw": 11213,
+     "id": 11213,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "이스마엘",
+     "name": "오트쿠튀르:: 르루주 부티크",
+     "id_raw": 10816,
+     "id": 10816,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "히스클리프",
+     "name": "중지 작은 형님",
+     "id_raw": 10715,
+     "id": 10715,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "히스클리프",
+     "name": "마침표 사무소 해결사",
+     "id_raw": 10711,
+     "id": 10711,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "돈키호테",
+     "name": "검지 대행자 - 개화 E.G.O:: 대행",
+     "id_raw": 10314,
+     "id": 10314,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "파우스트",
+     "name": "검지 수행자: 〖쪽지〗",
+     "id_raw": 10214,
+     "id": 10214,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "돈키호테",
+     "name": "흑수 - 미",
+     "id_raw": 10313,
+     "id": 10313,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "히스클리프",
+     "name": "거미집 엄지 제자",
+     "id_raw": 10716,
+     "id": 10716,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "그레고르",
+     "name": "로보토미 E.G.O:: 램프",
+     "id_raw": 11214,
+     "id": 11214,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "파우스트",
+     "name": "거미집 약지 제자",
+     "id_raw": 10215,
+     "id": 10215,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "료슈",
+     "name": "N사 E.G.O:: 경멸, 경외",
+     "id_raw": 10412,
+     "id": 10412,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "뫼르소",
+     "name": "동부 엄지 카포IIII",
+     "id_raw": 10512,
+     "id": 10512,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "이스마엘",
+     "name": "거미집 중지 제자",
+     "id_raw": 10814,
+     "id": 10814,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "그레고르",
+     "name": "LCE E.G.O:: AEDD",
+     "id_raw": 11215,
+     "id": 11215,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "이상",
+     "name": "남부 리우 협회 3과",
+     "id_raw": 10112,
+     "id": 10112,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "돈키호테",
+     "name": "로보토미 E.G.O:: 사랑과 증오의 이름으로",
+     "id_raw": 10312,
+     "id": 10312,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "홍루",
+     "name": "마침표 사무소 대표",
+     "id_raw": 10611,
+     "id": 10611,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "홍루",
+     "name": "S사 추노꾼",
+     "id_raw": 10615,
+     "id": 10615,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "이스마엘",
+     "name": "피쿼드호 선장",
+     "id_raw": 10808,
+     "id": 10808,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "이스마엘",
+     "name": "LCD 현장추리팀",
+     "id_raw": 10815,
+     "id": 10815,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "료슈",
+     "name": "홍원 방랑무사",
+     "id_raw": 10413,
+     "id": 10413,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "오티스",
+     "name": "T사 3등급 강력징수직 직원",
+     "id_raw": 11113,
+     "id": 11113,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "료슈",
+     "name": "흑수 - 묘",
+     "id_raw": 10411,
+     "id": 10411,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "파우스트",
+     "name": "LCE E.G.O:: 홍염살",
+     "id_raw": 10211,
+     "id": 10211,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "오티스",
+     "name": "워더링하이츠 치프 버틀러",
+     "id_raw": 11108,
+     "id": 11108,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "홍루",
+     "name": "콩콩이파 두목",
+     "id_raw": 10603,
+     "id": 10603,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "히스클리프",
+     "name": "R사 제 4무리 토끼팀",
+     "id_raw": 10703,
+     "id": 10703,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "돈키호테",
+     "name": "검계 살수",
+     "id_raw": 10308,
+     "id": 10308,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "홍루",
+     "name": "갈고리 사무소 해결사",
+     "id_raw": 10607,
+     "id": 10607,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "이스마엘",
+     "name": "LCCB 대리",
+     "id_raw": 10804,
+     "id": 10804,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "히스클리프",
+     "name": "멀티크랙 사무소 해결사",
+     "id_raw": 10709,
+     "id": 10709,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "로쟈",
+     "name": "T사 2등급 징수직 직원",
+     "id_raw": 10909,
+     "id": 10909,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "뫼르소",
+     "name": "중지 작은 아우",
+     "id_raw": 10507,
+     "id": 10507,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "이상",
+     "name": "피쿼드호 일등 항해사",
+     "id_raw": 10107,
+     "id": 10107,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "이상",
+     "name": "LCE E.G.O:: 초롱",
+     "id_raw": 10111,
+     "id": 10111,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이상",
+     "name": "개화 E.G.O:: 동백",
+     "id_raw": 10104,
+     "id": 10104,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이상",
+     "name": "LCE E.G.O:: 차원찢개",
+     "id_raw": 10116,
+     "id": 10116,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이상",
+     "name": "약지 점묘파 스튜던트",
+     "id_raw": 10109,
+     "id": 10109,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이상",
+     "name": "W사 3등급 정리 요원",
+     "id_raw": 10106,
+     "id": 10106,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이상",
+     "name": "남부 디에치 협회 4과",
+     "id_raw": 10108,
+     "id": 10108,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이상",
+     "name": "N사 E.G.O:: 흉탄",
+     "id_raw": 10113,
+     "id": 10113,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이상",
+     "name": "검계 살수",
+     "id_raw": 10103,
+     "id": 10103,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이상",
+     "name": "남부 세븐 협회 6과",
+     "id_raw": 10102,
+     "id": 10102,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이상",
+     "name": "어금니 사무소 해결사",
+     "id_raw": 10105,
+     "id": 10105,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이상",
+     "name": "LCB 수감자",
+     "id_raw": 10101,
+     "id": 10101,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "파우스트",
+     "name": "검계 살수",
+     "id_raw": 10208,
+     "id": 10208,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "파우스트",
+     "name": "로보토미 E.G.O:: 후회",
+     "id_raw": 10207,
+     "id": 10207,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "파우스트",
+     "name": "쥐는 자",
+     "id_raw": 10204,
+     "id": 10204,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "파우스트",
+     "name": "동부 시 협회 3과",
+     "id_raw": 10213,
+     "id": 10213,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "파우스트",
+     "name": "멀티크랙 사무소 대표",
+     "id_raw": 10210,
+     "id": 10210,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "파우스트",
+     "name": "남부 세븐 협회 4과",
+     "id_raw": 10206,
+     "id": 10206,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "파우스트",
+     "name": "남부 츠바이 협회 4과",
+     "id_raw": 10205,
+     "id": 10205,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "파우스트",
+     "name": "워더링하이츠 버틀러",
+     "id_raw": 10209,
+     "id": 10209,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "파우스트",
+     "name": "살아남은 로보토미 직원",
+     "id_raw": 10203,
+     "id": 10203,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "파우스트",
+     "name": "W사 2등급 정리 요원",
+     "id_raw": 10202,
+     "id": 10202,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "파우스트",
+     "name": "LCB 수감자",
+     "id_raw": 10201,
+     "id": 10201,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "돈키호테",
+     "name": "라만차랜드 실장",
+     "id_raw": 10310,
+     "id": 10310,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "돈키호테",
+     "name": "동부 섕크 협회 3과",
+     "id_raw": 10311,
+     "id": 10311,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "돈키호테",
+     "name": "T사 3등급 징수직 직원",
+     "id_raw": 10309,
+     "id": 10309,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "돈키호테",
+     "name": "중지 작은 아우",
+     "id_raw": 10306,
+     "id": 10306,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "돈키호테",
+     "name": "N사 중간 망치",
+     "id_raw": 10304,
+     "id": 10304,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "돈키호테",
+     "name": "W사 3등급 정리 요원",
+     "id_raw": 10302,
+     "id": 10302,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "돈키호테",
+     "name": "로보토미 E.G.O:: 초롱",
+     "id_raw": 10307,
+     "id": 10307,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "돈키호테",
+     "name": "남부 섕크 협회 5과 부장",
+     "id_raw": 10305,
+     "id": 10305,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "돈키호테",
+     "name": "남부 시 협회 5과 부장",
+     "id_raw": 10303,
+     "id": 10303,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "돈키호테",
+     "name": "LCB 수감자",
+     "id_raw": 10301,
+     "id": 10301,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "료슈",
+     "name": "로보토미 E.G.O:: 적안・참회",
+     "id_raw": 10410,
+     "id": 10410,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "료슈",
+     "name": "료. 고. 파. 주방장",
+     "id_raw": 10404,
+     "id": 10404,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "료슈",
+     "name": "W사 3등급 정리 요원",
+     "id_raw": 10405,
+     "id": 10405,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "료슈",
+     "name": "남부 세븐 협회 6과",
+     "id_raw": 10402,
+     "id": 10402,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "료슈",
+     "name": "20구 유로지비",
+     "id_raw": 10409,
+     "id": 10409,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "료슈",
+     "name": "에드가 가문 치프 버틀러",
+     "id_raw": 10408,
+     "id": 10408,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "료슈",
+     "name": "흑운회 와카슈",
+     "id_raw": 10403,
+     "id": 10403,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "료슈",
+     "name": "남부 리우 협회 4과",
+     "id_raw": 10407,
+     "id": 10407,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "료슈",
+     "name": "LCCB 대리",
+     "id_raw": 10406,
+     "id": 10406,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "료슈",
+     "name": "LCB 수감자",
+     "id_raw": 10401,
+     "id": 10401,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "뫼르소",
+     "name": "검계 우두머리",
+     "id_raw": 10508,
+     "id": 10508,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "뫼르소",
+     "name": "약지 야수파 스튜던트",
+     "id_raw": 10515,
+     "id": 10515,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "뫼르소",
+     "name": "라만차랜드 왕자",
+     "id_raw": 10513,
+     "id": 10513,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "뫼르소",
+     "name": "서부 섕크 협회 3과",
+     "id_raw": 10511,
+     "id": 10511,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "뫼르소",
+     "name": "남부 디에치 협회 4과 부장",
+     "id_raw": 10510,
+     "id": 10510,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "뫼르소",
+     "name": "R사 제 4무리 코뿔소팀",
+     "id_raw": 10506,
+     "id": 10506,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "뫼르소",
+     "name": "N사 큰 망치",
+     "id_raw": 10504,
+     "id": 10504,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "뫼르소",
+     "name": "W사 2등급 정리 요원",
+     "id_raw": 10503,
+     "id": 10503,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "뫼르소",
+     "name": "데드레빗츠 보스",
+     "id_raw": 10509,
+     "id": 10509,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "뫼르소",
+     "name": "장미스패너 공방 해결사",
+     "id_raw": 10505,
+     "id": 10505,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "뫼르소",
+     "name": "남부 리우 협회 6과",
+     "id_raw": 10502,
+     "id": 10502,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "뫼르소",
+     "name": "LCB 수감자",
+     "id_raw": 10501,
+     "id": 10501,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "홍루",
+     "name": "20구 유로지비",
+     "id_raw": 10609,
+     "id": 10609,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "홍루",
+     "name": "흑운회 와카슈",
+     "id_raw": 10602,
+     "id": 10602,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "홍루",
+     "name": "송곳니 사냥 사무소 해결사",
+     "id_raw": 10610,
+     "id": 10610,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "홍루",
+     "name": "동부 섕크 협회 3과",
+     "id_raw": 10616,
+     "id": 10616,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "홍루",
+     "name": "R사 제 4무리 순록팀",
+     "id_raw": 10612,
+     "id": 10612,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "홍루",
+     "name": "남부 디에치 협회 4과",
+     "id_raw": 10608,
+     "id": 10608,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "홍루",
+     "name": "K사 3등급 적출직 직원",
+     "id_raw": 10605,
+     "id": 10605,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "홍루",
+     "name": "W사 2등급 정리 요원",
+     "id_raw": 10606,
+     "id": 10606,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "홍루",
+     "name": "남부 리우 협회 5과",
+     "id_raw": 10604,
+     "id": 10604,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "홍루",
+     "name": "LCB 수감자",
+     "id_raw": 10601,
+     "id": 10601,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "히스클리프",
+     "name": "W사 4등급 정리 요원 - CCA",
+     "id_raw": 10713,
+     "id": 10713,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "히스클리프",
+     "name": "와일드헌트",
+     "id_raw": 10710,
+     "id": 10710,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "히스클리프",
+     "name": "흑수 - 유 필두",
+     "id_raw": 10714,
+     "id": 10714,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "히스클리프",
+     "name": "남부 외우피 협회 3과",
+     "id_raw": 10708,
+     "id": 10708,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "히스클리프",
+     "name": "피쿼드호 작살잡이",
+     "id_raw": 10707,
+     "id": 10707,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "히스클리프",
+     "name": "흑운회 와카슈",
+     "id_raw": 10712,
+     "id": 10712,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "히스클리프",
+     "name": "로보토미 E.G.O:: 여우비",
+     "id_raw": 10705,
+     "id": 10705,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "히스클리프",
+     "name": "N사 작은 망치",
+     "id_raw": 10704,
+     "id": 10704,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "히스클리프",
+     "name": "남부 세븐 협회 4과",
+     "id_raw": 10706,
+     "id": 10706,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "히스클리프",
+     "name": "남부 시 협회 5과",
+     "id_raw": 10702,
+     "id": 10702,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "히스클리프",
+     "name": "LCB 수감자",
+     "id_raw": 10701,
+     "id": 10701,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이스마엘",
+     "name": "가주 후보",
+     "id_raw": 10812,
+     "id": 10812,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이스마엘",
+     "name": "흑운회 부조장",
+     "id_raw": 10811,
+     "id": 10811,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이스마엘",
+     "name": "에드가 가문 버틀러",
+     "id_raw": 10809,
+     "id": 10809,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이스마엘",
+     "name": "R사 제 4무리 순록팀",
+     "id_raw": 10802,
+     "id": 10802,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "이스마엘",
+     "name": "남부 리우 협회 4과",
+     "id_raw": 10806,
+     "id": 10806,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이스마엘",
+     "name": "서부 츠바이 협회 3과",
+     "id_raw": 10810,
+     "id": 10810,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이스마엘",
+     "name": "어금니 보트 센터 해결사",
+     "id_raw": 10807,
+     "id": 10807,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이스마엘",
+     "name": "로보토미 E.G.O:: 출렁임",
+     "id_raw": 10805,
+     "id": 10805,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이스마엘",
+     "name": "남부 시 협회 5과",
+     "id_raw": 10803,
+     "id": 10803,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "이스마엘",
+     "name": "LCB 수감자",
+     "id_raw": 10801,
+     "id": 10801,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "로쟈",
+     "name": "남부 리우 협회 4과 부장",
+     "id_raw": 10908,
+     "id": 10908,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "로쟈",
+     "name": "약지 야수파 도슨트",
+     "id_raw": 10915,
+     "id": 10915,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "로쟈",
+     "name": "장미스패너 공방 대표",
+     "id_raw": 10905,
+     "id": 10905,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "로쟈",
+     "name": "흑운회 와카슈",
+     "id_raw": 10902,
+     "id": 10902,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "로쟈",
+     "name": "N사 중간 망치",
+     "id_raw": 10904,
+     "id": 10904,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "로쟈",
+     "name": "남부 디에치 협회 4과",
+     "id_raw": 10907,
+     "id": 10907,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "로쟈",
+     "name": "라만차랜드 공주",
+     "id_raw": 10911,
+     "id": 10911,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "로쟈",
+     "name": "R사 제 4무리 순록팀",
+     "id_raw": 10914,
+     "id": 10914,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "로쟈",
+     "name": "북부 제뱌찌 협회 3과",
+     "id_raw": 10910,
+     "id": 10910,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "로쟈",
+     "name": "남부 츠바이 협회 5과",
+     "id_raw": 10906,
+     "id": 10906,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "로쟈",
+     "name": "LCCB 대리",
+     "id_raw": 10903,
+     "id": 10903,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "로쟈",
+     "name": "LCB 수감자",
+     "id_raw": 10901,
+     "id": 10901,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "싱클레어",
+     "name": "거미집 소지 제자",
+     "id_raw": 11015,
+     "id": 11015,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "싱클레어",
+     "name": "동부 엄지 솔다토II",
+     "id_raw": 11013,
+     "id": 11013,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "싱클레어",
+     "name": "흑수 - 유",
+     "id_raw": 11014,
+     "id": 11014,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "싱클레어",
+     "name": "쥐어들 자",
+     "id_raw": 11005,
+     "id": 11005,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "싱클레어",
+     "name": "중지 작은 아우",
+     "id_raw": 11012,
+     "id": 11012,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "싱클레어",
+     "name": "북부 제뱌찌 협회 3과",
+     "id_raw": 11011,
+     "id": 11011,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "싱클레어",
+     "name": "남부 섕크 협회 4과 부장",
+     "id_raw": 11008,
+     "id": 11008,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "싱클레어",
+     "name": "검계 살수",
+     "id_raw": 11002,
+     "id": 11002,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "싱클레어",
+     "name": "로보토미 E.G.O:: 홍적",
+     "id_raw": 11006,
+     "id": 11006,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "싱클레어",
+     "name": "어금니 보트 센터 해결사",
+     "id_raw": 11007,
+     "id": 11007,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "싱클레어",
+     "name": "마리아치 보스",
+     "id_raw": 11004,
+     "id": 11004,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "싱클레어",
+     "name": "남부 츠바이 협회 6과",
+     "id_raw": 11003,
+     "id": 11003,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "싱클레어",
+     "name": "서부 츠바이 협회 3과",
+     "id_raw": 11010,
+     "id": 11010,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "싱클레어",
+     "name": "LCB 수감자",
+     "id_raw": 11001,
+     "id": 11001,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "오티스",
+     "name": "로보토미 E.G.O:: 마탄",
+     "id_raw": 11107,
+     "id": 11107,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "오티스",
+     "name": "라만차랜드 이발사",
+     "id_raw": 11111,
+     "id": 11111,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "오티스",
+     "name": "흑수 - 묘",
+     "id_raw": 11112,
+     "id": 11112,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "오티스",
+     "name": "어금니 사무소 해결사",
+     "id_raw": 11105,
+     "id": 11105,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "오티스",
+     "name": "G사 부장",
+     "id_raw": 11103,
+     "id": 11103,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "오티스",
+     "name": "W사 3등급 정리 요원 팀장",
+     "id_raw": 11110,
+     "id": 11110,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "오티스",
+     "name": "남부 세븐 협회 6과 부장",
+     "id_raw": 11104,
+     "id": 11104,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "오티스",
+     "name": "검계 살수",
+     "id_raw": 11102,
+     "id": 11102,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "오티스",
+     "name": "약지 점묘파 스튜던트",
+     "id_raw": 11109,
+     "id": 11109,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "오티스",
+     "name": "남부 섕크 협회 4과",
+     "id_raw": 11106,
+     "id": 11106,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "오티스",
+     "name": "LCB 수감자",
+     "id_raw": 11101,
+     "id": 11101,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "그레고르",
+     "name": "불주먹 사무소 생존자",
+     "id_raw": 11211,
+     "id": 11211,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "그레고르",
+     "name": "흑수 - 사",
+     "id_raw": 11212,
+     "id": 11212,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "그레고르",
+     "name": "에드가 가문 승계자",
+     "id_raw": 11209,
+     "id": 11209,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "그레고르",
+     "name": "라만차랜드 신부",
+     "id_raw": 11210,
+     "id": 11210,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "그레고르",
+     "name": "남부 츠바이 협회 4과",
+     "id_raw": 11206,
+     "id": 11206,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "그레고르",
+     "name": "쌍갈고리 해적단 부선장",
+     "id_raw": 11207,
+     "id": 11207,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "그레고르",
+     "name": "G사 일등대리",
+     "id_raw": 11203,
+     "id": 11203,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "그레고르",
+     "name": "료. 고. 파. 조수",
+     "id_raw": 11204,
+     "id": 11204,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "그레고르",
+     "name": "흑운회 부조장",
+     "id_raw": 11208,
+     "id": 11208,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "그레고르",
+     "name": "남부 리우 협회 6과",
+     "id_raw": 11202,
+     "id": 11202,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "그레고르",
+     "name": "장미스패너 공방 해결사",
+     "id_raw": 11205,
+     "id": 11205,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "그레고르",
+     "name": "LCB 수감자",
+     "id_raw": 11201,
+     "id": 11201,
+     "match": "exact"
+    }
+   ],
+   "unmapped": []
+  },
+  {
+   "key": "pocketgamer_en",
+   "url": "https://www.pocketgamer.com/limbus-company/tier-list",
+   "title": "Limbus Company tier list - The best Identities for each character (Pocket Gamer)",
+   "published": "2026-12-16",
+   "accessed": "2026-12-18",
+   "recent": true,
+   "criteria": "명시 없음(인격별 한 줄 평). 새 인격을 갱신 때마다 덧붙이는 방식",
+   "note": "모바일 게임 매체. 같은 인격이 두 번 나오는 줄(동백 이상 S+/S, 라만차랜드 공주 로쟈 S+/S, 흑수 - 유 싱클레어 S/A, 소지 제자 싱클레어 S+/S, 홍원 방랑무사 료슈 S+/S, 중지 아비 오티스 S+/S+, 디에치 4과 로쟈 S+/S+)이 있어 티어 값의 평균을 씀. S+ 에 2023년 인격이 많고 오트쿠튀르 신발관 C, 수선실 B 처럼 새 인격 평가가 드물게 낮아, 갱신 때 새 인격만 끼워 넣은 흔적이 보임.",
+   "tier_order": [
+    "S+",
+    "S",
+    "A",
+    "B",
+    "C"
+   ],
+   "lang": "en",
+   "n_lines": 164,
+   "n_mapped_lines": 159,
+   "n_mapped_ids": 151,
+   "entries": [
+    {
+     "tier": "S+",
+     "sinner": "Outis",
+     "name": "Wedge Office Rep",
+     "id_raw": 11116,
+     "id": 11116,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Sinclair",
+     "name": "Haute Couture::The Crimson God of Le Rouge",
+     "id_raw": 11016,
+     "id": 11016,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Outis",
+     "name": "The House of Spiders: The Middle Nursefather",
+     "id_raw": 11115,
+     "id": 11115,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Yi Sang",
+     "name": "The House of Spiders: The Index Nursefather",
+     "id_raw": 10115,
+     "id": 10115,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Sinclair",
+     "name": "The Pinky Apprentice",
+     "id_raw": 11015,
+     "id": 11015,
+     "match": "alias: 'The House of Spiders:' 머리말 빠짐. 같은 표에 S 로 한 번 더 나옴"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ryoshu",
+     "name": "Drifting Blade",
+     "id_raw": 10413,
+     "id": 10413,
+     "match": "alias: 원문 'Drifting Blade' = 홍원 방랑무사(Drifting Blade of Hongyuan). 같은 표에 S 로 한 번 더 나옴"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ryoshu",
+     "name": "Lobotomy E.G.O::Red Eyes & Penitence",
+     "id_raw": 10410,
+     "id": 10410,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Heathcliff",
+     "name": "R Corp. 4th Pack Rabbit",
+     "id_raw": 10703,
+     "id": 10703,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ryoshu",
+     "name": "Blade of the House of Spiders",
+     "id_raw": 10415,
+     "id": 10415,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Outis",
+     "name": "The House of Spiders: The Middle Nursefather",
+     "id_raw": 11115,
+     "id": 11115,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Heathcliff",
+     "name": "The House of Spiders: The Thumb Apprentice",
+     "id_raw": 10716,
+     "id": 10716,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Heathcliff",
+     "name": "Full-Stop Office Fixer",
+     "id_raw": 10711,
+     "id": 10711,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Heathcliff",
+     "name": "Wild Hunt",
+     "id_raw": 10710,
+     "id": 10710,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Meursault",
+     "name": "The Thumb East Capo IIII",
+     "id_raw": 10512,
+     "id": 10512,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ishmael",
+     "name": "Jeong's Office Rep",
+     "id_raw": 10813,
+     "id": 10813,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Heathcliff",
+     "name": "Heishou Pack - You Branch Adept",
+     "id_raw": 10714,
+     "id": 10714,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ishmael",
+     "name": "Zwei. Assoc. West Section 3",
+     "id_raw": 10810,
+     "id": 10810,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Rodion",
+     "name": "Dieci Assoc. South Section 4",
+     "id_raw": 10907,
+     "id": 10907,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Don Quixote",
+     "name": "T Corp. Class 3 Collection Staff",
+     "id_raw": 10309,
+     "id": 10309,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Rodion",
+     "name": "The Princess of La Manchaland",
+     "id_raw": 10911,
+     "id": 10911,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Sinclair",
+     "name": "The One Who Shall Grip",
+     "id_raw": 11005,
+     "id": 11005,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Faust",
+     "name": "Heishou Pack - Mao Branch Adept",
+     "id_raw": 10212,
+     "id": 10212,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Don Quixote",
+     "name": "The Manager of La Manchaland",
+     "id_raw": 10310,
+     "id": 10310,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Yi Sang",
+     "name": "Lobotomy E.G.O::Solemn Lament",
+     "id_raw": 10110,
+     "id": 10110,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Meursault",
+     "name": "Blade Lineage Mentor",
+     "id_raw": 10508,
+     "id": 10508,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ishmael",
+     "name": "The Pequod Captain",
+     "id_raw": 10808,
+     "id": 10808,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Gregor",
+     "name": "Firefist Office Survivor",
+     "id_raw": 11211,
+     "id": 11211,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Yi Sang",
+     "name": "W Corp. L3 Cleanup Agent",
+     "id_raw": 10106,
+     "id": 10106,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ishmael",
+     "name": "Kurokumo Clan Captain",
+     "id_raw": 10811,
+     "id": 10811,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ryoshu",
+     "name": "N Corp. E.G.O::Contempt, Awe",
+     "id_raw": 10412,
+     "id": 10412,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Yi Sang",
+     "name": "Effloresced E.G.O::Spicebush",
+     "id_raw": 10104,
+     "id": 10104,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ryoshu",
+     "name": "W Corp. L3 Cleanup Agent",
+     "id_raw": 10405,
+     "id": 10405,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Yi Sang",
+     "name": "The Ring Pointillist Student",
+     "id_raw": 10109,
+     "id": 10109,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Rodion",
+     "name": "Dieci South Section 4",
+     "id_raw": 10907,
+     "id": 10907,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Outis",
+     "name": "Lobotomy E.G.O::Magic Bullet",
+     "id_raw": 11107,
+     "id": 11107,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "Heishou Pack - Si Branch Adept",
+     "id_raw": 10516,
+     "id": 10516,
+     "match": "alias: 흑수 - 사 필두: 우리 데이터에 영문 이름이 비어 있음(2026-12-10 신규)"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "Night Drifter of the Drunken Palm",
+     "id_raw": 11018,
+     "id": 11018,
+     "match": "alias: 취수야객: 우리 데이터에 영문 이름이 비어 있음(2026-12-10 신규). 한자 뜻(醉手夜客)과 출시일로 확인"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "Haute Couture::Le Noir B3F Drying Room",
+     "id_raw": 10117,
+     "id": 10117,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Haute Couture::Le Rouge B2F Skein Nest",
+     "id_raw": 11217,
+     "id": 11217,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "Wedge Office Fixer",
+     "id_raw": 11017,
+     "id": 10316,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Don Quixote",
+     "name": "Wedge Office Fixer",
+     "id_raw": 10316,
+     "id": 10316,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Dawn Office Rep",
+     "id_raw": 11216,
+     "id": 11216,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Faust",
+     "name": "Dawn Office Fixer",
+     "id_raw": 10216,
+     "id": 10216,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "The Middle Big Brother",
+     "id_raw": 10715,
+     "id": 10715,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "The House of Spiders: The Thumb Nursefather",
+     "id_raw": 10916,
+     "id": 10916,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Hong Lu",
+     "name": "S Corp. Ch'unokkun",
+     "id_raw": 10615,
+     "id": 10615,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "LCD OSIR Team",
+     "id_raw": 10815,
+     "id": 10815,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ryoshu",
+     "name": "Lobotomy E.G.O::Faint Aroma & Solitude",
+     "id_raw": 10414,
+     "id": 10414,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "The House of Spiders: The Pinky Apprentice",
+     "id_raw": 11015,
+     "id": 11015,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "Lobotomy E.G.O::Hornet (Alteration)",
+     "id_raw": 10514,
+     "id": 10514,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "The Ring Fauvist Student",
+     "id_raw": 10515,
+     "id": 10515,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "Heishou Pack - Wu Branch Adept",
+     "id_raw": 10114,
+     "id": 10114,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Night Awls Capitano",
+     "id_raw": 11213,
+     "id": 11213,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "The Thumb East Soldato II",
+     "id_raw": 11013,
+     "id": 11013,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Don Quixote",
+     "name": "Heishou Pack - Wei Branch",
+     "id_raw": 10313,
+     "id": 10313,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ryoshu",
+     "name": "Edgar Family Chief Butler",
+     "id_raw": 10408,
+     "id": 10408,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ryoshu",
+     "name": "Drifting Blade of Hongyuan",
+     "id_raw": 10413,
+     "id": 10413,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "Family Hierarch Candidate",
+     "id_raw": 10812,
+     "id": 10812,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "R Corp. 4th Pack Reindeer",
+     "id_raw": 10802,
+     "id": 10802,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "The Ring Fauvist Docent",
+     "id_raw": 10915,
+     "id": 10915,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "The Middle Apprentice",
+     "id_raw": 10814,
+     "id": 10814,
+     "match": "alias: 'The House of Spiders:' 머리말 빠짐"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "W Corp. L4 Cleanup Agent - CCA",
+     "id_raw": 10713,
+     "id": 10713,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "Öufi Assoc. South Section 3",
+     "id_raw": 10708,
+     "id": 10708,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "Heishou Pack - You Branch",
+     "id_raw": 11014,
+     "id": 11014,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Outis",
+     "name": "Heishou Pack - Mao Branch",
+     "id_raw": 11112,
+     "id": 11112,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Don Quixote",
+     "name": "W Corp. L3 Cleanup Agent",
+     "id_raw": 10302,
+     "id": 10302,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "Liu Association South Section 3",
+     "id_raw": 10112,
+     "id": 10112,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Hong Lu",
+     "name": "K Corp. Class 3 Excision Staff",
+     "id_raw": 10605,
+     "id": 10605,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "The Princess of La Manchaland",
+     "id_raw": 10911,
+     "id": 10911,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Don Quixote",
+     "name": "Blade Lineage Salsu",
+     "id_raw": 10308,
+     "id": 10308,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "Kurokumo Clan Wakashu",
+     "id_raw": 10712,
+     "id": 10712,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "Devyat' North Section 3",
+     "id_raw": 10910,
+     "id": 10910,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "LCCB Assistant Manager",
+     "id_raw": 10804,
+     "id": 10804,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "Liu South Section 4",
+     "id_raw": 10806,
+     "id": 10806,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Faust",
+     "name": "LCE E.G.O::Ardor Blossom Star",
+     "id_raw": 10211,
+     "id": 10211,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Faust",
+     "name": "Lobotomy Corp. Remnant",
+     "id_raw": 10203,
+     "id": 10203,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "Devyat' North Section 3",
+     "id_raw": 11011,
+     "id": 11011,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Hong Lu",
+     "name": "Tingtang Gang Gangleader",
+     "id_raw": 10603,
+     "id": 10603,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "Effloresced E.G.O::Spicebush",
+     "id_raw": 10104,
+     "id": 10104,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Hong Lu",
+     "name": "District 20 Yurodivy",
+     "id_raw": 10609,
+     "id": 10609,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "Molar Boatworks Fixer",
+     "id_raw": 10807,
+     "id": 10807,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Zwei Association South Section 4",
+     "id_raw": 11206,
+     "id": 11206,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Hong Lu",
+     "name": "Haute Couture:: Le Noir 3F Public Adress Room",
+     "id_raw": 10617,
+     "id": 10617,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Don Quixote",
+     "name": "Haute Couture::Le Noir Brand Manager",
+     "id_raw": 10315,
+     "id": 10315,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Hong Lu",
+     "name": "Cinq Assoc. East Section 3",
+     "id_raw": 10616,
+     "id": 10616,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Gregor",
+     "name": "Lobotomy E.G.O:: Lamp",
+     "id_raw": 11214,
+     "id": 11214,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Sinclair",
+     "name": "Heishou Pack - You Branch",
+     "id_raw": 11014,
+     "id": 11014,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Outis",
+     "name": "T Corp. Class 3 VDCU Staff",
+     "id_raw": 11113,
+     "id": 11113,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Heathcliff",
+     "name": "Seven South Section 4",
+     "id_raw": 10706,
+     "id": 10706,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Faust",
+     "name": "Shi Assoc. East Section 3",
+     "id_raw": 10213,
+     "id": 10213,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Sinclair",
+     "name": "The Middle Little Brother",
+     "id_raw": 11012,
+     "id": 11012,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Hong Lu",
+     "name": "R Corp. 4th Pack Reindeer",
+     "id_raw": 10612,
+     "id": 10612,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Faust",
+     "name": "Seven South Section 4",
+     "id_raw": 10206,
+     "id": 10206,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ryoshu",
+     "name": "District 20 Yurodivy",
+     "id_raw": 10409,
+     "id": 10409,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Yi Sang",
+     "name": "Blade Lineage Salsu",
+     "id_raw": 10103,
+     "id": 10103,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ryoshu",
+     "name": "R.B. Chef de Cuisine",
+     "id_raw": 10404,
+     "id": 10404,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Yi Sang",
+     "name": "The Pequod First Mate",
+     "id_raw": 10107,
+     "id": 10107,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Outis",
+     "name": "LCB Sinner",
+     "id_raw": 11101,
+     "id": 11101,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ryoshu",
+     "name": "Kurokumo Clan Wakashu",
+     "id_raw": 10403,
+     "id": 10403,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Rodion",
+     "name": "Kurokumo Clan Wakashu",
+     "id_raw": 10902,
+     "id": 10902,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Faust",
+     "name": "Blade Lineage Salsu",
+     "id_raw": 10208,
+     "id": 10208,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Hong Lu",
+     "name": "Kurokumo Clan Wakashu",
+     "id_raw": 10602,
+     "id": 10602,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Outis",
+     "name": "Wuthering Heights Chief Butler",
+     "id_raw": 11108,
+     "id": 11108,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Sinclair",
+     "name": "Lobotomy E.G.O.:Red Sheet",
+     "id_raw": 11006,
+     "id": 11006,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Outis",
+     "name": "Molar Office Fixer",
+     "id_raw": 11105,
+     "id": 11105,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Meursault",
+     "name": "Dieci Assoc. South Section 4 Director",
+     "id_raw": 10510,
+     "id": 10510,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Yi Sang",
+     "name": "Molar Office Fixer",
+     "id_raw": 10105,
+     "id": 10105,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Gregor",
+     "name": "G Corp. Manager Corporal",
+     "id_raw": 11203,
+     "id": 11203,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Outis",
+     "name": "G Corp. Head Manager",
+     "id_raw": 11103,
+     "id": 11103,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Meursault",
+     "name": "R Corp. 4th Pack Rhino",
+     "id_raw": 10506,
+     "id": 10506,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Faust",
+     "name": "W Corp. L2 Cleanup Agent",
+     "id_raw": 10202,
+     "id": 10202,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Don Quixote",
+     "name": "Cinq Association South Section 5 Director",
+     "id_raw": 10305,
+     "id": 10305,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Don Quixote",
+     "name": "Shi Association South Section 5 Director",
+     "id_raw": 10303,
+     "id": 10303,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ishmael",
+     "name": "Shi Association South Section 5",
+     "id_raw": 10803,
+     "id": 10803,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Rodion",
+     "name": "Rosespanner Workshop Rep.",
+     "id_raw": 10905,
+     "id": 10905,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Gregor",
+     "name": "Rosespanner Workshop Fixer",
+     "id_raw": 11205,
+     "id": 11205,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Faust",
+     "name": "The One Who Grips",
+     "id_raw": 10204,
+     "id": 10204,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Yi Sang",
+     "name": "Seven Association South Section 6",
+     "id_raw": 10102,
+     "id": 10102,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ryoshu",
+     "name": "Seven Association South Section 6",
+     "id_raw": 10402,
+     "id": 10402,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Outis",
+     "name": "Seven Association South Section 6 Director",
+     "id_raw": 11104,
+     "id": 11104,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Gregor",
+     "name": "Liu Association South Section 6",
+     "id_raw": 11202,
+     "id": 11202,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Hong Lu",
+     "name": "Liu Association South Section 5",
+     "id_raw": 10604,
+     "id": 10604,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Rodion",
+     "name": "Haute Couture::Alteration Shop",
+     "id_raw": 10917,
+     "id": 10917,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Faust",
+     "name": "Zwei Association South Section 4",
+     "id_raw": 10205,
+     "id": 10205,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Meursault",
+     "name": "Liu Association South Section 6",
+     "id_raw": 10502,
+     "id": 10502,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Meursault",
+     "name": "W Corp. L2 Cleanup Agent",
+     "id_raw": 10503,
+     "id": 10503,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "W Corp. L2 Cleanup Agent",
+     "id_raw": 10606,
+     "id": 10606,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "Fanghunt Office Fixer",
+     "id_raw": 10610,
+     "id": 10610,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Yi Sang",
+     "name": "Dieci Assoc. South Section 4",
+     "id_raw": 10108,
+     "id": 10108,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "Shi Association South Section 5",
+     "id_raw": 10702,
+     "id": 10702,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Yi Sang",
+     "name": "LCE E.G.O::Lantern",
+     "id_raw": 10111,
+     "id": 10111,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Meursault",
+     "name": "Rosespanner Workshop Fixer",
+     "id_raw": 10505,
+     "id": 10505,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Rodion",
+     "name": "N Corp. Mittelhammer",
+     "id_raw": 10904,
+     "id": 10904,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "N Corp. Kleinhammer",
+     "id_raw": 10704,
+     "id": 10704,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "LCB Sinner",
+     "id_raw": 10701,
+     "id": 10701,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "Lobotomy E.G.O.:Sunshower",
+     "id_raw": 10705,
+     "id": 10705,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Meursault",
+     "name": "Dead Rabbits Boss",
+     "id_raw": 10509,
+     "id": 10509,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Sinclair",
+     "name": "Molar Boatworks Fixer",
+     "id_raw": 11007,
+     "id": 11007,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Sinclair",
+     "name": "Blade Lineage Salsu",
+     "id_raw": 11002,
+     "id": 11002,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Meursault",
+     "name": "N Corp. Groẞhammer",
+     "id_raw": 10504,
+     "id": 10504,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "Haute Couture::Le Noir Footwear Hall",
+     "id_raw": 10416,
+     "id": 10416,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Rodion",
+     "name": "Zwei South Section 5",
+     "id_raw": 10906,
+     "id": 10906,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Sinclair",
+     "name": "Zwei Association South Section 6",
+     "id_raw": 11003,
+     "id": 11003,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "R.B. Sous-chef",
+     "id_raw": 11204,
+     "id": 11204,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Sinclair",
+     "name": "Los Mariachis Jefe",
+     "id_raw": 11004,
+     "id": 11004,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ishmael",
+     "name": "Lobotomy E.G.O.:Sloshing",
+     "id_raw": 10805,
+     "id": 10805,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Outis",
+     "name": "Blade Lineage Cutthroat",
+     "id_raw": 11102,
+     "id": 11102,
+     "match": "alias: 오티스의 검계 인격은 검계 살수(11102) 하나뿐. 영문판 이름이 Cutthroat 로 따로 번역된 것으로 보임(우리 데이터 영문은 Salsu)"
+    },
+    {
+     "tier": "C",
+     "sinner": "Rodion",
+     "name": "LCCB Assistant Manager",
+     "id_raw": 10903,
+     "id": 10903,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Yi Sang",
+     "name": "LCB Sinner",
+     "id_raw": 10101,
+     "id": 10101,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Sinclair",
+     "name": "LCB Sinner",
+     "id_raw": 11001,
+     "id": 11001,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "LCB Sinner",
+     "id_raw": 10401,
+     "id": 10401,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Rodion",
+     "name": "LCB Sinner",
+     "id_raw": 10901,
+     "id": 10901,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Hong Lu",
+     "name": "LCB Sinner",
+     "id_raw": 10601,
+     "id": 10601,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "LCB Sinner",
+     "id_raw": 11201,
+     "id": 11201,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Meursault",
+     "name": "LCB Sinner",
+     "id_raw": 10501,
+     "id": 10501,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Faust",
+     "name": "LCB Sinner",
+     "id_raw": 10201,
+     "id": 10201,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ishmael",
+     "name": "LCB Sinner",
+     "id_raw": 10801,
+     "id": 10801,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Don Quixote",
+     "name": "LCB Sinner",
+     "id_raw": 10301,
+     "id": 10301,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Don Quixote",
+     "name": "N Corp. Mittelhammer",
+     "id_raw": 10304,
+     "id": 10304,
+     "match": "exact"
+    }
+   ],
+   "unmapped": [
+    {
+     "tier": "S+",
+     "sinner": "Ishmael",
+     "name": "Tears of the Tarnished Blood",
+     "reason": "우리 데이터(2026-12-10 패치)에 없는 이름. 원문은 2026-12-16 갱신에서 추가했다고 적음(미출시·다음 패치 인격으로 보임)"
+    },
+    {
+     "tier": "S+",
+     "sinner": "-",
+     "name": "E.G.O Target Extraction",
+     "reason": "인격이 아니라 E.G.O 줄"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "Bygone Days",
+     "reason": "우리 인격 목록에 없는 이름(E.G.O 이름일 가능성)"
+    },
+    {
+     "tier": "A",
+     "sinner": "Hong Lu",
+     "name": "The Sword Sharpened with Tears",
+     "reason": "수감자 불일치: 눈물로 벼려낸 검은 로쟈 인격(10913). 원문 오류라 어느 쪽인지 알 수 없어 뺌"
+    },
+    {
+     "tier": "A",
+     "sinner": "Gregor",
+     "name": "Move-in Reg.",
+     "reason": "우리 인격 목록에 없는 이름"
+    }
+   ]
+  },
+  {
+   "key": "beebom_en",
+   "url": "https://beebom.com/limbus-company-tier-list/",
+   "title": "Limbus Company Tier List (Beebom)",
+   "published": "2026-06-23",
+   "accessed": "2026-12-18",
+   "recent": false,
+   "criteria": "명시 없음",
+   "note": "보조(오래됨): 2026-06-23 기준이라 그 뒤 인격(새벽 사무소 대표·해결사 파우스트, 시즌 8 등)이 없음. 통계는 최근 목록과 따로 낸다.",
+   "tier_order": [
+    "SSS",
+    "SS",
+    "S",
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "lang": "en",
+   "n_lines": 176,
+   "n_mapped_lines": 174,
+   "n_mapped_ids": 174,
+   "entries": [
+    {
+     "tier": "SSS",
+     "sinner": "Ryoshu",
+     "name": "Blade of the House of Spiders",
+     "id_raw": 10415,
+     "id": 10415,
+     "match": "exact"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Faust",
+     "name": "Heishou Pack – Mao Branch",
+     "id_raw": 10212,
+     "id": 10212,
+     "match": "alias: 파우스트의 흑수 인격은 '묘 필두' 하나뿐(원문이 'Adept' 를 뺌)"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Yi Sang",
+     "name": "The House of Spiders: The Index Nursefather",
+     "id_raw": 10115,
+     "id": 10115,
+     "match": "exact"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Outis",
+     "name": "The House of Spiders: The Middle Nursefather",
+     "id_raw": 11115,
+     "id": 11115,
+     "match": "exact"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Hong Lu",
+     "name": "The Lord of Hongyuan",
+     "id_raw": 10613,
+     "id": 10613,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Heathcliff",
+     "name": "Heishou Pack – You Branch Adept",
+     "id_raw": 10714,
+     "id": 10714,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Ishmael",
+     "name": "Jeong's Office Rep",
+     "id_raw": 10813,
+     "id": 10813,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Don Quixote",
+     "name": "Lobotomy E.G.O::In the Name of Love and Hate",
+     "id_raw": 10312,
+     "id": 10312,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Don Quixote",
+     "name": "The Index Proxy – Effloresced E.G.O::Procuration",
+     "id_raw": 10314,
+     "id": 10314,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Don Quixote",
+     "name": "The Manager of La Manchaland",
+     "id_raw": 10310,
+     "id": 10310,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Meursault",
+     "name": "The Thumb East Capo IIII",
+     "id_raw": 10512,
+     "id": 10512,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Yi Sang",
+     "name": "LCE E.G.O::Lantern",
+     "id_raw": 10111,
+     "id": 10111,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Ryoshu",
+     "name": "Lobotomy E.G.O::Faint Aroma & Solitude",
+     "id_raw": 10414,
+     "id": 10414,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Outis",
+     "name": "Lobotomy E.G.O::Magic Bullet",
+     "id_raw": 11107,
+     "id": 11107,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Rodion",
+     "name": "Lobotomy E.G.O::The Sword Sharpened with Tears",
+     "id_raw": 10913,
+     "id": 10913,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Hong Lu",
+     "name": "The House of Spiders: The Ring Nursefather",
+     "id_raw": 10614,
+     "id": 10614,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Heathcliff",
+     "name": "The Middle Big Brother",
+     "id_raw": 10715,
+     "id": 10715,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "Blade Lineage Mentor",
+     "id_raw": 10508,
+     "id": 10508,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "Dawn Office Fixer",
+     "id_raw": 11009,
+     "id": 11009,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "Devyat' Assoc. North Section 3",
+     "id_raw": 10910,
+     "id": 10910,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "Devyat' Assoc. North Section 3",
+     "id_raw": 11011,
+     "id": 11011,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Edgar Family Heir",
+     "id_raw": 11209,
+     "id": 11209,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "Liu Assoc. South Section 4 Director",
+     "id_raw": 10908,
+     "id": 10908,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Outis",
+     "name": "Molar Office Fixer",
+     "id_raw": 11105,
+     "id": 11105,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "The Ring Pointillist Student",
+     "id_raw": 10109,
+     "id": 10109,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "Helshou Pack – Wu Branch Adept",
+     "id_raw": 10114,
+     "id": 10114,
+     "match": "alias: 원문 오타 Helshou"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "LCE E.G.O::AEDD",
+     "id_raw": 11215,
+     "id": 11215,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "Liu Association South Section 3",
+     "id_raw": 10112,
+     "id": 10112,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Lobotomy E.G.O::Lamp",
+     "id_raw": 11214,
+     "id": 11214,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "Family Hierarch Candidate",
+     "id_raw": 10812,
+     "id": 10812,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Firefist Office Survivor",
+     "id_raw": 11211,
+     "id": 11211,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Don Quixote",
+     "name": "Heishou Pack – Wei Branch",
+     "id_raw": 10313,
+     "id": 10313,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "Heishou Pack – You Branch",
+     "id_raw": 11014,
+     "id": 11014,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "Molar Boatworks Fixer",
+     "id_raw": 10807,
+     "id": 10807,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "W Corp. L3 Cleanup Agent",
+     "id_raw": 10106,
+     "id": 10106,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "R Corp. 4th Pack Rabbit",
+     "id_raw": 10703,
+     "id": 10703,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "The Middle Little Brother",
+     "id_raw": 10507,
+     "id": 10507,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Faust",
+     "name": "The One Who Grips",
+     "id_raw": 10204,
+     "id": 10204,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "Lobotomy E.G.O::Hornet (Alteration)",
+     "id_raw": 10514,
+     "id": 10514,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ryoshu",
+     "name": "N Corp. E.G.O::Contempt, Awe",
+     "id_raw": 10412,
+     "id": 10412,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "N Corp. E.G.O::Fell Bullet",
+     "id_raw": 10113,
+     "id": 10113,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Night Awls Capitano",
+     "id_raw": 11213,
+     "id": 11213,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Hong Lu",
+     "name": "R Corp. 4th Pack Reindeer",
+     "id_raw": 10612,
+     "id": 10612,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Outis",
+     "name": "The Barber of La ManchaLand",
+     "id_raw": 11111,
+     "id": 11111,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "The Ring Fauvist Student",
+     "id_raw": 10515,
+     "id": 10515,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "W Corp. L4 Cleanup Agent – CCA",
+     "id_raw": 10713,
+     "id": 10713,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "Full-Stop Office Fixer",
+     "id_raw": 10711,
+     "id": 10711,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Hong Lu",
+     "name": "Full-Stop Office Rep",
+     "id_raw": 10611,
+     "id": 10611,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Heishou Pack – Si Branch",
+     "id_raw": 11212,
+     "id": 11212,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "Heishou Pack – Si Branch",
+     "id_raw": 10912,
+     "id": 10912,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "Effloresced E.G.O::Spicebush",
+     "id_raw": 10104,
+     "id": 10104,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Outis",
+     "name": "Heishou Pack – Mao Branch",
+     "id_raw": 11112,
+     "id": 11112,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ryoshu",
+     "name": "Heishou Pack – Mao Branch",
+     "id_raw": 10411,
+     "id": 10411,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "Kurokumo Clan Captain",
+     "id_raw": 10811,
+     "id": 10811,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ryoshu",
+     "name": "Drifting Blade of Hongyuan",
+     "id_raw": 10413,
+     "id": 10413,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Outis",
+     "name": "LCA Udjat Vanguard Team 3 Leader",
+     "id_raw": 11114,
+     "id": 11114,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "The Prince of La ManchaLand",
+     "id_raw": 10513,
+     "id": 10513,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "The Princess of La ManchaLand",
+     "id_raw": 10911,
+     "id": 10911,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Faust",
+     "name": "LCE E.G.O::Ardor Blossom Star",
+     "id_raw": 10211,
+     "id": 10211,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Faust",
+     "name": "MultiCrack Office Rep",
+     "id_raw": 10210,
+     "id": 10210,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "The House of Spiders: The Middle Apprentice",
+     "id_raw": 10814,
+     "id": 10814,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "The House of Spiders: The Pinky Apprentice",
+     "id_raw": 11015,
+     "id": 11015,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "Kurokumo Clan Wakashu",
+     "id_raw": 10712,
+     "id": 10712,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "LCCB Assistant Manager",
+     "id_raw": 10804,
+     "id": 10804,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "Lobotomy E.G.O::Solemn Lament",
+     "id_raw": 10110,
+     "id": 10110,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "T Corp. Class 2 Collection Staff",
+     "id_raw": 10909,
+     "id": 10909,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Faust",
+     "name": "The House of Spiders: The Ring Apprentice",
+     "id_raw": 10215,
+     "id": 10215,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "The Middle Little Brother",
+     "id_raw": 11012,
+     "id": 11012,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "The Ring Fauvist Docent",
+     "id_raw": 10915,
+     "id": 10915,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "Wild Hunt",
+     "id_raw": 10710,
+     "id": 10710,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Don Quixote",
+     "name": "T Corp. Class 3 Collection Staff",
+     "id_raw": 10309,
+     "id": 10309,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Outis",
+     "name": "T Corp. Class 3 VDCU Staff",
+     "id_raw": 11113,
+     "id": 11113,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "The Thumb East Soldato II",
+     "id_raw": 11013,
+     "id": 11013,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Faust",
+     "name": "Wuthering Heights Butler",
+     "id_raw": 10209,
+     "id": 10209,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Outis",
+     "name": "Wuthering Heights Chief Butler",
+     "id_raw": 11108,
+     "id": 11108,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Don Quixote",
+     "name": "Cinq Assoc. East Section 3",
+     "id_raw": 10311,
+     "id": 10311,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ryoshu",
+     "name": "R.B. Chef de Cuisine",
+     "id_raw": 10404,
+     "id": 10404,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Rodion",
+     "name": "R Corp. 4th Pack Reindeer",
+     "id_raw": 10914,
+     "id": 10914,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Sinclair",
+     "name": "The One Who Shall Grip",
+     "id_raw": 11005,
+     "id": 11005,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Meursault",
+     "name": "Cinq Assoc. West Section 3",
+     "id_raw": 10511,
+     "id": 10511,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Hong Lu",
+     "name": "District 20 Yurodivy",
+     "id_raw": 10609,
+     "id": 10609,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ishmael",
+     "name": "Liu Assoc. South Section 4",
+     "id_raw": 10806,
+     "id": 10806,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Don Quixote",
+     "name": "Lobotomy E.G.O::Lantern",
+     "id_raw": 10307,
+     "id": 10307,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Rodion",
+     "name": "Dieci Assoc. South Section 4",
+     "id_raw": 10907,
+     "id": 10907,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ryoshu",
+     "name": "Lobotomy E.G.O::Red Eyes & Penitence",
+     "id_raw": 10410,
+     "id": 10410,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ishmael",
+     "name": "Zwei Assoc. West Section 3",
+     "id_raw": 10810,
+     "id": 10810,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Hong Lu",
+     "name": "Tingtang Gang Gangleader",
+     "id_raw": 10603,
+     "id": 10603,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Don Quixote",
+     "name": "W Corp. L3 Cleanup Agent",
+     "id_raw": 10302,
+     "id": 10302,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ryoshu",
+     "name": "W Corp. L3 Cleanup Agent",
+     "id_raw": 10405,
+     "id": 10405,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Faust",
+     "name": "Lobotomy E.G.O::Regret",
+     "id_raw": 10207,
+     "id": 10207,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Sinclair",
+     "name": "Blade Lineage Salsu",
+     "id_raw": 11002,
+     "id": 11002,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Yi Sang",
+     "name": "Blade Lineage Salsu",
+     "id_raw": 10103,
+     "id": 10103,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Meursault",
+     "name": "Dieci Assoc. South Section 4 Director",
+     "id_raw": 10510,
+     "id": 10510,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ryoshu",
+     "name": "District 20 Yurodivy",
+     "id_raw": 10409,
+     "id": 10409,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "Fanghunt Office Fixer",
+     "id_raw": 10610,
+     "id": 10610,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "Kurokumo Clan Wakashu",
+     "id_raw": 10602,
+     "id": 10602,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Don Quixote",
+     "name": "Blade Lineage Salsu",
+     "id_raw": 10308,
+     "id": 10308,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Faust",
+     "name": "Blade Lineage Salsu",
+     "id_raw": 10208,
+     "id": 10208,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "MultiCrack Office Fixer",
+     "id_raw": 10709,
+     "id": 10709,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ishmael",
+     "name": "The Pequod Captain",
+     "id_raw": 10808,
+     "id": 10808,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Outis",
+     "name": "Cinq South Section 4",
+     "id_raw": 11106,
+     "id": 11106,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Yi Sang",
+     "name": "Dieci Assoc. South Section 4",
+     "id_raw": 10108,
+     "id": 10108,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "K Corp. Class 3 Excision Staff",
+     "id_raw": 10605,
+     "id": 10605,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ryoshu",
+     "name": "Edgar Family Chief Butler",
+     "id_raw": 10408,
+     "id": 10408,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Faust",
+     "name": "Shi Assoc. East Section 2",
+     "id_raw": 10213,
+     "id": 10213,
+     "match": "alias: 원문 오타(2과): 파우스트의 시 협회 동부 인격은 3과 하나뿐"
+    },
+    {
+     "tier": "B",
+     "sinner": "Faust",
+     "name": "The Index Proselyte: Paper Slip",
+     "id_raw": 10214,
+     "id": 10214,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Don Quixote",
+     "name": "The Middle Little Sister",
+     "id_raw": 10306,
+     "id": 10306,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ryoshu",
+     "name": "Kurokumo Clan Wakashu",
+     "id_raw": 10403,
+     "id": 10403,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "Oufi Assoc. South Section 3",
+     "id_raw": 10708,
+     "id": 10708,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Rodion",
+     "name": "Rosespanner Workshop Rep.",
+     "id_raw": 10905,
+     "id": 10905,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Faust",
+     "name": "Seven Assoc. South Section 4",
+     "id_raw": 10206,
+     "id": 10206,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Gregor",
+     "name": "The Priest of La ManchaLand",
+     "id_raw": 11210,
+     "id": 11210,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Meursault",
+     "name": "W Corp. L2 Cleanup Agent",
+     "id_raw": 10503,
+     "id": 10503,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Outis",
+     "name": "W Corp. L3 Cleanup Captain",
+     "id_raw": 11110,
+     "id": 11110,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Yi Sang",
+     "name": "The Pequod First Mate",
+     "id_raw": 10107,
+     "id": 10107,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "The Pequod Harpooner",
+     "id_raw": 10707,
+     "id": 10707,
+     "match": "alias: 철자 차이 Harpooner/Harpooneer"
+    },
+    {
+     "tier": "B",
+     "sinner": "Gregor",
+     "name": "Twinhook Pirates First Mate",
+     "id_raw": 11207,
+     "id": 11207,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "Seven Assoc. South Section 4",
+     "id_raw": 10706,
+     "id": 10706,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Outis",
+     "name": "The Ring Pointillist Student",
+     "id_raw": 11109,
+     "id": 11109,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Outis",
+     "name": "Blade Lineage Salsu",
+     "id_raw": 11102,
+     "id": 11102,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Don Quixote",
+     "name": "Cinq Association South Section 5 Director",
+     "id_raw": 10305,
+     "id": 10305,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Meursault",
+     "name": "Dead Rabbits Boss",
+     "id_raw": 10509,
+     "id": 10509,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "G Corp. Manager Corporal",
+     "id_raw": 11203,
+     "id": 11203,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Sinclair",
+     "name": "Molar Boatworks Fixer",
+     "id_raw": 11007,
+     "id": 11007,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ishmael",
+     "name": "Edgar Family Butler",
+     "id_raw": 10809,
+     "id": 10809,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "Liu Assoc. South Section 4",
+     "id_raw": 10407,
+     "id": 10407,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "Liu Assoc. South Section 6",
+     "id_raw": 11202,
+     "id": 11202,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Outis",
+     "name": "G Corp. Head Manager",
+     "id_raw": 11103,
+     "id": 11103,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "Kurokumo Clan Captain",
+     "id_raw": 11208,
+     "id": 11208,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Faust",
+     "name": "LCB Sinner",
+     "id_raw": 10201,
+     "id": 10201,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Rodion",
+     "name": "LCCB Assistant Manager",
+     "id_raw": 10903,
+     "id": 10903,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "LCB Sinner",
+     "id_raw": 11201,
+     "id": 11201,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ishmael",
+     "name": "LCB Sinner",
+     "id_raw": 10801,
+     "id": 10801,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Meursault",
+     "name": "LCB Sinner",
+     "id_raw": 10501,
+     "id": 10501,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Meursault",
+     "name": "N Corp. GroBhammer",
+     "id_raw": 10504,
+     "id": 10504,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Hong Lu",
+     "name": "Hook Office Fixer",
+     "id_raw": 10607,
+     "id": 10607,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Rodion",
+     "name": "Kurokumo Clan Wakashu",
+     "id_raw": 10902,
+     "id": 10902,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Heathcliff",
+     "name": "LCB Sinner",
+     "id_raw": 10701,
+     "id": 10701,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Hong Lu",
+     "name": "LCB Sinner",
+     "id_raw": 10601,
+     "id": 10601,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Yi Sang",
+     "name": "Molar Office Fixer",
+     "id_raw": 10105,
+     "id": 10105,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Don Quixote",
+     "name": "N Corp. Mittelhammer",
+     "id_raw": 10304,
+     "id": 10304,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Rodion",
+     "name": "N Corp. Mittelhammer",
+     "id_raw": 10904,
+     "id": 10904,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Meursault",
+     "name": "R Corp. 4th Pack Rhino",
+     "id_raw": 10506,
+     "id": 10506,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "LCCB Assistant Manager",
+     "id_raw": 10406,
+     "id": 10406,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Outis",
+     "name": "Seven Assoc. South Section 6 Director",
+     "id_raw": 11104,
+     "id": 11104,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "Seven Association South Section 6",
+     "id_raw": 10402,
+     "id": 10402,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Sinclair",
+     "name": "Zwei Assoc. West Section 3",
+     "id_raw": 11010,
+     "id": 11010,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "Zwei Association South Section 4",
+     "id_raw": 11206,
+     "id": 11206,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Outis",
+     "name": "LCB Sinner",
+     "id_raw": 11101,
+     "id": 11101,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "LCB Sinner",
+     "id_raw": 10401,
+     "id": 10401,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Sinclair",
+     "name": "LCB Sinner",
+     "id_raw": 11001,
+     "id": 11001,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Faust",
+     "name": "Lobotomy Corp. Remnant",
+     "id_raw": 10203,
+     "id": 10203,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "Rosespanner Workshop Fixer",
+     "id_raw": 11205,
+     "id": 11205,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Meursault",
+     "name": "Rosespanner Workshop Fixer",
+     "id_raw": 10505,
+     "id": 10505,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Yi Sang",
+     "name": "Seven Association South Section 6",
+     "id_raw": 10102,
+     "id": 10102,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Faust",
+     "name": "W Corp. L2 Cleanup Agent",
+     "id_raw": 10202,
+     "id": 10202,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Heathcliff",
+     "name": "Lobotomy E.G.O::Sunshower",
+     "id_raw": 10705,
+     "id": 10705,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ishmael",
+     "name": "R Corp. 4th Pack Reindeer",
+     "id_raw": 10802,
+     "id": 10802,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Don Quixote",
+     "name": "Shi Association South Section 5 Director",
+     "id_raw": 10303,
+     "id": 10303,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Heathcliff",
+     "name": "Shi Association South Section 5",
+     "id_raw": 10702,
+     "id": 10702,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ishmael",
+     "name": "Shi Association South Section 5",
+     "id_raw": 10803,
+     "id": 10803,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Don Quixote",
+     "name": "LCB Sinner",
+     "id_raw": 10301,
+     "id": 10301,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Rodion",
+     "name": "LCB Sinner",
+     "id_raw": 10901,
+     "id": 10901,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Yi Sang",
+     "name": "LCB Sinner",
+     "id_raw": 10101,
+     "id": 10101,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Hong Lu",
+     "name": "Liu Association South Section 5",
+     "id_raw": 10604,
+     "id": 10604,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Meursault",
+     "name": "Liu Association South Section 6",
+     "id_raw": 10502,
+     "id": 10502,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Sinclair",
+     "name": "Lobotomy E.G.O::Red Sheet",
+     "id_raw": 11006,
+     "id": 11006,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Gregor",
+     "name": "R.B. Sous-chef",
+     "id_raw": 11204,
+     "id": 11204,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Hong Lu",
+     "name": "W Corp. L2 Cleanup Agent",
+     "id_raw": 10606,
+     "id": 10606,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Ishmael",
+     "name": "Lobotomy E.G.O::Sloshing",
+     "id_raw": 10805,
+     "id": 10805,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Sinclair",
+     "name": "Los Mariachis Jefe",
+     "id_raw": 11004,
+     "id": 11004,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Faust",
+     "name": "Zwei Association South Section 4",
+     "id_raw": 10205,
+     "id": 10205,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Sinclair",
+     "name": "Zwei Association South Section 6",
+     "id_raw": 11003,
+     "id": 11003,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Rodion",
+     "name": "Zwei Assoc. South Section 5",
+     "id_raw": 10906,
+     "id": 10906,
+     "match": "exact"
+    }
+   ],
+   "unmapped": [
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "Cinq South Section 4 Director",
+     "reason": "수감자 불일치: 섕크 협회 남부 4과 부장은 싱클레어 인격(11008). 원문 오류라 뺌"
+    },
+    {
+     "tier": "B",
+     "sinner": "Sinclair",
+     "name": "Dieci Assoc. South Section 4",
+     "reason": "수감자 불일치: 싱클레어에게 디에치 협회 인격이 없음(이상·홍루·로쟈에게 있음). 원문 오류라 뺌"
+    }
+   ]
+  }
+ ],
+ "attempted": [
+  {
+   "url": "https://www.prydwen.gg/limbus-company/tier-list",
+   "result": "페이지는 2026-12-13 갱신이라 적혀 있지만 티어 내용이 자바스크립트로 그려져 가져온 본문에 없음. page-data JSON 은 사이트 오류, web.archive.org 는 막힘."
+  },
+  {
+   "url": "https://gall.dcinside.com/mgallery/board/view/?id=limbuscompany&no=567863",
+   "result": "2026-10-15 개인 티어표 개편 글. 표가 이미지라 본문에 인격 목록이 없음."
+  },
+  {
+   "url": "https://tr.inven.co.kr/view/12203",
+   "result": "인벤 티어표: 본문에 표 내용이 없음(오래된 목록)."
+  },
+  {
+   "url": "https://www.destructoid.com/limbus-company-tier-list/",
+   "result": "2025-07-17 갱신 - 너무 오래돼 쓰지 않음."
+  },
+  {
+   "url": "https://playhub.com/blog/limbus-company/identities-tier-list-746732",
+   "result": "2026-08-08, 30종뿐이라 쓰지 않음."
+  },
+  {
+   "url": "https://www.bluestacks.com/blog/game-guides/limbus-company/lbc-tier-list-en.html",
+   "result": "2026-03-26, 13종뿐이라 쓰지 않음."
+  },
+  {
+   "url": "https://www.rosenberryrooms.com/limbus-company-tier-list/",
+   "result": "제목은 2026년 12월이나 본문이 2024-01 내용(약 18종) - 쓰지 않음."
+  }
+ ]
+}
