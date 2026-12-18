@@ -2918,6 +2918,2208 @@
    ]
   },
   {
+   "key": "prydwen_en",
+   "url": "https://www.prydwen.gg/limbus-company/tier-list",
+   "title": "Limbus Company Tier List (Prydwen.gg) - 인격 페이지별 Endgame 등급",
+   "published": "2026-12-13",
+   "accessed": "2026-12-18",
+   "recent": true,
+   "criteria": "Endgame(고난도 콘텐츠) 등급. 티어표는 역할(Damage Dealer / Status Specialist / Support / Tank)별로 나뉘지만 인격 페이지에는 등급 하나만 있음",
+   "note": "가장 널리 쓰는 영문 커뮤니티 위키형 티어표. 티어표 본문이 자바스크립트라 인격 페이지 정적 HTML 의 등급을 읽음(티어표와 같은 등급 체계). 199개 중 177개 읽음: 못 읽은 20개는 사이트 오류·2024 저장본(대부분 2023 출시 인격: LCB 수감자 3, 흑운회 와카슈 2, 홍루 4, 로쟈 4 등), 평가 보류 2개(12-10 출시). 4개 페이지는 2026-09-16 저장본. 4번째 칸 태그는 페이지의 특기(상태·자원) 표시.",
+   "tier_order": [
+    "SSS",
+    "SS",
+    "S+",
+    "S",
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "lang": "en",
+   "n_lines": 177,
+   "n_mapped_lines": 177,
+   "n_mapped_ids": 176,
+   "entries": [
+    {
+     "tier": "S",
+     "sinner": "Ishmael",
+     "name": "Haute Couture::Boutique du Rouge",
+     "tags": [
+      "Bleed",
+      "Charge"
+     ],
+     "id_raw": 10816,
+     "id": 10816,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ryoshu",
+     "name": "Haute Couture::Le Noir Footwear Hall",
+     "tags": [
+      "Charge",
+      "Tremor"
+     ],
+     "id_raw": 10416,
+     "id": 10416,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Outis",
+     "name": "LCA Udjat Vanguard Team 3 Leader",
+     "tags": [
+      "Aggro",
+      "Ammo",
+      "Sinking",
+      "Tremor"
+     ],
+     "id_raw": 11114,
+     "id": 11114,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Meursault",
+     "name": "Blade Lineage Mentor",
+     "tags": [
+      "Aggro",
+      "Bleed",
+      "Paralyze",
+      "Poise"
+     ],
+     "id_raw": 10508,
+     "id": 10508,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Don Quixote",
+     "name": "Blade Lineage Salsu",
+     "tags": [
+      "Poise"
+     ],
+     "id_raw": 10308,
+     "id": 10308,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Faust",
+     "name": "Blade Lineage Salsu",
+     "tags": [
+      "Bind",
+      "Bleed",
+      "Poise"
+     ],
+     "id_raw": 10208,
+     "id": 10208,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Outis",
+     "name": "Blade Lineage Salsu",
+     "tags": [
+      "Poise"
+     ],
+     "id_raw": 11102,
+     "id": 11102,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Sinclair",
+     "name": "Blade Lineage Salsu",
+     "tags": [
+      "Bleed",
+      "Paralyze",
+      "Poise"
+     ],
+     "id_raw": 11002,
+     "id": 11002,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Yi Sang",
+     "name": "Blade Lineage Salsu",
+     "tags": [
+      "Poise"
+     ],
+     "id_raw": 10103,
+     "id": 10103,
+     "match": "exact"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Ryoshu",
+     "name": "Blade of the House of Spiders",
+     "tags": [
+      "Bleed",
+      "Burn",
+      "Poise"
+     ],
+     "id_raw": 10415,
+     "id": 10415,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Don Quixote",
+     "name": "Cinq Assoc. East Section 3",
+     "tags": [
+      "Burn",
+      "Haste",
+      "Poise"
+     ],
+     "id_raw": 10311,
+     "id": 10311,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Meursault",
+     "name": "Cinq Assoc. West Section 3",
+     "tags": [
+      "Haste",
+      "Poise",
+      "Rupture"
+     ],
+     "id_raw": 10511,
+     "id": 10511,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Don Quixote",
+     "name": "Cinq Association South Section 5 Director",
+     "tags": [
+      "Bind",
+      "Haste"
+     ],
+     "id_raw": 10305,
+     "id": 10305,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Outis",
+     "name": "Cinq South Section 4",
+     "tags": [
+      "Aggro",
+      "Bind",
+      "Haste",
+      "Poise"
+     ],
+     "id_raw": 11106,
+     "id": 11106,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Faust",
+     "name": "Dawn Office Fixer",
+     "tags": [
+      "Burn",
+      "Tremor"
+     ],
+     "id_raw": 10216,
+     "id": 10216,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Sinclair",
+     "name": "Dawn Office Fixer",
+     "tags": [
+      "Burn"
+     ],
+     "id_raw": 11009,
+     "id": 11009,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Gregor",
+     "name": "Dawn Office Rep",
+     "tags": [
+      "Burn",
+      "Tremor"
+     ],
+     "id_raw": 11216,
+     "id": 11216,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Meursault",
+     "name": "Dead Rabbits Boss",
+     "tags": [
+      "Rupture"
+     ],
+     "id_raw": 10509,
+     "id": 10509,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Sinclair",
+     "name": "Devyat Assoc. North Section 3",
+     "tags": [
+      "Haste",
+      "Rupture"
+     ],
+     "id_raw": 11011,
+     "id": 11011,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Rodion",
+     "name": "Devyat' Assoc. North Section 3",
+     "tags": [
+      "Haste",
+      "Rupture"
+     ],
+     "id_raw": 10910,
+     "id": 10910,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Meursault",
+     "name": "Dieci Assoc. South Section 4 Director",
+     "tags": [
+      "Discard",
+      "Sinking"
+     ],
+     "id_raw": 10510,
+     "id": 10510,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "Dieci Assoc. South Section 4",
+     "tags": [
+      "Discard",
+      "Sinking"
+     ],
+     "id_raw": 10608,
+     "id": 10608,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Yi Sang",
+     "name": "Dieci Assoc. South Section 4",
+     "tags": [
+      "Aggro",
+      "Discard",
+      "Sinking"
+     ],
+     "id_raw": 10108,
+     "id": 10108,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ryoshu",
+     "name": "District 20 Yurodivy",
+     "tags": [
+      "Tremor"
+     ],
+     "id_raw": 10409,
+     "id": 10409,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ryoshu",
+     "name": "Drifting Blade of Hongyuan",
+     "tags": [
+      "Poise",
+      "Rupture"
+     ],
+     "id_raw": 10413,
+     "id": 10413,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Ishmael",
+     "name": "Edgar Family Butler",
+     "tags": [
+      "Bind",
+      "Haste",
+      "Poise",
+      "Sinking"
+     ],
+     "id_raw": 10809,
+     "id": 10809,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ryoshu",
+     "name": "Edgar Family Chief Butler",
+     "tags": [
+      "Bind",
+      "Haste",
+      "Poise"
+     ],
+     "id_raw": 10408,
+     "id": 10408,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Gregor",
+     "name": "Edgar Family Heir",
+     "tags": [
+      "Haste",
+      "Sinking"
+     ],
+     "id_raw": 11209,
+     "id": 11209,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Yi Sang",
+     "name": "Effloresced E.G.O::Spicebush",
+     "tags": [
+      "Sinking",
+      "Tremor"
+     ],
+     "id_raw": 10104,
+     "id": 10104,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ishmael",
+     "name": "Family Hierarch Candidate",
+     "tags": [
+      "Poise",
+      "Rupture"
+     ],
+     "id_raw": 10812,
+     "id": 10812,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "Fanghunt Office Fixer",
+     "tags": [
+      "Rupture"
+     ],
+     "id_raw": 10610,
+     "id": 10610,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Gregor",
+     "name": "Firefist Office Survivor",
+     "tags": [
+      "Burn"
+     ],
+     "id_raw": 11211,
+     "id": 11211,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "Full-Stop Office Fixer",
+     "tags": [
+      "Ammo",
+      "Fragile",
+      "Haste",
+      "Poise"
+     ],
+     "id_raw": 10711,
+     "id": 10711,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Hong Lu",
+     "name": "Full-Stop Office Rep",
+     "tags": [
+      "Ammo",
+      "Bind",
+      "Fragile",
+      "Poise"
+     ],
+     "id_raw": 10611,
+     "id": 10611,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Outis",
+     "name": "G Corp. Head Manager",
+     "tags": [
+      "Sinking"
+     ],
+     "id_raw": 11103,
+     "id": 11103,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Gregor",
+     "name": "G Corp. Manager Corporal",
+     "tags": [
+      "Rupture"
+     ],
+     "id_raw": 11203,
+     "id": 11203,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Rodion",
+     "name": "Haute Couture::Alteration Shop",
+     "tags": [
+      "Charge",
+      "Tremor"
+     ],
+     "id_raw": 10917,
+     "id": 10917,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Hong Lu",
+     "name": "Haute Couture::Le Noir 3F Public Address Room",
+     "tags": [
+      "Charge",
+      "Tremor"
+     ],
+     "id_raw": 10617,
+     "id": 10617,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Yi Sang",
+     "name": "Haute Couture::Le Noir B3F Drying Room",
+     "tags": [
+      "Ammo",
+      "Charge",
+      "Tremor"
+     ],
+     "id_raw": 10117,
+     "id": 10117,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Don Quixote",
+     "name": "Haute Couture::Le Noir Brand Manager",
+     "tags": [
+      "Charge",
+      "Tremor"
+     ],
+     "id_raw": 10315,
+     "id": 10315,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Gregor",
+     "name": "Haute Couture::Le Rouge B2F Skein Nest",
+     "tags": [
+      "Bleed",
+      "Charge"
+     ],
+     "id_raw": 11217,
+     "id": 11217,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "Haute Couture::Le Rouge King of Needleworks",
+     "tags": [
+      "Bleed",
+      "Charge"
+     ],
+     "id_raw": 10717,
+     "id": 10717,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Sinclair",
+     "name": "Haute Couture::The Crimson God of Le Rouge",
+     "tags": [
+      "Bleed",
+      "Charge"
+     ],
+     "id_raw": 11016,
+     "id": 11016,
+     "match": "exact"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Faust",
+     "name": "Heishou Pack - Mao Branch Adept",
+     "tags": [
+      "Bind",
+      "Haste",
+      "Poise",
+      "Rupture"
+     ],
+     "id_raw": 10212,
+     "id": 10212,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Outis",
+     "name": "Heishou Pack - Mao Branch",
+     "tags": [
+      "Haste",
+      "Rupture"
+     ],
+     "id_raw": 11112,
+     "id": 11112,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ryoshu",
+     "name": "Heishou Pack - Mao Branch",
+     "tags": [
+      "Haste",
+      "Rupture"
+     ],
+     "id_raw": 10411,
+     "id": 10411,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Heishou Pack - Si Branch",
+     "tags": [
+      "Poise",
+      "Rupture"
+     ],
+     "id_raw": 11212,
+     "id": 11212,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Rodion",
+     "name": "Heishou Pack - Si Branch",
+     "tags": [
+      "Poise",
+      "Rupture"
+     ],
+     "id_raw": 10912,
+     "id": 10912,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Don Quixote",
+     "name": "Heishou Pack - Wei Branch",
+     "tags": [
+      "Rupture",
+      "Sinking"
+     ],
+     "id_raw": 10313,
+     "id": 10313,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Yi Sang",
+     "name": "Heishou Pack - Wu Branch Adept",
+     "tags": [
+      "Bind",
+      "Haste",
+      "Rupture",
+      "Tremor"
+     ],
+     "id_raw": 10114,
+     "id": 10114,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Heathcliff",
+     "name": "Heishou Pack - You Branch Adept",
+     "tags": [
+      "Burn",
+      "Rupture"
+     ],
+     "id_raw": 10714,
+     "id": 10714,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Sinclair",
+     "name": "Heishou Pack - You Branch",
+     "tags": [
+      "Burn",
+      "Rupture"
+     ],
+     "id_raw": 11014,
+     "id": 11014,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Hong Lu",
+     "name": "Hook Office Fixer",
+     "tags": [
+      "Bleed",
+      "Haste"
+     ],
+     "id_raw": 10607,
+     "id": 10607,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Ishmael",
+     "name": "Jeong's Office Rep",
+     "tags": [
+      "Sinking",
+      "Tremor"
+     ],
+     "id_raw": 10813,
+     "id": 10813,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Hong Lu",
+     "name": "K Corp. Class 3 Excision Staff",
+     "tags": [
+      "Aggro",
+      "Rupture"
+     ],
+     "id_raw": 10605,
+     "id": 10605,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "Kurokumo Clan Captain",
+     "tags": [
+      "Bleed"
+     ],
+     "id_raw": 11208,
+     "id": 11208,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ishmael",
+     "name": "Kurokumo Clan Captain",
+     "tags": [
+      "Bleed",
+      "Fragile"
+     ],
+     "id_raw": 10811,
+     "id": 10811,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Heathcliff",
+     "name": "Kurokumo Clan Wakashu",
+     "tags": [
+      "Bleed"
+     ],
+     "id_raw": 10712,
+     "id": 10712,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "Kurokumo Clan Wakashu",
+     "tags": [
+      "Bleed",
+      "Paralyze"
+     ],
+     "id_raw": 10602,
+     "id": 10602,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Faust",
+     "name": "LCB Sinner",
+     "tags": [
+      "Paralyze"
+     ],
+     "id_raw": 10201,
+     "id": 10201,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Gregor",
+     "name": "LCB Sinner",
+     "tags": [
+      "Rupture"
+     ],
+     "id_raw": 11201,
+     "id": 11201,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Heathcliff",
+     "name": "LCB Sinner",
+     "tags": [
+      "Tremor"
+     ],
+     "id_raw": 10701,
+     "id": 10701,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Hong Lu",
+     "name": "LCB Sinner",
+     "tags": [
+      "Rupture",
+      "Sinking"
+     ],
+     "id_raw": 10601,
+     "id": 10601,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Ishmael",
+     "name": "LCB Sinner",
+     "tags": [
+      "Tremor"
+     ],
+     "id_raw": 10801,
+     "id": 10801,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Meursault",
+     "name": "LCB Sinner",
+     "tags": [
+      "Tremor"
+     ],
+     "id_raw": 10501,
+     "id": 10501,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Outis",
+     "name": "LCB Sinner",
+     "tags": [
+      "Rupture"
+     ],
+     "id_raw": 11101,
+     "id": 11101,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Sinclair",
+     "name": "LCB Sinner",
+     "tags": [
+      "Rupture"
+     ],
+     "id_raw": 11001,
+     "id": 11001,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Yi Sang",
+     "name": "LCB Sinner",
+     "tags": [
+      "Fragile",
+      "Sinking"
+     ],
+     "id_raw": 10101,
+     "id": 10101,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ishmael",
+     "name": "LCCB Assistant Manager",
+     "tags": [
+      "Aggro",
+      "Ammo",
+      "Fragile",
+      "Paralyze",
+      "Rupture",
+      "Tremor"
+     ],
+     "id_raw": 10804,
+     "id": 10804,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Rodion",
+     "name": "LCCB Assistant Manager",
+     "tags": [
+      "Paralyze"
+     ],
+     "id_raw": 10903,
+     "id": 10903,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "LCCB Assistant Manager",
+     "tags": [
+      "Ammo",
+      "Poise",
+      "Rupture",
+      "Tremor"
+     ],
+     "id_raw": 10406,
+     "id": 10406,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Ishmael",
+     "name": "LCD OSIR Team",
+     "tags": [
+      "Bleed",
+      "Haste",
+      "Poise"
+     ],
+     "id_raw": 10815,
+     "id": 10815,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Gregor",
+     "name": "LCE E.G.O::AEDD",
+     "tags": [
+      "Charge",
+      "Rupture"
+     ],
+     "id_raw": 11215,
+     "id": 11215,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Yi Sang",
+     "name": "LCE E.G.O::Dimension Shredder",
+     "tags": [
+      "Charge",
+      "Rupture"
+     ],
+     "id_raw": 10116,
+     "id": 10116,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Yi Sang",
+     "name": "LCE E.G.O::Lantern",
+     "tags": [
+      "Aggro",
+      "Rupture"
+     ],
+     "id_raw": 10111,
+     "id": 10111,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ishmael",
+     "name": "Liu Assoc. South Section 4",
+     "tags": [
+      "Burn"
+     ],
+     "id_raw": 10806,
+     "id": 10806,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "Liu Assoc. South Section 4",
+     "tags": [
+      "Burn"
+     ],
+     "id_raw": 10407,
+     "id": 10407,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Gregor",
+     "name": "Liu Assoc. South Section 6",
+     "tags": [
+      "Burn"
+     ],
+     "id_raw": 11202,
+     "id": 11202,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Yi Sang",
+     "name": "Liu Association South Section 3",
+     "tags": [
+      "Burn"
+     ],
+     "id_raw": 10112,
+     "id": 10112,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Meursault",
+     "name": "Liu Association South Section 6",
+     "tags": [
+      "Burn"
+     ],
+     "id_raw": 10502,
+     "id": 10502,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Faust",
+     "name": "Lobotomy Corp. Remnant",
+     "tags": [
+      "Haste",
+      "Poise",
+      "Rupture"
+     ],
+     "id_raw": 10203,
+     "id": 10203,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Ryoshu",
+     "name": "Lobotomy E.G.O::Faint Aroma & Solitude",
+     "tags": [
+      "Ammo",
+      "Sinking",
+      "Tremor"
+     ],
+     "id_raw": 10414,
+     "id": 10414,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "Lobotomy E.G.O::Hornet (Alteration)",
+     "tags": [
+      "Ammo",
+      "Bleed",
+      "Burn"
+     ],
+     "id_raw": 10514,
+     "id": 10514,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Don Quixote",
+     "name": "Lobotomy E.G.O::In the Name of Love and Hate",
+     "tags": [
+      "Charge",
+      "Rupture",
+      "Sinking"
+     ],
+     "id_raw": 10312,
+     "id": 10312,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Lobotomy E.G.O::Lamp",
+     "tags": [
+      "Aggro",
+      "Burn",
+      "Sinking"
+     ],
+     "id_raw": 11214,
+     "id": 11214,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Don Quixote",
+     "name": "Lobotomy E.G.O::Lantern",
+     "tags": [
+      "Aggro",
+      "Rupture"
+     ],
+     "id_raw": 10307,
+     "id": 10307,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Outis",
+     "name": "Lobotomy E.G.O::Magic Bullet",
+     "tags": [
+      "Burn",
+      "Poise"
+     ],
+     "id_raw": 11107,
+     "id": 11107,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "Lobotomy E.G.O::Red Eyes & Penitence",
+     "tags": [
+      "Bind",
+      "Bleed",
+      "Charge"
+     ],
+     "id_raw": 10410,
+     "id": 10410,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Sinclair",
+     "name": "Lobotomy E.G.O::Red Sheet",
+     "tags": [
+      "Rupture"
+     ],
+     "id_raw": 11006,
+     "id": 11006,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Faust",
+     "name": "Lobotomy E.G.O::Regret",
+     "tags": [
+      "Tremor"
+     ],
+     "id_raw": 10207,
+     "id": 10207,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Ishmael",
+     "name": "Lobotomy E.G.O::Sloshing",
+     "tags": [
+      "Aggro",
+      "Rupture",
+      "Tremor"
+     ],
+     "id_raw": 10805,
+     "id": 10805,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Yi Sang",
+     "name": "Lobotomy E.G.O::Solemn Lament",
+     "tags": [
+      "Ammo",
+      "Haste",
+      "Sinking"
+     ],
+     "id_raw": 10110,
+     "id": 10110,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Heathcliff",
+     "name": "Lobotomy E.G.O::Sunshower",
+     "tags": [
+      "Paralyze",
+      "Rupture",
+      "Sinking",
+      "Tremor"
+     ],
+     "id_raw": 10705,
+     "id": 10705,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Rodion",
+     "name": "Lobotomy E.G.O::The Sword Sharpened with Tears",
+     "tags": [
+      "Aggro",
+      "Charge",
+      "Sinking"
+     ],
+     "id_raw": 10913,
+     "id": 10913,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Sinclair",
+     "name": "Los Mariachis Jefe",
+     "tags": [
+      "Poise",
+      "Sinking"
+     ],
+     "id_raw": 11004,
+     "id": 11004,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Ishmael",
+     "name": "Molar Boatworks Fixer",
+     "tags": [
+      "Fragile",
+      "Sinking",
+      "Tremor"
+     ],
+     "id_raw": 10807,
+     "id": 10807,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Sinclair",
+     "name": "Molar Boatworks Fixer",
+     "tags": [
+      "Tremor"
+     ],
+     "id_raw": 11007,
+     "id": 11007,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Outis",
+     "name": "Molar Office Fixer",
+     "tags": [
+      "Discard",
+      "Tremor"
+     ],
+     "id_raw": 11105,
+     "id": 11105,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Yi Sang",
+     "name": "Molar Office Fixer",
+     "tags": [
+      "Discard",
+      "Tremor"
+     ],
+     "id_raw": 10105,
+     "id": 10105,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Heathcliff",
+     "name": "MultiCrack Office Fixer",
+     "tags": [
+      "Charge"
+     ],
+     "id_raw": 10709,
+     "id": 10709,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Faust",
+     "name": "MultiCrack Office Rep",
+     "tags": [
+      "Charge"
+     ],
+     "id_raw": 10210,
+     "id": 10210,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Yi Sang",
+     "name": "N Corp. E.G.O:: Fell Bullet",
+     "tags": [
+      "Bleed",
+      "Poise"
+     ],
+     "id_raw": 10113,
+     "id": 10113,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Ryoshu",
+     "name": "N Corp. E.G.O::Contempt, Awe",
+     "tags": [
+      "Bleed",
+      "Tremor"
+     ],
+     "id_raw": 10412,
+     "id": 10412,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Meursault",
+     "name": "N Corp. Großhammer",
+     "tags": [
+      "Aggro",
+      "Bind",
+      "Nails"
+     ],
+     "id_raw": 10504,
+     "id": 10504,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Heathcliff",
+     "name": "N Corp. Kleinhammer",
+     "tags": [
+      "Bleed",
+      "Nails"
+     ],
+     "id_raw": 10704,
+     "id": 10704,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Don Quixote",
+     "name": "N Corp. Mittelhammer",
+     "tags": [
+      "Nails",
+      "Paralyze",
+      "Tremor"
+     ],
+     "id_raw": 10304,
+     "id": 10304,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Rodion",
+     "name": "N Corp. Mittelhammer",
+     "tags": [
+      "Bleed",
+      "Haste",
+      "Nails",
+      "Paralyze"
+     ],
+     "id_raw": 10904,
+     "id": 10904,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Gregor",
+     "name": "Night Awls Capitano",
+     "tags": [
+      "Bind",
+      "Bleed",
+      "Tremor"
+     ],
+     "id_raw": 11213,
+     "id": 11213,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Heathcliff",
+     "name": "R Corp. 4th Pack Rabbit",
+     "tags": [
+      "Ammo",
+      "Bleed",
+      "Charge",
+      "Fragile",
+      "Haste",
+      "Rupture"
+     ],
+     "id_raw": 10703,
+     "id": 10703,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "R Corp. 4th Pack Reindeer",
+     "tags": [
+      "Charge",
+      "Sinking"
+     ],
+     "id_raw": 10612,
+     "id": 10612,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ishmael",
+     "name": "R Corp. 4th Pack Reindeer",
+     "tags": [
+      "Charge",
+      "Sinking"
+     ],
+     "id_raw": 10802,
+     "id": 10802,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ryoshu",
+     "name": "R.B. Chef de Cuisine",
+     "tags": [
+      "Bind",
+      "Bleed",
+      "Paralyze"
+     ],
+     "id_raw": 10404,
+     "id": 10404,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Gregor",
+     "name": "R.B. Sous-chef",
+     "tags": [
+      "Bind",
+      "Bleed",
+      "Paralyze"
+     ],
+     "id_raw": 11204,
+     "id": 11204,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "Rosespanner Workshop Fixer",
+     "tags": [
+      "Charge",
+      "Rupture",
+      "Tremor"
+     ],
+     "id_raw": 11205,
+     "id": 11205,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Meursault",
+     "name": "Rosespanner Workshop Fixer",
+     "tags": [
+      "Charge",
+      "Tremor"
+     ],
+     "id_raw": 10505,
+     "id": 10505,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Rodion",
+     "name": "Rosespanner Workshop Rep.",
+     "tags": [
+      "Charge",
+      "Tremor"
+     ],
+     "id_raw": 10905,
+     "id": 10905,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Faust",
+     "name": "Seven Assoc. South Section 4",
+     "tags": [
+      "Haste",
+      "Poise",
+      "Rupture"
+     ],
+     "id_raw": 10206,
+     "id": 10206,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "Seven Assoc. South Section 4",
+     "tags": [
+      "Rupture"
+     ],
+     "id_raw": 10706,
+     "id": 10706,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Outis",
+     "name": "Seven Assoc. South Section 6 Director",
+     "tags": [
+      "Haste",
+      "Paralyze",
+      "Rupture"
+     ],
+     "id_raw": 11104,
+     "id": 11104,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Ryoshu",
+     "name": "Seven Association South Section 6",
+     "tags": [
+      "Rupture"
+     ],
+     "id_raw": 10402,
+     "id": 10402,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Yi Sang",
+     "name": "Seven Association South Section 6",
+     "tags": [
+      "Fragile",
+      "Paralyze",
+      "Rupture"
+     ],
+     "id_raw": 10102,
+     "id": 10102,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Faust",
+     "name": "Shi Assoc. East Section 3",
+     "tags": [
+      "Bleed",
+      "Poise"
+     ],
+     "id_raw": 10213,
+     "id": 10213,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Don Quixote",
+     "name": "Shi Association South Section 5 Director",
+     "tags": [
+      "Haste",
+      "Poise"
+     ],
+     "id_raw": 10303,
+     "id": 10303,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Heathcliff",
+     "name": "Shi Association South Section 5",
+     "tags": [
+      "Poise"
+     ],
+     "id_raw": 10702,
+     "id": 10702,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Ishmael",
+     "name": "Shi Association South Section 5",
+     "tags": [
+      "Poise"
+     ],
+     "id_raw": 10803,
+     "id": 10803,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Rodion",
+     "name": "T Corp. Class 2 Collection Staff",
+     "tags": [
+      "Bind",
+      "Tremor"
+     ],
+     "id_raw": 10909,
+     "id": 10909,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Don Quixote",
+     "name": "T Corp. Class 3 Collection Staff",
+     "tags": [
+      "Aggro",
+      "Bind",
+      "Tremor"
+     ],
+     "id_raw": 10309,
+     "id": 10309,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Outis",
+     "name": "The Barber of La Manchaland",
+     "tags": [
+      "Bleed"
+     ],
+     "id_raw": 11111,
+     "id": 11111,
+     "match": "exact"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Yi Sang",
+     "name": "The House of Spiders: The Index Nursefather",
+     "tags": [
+      "Poise",
+      "Sinking"
+     ],
+     "id_raw": 10115,
+     "id": 10115,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Ishmael",
+     "name": "The House of Spiders: The Middle Apprentice",
+     "tags": [
+      "Bleed",
+      "Burn"
+     ],
+     "id_raw": 10814,
+     "id": 10814,
+     "match": "exact"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Outis",
+     "name": "The House of Spiders: The Middle Nursefather",
+     "tags": [
+      "Aggro",
+      "Bind",
+      "Bleed",
+      "Burn",
+      "Haste",
+      "Paralyze"
+     ],
+     "id_raw": 11115,
+     "id": 11115,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "The House of Spiders: The Pinky Apprentice",
+     "tags": [
+      "Bleed",
+      "Poise"
+     ],
+     "id_raw": 11015,
+     "id": 11015,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Faust",
+     "name": "The House of Spiders: The Ring Apprentice",
+     "tags": [
+      "Aggro",
+      "Bind",
+      "Bleed",
+      "Charge"
+     ],
+     "id_raw": 10215,
+     "id": 10215,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Hong Lu",
+     "name": "The House of Spiders: The Ring Nursefather",
+     "tags": [
+      "Bind",
+      "Bleed",
+      "Charge"
+     ],
+     "id_raw": 10614,
+     "id": 10614,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Heathcliff",
+     "name": "The House of Spiders: The Thumb Apprentice",
+     "tags": [
+      "Burn",
+      "Tremor"
+     ],
+     "id_raw": 10716,
+     "id": 10716,
+     "match": "exact"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Rodion",
+     "name": "The House of Spiders: The Thumb Nursefather",
+     "tags": [
+      "Ammo",
+      "Burn",
+      "Tremor"
+     ],
+     "id_raw": 10916,
+     "id": 10916,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Faust",
+     "name": "The Index Proselyte: Paper Slip",
+     "tags": [
+      "Poise",
+      "Sinking"
+     ],
+     "id_raw": 10214,
+     "id": 10214,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Don Quixote",
+     "name": "The Index Proxy - Effloresced E.G.O::Procuration",
+     "tags": [
+      "Poise",
+      "Sinking"
+     ],
+     "id_raw": 10314,
+     "id": 10314,
+     "match": "exact"
+    },
+    {
+     "tier": "SSS",
+     "sinner": "Hong Lu",
+     "name": "The Lord of Hongyuan",
+     "tags": [
+      "Haste",
+      "Poise",
+      "Rupture"
+     ],
+     "id_raw": 10613,
+     "id": 10613,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Don Quixote",
+     "name": "The Manager of La Manchaland",
+     "tags": [
+      "Bleed"
+     ],
+     "id_raw": 10310,
+     "id": 10310,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Heathcliff",
+     "name": "The Middle Big Brother",
+     "tags": [
+      "Aggro",
+      "Bleed",
+      "Paralyze"
+     ],
+     "id_raw": 10715,
+     "id": 10715,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "The Middle Little Brother",
+     "tags": [
+      "Bleed"
+     ],
+     "id_raw": 10507,
+     "id": 10507,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "The Middle Little Brother",
+     "tags": [
+      "Aggro",
+      "Barrier",
+      "Bleed"
+     ],
+     "id_raw": 11012,
+     "id": 11012,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Don Quixote",
+     "name": "The Middle Little Sister",
+     "tags": [
+      "Bleed"
+     ],
+     "id_raw": 10306,
+     "id": 10306,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Faust",
+     "name": "The One Who Grips",
+     "tags": [
+      "Bleed",
+      "Nails",
+      "Paralyze"
+     ],
+     "id_raw": 10204,
+     "id": 10204,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Sinclair",
+     "name": "The One Who Shall Grip",
+     "tags": [
+      "Bleed",
+      "Burn"
+     ],
+     "id_raw": 11005,
+     "id": 11005,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ishmael",
+     "name": "The Pequod Captain",
+     "tags": [
+      "Bleed",
+      "Burn",
+      "Poise"
+     ],
+     "id_raw": 10808,
+     "id": 10808,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Yi Sang",
+     "name": "The Pequod First Mate",
+     "tags": [
+      "Bind",
+      "Bleed",
+      "Poise"
+     ],
+     "id_raw": 10107,
+     "id": 10107,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "The Priest of La Manchaland",
+     "tags": [
+      "Aggro",
+      "Bleed",
+      "Rupture"
+     ],
+     "id_raw": 11210,
+     "id": 11210,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "The Prince of La Manchaland",
+     "tags": [
+      "Bleed",
+      "Rupture"
+     ],
+     "id_raw": 10513,
+     "id": 10513,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Rodion",
+     "name": "The Princess of La Manchaland",
+     "tags": [
+      "Bleed",
+      "Rupture"
+     ],
+     "id_raw": 10911,
+     "id": 10911,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Rodion",
+     "name": "The Ring Fauvist Docent",
+     "tags": [
+      "Bleed",
+      "Sinking"
+     ],
+     "id_raw": 10915,
+     "id": 10915,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Meursault",
+     "name": "The Ring Fauvist Student",
+     "tags": [
+      "Bleed",
+      "Sinking"
+     ],
+     "id_raw": 10515,
+     "id": 10515,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Outis",
+     "name": "The Ring Pointillist Student",
+     "tags": [
+      "Bleed",
+      "Burn",
+      "Haste",
+      "Rupture",
+      "Sinking",
+      "Tremor"
+     ],
+     "id_raw": 11109,
+     "id": 11109,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Yi Sang",
+     "name": "The Ring Pointillist Student",
+     "tags": [
+      "Bleed",
+      "Burn",
+      "Rupture",
+      "Sinking",
+      "Tremor"
+     ],
+     "id_raw": 10109,
+     "id": 10109,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Meursault",
+     "name": "The Thumb East Capo IIII",
+     "tags": [
+      "Ammo",
+      "Burn",
+      "Tremor"
+     ],
+     "id_raw": 10512,
+     "id": 10512,
+     "match": "exact"
+    },
+    {
+     "tier": "S",
+     "sinner": "Sinclair",
+     "name": "The Thumb East Soldato II",
+     "tags": [
+      "Ammo",
+      "Burn",
+      "Tremor"
+     ],
+     "id_raw": 11013,
+     "id": 11013,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Hong Lu",
+     "name": "Tingtang Gang Gangleader",
+     "tags": [
+      "Bleed"
+     ],
+     "id_raw": 10603,
+     "id": 10603,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Gregor",
+     "name": "Twinhook Pirates First Mate",
+     "tags": [
+      "Ammo",
+      "Bleed",
+      "Poise"
+     ],
+     "id_raw": 11207,
+     "id": 11207,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Faust",
+     "name": "W Corp. L2 Cleanup Agent",
+     "tags": [
+      "Bind",
+      "Charge",
+      "Paralyze"
+     ],
+     "id_raw": 10202,
+     "id": 10202,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Hong Lu",
+     "name": "W Corp. L2 Cleanup Agent",
+     "tags": [
+      "Barrier",
+      "Charge",
+      "Rupture"
+     ],
+     "id_raw": 10606,
+     "id": 10606,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Meursault",
+     "name": "W Corp. L2 Cleanup Agent",
+     "tags": [
+      "Charge",
+      "Rupture"
+     ],
+     "id_raw": 10503,
+     "id": 10503,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Don Quixote",
+     "name": "W Corp. L3 Cleanup Agent",
+     "tags": [
+      "Charge",
+      "Fragile",
+      "Rupture"
+     ],
+     "id_raw": 10302,
+     "id": 10302,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Ryoshu",
+     "name": "W Corp. L3 Cleanup Agent",
+     "tags": [
+      "Barrier",
+      "Charge",
+      "Haste"
+     ],
+     "id_raw": 10405,
+     "id": 10405,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Yi Sang",
+     "name": "W Corp. L3 Cleanup Agent",
+     "tags": [
+      "Barrier",
+      "Bind",
+      "Charge",
+      "Haste",
+      "Rupture"
+     ],
+     "id_raw": 10106,
+     "id": 10106,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Outis",
+     "name": "W Corp. L3 Cleanup Captain",
+     "tags": [
+      "Barrier",
+      "Bind",
+      "Charge"
+     ],
+     "id_raw": 11110,
+     "id": 11110,
+     "match": "exact"
+    },
+    {
+     "tier": "B",
+     "sinner": "Heathcliff",
+     "name": "W Corp. L4 Cleanup Agent - CCA",
+     "tags": [
+      "Aggro",
+      "Charge",
+      "Rupture"
+     ],
+     "id_raw": 10713,
+     "id": 10713,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Don Quixote",
+     "name": "Wedge Office Fixer",
+     "tags": [
+      "Poise",
+      "Tremor"
+     ],
+     "id_raw": 10316,
+     "id": 10316,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Sinclair",
+     "name": "Wedge Office Fixer",
+     "tags": [
+      "Poise",
+      "Tremor"
+     ],
+     "id_raw": 11017,
+     "id": 10316,
+     "match": "exact"
+    },
+    {
+     "tier": "SS",
+     "sinner": "Outis",
+     "name": "Wedge Office Rep",
+     "tags": [
+      "Poise",
+      "Tremor"
+     ],
+     "id_raw": 11116,
+     "id": 11116,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Heathcliff",
+     "name": "Wild Hunt",
+     "tags": [
+      "Sinking"
+     ],
+     "id_raw": 10710,
+     "id": 10710,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Faust",
+     "name": "Wuthering Heights Butler",
+     "tags": [
+      "Sinking"
+     ],
+     "id_raw": 10209,
+     "id": 10209,
+     "match": "exact"
+    },
+    {
+     "tier": "S+",
+     "sinner": "Outis",
+     "name": "Wuthering Heights Chief Butler",
+     "tags": [
+      "Sinking"
+     ],
+     "id_raw": 11108,
+     "id": 11108,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Faust",
+     "name": "Zwei Association South Section 4",
+     "tags": [
+      "Aggro",
+      "Haste"
+     ],
+     "id_raw": 10205,
+     "id": 10205,
+     "match": "exact"
+    },
+    {
+     "tier": "C",
+     "sinner": "Gregor",
+     "name": "Zwei Association South Section 4",
+     "tags": [
+      "Aggro",
+      "Haste"
+     ],
+     "id_raw": 11206,
+     "id": 11206,
+     "match": "exact"
+    },
+    {
+     "tier": "D",
+     "sinner": "Sinclair",
+     "name": "Zwei Association South Section 6",
+     "tags": [
+      "Aggro",
+      "Tremor"
+     ],
+     "id_raw": 11003,
+     "id": 11003,
+     "match": "exact"
+    },
+    {
+     "tier": "A",
+     "sinner": "Ishmael",
+     "name": "Zwei. Assoc. West Section 3",
+     "tags": [
+      "Aggro",
+      "Tremor"
+     ],
+     "id_raw": 10810,
+     "id": 10810,
+     "match": "exact"
+    }
+   ],
+   "unmapped": []
+  },
+  {
    "key": "beebom_en",
    "url": "https://beebom.com/limbus-company-tier-list/",
    "title": "Limbus Company Tier List (Beebom)",
@@ -4352,7 +6554,19 @@
  "attempted": [
   {
    "url": "https://www.prydwen.gg/limbus-company/tier-list",
-   "result": "페이지는 2026-12-13 갱신이라 적혀 있지만 티어 내용이 자바스크립트로 그려져 가져온 본문에 없음. page-data JSON 은 사이트 오류, web.archive.org 는 막힘."
+   "result": "티어표 페이지는 자바스크립트라 못 읽음 → 인격 페이지 199개에서 등급을 읽어 prydwen_en 으로 씀(2026-12-18 보강)."
+  },
+  {
+   "url": "https://www.prydwen.gg/limbus-company/identities/<slug>",
+   "result": "못 읽은 20개: cinq-assoc-east-section-3-hong-lu, cinq-south-section-4-director-sinclair, dieci-south-section-4-rodion, district-20-yurodivy-hong-lu, kurokumo-clan-wakashu-rodion, kurokumo-clan-wakashu-ryoshu, lcb-sinner-don-quixote, lcb-sinner-rodion, lcb-sinner-ryoshu, lce-e-g-o-ardor-blossom-star-faust, liu-assoc-south-section-4-director-rodion, liu-association-south-section-5-hong-lu, oeufi-assoc-south-section-3-heathcliff, r-corp-4th-pack-reindeer-rodion, r-corp-4th-pack-rhino-meursault, s-corp-ch-unokkun-hong-lu, t-corp-class-3-vdcu-staff-outis, the-pequod-harpooner-heathcliff, zwei-assoc-west-section-3-sinclair, zwei-south-section-5-rodion (사이트 오류 또는 등급 없는 2024 저장본). 평가 보류('Ratings are pending review'): heishou-pack-si-branch-adept-meursault, night-drifter-of-the-drunken-palm-sinclair."
+  },
+  {
+   "url": "https://gamerch.com/limbuscompany/946836",
+   "result": "일본 gamerch 거울 던전 최강 랭킹(페이지 갱신 2026-06-09, 티어표 본문은 2025-08-24 편집 중 표시). 131줄이 별명(黒獣ティス 등)이라 맞추기 오류 위험이 크고 1년 넘게 묵어 쓰지 않음."
+  },
+  {
+   "url": "https://www.bilibili.com/opus/1094921604870176786",
+   "result": "중국 커뮤니티 '边狱巴士全人格强度梯度榜 v1.03' (발푸르기스 밤 기준, 2025). 오래돼 쓰지 않음."
   },
   {
    "url": "https://gall.dcinside.com/mgallery/board/view/?id=limbuscompany&no=567863",
