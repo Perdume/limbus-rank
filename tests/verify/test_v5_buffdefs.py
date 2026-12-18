@@ -199,4 +199,8 @@ def test_발견_영향_재기(outdir):
     sj = {o["id"]: o for o in json.load(open(os.path.join(root, "data", "sim.json"), encoding="utf-8"))}
     rows = re.findall(r"^(\d+) .*?sim_total ([\d.]+) -> ([\d.]+)", r.stdout, re.M)
     assert len(rows) >= 15
+    # 짝 인격(10316/11017)은 sim.json 에 한 행(합친 값)이라 기준 비교에서 뺀다
+    pair = {int(x) for o in sj.values() for x in str(o.get("sim_pair") or o.get("pair_ids") or "").replace("/", " ").split() if x.isdigit()}
+    pair |= {10316, 11017}
+    rows = [r for r in rows if int(r[0]) not in pair]
     assert [(int(i), float(a)) for i, a, _ in rows] == [(int(i), sj[int(i)]["sim_total"]) for i, _a, _ in rows]
