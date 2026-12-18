@@ -58,6 +58,7 @@ class Collector:
         self.mono = {}           # 프레임 id -> 누적 합계 마지막 값 (줄면 안 되는 것)
         self.last_me = {}        # 프레임 id -> 그 실행의 마지막 me (시행 끝 검사)
         self.results = []        # (인격, 적, 결과 dict)
+        self.n = defaultdict(int)   # 검사 횟수 (sweep, skill, strike): 계측이 실제로 돌았는지 보고서에
         self.ends = []           # 시행 끝 [(맥락, 체력, 사망, 최대 체력)]
         self.calls = 0
 
@@ -132,6 +133,59 @@ def check_entry(u, k, v, where, fr, tag=""):
         COL.add("charge_nonint", f"{k}=[{p}, {c}]", where, fr)
 
 
+class SState(dict):
+    """me.state 계측: run_identity 가 스킬마다 "합 횟수" 를 0 으로, 코인 적중(strike)마다 "스킬 위력"·"_hit"(코인 피해) 를 넣는 것을 본다.
+    - 턴마다 스킬은 하나 (손에서 하나만 꺼낸다), 스킬 한 번에 코인 번호마다 첫 적중은 하나, 재사용 적중은 그 코인 재사용 규칙 상한(Σn) 까지
+    - 코인 번호는 스킬 코인 수 안, 코인 위력·코인 피해는 유한하고 피해는 음수가 아님
+    (dict.update 는 이 __setitem__ 을 거치지 않는다: 그 값들은 sweep 이 본다)"""
+    __slots__ = ("fr0", "ctx", "cur", "turns")
+
+    def __setitem__(self, k, v):
+        dict.__setitem__(self, k, v)
+        if k == "합 횟수":
+            if v == 0:
+                cf = sys._getframe(1)
+                if cf.f_code is RUN_CODE:
+                    L = cf.f_locals
+                    tk = (L.get("t_"), L.get("turn"))
+                    COL.n["skill"] += 1
+                    n = self.turns[tk] = self.turns.get(tk, 0) + 1
+                    if n > 1:
+                        COL.add("skill_per_turn", f"한 턴에 스킬 {n}번 (시행 {tk[0]} 턴 {tk[1]})", _where(cf), cf, self.ctx)
+                    self.cur = {"sid": (L.get("s") or {}).get("id"), "first": {}, "re": {}}
+        elif k == "스킬 위력":
+            cf = sys._getframe(1)
+            if cf.f_code.co_name != "strike":
+                return
+            COL.n["strike"] += 1
+            L = cf.f_locals
+            i, re_, s = L.get("i"), L.get("re_"), L.get("s")
+            if not _finite(v):
+                COL.add("coin_power", f"코인 위력 {v!r}", _where(cf), self.fr0, self.ctx)
+            if s is None or i is None:
+                return
+            nc = len(s.get("coins") or ())
+            if not (isinstance(i, int) and 0 <= i < nc):
+                COL.add("coin_index", f"코인 번호 {i} (코인 {nc}개, 스킬 {s.get('id')})", _where(cf), self.fr0, self.ctx)
+                return
+            c = self.cur
+            if c is None or c["sid"] not in (s.get("id"), None):
+                c = self.cur = {"sid": s.get("id"), "first": {}, "re": {}}
+            if not re_:
+                n = c["first"][i] = c["first"].get(i, 0) + 1
+                if n > 1:
+                    COL.add("coin_twice", f"스킬 {s.get('id')} 코인 {i} 첫 적중이 {n}번", _where(cf), self.fr0, self.ctx)
+            else:
+                n = c["re"][i] = c["re"].get(i, 0) + 1
+                ru = self.fr0.f_locals.get("ru") or ()
+                cap = sum(r.get("n") or 0 for r in ru if r.get("coin") == i)
+                if n > cap:
+                    COL.add("reuse_over", f"스킬 {s.get('id')} 코인 {i} 재사용 {n}번 > 규칙 상한 {cap}", _where(cf), self.fr0, self.ctx)
+        elif k == "_hit":
+            if not _finite(v) or v < -EPS:
+                COL.add("coin_dmg", f"코인 피해 {v!r}", _where(sys._getframe(1)), self.fr0, self.ctx)
+
+
 class IUnit(BASE_UNIT):
     """계측 유닛: run_identity 안에서 만든 것만 검사한다 (만든 프레임 = run_identity)."""
 
@@ -141,6 +195,10 @@ class IUnit(BASE_UNIT):
         f = sys._getframe(1)
         self.__dict__["_fr"] = f if f.f_code is RUN_CODE else None
         self.__dict__["_ctx"] = COL.ctx()
+        if self.__dict__["_fr"] is not None and not is_tg:
+            st = SState()
+            st.fr0, st.ctx, st.cur, st.turns = f, self._ctx, None, {}
+            self.__dict__["state"] = st
 
     # ── 체력 ──
     @property
@@ -243,6 +301,7 @@ def sweep(fr, when):
         return
     me, tg, B = L.get("me"), L.get("tg"), L.get("B")
     turn = L.get("turn")
+    COL.n["sweep"] += 1
     ctx = (me.__dict__.get("_ctx") if isinstance(me, IUnit) else None) or COL.ctx()
     w = f"sweep:{when}"
     for u, nm in ((me, "me"), (tg, "tg")):
@@ -266,6 +325,33 @@ def sweep(fr, when):
             COL.add("stagger_act", f"흐트러진 채 스킬 사용 stg={me.stg}", w, fr, ctx)
         if not _finite(me.hp):
             COL.add("hp_nan", f"hp={me.hp}", w, fr, ctx)
+        # 한 시행 안에서 되돌아가지 않는 것: 사망 표시, 터진 문턱 (문턱은 줄기만 한다)
+        d_ = me.__dict__
+        if d_.get("_was_dead") and not me.dead:
+            COL.add("dead_flag_reset", "사망 표시가 시행 중에 풀림", w, fr, ctx)
+        d_["_was_dead"] = bool(me.dead)
+        prev_ = d_.get("_thr_prev")
+        if prev_ is not None and not set(me.thr) <= prev_:
+            COL.add("stagger_state", f"터진 문턱이 되살아남 {sorted(prev_)} -> {sorted(me.thr)}", w, fr, ctx)
+        d_["_thr_prev"] = set(me.thr)
+    # 상태 조건 값 (조건 해석기의 '@이름' 항이 읽는다): 유한, 체력 % 는 1~100, 공명 1 이상
+    for u, nm in ((me, "me"), (tg, "tg")):
+        if not isinstance(u, BASE_UNIT) or turn is None:
+            continue
+        for k_, x in list(u.state.items()):
+            if isinstance(x, bool) or not isinstance(x, (int, float)):
+                continue
+            if not _finite(x):
+                COL.add("state_nan", f"{nm}.state[{k_}]={x!r}", w, fr, ctx)
+            elif k_ in ("체력%", "잃은 체력%") and not (-EPS <= x <= 100 + EPS):
+                COL.add("state_range", f"{nm}.state[{k_}]={x}", w, fr, ctx)
+            elif k_ in ("공명", "완전 공명") and x < 1:
+                COL.add("state_range", f"{nm}.state[{k_}]={x}", w, fr, ctx)
+            elif k_ in ("_tl", "먼저 치는 팀원", "이번 턴 피격", "빈 가중치", "합 횟수") and x < -EPS:
+                COL.add("state_range", f"{nm}.state[{k_}]={x}", w, fr, ctx)
+        # "부정 효과+" 는 메커니즘 스크립트가 상태로 안 셀 몫을 빼는 보정이라 음수일 수 있다 (m10207). 합친 부정 효과 수는 음수가 아니어야 한다
+        if nm == "tg" and u.get("@부정 효과") < 0:
+            COL.add("state_range", f"tg @부정 효과={u.get('@부정 효과')} < 0", w, fr, ctx)
     if isinstance(B, dict) and B and turn is not None:
         for k_ in ("lost", "raise", "tb", "sd"):
             x = B.get(k_, 0.0)
@@ -275,6 +361,8 @@ def sweep(fr, when):
             COL.add("boss_state", f"B[stg]={B.get('stg')}", w, fr, ctx)
         if not isinstance(B.get("k"), int) or B["k"] < 1:
             COL.add("boss_state", f"B[k]={B.get('k')}", w, fr, ctx)
+        if when == "end" and B.get("lost", 0.0) > 100 + EPS:
+            COL.add("boss_overkill", f"보스 잃은 체력 {B['lost']:.1f}% > 100 (턴 {turn})", w, fr, ctx)   # 정보: 보스는 죽지 않는 모형
         if B.get("pend", 0) < 0:
             COL.add("boss_state", f"B[pend]={B.get('pend')}", w, fr, ctx)
         if B.get("stg") and B.get("until", -1) > turn + 1:
@@ -582,8 +670,43 @@ def ego_pseudo(e):
 
 
 KNOWN = {"dead_revived", "dead_end_positive", "hp_raise_direct"}   # 따로 xfail 로 기록한 발견 (사망 뒤 회복, 공통 회복 밖 체력 증가)
+INFO = {"boss_overkill"}   # 위반이 아니라 정보 (보고서에 빈도만)
 
 
 def unexpected(col, known=KNOWN):
-    """알려진 발견을 뺀 위반 줄."""
-    return [r for r in col.table() if r["kind"] not in known]
+    """알려진 발견·정보를 뺀 위반 줄."""
+    return [r for r in col.table() if r["kind"] not in known and r["kind"] not in INFO]
+
+
+# ── 퍼징: 진짜 설명문 줄을 섞어 만든 가짜 인격 (해석기·시뮬이 어떤 문장 조합에도 불변식을 지키는가) ──
+FUZZ_NUMS = (0, 1, 2, 3, 5, 10, 15, 30, 50, 99, 150, 999)
+_NUM_RE = __import__("re").compile(r"\d+")
+
+
+def fuzz_ident(seed, pool=None, num_p=0.3):
+    """씨앗 하나 -> 가짜 인격. 바탕은 무작위 인격 (데이터 buffs·코인 위력·체력은 그대로), 스킬·코인·패시브 설명문은 전체 줄 모음에서
+    무작위로 뽑아 바꾼다. num_p 확률로 줄 안의 수를 극단값(0, 99, 150, 999 …)으로 바꿔 상한·음수 경계를 찌른다."""
+    import copy as _c
+    rnd = random.Random(seed)
+    pool = pool or _fuzz_pool()
+    base = rnd.choice(simenv.ids())
+    j = _c.deepcopy(base)
+
+    def line():
+        l_ = rnd.choice(pool)
+        if rnd.random() < num_p:
+            l_ = _NUM_RE.sub(lambda m: str(rnd.choice(FUZZ_NUMS)), l_)
+        return l_
+    for s in j["skills"]:
+        s["desc_kr"] = "\n".join(line() for _ in range(rnd.randint(0, 3)))
+        for c in s.get("coins") or []:
+            c["desc_kr"] = [line() for _ in range(rnd.randint(0, 2))]
+    for p in j["passives"]:
+        p["desc_kr"] = "\n".join(line() for _ in range(rnd.randint(1, 3)))
+    return j
+
+
+def _fuzz_pool():
+    if "fuzz" not in _G:
+        _G["fuzz"] = all_lines(with_defs=False)
+    return _G["fuzz"]
