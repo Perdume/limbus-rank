@@ -1,6 +1,6 @@
 """V9 외부 평가 대조: 웹에서 모은 커뮤니티 티어표를 우리 인격 id 에 맞춰 tests/verify/_v9_external_tiers.json 으로 남긴다.
 
-- 원문 줄(티어, 수감자, 이름)은 2026-12-18 에 WebFetch 로 읽은 그대로 아래 RAW_* 에 적었다(오타 포함).
+- 원문 줄(티어, 수감자, 이름[, 태그])은 2026-12-18 에 WebFetch 로 읽은 그대로 아래 RAW_* 에 적었다(오타 포함).
 - 맞추기: 수감자 이름을 한국어로 바꾼 뒤 같은 수감자 안에서 이름을 정규화해 정확히 맞추고,
   안 되면 ALIAS(사람이 확인한 별칭·오타), 그래도 안 되면 difflib 유사도 0.9 이상(결과를 사람이 확인, 'fuzzy' 표시).
   못 맞춘 줄은 unmapped 에 이유와 함께 남긴다.
@@ -581,6 +581,194 @@ D|Sinclair|Zwei Association South Section 6
 D|Rodion|Zwei Assoc. South Section 5
 """
 
+# ---------------------------------------------------------------------------
+# 원문 4: Prydwen (영문, 2026-12-13 티어표 개편). 티어표 페이지는 자바스크립트로 그려져 못 읽어서, 인격 페이지 199개
+# (https://www.prydwen.gg/limbus-company/identities/<slug>) 의 정적 HTML 에 있는 'Endgame' 등급과 특기 태그를 WebFetch 로 읽었다.
+# 등급: SSS (Ideal), SS (Exceptionally Strong), S+·S (Meta), A (Meta), B (Niche), C·D (Bad). 4번째 칸 = 페이지 특기 태그(상태·자원).
+# 177개 읽음. 못 읽은 20개(사이트 오류 또는 2024년 저장본이라 등급 없음)와 평가 보류 2개(흑수 - 사 필두 뫼르소, 취수야객 싱클레어)는 ATTEMPTED 에.
+# 인격 페이지 'Last updated' 는 대부분 04/December/2026, 4개(갈고리 홍루, 흑운회 부조장 그레고르, 어금니 보트 싱클레어, 멀티크랙 히스클리프)는
+# 16/September/2026 저장본이라 그 뒤 개편이 빠졌을 수 있다.
+# ---------------------------------------------------------------------------
+RAW_PRYDWEN = """
+S|Ishmael|Haute Couture::Boutique du Rouge|Bleed, Charge
+S|Ryoshu|Haute Couture::Le Noir Footwear Hall|Charge, Tremor
+S+|Outis|LCA Udjat Vanguard Team 3 Leader|Aggro, Ammo, Sinking, Tremor
+S+|Meursault|Blade Lineage Mentor|Aggro, Bleed, Paralyze, Poise
+B|Don Quixote|Blade Lineage Salsu|Poise
+B|Faust|Blade Lineage Salsu|Bind, Bleed, Poise
+C|Outis|Blade Lineage Salsu|Poise
+B|Sinclair|Blade Lineage Salsu|Bleed, Paralyze, Poise
+B|Yi Sang|Blade Lineage Salsu|Poise
+SSS|Ryoshu|Blade of the House of Spiders|Bleed, Burn, Poise
+A|Don Quixote|Cinq Assoc. East Section 3|Burn, Haste, Poise
+A|Meursault|Cinq Assoc. West Section 3|Haste, Poise, Rupture
+D|Don Quixote|Cinq Association South Section 5 Director|Bind, Haste
+D|Outis|Cinq South Section 4|Aggro, Bind, Haste, Poise
+SS|Faust|Dawn Office Fixer|Burn, Tremor
+SS|Sinclair|Dawn Office Fixer|Burn
+SS|Gregor|Dawn Office Rep|Burn, Tremor
+C|Meursault|Dead Rabbits Boss|Rupture
+A|Sinclair|Devyat Assoc. North Section 3|Haste, Rupture
+A|Rodion|Devyat' Assoc. North Section 3|Haste, Rupture
+C|Meursault|Dieci Assoc. South Section 4 Director|Discard, Sinking
+B|Hong Lu|Dieci Assoc. South Section 4|Discard, Sinking
+D|Yi Sang|Dieci Assoc. South Section 4|Aggro, Discard, Sinking
+B|Ryoshu|District 20 Yurodivy|Tremor
+S+|Ryoshu|Drifting Blade of Hongyuan|Poise, Rupture
+D|Ishmael|Edgar Family Butler|Bind, Haste, Poise, Sinking
+B|Ryoshu|Edgar Family Chief Butler|Bind, Haste, Poise
+B|Gregor|Edgar Family Heir|Haste, Sinking
+SS|Yi Sang|Effloresced E.G.O::Spicebush|Sinking, Tremor
+B|Ishmael|Family Hierarch Candidate|Poise, Rupture
+B|Hong Lu|Fanghunt Office Fixer|Rupture
+A|Gregor|Firefist Office Survivor|Burn
+S|Heathcliff|Full-Stop Office Fixer|Ammo, Fragile, Haste, Poise
+S|Hong Lu|Full-Stop Office Rep|Ammo, Bind, Fragile, Poise
+D|Outis|G Corp. Head Manager|Sinking
+D|Gregor|G Corp. Manager Corporal|Rupture
+B|Rodion|Haute Couture::Alteration Shop|Charge, Tremor
+S|Hong Lu|Haute Couture::Le Noir 3F Public Address Room|Charge, Tremor
+S|Yi Sang|Haute Couture::Le Noir B3F Drying Room|Ammo, Charge, Tremor
+S+|Don Quixote|Haute Couture::Le Noir Brand Manager|Charge, Tremor
+A|Gregor|Haute Couture::Le Rouge B2F Skein Nest|Bleed, Charge
+S|Heathcliff|Haute Couture::Le Rouge King of Needleworks|Bleed, Charge
+S+|Sinclair|Haute Couture::The Crimson God of Le Rouge|Bleed, Charge
+SSS|Faust|Heishou Pack - Mao Branch Adept|Bind, Haste, Poise, Rupture
+S+|Outis|Heishou Pack - Mao Branch|Haste, Rupture
+S+|Ryoshu|Heishou Pack - Mao Branch|Haste, Rupture
+S|Gregor|Heishou Pack - Si Branch|Poise, Rupture
+S|Rodion|Heishou Pack - Si Branch|Poise, Rupture
+S+|Don Quixote|Heishou Pack - Wei Branch|Rupture, Sinking
+A|Yi Sang|Heishou Pack - Wu Branch Adept|Bind, Haste, Rupture, Tremor
+S+|Heathcliff|Heishou Pack - You Branch Adept|Burn, Rupture
+A|Sinclair|Heishou Pack - You Branch|Burn, Rupture
+C|Hong Lu|Hook Office Fixer|Bleed, Haste
+SS|Ishmael|Jeong's Office Rep|Sinking, Tremor
+C|Hong Lu|K Corp. Class 3 Excision Staff|Aggro, Rupture
+C|Gregor|Kurokumo Clan Captain|Bleed
+S+|Ishmael|Kurokumo Clan Captain|Bleed, Fragile
+S+|Heathcliff|Kurokumo Clan Wakashu|Bleed
+B|Hong Lu|Kurokumo Clan Wakashu|Bleed, Paralyze
+C|Faust|LCB Sinner|Paralyze
+D|Gregor|LCB Sinner|Rupture
+D|Heathcliff|LCB Sinner|Tremor
+D|Hong Lu|LCB Sinner|Rupture, Sinking
+D|Ishmael|LCB Sinner|Tremor
+B|Meursault|LCB Sinner|Tremor
+D|Outis|LCB Sinner|Rupture
+D|Sinclair|LCB Sinner|Rupture
+D|Yi Sang|LCB Sinner|Fragile, Sinking
+S+|Ishmael|LCCB Assistant Manager|Aggro, Ammo, Fragile, Paralyze, Rupture, Tremor
+D|Rodion|LCCB Assistant Manager|Paralyze
+C|Ryoshu|LCCB Assistant Manager|Ammo, Poise, Rupture, Tremor
+SS|Ishmael|LCD OSIR Team|Bleed, Haste, Poise
+A|Gregor|LCE E.G.O::AEDD|Charge, Rupture
+B|Yi Sang|LCE E.G.O::Dimension Shredder|Charge, Rupture
+SS|Yi Sang|LCE E.G.O::Lantern|Aggro, Rupture
+B|Ishmael|Liu Assoc. South Section 4|Burn
+C|Ryoshu|Liu Assoc. South Section 4|Burn
+D|Gregor|Liu Assoc. South Section 6|Burn
+B|Yi Sang|Liu Association South Section 3|Burn
+D|Meursault|Liu Association South Section 6|Burn
+C|Faust|Lobotomy Corp. Remnant|Haste, Poise, Rupture
+SS|Ryoshu|Lobotomy E.G.O::Faint Aroma & Solitude|Ammo, Sinking, Tremor
+S|Meursault|Lobotomy E.G.O::Hornet (Alteration)|Ammo, Bleed, Burn
+S+|Don Quixote|Lobotomy E.G.O::In the Name of Love and Hate|Charge, Rupture, Sinking
+S|Gregor|Lobotomy E.G.O::Lamp|Aggro, Burn, Sinking
+A|Don Quixote|Lobotomy E.G.O::Lantern|Aggro, Rupture
+A|Outis|Lobotomy E.G.O::Magic Bullet|Burn, Poise
+C|Ryoshu|Lobotomy E.G.O::Red Eyes & Penitence|Bind, Bleed, Charge
+D|Sinclair|Lobotomy E.G.O::Red Sheet|Rupture
+C|Faust|Lobotomy E.G.O::Regret|Tremor
+D|Ishmael|Lobotomy E.G.O::Sloshing|Aggro, Rupture, Tremor
+SS|Yi Sang|Lobotomy E.G.O::Solemn Lament|Ammo, Haste, Sinking
+D|Heathcliff|Lobotomy E.G.O::Sunshower|Paralyze, Rupture, Sinking, Tremor
+SS|Rodion|Lobotomy E.G.O::The Sword Sharpened with Tears|Aggro, Charge, Sinking
+B|Sinclair|Los Mariachis Jefe|Poise, Sinking
+SS|Ishmael|Molar Boatworks Fixer|Fragile, Sinking, Tremor
+D|Sinclair|Molar Boatworks Fixer|Tremor
+S|Outis|Molar Office Fixer|Discard, Tremor
+C|Yi Sang|Molar Office Fixer|Discard, Tremor
+C|Heathcliff|MultiCrack Office Fixer|Charge
+S+|Faust|MultiCrack Office Rep|Charge
+A|Yi Sang|N Corp. E.G.O:: Fell Bullet|Bleed, Poise
+S|Ryoshu|N Corp. E.G.O::Contempt, Awe|Bleed, Tremor
+B|Meursault|N Corp. Großhammer|Aggro, Bind, Nails
+D|Heathcliff|N Corp. Kleinhammer|Bleed, Nails
+D|Don Quixote|N Corp. Mittelhammer|Nails, Paralyze, Tremor
+D|Rodion|N Corp. Mittelhammer|Bleed, Haste, Nails, Paralyze
+S|Gregor|Night Awls Capitano|Bind, Bleed, Tremor
+A|Heathcliff|R Corp. 4th Pack Rabbit|Ammo, Bleed, Charge, Fragile, Haste, Rupture
+B|Hong Lu|R Corp. 4th Pack Reindeer|Charge, Sinking
+A|Ishmael|R Corp. 4th Pack Reindeer|Charge, Sinking
+B|Ryoshu|R.B. Chef de Cuisine|Bind, Bleed, Paralyze
+D|Gregor|R.B. Sous-chef|Bind, Bleed, Paralyze
+C|Gregor|Rosespanner Workshop Fixer|Charge, Rupture, Tremor
+D|Meursault|Rosespanner Workshop Fixer|Charge, Tremor
+B|Rodion|Rosespanner Workshop Rep.|Charge, Tremor
+B|Faust|Seven Assoc. South Section 4|Haste, Poise, Rupture
+B|Heathcliff|Seven Assoc. South Section 4|Rupture
+D|Outis|Seven Assoc. South Section 6 Director|Haste, Paralyze, Rupture
+C|Ryoshu|Seven Association South Section 6|Rupture
+D|Yi Sang|Seven Association South Section 6|Fragile, Paralyze, Rupture
+C|Faust|Shi Assoc. East Section 3|Bleed, Poise
+D|Don Quixote|Shi Association South Section 5 Director|Haste, Poise
+D|Heathcliff|Shi Association South Section 5|Poise
+D|Ishmael|Shi Association South Section 5|Poise
+S+|Rodion|T Corp. Class 2 Collection Staff|Bind, Tremor
+S+|Don Quixote|T Corp. Class 3 Collection Staff|Aggro, Bind, Tremor
+B|Outis|The Barber of La Manchaland|Bleed
+SSS|Yi Sang|The House of Spiders: The Index Nursefather|Poise, Sinking
+S+|Ishmael|The House of Spiders: The Middle Apprentice|Bleed, Burn
+SSS|Outis|The House of Spiders: The Middle Nursefather|Aggro, Bind, Bleed, Burn, Haste, Paralyze
+S|Sinclair|The House of Spiders: The Pinky Apprentice|Bleed, Poise
+S+|Faust|The House of Spiders: The Ring Apprentice|Aggro, Bind, Bleed, Charge
+S+|Hong Lu|The House of Spiders: The Ring Nursefather|Bind, Bleed, Charge
+S|Heathcliff|The House of Spiders: The Thumb Apprentice|Burn, Tremor
+SSS|Rodion|The House of Spiders: The Thumb Nursefather|Ammo, Burn, Tremor
+B|Faust|The Index Proselyte: Paper Slip|Poise, Sinking
+S|Don Quixote|The Index Proxy - Effloresced E.G.O::Procuration|Poise, Sinking
+SSS|Hong Lu|The Lord of Hongyuan|Haste, Poise, Rupture
+S+|Don Quixote|The Manager of La Manchaland|Bleed
+SS|Heathcliff|The Middle Big Brother|Aggro, Bleed, Paralyze
+S|Meursault|The Middle Little Brother|Bleed
+S|Sinclair|The Middle Little Brother|Aggro, Barrier, Bleed
+S|Don Quixote|The Middle Little Sister|Bleed
+B|Faust|The One Who Grips|Bleed, Nails, Paralyze
+B|Sinclair|The One Who Shall Grip|Bleed, Burn
+B|Ishmael|The Pequod Captain|Bleed, Burn, Poise
+B|Yi Sang|The Pequod First Mate|Bind, Bleed, Poise
+C|Gregor|The Priest of La Manchaland|Aggro, Bleed, Rupture
+S|Meursault|The Prince of La Manchaland|Bleed, Rupture
+A|Rodion|The Princess of La Manchaland|Bleed, Rupture
+S+|Rodion|The Ring Fauvist Docent|Bleed, Sinking
+S|Meursault|The Ring Fauvist Student|Bleed, Sinking
+B|Outis|The Ring Pointillist Student|Bleed, Burn, Haste, Rupture, Sinking, Tremor
+A|Yi Sang|The Ring Pointillist Student|Bleed, Burn, Rupture, Sinking, Tremor
+S+|Meursault|The Thumb East Capo IIII|Ammo, Burn, Tremor
+S|Sinclair|The Thumb East Soldato II|Ammo, Burn, Tremor
+B|Hong Lu|Tingtang Gang Gangleader|Bleed
+B|Gregor|Twinhook Pirates First Mate|Ammo, Bleed, Poise
+D|Faust|W Corp. L2 Cleanup Agent|Bind, Charge, Paralyze
+D|Hong Lu|W Corp. L2 Cleanup Agent|Barrier, Charge, Rupture
+C|Meursault|W Corp. L2 Cleanup Agent|Charge, Rupture
+B|Don Quixote|W Corp. L3 Cleanup Agent|Charge, Fragile, Rupture
+B|Ryoshu|W Corp. L3 Cleanup Agent|Barrier, Charge, Haste
+A|Yi Sang|W Corp. L3 Cleanup Agent|Barrier, Bind, Charge, Haste, Rupture
+B|Outis|W Corp. L3 Cleanup Captain|Barrier, Bind, Charge
+B|Heathcliff|W Corp. L4 Cleanup Agent - CCA|Aggro, Charge, Rupture
+SS|Don Quixote|Wedge Office Fixer|Poise, Tremor
+SS|Sinclair|Wedge Office Fixer|Poise, Tremor
+SS|Outis|Wedge Office Rep|Poise, Tremor
+S+|Heathcliff|Wild Hunt|Sinking
+S+|Faust|Wuthering Heights Butler|Sinking
+S+|Outis|Wuthering Heights Chief Butler|Sinking
+D|Faust|Zwei Association South Section 4|Aggro, Haste
+C|Gregor|Zwei Association South Section 4|Aggro, Haste
+D|Sinclair|Zwei Association South Section 6|Aggro, Tremor
+A|Ishmael|Zwei. Assoc. West Section 3|Aggro, Tremor
+"""
+
 # 사람이 확인한 별칭·오타 (수감자, 정규화한 원문 이름) -> 우리 id. 이유를 같이 적는다.
 ALIAS = {
     ("료슈", "drifting blade"): (10413, "원문 'Drifting Blade' = 홍원 방랑무사(Drifting Blade of Hongyuan). 같은 표에 S 로 한 번 더 나옴"),
@@ -637,10 +825,13 @@ def build(ours, raw, lang, tiers):
         by_sinner.setdefault(r["sinner_kr"], []).append(r)
     entries, unmapped = [], []
     for line in raw.strip().splitlines():
-        tier, sinner, name = [x.strip() for x in line.split("|", 2)]
+        parts = [x.strip() for x in line.split("|", 3)]
+        tier, sinner, name = parts[:3]
         assert tier in tiers, line
         sk = sinner if lang == "ko" else SINNER_EN.get(sinner.lower(), sinner)
         e = {"tier": tier, "sinner": sinner, "name": name}
+        if len(parts) > 3 and parts[3]:
+            e["tags"] = [t.strip() for t in parts[3].split(",") if t.strip()]
         key_n = norm_kr(name) if lang == "ko" else norm_en(name)
         if (sk, key_n) in SKIP:
             e["reason"] = SKIP[(sk, key_n)]
@@ -698,6 +889,14 @@ SOURCES = [
          criteria="명시 없음(인격별 한 줄 평). 새 인격을 갱신 때마다 덧붙이는 방식",
          note="모바일 게임 매체. 같은 인격이 두 번 나오는 줄(동백 이상 S+/S, 라만차랜드 공주 로쟈 S+/S, 흑수 - 유 싱클레어 S/A, 소지 제자 싱클레어 S+/S, 홍원 방랑무사 료슈 S+/S, 중지 아비 오티스 S+/S+, 디에치 4과 로쟈 S+/S+)이 있어 티어 값의 평균을 씀. "
               "S+ 에 2023년 인격이 많고 오트쿠튀르 신발관 C, 수선실 B 처럼 새 인격 평가가 드물게 낮아, 갱신 때 새 인격만 끼워 넣은 흔적이 보임."),
+    dict(key="prydwen_en", lang="en", raw=RAW_PRYDWEN, tiers=["SSS", "SS", "S+", "S", "A", "B", "C", "D"],
+         url="https://www.prydwen.gg/limbus-company/tier-list",
+         title="Limbus Company Tier List (Prydwen.gg) - 인격 페이지별 Endgame 등급",
+         published="2026-12-13", accessed=ACCESSED, recent=True,
+         criteria="Endgame(고난도 콘텐츠) 등급. 티어표는 역할(Damage Dealer / Status Specialist / Support / Tank)별로 나뉘지만 인격 페이지에는 등급 하나만 있음",
+         note="가장 널리 쓰는 영문 커뮤니티 위키형 티어표. 티어표 본문이 자바스크립트라 인격 페이지 정적 HTML 의 등급을 읽음(티어표와 같은 등급 체계). "
+              "199개 중 177개 읽음: 못 읽은 20개는 사이트 오류·2024 저장본(대부분 2023 출시 인격: LCB 수감자 3, 흑운회 와카슈 2, 홍루 4, 로쟈 4 등), "
+              "평가 보류 2개(12-10 출시). 4개 페이지는 2026-09-16 저장본. 4번째 칸 태그는 페이지의 특기(상태·자원) 표시."),
     dict(key="beebom_en", lang="en", raw=RAW_BEEBOM, tiers=["SSS", "SS", "S", "A", "B", "C", "D"],
          url="https://beebom.com/limbus-company-tier-list/",
          title="Limbus Company Tier List (Beebom)",
@@ -707,7 +906,10 @@ SOURCES = [
 ]
 
 ATTEMPTED = [
-    dict(url="https://www.prydwen.gg/limbus-company/tier-list", result="페이지는 2026-12-13 갱신이라 적혀 있지만 티어 내용이 자바스크립트로 그려져 가져온 본문에 없음. page-data JSON 은 사이트 오류, web.archive.org 는 막힘."),
+    dict(url="https://www.prydwen.gg/limbus-company/tier-list", result="티어표 페이지는 자바스크립트라 못 읽음 → 인격 페이지 199개에서 등급을 읽어 prydwen_en 으로 씀(2026-12-18 보강)."),
+    dict(url="https://www.prydwen.gg/limbus-company/identities/<slug>", result="못 읽은 20개: cinq-assoc-east-section-3-hong-lu, cinq-south-section-4-director-sinclair, dieci-south-section-4-rodion, district-20-yurodivy-hong-lu, kurokumo-clan-wakashu-rodion, kurokumo-clan-wakashu-ryoshu, lcb-sinner-don-quixote, lcb-sinner-rodion, lcb-sinner-ryoshu, lce-e-g-o-ardor-blossom-star-faust, liu-assoc-south-section-4-director-rodion, liu-association-south-section-5-hong-lu, oeufi-assoc-south-section-3-heathcliff, r-corp-4th-pack-reindeer-rodion, r-corp-4th-pack-rhino-meursault, s-corp-ch-unokkun-hong-lu, t-corp-class-3-vdcu-staff-outis, the-pequod-harpooner-heathcliff, zwei-assoc-west-section-3-sinclair, zwei-south-section-5-rodion (사이트 오류 또는 등급 없는 2024 저장본). 평가 보류('Ratings are pending review'): heishou-pack-si-branch-adept-meursault, night-drifter-of-the-drunken-palm-sinclair."),
+    dict(url="https://gamerch.com/limbuscompany/946836", result="일본 gamerch 거울 던전 최강 랭킹(페이지 갱신 2026-06-09, 티어표 본문은 2025-08-24 편집 중 표시). 131줄이 별명(黒獣ティス 등)이라 맞추기 오류 위험이 크고 1년 넘게 묵어 쓰지 않음."),
+    dict(url="https://www.bilibili.com/opus/1094921604870176786", result="중국 커뮤니티 '边狱巴士全人格强度梯度榜 v1.03' (발푸르기스 밤 기준, 2025). 오래돼 쓰지 않음."),
     dict(url="https://gall.dcinside.com/mgallery/board/view/?id=limbuscompany&no=567863", result="2026-10-15 개인 티어표 개편 글. 표가 이미지라 본문에 인격 목록이 없음."),
     dict(url="https://tr.inven.co.kr/view/12203", result="인벤 티어표: 본문에 표 내용이 없음(오래된 목록)."),
     dict(url="https://www.destructoid.com/limbus-company-tier-list/", result="2025-07-17 갱신 - 너무 오래돼 쓰지 않음."),
