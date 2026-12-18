@@ -103,7 +103,7 @@ def _score_job(job):
         r = L.fast_rank(rd)
     except Exception as e:
         return name, patch, {"error": str(e)[-500:]}, time.time() - t0
-    return name, patch, {i: {"rank": v["rank_holistic"], "tier": v["tier_holistic"]} for i, v in r.items()}, time.time() - t0
+    return name, patch, {i: {"rank": v["rank_holistic"], "tier": v["tier_holistic"], "score": v["score_holistic"]} for i, v in r.items()}, time.time() - t0
 
 
 def run_jobs(jobs, procs):
@@ -187,7 +187,7 @@ def lhs(n, delta, procs, seed=11):
             patch[p] = _clip(p, int(round(x)) if isinstance(v, int) and not isinstance(v, bool) else x)
         jobs.append((f"lhs_{j:03d}", patch))
     res = run_jobs(jobs, procs)
-    out = {"n": n, "delta": delta, "samples": []}
+    out = {"n": n, "delta": delta, "samples": [], "scores": {}}
     R = {i: [] for i in base}
     for name, patch, r, dt in res:
         if "error" in r:
@@ -195,6 +195,7 @@ def lhs(n, delta, procs, seed=11):
         alt = {i: v["rank"] for i, v in r.items()}
         c = L.rank_compare(base, alt)
         out["samples"].append({k: v for k, v in c.items() if k != "worst"})
+        out["scores"][name] = {str(i): v["score"] for i, v in r.items()}   # v7_ci.py 가 잡음과 합친 순위 구간을 낼 때 쓴다
         for i in base:
             R[i].append(alt[i])
     out["mean_abs"] = float(np.mean([s["mean_abs"] for s in out["samples"]]))
@@ -306,6 +307,17 @@ def sim_analyze(res, ids, propagate=False, tag="x"):
     hbase = {i: m[i]["rank_holistic"] for i in m}
     out = {"params": {}, "ids": ids}
     allr = {}
+    hr_all = {}
+    if propagate:   # 바꾼 sim.json 마다 score.py 하위 프로세스 하나: 스레드로 나란히 (V7_PROP_PROCS 개)
+        from concurrent.futures import ThreadPoolExecutor
+
+        def one(x):
+            name, patch, turns, r, dt = x
+            sl = L.alt_simjson({int(k): v for k, v in r["runs"].items()})
+            rd = L.make_run_dir(f"{tag}_{name}", sim_list=sl, cfg_patch={p: v for p, v in patch.items() if p == "assumptions.reuse_cond"})
+            return name, L.fast_rank(rd)
+        with ThreadPoolExecutor(max(1, int(os.environ.get("V7_PROP_PROCS") or os.cpu_count() or 1))) as ex:
+            hr_all = dict(ex.map(one, [x for x in res if "error" not in x[3]]))
     for name, patch, turns, r, dt in res:
         if "error" in r:
             out["params"][name] = {"error": r["error"]}
@@ -323,10 +335,7 @@ def sim_analyze(res, ids, propagate=False, tag="x"):
                       "max_abs_rank": float(np.max(np.abs(rb - ra))),
                       "rel_change_mean": round(float(np.mean(a) / np.mean(b) - 1), 4) if np.mean(b) else None}
         if propagate:
-            sl = L.alt_simjson(runs)
-            rd = L.make_run_dir(f"{tag}_{name}", sim_list=sl,
-                                cfg_patch={p: v for p, v in patch.items() if p == "assumptions.reuse_cond"})
-            hr = L.fast_rank(rd)
+            hr = hr_all[name]
             alt = {i: hr[i]["rank_holistic"] for i in hr}
             d["holistic"] = L.rank_compare(hbase, alt)
             for i in alt:
