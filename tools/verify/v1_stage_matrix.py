@@ -70,7 +70,7 @@ def run_steps():
 
 
 def variants(args):
-    base = {"LIMBUS_PROCS": "4", "SIM_PROCS": "4", "PYTHONHASHSEED": "0", "LIMBUS_TRIALS_X": "1.0"}
+    base = {"LIMBUS_PROCS": "4", "SIM_PROCS": "4", "PYTHONHASHSEED": "0", "LIMBUS_TRIALS_X": repr(float(args.trials_x))}
     n = str(args.procs_n or os.cpu_count() or 4)
     return {
         "A": (base, sys.executable),
@@ -305,8 +305,9 @@ def resume_check(work, sdir, steps, var, log, timeout, stop_after):
     for k in ("LIMBUS_PROCS", "SIM_PROCS", "PYTHONHASHSEED", "LIMBUS_MP", "LIMBUS_TRIALS_X"):
         env.pop(k, None)
     env["LIMBUS_PROCS"] = var["A"][0]["LIMBUS_PROCS"]
+    tx = ["--trials-x", var["A"][0]["LIMBUS_TRIALS_X"]]
     lf = open(log, "a", encoding="utf-8")
-    p = subprocess.Popen([sys.executable, "run.py", "--no-fetch"], cwd=repo, env=env, stdout=lf, stderr=subprocess.STDOUT,
+    p = subprocess.Popen([sys.executable, "run.py", "--no-fetch", *tx], cwd=repo, env=env, stdout=lf, stderr=subprocess.STDOUT,
                          start_new_session=True)
     # sources 는 링크라 run_state 가 원본 sources/ 아래에 생긴다: 상태 파일 위치
     state = os.path.join(repo, "sources", "run_state", "state.json")
@@ -324,7 +325,7 @@ def resume_check(work, sdir, steps, var, log, timeout, stop_after):
             pass
         time.sleep(1)
     p.wait()
-    r = subprocess.run([sys.executable, "run.py", "--no-fetch", "--resume"], cwd=repo, env=env, stdout=lf, stderr=subprocess.STDOUT,
+    r = subprocess.run([sys.executable, "run.py", "--no-fetch", "--resume", *tx], cwd=repo, env=env, stdout=lf, stderr=subprocess.STDOUT,
                        timeout=timeout)
     lf.close()
     got = os.path.join(work, "R_got")
@@ -346,6 +347,9 @@ def main():
     ap.add_argument("--resume-check", action="store_true")
     ap.add_argument("--stop-after", type=int, default=3, help="--resume-check: 이 번호(0부터) 단계가 끝난 뒤 다음 단계 도중에 끊음")
     ap.add_argument("--timeout", type=int, default=5400)
+    ap.add_argument("--trials-x", type=float, default=1.0, help="시뮬 시행 수 배수 (모든 변형 같게). 0.25 면 시뮬 단계가 약 4배 빨라짐: "
+                    "결정성 대조는 시행 수와 상관없이 같은 길을 탄다 (par.py 브랜치만 적용, main 의 sim 은 이 값을 모름)")
+    ap.add_argument("--variant-stages", default="", help="변형별 단계 제한: 'P1=score1+sim;S=sim+giftsim' (없으면 --stages)")
     args = ap.parse_args()
     if sys.version_info < (3, 12):
         sys.exit("파이썬 3.12 이상")
@@ -354,13 +358,14 @@ def main():
     steps = run_steps()
     var = variants(args)
     only = set(x for x in args.stages.split(",") if x)
+    vstages = {kv.split("=")[0]: set(kv.split("=")[1].split("+")) for kv in args.variant_stages.split(";") if "=" in kv}
     upto = max(k for k, (n, _) in enumerate(steps, 1) if n in only) if only else None
     if only - {n for n, _ in steps}:
         sys.exit(f"모르는 단계 {sorted(only - {n for n, _ in steps})}. 이 브랜치 단계: {[n for n, _ in steps]}")
     if args.resume_check:
         upto = None
     sdir, times = chain_A(args.work, steps, var, log, args.timeout, keep=args.keep_a, upto=upto)
-    rep = {"root": ROOT, "python": sys.version.split()[0], "cpu": os.cpu_count(), "steps": [n for n, _ in steps],
+    rep = {"root": ROOT, "python": sys.version.split()[0], "cpu": os.cpu_count(), "steps": [n for n, _ in steps], "trials_x": args.trials_x,
            "A_sec": times, "variants": {}}
     for v in [x for x in args.variants.split(",") if x]:
         if v not in var:
@@ -370,7 +375,8 @@ def main():
             continue
         if v == "Y":
             rep["alt_python"] = subprocess.run([var["Y"][1], "-c", "import sys;print(sys.version.split()[0])"], capture_output=True, text=True).stdout.strip()
-        rep["variants"][v] = {"env": var[v][0], "stages": run_variant(args.work, sdir, steps, v, var, only, log, args.timeout)}
+        vonly = vstages.get(v, only)
+        rep["variants"][v] = {"env": var[v][0], "stages": run_variant(args.work, sdir, steps, v, var, vonly, log, args.timeout)}
         if args.out:
             json.dump(rep, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if args.resume_check:

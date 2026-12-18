@@ -91,6 +91,11 @@ def test_ally_supply_has_non_ascii():
     assert any(b > 127 for b in raw)
 
 
+# 시간을 재기만 하는 파일: par.py (PR #63) 는 작업마다 걸린 시간을 재 다음 실행의 나눠 주는 순서 힌트로만 쓴다 (값에는 영향 없음:
+# test_v1_parallel.test_pmap_same_as_serial_any_procs_order_chunk 가 순서를 바꿔도 값이 같은지 본다).
+TIMING_OK = {"par.py"}
+
+
 def test_no_global_random_or_time_seed():
     """sim·mech·giftsim·giftfx·giftreg·synergy·score 에서 난수는 random.Random(씨앗) 객체만: 전역 random.random()/choice()/seed(),
     time·datetime 기반 값, hash() 기반 씨앗(PYTHONHASHSEED 의존)이 없다."""
@@ -102,7 +107,8 @@ def test_no_global_random_or_time_seed():
                 mod, fn = n.func.value.id, n.func.attr
                 if mod == "random" and fn != "Random":
                     bad.append((path, n.lineno, f"random.{fn}"))
-                if mod in ("time", "datetime") and fn in ("time", "now", "today", "perf_counter", "monotonic"):
+                if mod in ("time", "datetime") and fn in ("time", "now", "today", "perf_counter", "monotonic") \
+                        and os.path.basename(path) not in TIMING_OK:
                     bad.append((path, n.lineno, f"{mod}.{fn}"))
             if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "hash" \
                     and ast.unparse(n) != HASH_OK:

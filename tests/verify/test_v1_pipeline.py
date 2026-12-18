@@ -99,7 +99,10 @@ def test_gifts_sorted_order_matches_committed(tmp_path):
     assert _gifts_with_order(_gift_root(str(tmp_path)), "sorted") == _load(os.path.join(ROOT, "data", "gifts.json"))
 
 
-@pytest.mark.xfail(strict=True, reason="발견: gifts.py:65 테마팩 층 파일을 glob 그대로(정렬 없이) 읽어 기프트의 themes 순서가 "
+GIFTS_SORTED = 'sorted(glob.glob(os.path.join(st, "mirrordungeon-theme-floor"' in open(os.path.join(ROOT, "pipeline", "gifts.py"), encoding="utf-8").read()
+
+
+@pytest.mark.xfail(not GIFTS_SORTED, strict=True, reason="발견 (main, PR #64 가 고침): gifts.py:65 테마팩 층 파일을 glob 그대로(정렬 없이) 읽어 기프트의 themes 순서가 "
                                        "파일 시스템 나열 순서에 따라 바뀜 (9205 전혈 플라스크·9209·9211·9267 등 5개)")
 def test_gifts_reverse_file_order_same(tmp_path):
     """테마팩 층 파일을 거꾸로 나열해도 gifts.json 이 같아야 한다 (파일 시스템마다 glob 순서가 다름: ext4 는 해시 순, 여기서도 t1,t2,t4,t3,...)."""
