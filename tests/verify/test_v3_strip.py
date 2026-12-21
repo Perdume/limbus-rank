@@ -19,6 +19,7 @@ import pytest
 
 import _v3_lines as L
 import _v3_meta as M
+from _v3_meta import v3_env  # noqa: F401  모듈마다 sim 전역을 main 과 같게
 import simenv
 
 sim = simenv.sim

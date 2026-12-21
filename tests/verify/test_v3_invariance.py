@@ -8,12 +8,14 @@
   뒤 60 회도 같은 분포여야 한다 (시행 사이에 상태가 새면 뒤쪽 평균이 앞쪽과 체계적으로 달라진다).
 """
 import copy
+import json
 import math
 import statistics
 
 import pytest
 
 import _v3_meta as M
+from _v3_meta import v3_env  # noqa: F401  모듈마다 sim 전역을 main 과 같게
 import simenv
 
 sim = simenv.sim
@@ -68,3 +70,19 @@ def test_trials_halves_stationary():
             d.append((second - first) / max(1e-9, b["sim_total"]))
     m, se = statistics.mean(d), statistics.stdev(d) / math.sqrt(len(d))
     assert abs(m) < 3.5 * se + 0.005, (m, se, d)
+
+
+@pytest.mark.parametrize("iid", (10305, 10710, 10101))
+def test_team_neg_count_irrelevant_without_text(iid):
+    """설명문에 '부정 효과'가 없는 인격은 팀원이 거는 다른 부정 효과 수(TEAM_NEG_BY)와 상관없다. 난수 소비를 맞추려고
+    분포 길이는 그대로 두고 0개 확정 대 최대 개수 확정을 비교한다 (2026-12-21: 분포를 비우는 비교는 난수 한 번을 덜 써서
+    씨앗 6개 짝 비교에서도 +7% 처럼 보였다 -> 노이즈였음)."""
+    x = M.ident(iid)
+    assert "부정" not in json.dumps(x, ensure_ascii=False)
+    lo = {k: [1.0] + [0.0] * (len(v) - 1) for k, v in sim.TEAM_NEG_BY.items()}
+    hi = {k: [0.0] * (len(v) - 1) + [1.0] for k, v in sim.TEAM_NEG_BY.items()}
+    with M.patch_dict(sim.TEAM_NEG_BY, lo):
+        a = M.run(x, trials=60)
+    with M.patch_dict(sim.TEAM_NEG_BY, hi):
+        b = M.run(x, trials=60)
+    assert _sig(a) == _sig(b), (iid, a["sim_total"], b["sim_total"])
