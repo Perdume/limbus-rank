@@ -11,7 +11,8 @@ import pytest
 
 import _v5_buff as V
 
-# 발견 (보고서 /tmp/limbus_verify/reports/v5.md (d)): 시뮬 영향은 tools/verify/v5_impact.py 로 잰 값 (보스전 trials 200)
+# 발견 (보고서 /tmp/limbus_verify/reports/v5.md (d)): 시뮬 영향은 tools/verify/v5_impact.py 로 잰 값 (보스전 trials 200).
+# 2026-12-21 엔진을 고쳐 아래 발견은 모두 풀렸다 (각 테스트 docstring). 목록은 '새 어긋남 없음' 테스트의 허용 범위로 남긴다.
 DEF_EFFECT = {   # 효과 수치가 다른 정의를 쓰는 경우
     (10110, "ReloadLament", "재장전"),
     (10115, "UnlockBuffAlly_1", "해금 - I"), (10115, "UnlockBuffAlly_2", "해금 - II"), (10115, "UnlockBuffAlly_3", "해금 - III"),
@@ -59,15 +60,14 @@ def test_가리키는_버프는_모두_정적_정의와_시뮬_정의가_있다(
 
 
 def test_정의_선택_새_어긋남_없음():
-    """시뮬이 같은 이름의 다른 버프 정의를 쓰는 경우가 알려진 것(아래 xfail) 밖으로 늘지 않는다."""
+    """시뮬이 같은 이름의 다른 버프 정의를 쓰는 경우가 알려진 것(아래, 2026-12-21 고침) 밖으로 늘지 않는다."""
     assert set(V.mismatch_def()) <= DEF_EFFECT | DEF_TEXT_ONLY, sorted(set(V.mismatch_def()) - DEF_EFFECT - DEF_TEXT_ONLY)
 
 
-@pytest.mark.xfail(strict=True, reason="발견: sim.load_defs 는 스킬 부여 데이터의 id 만 정의를 고르고 설명문만 가리키는 id 는 이름 첫 정의를 써서, "
-                   "10115 거미집 검지 아비 이상·10314 검지 대행자 돈키호테 [해금 - I/II/III] 에 적판(UnlockBuff_*) '공격 레벨 +N, 정신력 15/30/45' 를, "
-                   "10314 [당연한 믿음] 에 적판 '공격 레벨 +3'(인격판 +2)을, 11215 [자가 충전]·10110 [재장전] 에 다른 판 정의를 쓴다 "
-                   "(10115 -4.4%, 10314 -2.5% 과대)")
 def test_정의_선택_인격이_가리키는_정의():
+    """2026-12-21 고침: sim.ident_defs 가 인격이 가리키는 버프 id(스킬 부여 데이터 > 스킬 원문 > 패시브 원문·시작 버프)의 정의문을 그 인격에 쓴다.
+    고치기 전 발견: sim.load_defs 는 스킬 부여 데이터의 id 만 정의를 고르고 설명문만 가리키는 id 는 이름 첫 정의를 써서, 10115 거미집 검지 아비 이상·10314 검지 대행자 돈키호테 [해금 - I/II/III] 에 적판(UnlockBuff_*)
+    '공격 레벨 +N, 정신력 15/30/45' 를, 10314 [당연한 믿음] 에 적판 '공격 레벨 +3'(인격판 +2)을, 11215 [자가 충전]·10110 [재장전] 에 다른 판 정의를 쓴다 (10115 -4.4%, 10314 -2.5% 과대)"""
     assert [r for r in V.mismatch_def() if r in DEF_EFFECT] == []
 
 
@@ -75,10 +75,10 @@ def test_턴종료_소멸_새_어긋남_없음():
     assert set(V.mismatch_vanish()) <= VANISH, sorted(set(V.mismatch_vanish()) - VANISH)
 
 
-@pytest.mark.xfail(strict=True, reason="발견: sim.VOLATILE 은 같은 이름 버프가 모두 VolatileBuff 일 때만 한 턴짜리로 봐서, 적판과 이름이 같은 "
-                   "[찢어진 추억](10113 N사 E.G.O::흉탄 이상 -9.4%, 10412)·[흑운도](10712 흑운회 와카슈 히스클리프 -3.9%)·[도깨비팔](10815)·"
-                   "[일렁임【혈귀】](10310, 정의 '턴 종료시 제거됨' 도 못 읽음)이 턴 종료에 사라지지 않는다")
 def test_턴종료_소멸_정적_VolatileBuff():
+    """2026-12-21 고침: sim.is_volatile 이 정의문을 가져온 버프 id 의 buffClass 를 본다 (같은 이름이 모두 Volatile 일 필요 없음). LIFE_GONE 이 '제거됨' 도 읽는다.
+    고치기 전 발견: sim.VOLATILE 은 같은 이름 버프가 모두 VolatileBuff 일 때만 한 턴짜리로 봐서, 적판과 이름이 같은 [찢어진 추억](10113 N사 E.G.O::흉탄 이상 -9.4%, 10412)·[흑운도](10712 흑운회 와카슈 히스클리프
+    -3.9%)·[도깨비팔](10815)·[일렁임【혈귀】](10310, 정의 '턴 종료시 제거됨' 도 못 읽음)이 턴 종료에 사라지지 않는다"""
     assert V.mismatch_vanish() == []
 
 
@@ -86,10 +86,11 @@ def test_턴종료_수치감소_새_어긋남_없음():
     assert set(V.mismatch_lose_stack()) <= LOSE_STACK, sorted(set(V.mismatch_lose_stack()) - LOSE_STACK)
 
 
-@pytest.mark.xfail(strict=True, reason="발견: 정적 LoseStackOnRoundEnd(ByRatio) 인데 엔진이 턴 종료에 줄이지 않음 — [못](10304 N사 중간 망치 돈키호테·"
-                   "10704 N사 작은 망치 히스클리프: 턴 시작 출혈·턴 종료 절반이 없어 +3.5%·+2.5% 과소, 10204·10504·10904 는 스크립트가 처리), [르누아르 우스티드 원단 코트](10617, "
-                   "'(수치 x 5)만큼 보호막 얻고 수치 1 감소' 를 def_life 가 괄호 때문에 건너뜀), [뜻에 따라, 베겠습니다.](10613), [자가 충전](11215, 정의 선택 탓)")
 def test_턴종료_수치감소_정적_LoseStackOnRoundEnd():
+    """2026-12-21 고침: sim.static_life 가 정적 LoseStackOnRoundEnd 를 dec 로, ByRatio 를 ratio(소수점 버림)로 더한다.
+    고치기 전 발견: 정적 LoseStackOnRoundEnd(ByRatio) 인데 엔진이 턴 종료에 줄이지 않음 — [못](10304 N사 중간 망치 돈키호테·10704 N사 작은 망치 히스클리프: 턴 시작 출혈·턴 종료 절반이 없어 +3.5%·+2.5% 과소,
+    10204·10504·10904 는 스크립트가 처리), [르누아르 우스티드 원단 코트](10617, '(수치 x 5)만큼 보호막 얻고 수치 1 감소' 를 def_life 가 괄호 때문에 건너뜀), [뜻에 따라, 베겠습니다.](10613), [자가 충전](11215,
+    정의 선택 탓)"""
     assert V.mismatch_lose_stack() == []
 
 
@@ -104,16 +105,18 @@ def test_상한_새_어긋남_없음():
     assert [r for r in V.cap_rows() if r[0] == "source"] == [("source", 10613, "HeishouSupportProtect", "호위", 3, 1, 1)]
 
 
-@pytest.mark.xfail(strict=True, reason="발견: 엔진 상한 해석(CAP_DEF_RE)이 [미끼 요정](10111) '- 최댓값 5'(쌍점 없음)를 놓치고, "
-                   "[지령[단말기]/[쪽지] I~III](10115·10214·10314) 은 다른 대상의 '지령의 가호 최댓값: 3/6/9' 를 상한으로 읽음 (정적 maxStack 1). 시뮬 값 영향 없음")
 def test_상한_정의문_해석이_정적_maxStack_과_같다():
+    """2026-12-21 고침: sim.def_caps: '- 최댓값 5' 항목도 읽고, 다른 자원 이름 바로 뒤의 '최댓값: N' 은 건너뛰고, 정의문에 없으면 정적 maxStack.
+    고치기 전 발견: 엔진 상한 해석(CAP_DEF_RE)이 [미끼 요정](10111) '- 최댓값 5'(쌍점 없음)를 놓치고, [지령[단말기]/[쪽지] I~III](10115·10214·10314) 은 다른 대상의 '지령의 가호 최댓값: 3/6/9' 를 상한으로 읽음
+    (정적 maxStack 1). 시뮬 값 영향 없음"""
     assert V.mismatch_cap("engine") == []
 
 
-@pytest.mark.xfail(strict=True, reason="발견: 정의문에 최댓값이 없고 정적 maxStack 에만 있는 자원은 엔진 상한이 없어 넘친다 — "
-                   "[주살【독】](10912 흑수 - 사 로쟈, 정적 5 → 시뮬 최대 30), [포박 [홍루]](10615 S사 추노꾼 홍루, 정적 3 → 7). 시뮬 값 영향 0~+0.9%")
 def test_정적_maxStack_을_시뮬이_넘지_않는다(env):
-    """정적 maxStack 만 있고 엔진 상한이 없는 자원(분류 missing)을 보스전으로 짧게 굴려 시뮬 최대 수치가 정적 maxStack 이하인지."""
+    """정의문에 최댓값이 없고 정적 maxStack 만 있는 자원을 보스전으로 짧게 굴려 시뮬 최대 수치가 정적 maxStack 이하인지.
+    2026-12-21 고침: sim.def_caps: 정의문에 최댓값이 없으면 정적 maxStack (기본 상한 99 미만일 때).
+    고치기 전 발견: 정의문에 최댓값이 없고 정적 maxStack 에만 있는 자원은 엔진 상한이 없어 넘친다 — [주살【독】](10912 흑수 - 사 로쟈, 정적 5 → 시뮬 최대 30), [포박 [홍루]](10615 S사 추노꾼 홍루, 정적 3 → 7). 시뮬 값 영향
+    0~+0.9%"""
     sim = env.sim
     seen = {}
     o_add = sim.Unit.add
@@ -127,7 +130,8 @@ def test_정적_maxStack_을_시뮬이_넘지_않는다(env):
     keep = dict(sim.NEVER)
     sim.Unit.add = add2
     try:
-        for _k, iid, bid, nm, smax, _t, _e in [r for r in V.cap_rows() if r[0] == "missing"]:
+        # 정의문에 최댓값이 없고 정적 maxStack 만 있는 자원 (고치기 전 분류 missing: 엔진 상한 없음). 최댓값 1 표식은 얻는 양이 1 이라 뺀다
+        for _k, iid, bid, nm, smax, _t, _e in [r for r in V.cap_rows() if r[5] is None and r[4] > 1]:
             seen.clear()
             sim.NEVER.pop(iid, None)
             sim.run_identity(env.by_id()[iid], env.rows().get(iid, {}), "boss", env.defs(), seed=iid, trials=20)
@@ -155,10 +159,10 @@ def test_턴시작_종료_부여_새_어긋남_없음():
     assert set(V.mismatch_round_give()) <= ROUND_GIVE, sorted(set(V.mismatch_round_give()) - ROUND_GIVE)
 
 
-@pytest.mark.xfail(strict=True, reason="발견: 정적 GiveBuffOnRoundStart/End 효과를 def_life 가 못 읽음 — '자신의 진동/출혈 횟수 1 증가'(쐐기 표식 "
-                   "10316·11017, [라브젝트] 11016: '자신의' 머리말), '턴 시작시 아래 효과 적용 / · 수치 1 당 공격 레벨 증가'([사중구활] 10613: 아래 항목 꼴), "
-                   "[못] 턴 시작 출혈(10304). 지금 시뮬에선 그 자원이 안 쌓이거나 피해와 무관해 영향 0 (잠재)")
 def test_턴시작_종료_부여_정적과_같다():
+    """2026-12-21 고침: sim.static_life 가 정적 GiveBuffOnRoundStart/End·GiveBuffOnRSPerStack 이 주는 다른 자원을 더한다 (-1 은 보유 수치만큼).
+    고치기 전 발견: 정적 GiveBuffOnRoundStart/End 효과를 def_life 가 못 읽음 — '자신의 진동/출혈 횟수 1 증가'(쐐기 표식 10316·11017, [라브젝트] 11016: '자신의' 머리말), '턴 시작시 아래 효과 적용 / · 수치 1
+    당 공격 레벨 증가'([사중구활] 10613: 아래 항목 꼴), [못] 턴 시작 출혈(10304). 지금 시뮬에선 그 자원이 안 쌓이거나 피해와 무관해 영향 0 (잠재)"""
     assert V.mismatch_round_give() == []
 
 

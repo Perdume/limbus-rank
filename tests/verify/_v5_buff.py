@@ -2,7 +2,8 @@
 정적 버프 데이터(static-data/buff, utf-8-sig)의 최댓값·턴 종료 능력과 시뮬 엔진이 그 이름에 쓰는 규칙을 견준다.
 
 - 원본 쪽(오라클)은 _v5_raw 가 읽는다. 엔진 쪽은 sim.load_defs()·compile_identity()·def_life()·one_turn()·DECAY_RE 를 그대로 부른다
-  (엔진이 무엇을 하는지 보려는 것이므로 엔진 함수를 쓰는 것이 맞다).
+  (엔진이 무엇을 하는지 보려는 것이므로 엔진 함수를 쓰는 것이 맞다). 2026-12-21 부터 엔진은 인격마다 정의문 사전을 바꿔 쓰므로
+  (sim.ident_defs: 그 인격이 가리키는 버프 id 의 정의문, run_identity 가 부름) 인격 하나의 엔진 사실도 그 사전으로 잰다.
 - 데이터의 설명문은 [영문 id] 가 한국어 이름으로 바뀌어 id 를 잃는다. 그래서 원본 KR 문구에서 id 를 다시 뽑는다.
 - 메커니즘 스크립트(pipeline/mech/mNNNNN.py)의 OWNS·SOURCES 에 든 자원은 스크립트 몫이라 턴 종료·최댓값 대조에서 뺀다.
 """
@@ -87,13 +88,14 @@ def _script_res(iid):
 @lru_cache(None)
 def table():
     """[(인격 id, 버프 id, 이름, 원본 사실, 엔진 사실)] — 인격이 가리키고 정적·KR 정의가 모두 있는 버프만."""
-    sim, defs = _sim()
-    life = sim.def_life(defs)
-    ot = sim.one_turn(defs)
-    decay = {sim.key(n) for n, t in defs.items() if sim.DECAY_RE.search(t)}
+    sim, defs0 = _sim()
     kwv = set(sim.KW.values())
     out = []
     for i in C.ids():
+        defs = sim.ident_defs(i, defs0) if hasattr(sim, "ident_defs") else defs0   # 엔진이 이 인격에 쓰는 정의문 사전
+        life = sim.def_life(defs)
+        ot = sim.one_turn(defs)
+        decay = {sim.key(n) for n, t in defs.items() if sim.DECAY_RE.search(t)}
         _c, _p, caps, _s, _b, _fx, dual = sim.compile_identity(i, defs)
         mres = _script_res(i["id"])
         for bid in sorted(raw_refs(i)):
@@ -107,6 +109,7 @@ def table():
                 "known": nm in defs, "def_same": same_def(engine_def_text(desc), defs.get(nm)), "def": defs.get(nm),
                 "one_turn": k in ot, "gone": any(a[0] == "gone" for a in ends),
                 "dec": next((a[1] for a in ends if a[0] == "dec"), None) if dec_ok else None,
+                "ratio": next((a[1] for a in ends if a[0] == "ratio"), None) if dec_ok else None,
                 "cnt": (k in decay and (k in dual or k == "Charge")) or k in ("Combustion", "Vibration", "Breath") or k.startswith("진동 - "),
                 "cap": caps.get(k), "script": nm in mres or k in mres,
             }
@@ -129,7 +132,8 @@ def mismatch_lose_stack():
     """원본 LoseStackOnRoundEnd(N)·ByRatio 인데 엔진이 턴 종료에 수치를 줄이지 않는 경우."""
     return sorted({(iid, bid, nm, s["lose_stack"] if s["lose_stack"] is not None else f"x{s['lose_ratio']}") for iid, bid, nm, s, e in table()
                    if e["known"] and not e["script"] and (s["lose_stack"] is not None or s["lose_ratio"] is not None)
-                   and not (e["one_turn"] or e["gone"] or (s["lose_stack"] is not None and e["dec"] == s["lose_stack"]))})
+                   and not (e["one_turn"] or e["gone"] or (s["lose_stack"] is not None and e["dec"] == s["lose_stack"])
+                            or (s["lose_ratio"] is not None and e["ratio"] == s["lose_ratio"]))})
 
 
 def mismatch_lose_turn():
@@ -188,10 +192,12 @@ def _script_text(iid):
 def mismatch_round_give():
     """정적 GiveBuffOnRoundStart/End 가 다른 버프 Y 를 주는데(자기 자신 증가는 SELF_TICK 몫) 엔진 def_life 의 같은 때(start/end)에
     Y 를 얻는 항목이 없는 경우. 메커니즘 스크립트 소스에 이름이 나오는 자원은 스크립트 몫일 수 있어 뺀다 (보수적)."""
-    sim, defs = _sim()
-    life = sim.def_life(defs)
+    sim, defs0 = _sim()
+    by = {i["id"]: i for i in C.ids()}
     out, seen = set(), set()
     for iid, bid, nm, st, e in table():
+        defs = sim.ident_defs(by[iid], defs0) if hasattr(sim, "ident_defs") else defs0
+        life = sim.def_life(defs)
         if not e["known"] or e["script"] or not e["def_same"] or nm in _script_text(iid) or (iid, bid) in seen:
             continue
         seen.add((iid, bid))
