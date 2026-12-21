@@ -32,19 +32,51 @@ HIS12 = ('z_ = min(para_, en_n)\n'
          '                        his = E["base"] + sum(E["coin"] for _ in range(en_n - z_) if rnd.random() < 0.5) - sb["en"] - tgc_ + lvc_e\n')
 
 
+TD = {}   # 보스 체력 모형의 팀 평균(TEAM_DMG): "on" 지금 엔진, "off" F11 을 끈 엔진 (F11 은 모든 인격의 피해를 바꿔 보스 체력도 바꾼다)
+
+
+def _team_dmg(off):
+    """sim.main 의 사전 실행과 같은 팀 평균 (턴당 문턱 피해, 직접 피해). off 면 공격 레벨 차 합 위력 없이."""
+    real = sim.clash_level_power
+    if off:
+        sim.clash_level_power = lambda d: (0, 0)
+    try:
+        sim.TEAM_DMG[:] = []
+        pre = [x for x in sim.pmap(sim._pre_one, simenv.ids()) if x]
+    finally:
+        sim.clash_level_power = real
+    return [round(sum(x[0] for x in pre) / len(pre), 2), round(sum(x[1] for x in pre) / len(pre), 2)]
+
+
+def _no_f11(*a, **k):
+    """공격 레벨 차 합 위력을 0 으로 둔 지금 엔진 (2026-12-21 전 엔진과 같은 합, 보스 체력도 그때 팀 평균으로). 모듈 전역을 잠깐 바꿔 부른다."""
+    real, td = sim.clash_level_power, list(sim.TEAM_DMG)
+    sim.clash_level_power = lambda d: (0, 0)
+    sim.TEAM_DMG[:] = TD["off"]
+    try:
+        return ORIG(*a, **k)
+    finally:
+        sim.clash_level_power = real
+        sim.TEAM_DMG[:] = td
+
+
 def patched(which):
-    """which 의 (원본, 고친 사본) run_identity. f11: (F11 을 끈 사본, 지금 엔진). f12: (지금 엔진, 마비 소모 사본)."""
+    """which 의 (원본, 고친 사본) run_identity. f11: (F11 을 끈 엔진, 지금 엔진). f12: (지금 엔진, 마비 소모 사본).
+    고친 사본은 sim 모듈 이름공간 그 자체에 다른 이름으로 만든다: 모듈 사전을 복사한 이름공간에서 돌리면 simenv.run_boss 가
+    부를 때마다 바꾸는 sim 전역을 못 보고 복사한 때의 값을 읽어 원본과 다른 실행이 된다 (2026-12-21 확인: 10101 sim_total 14.33, 커밋 13.48)."""
+    if which == "f11":
+        if "off" not in TD:
+            TD["on"] = list(sim.TEAM_DMG)
+            TD["off"] = _team_dmg(True)
+            sim.TEAM_DMG[:] = TD["on"]
+            print(f"[f11] 보스 체력 팀 평균 TEAM_DMG: F11 끔 {TD['off']} / 지금 {TD['on']}")
+        return _no_f11, ORIG
     src = inspect.getsource(sim.run_identity)
-    ns = dict(sim.__dict__)
-    if which == "f11":   # 공격 레벨 차 합 위력을 0 으로 (2026-12-21 전 엔진과 같은 합)
-        ns["clash_level_power"] = lambda d: (0, 0)
-        exec(compile(src, sim.__file__, "exec"), ns)
-        return ns["run_identity"], sim.run_identity
     for t in (F11_PRE, HIS0):
         assert src.count(t) == 1, t
-    src = src.replace(HIS0, HIS12).replace(F11_PRE, F12_ADD + F11_PRE)
-    exec(compile(src, sim.__file__, "exec"), ns)
-    return sim.run_identity, ns["run_identity"]
+    src = src.replace(HIS0, HIS12).replace(F11_PRE, F12_ADD + F11_PRE).replace("def run_identity(", "def _run_identity_f12(", 1)
+    exec(compile(src, sim.__file__, "exec"), sim.__dict__)
+    return ORIG, sim._run_identity_f12
 
 
 ORIG = sim.run_identity
