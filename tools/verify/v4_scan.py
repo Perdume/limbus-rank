@@ -116,7 +116,8 @@ def _task(job):
     except Exception as e:   # noqa: BLE001
         tb = traceback.extract_tb(e.__traceback__)
         last = tb[-1] if tb else None
-        V.COL.add("crash", f"{type(e).__name__}: {str(e)[:160]}", f"{os.path.basename(last.filename)}:{last.lineno} {last.name}" if last else "?",
+        kind = "zero_per_step" if isinstance(e, ZeroDivisionError) and last and last.name == "value" and last.filename.endswith("conds.py") else "crash"
+        V.COL.add(kind, f"{type(e).__name__}: {str(e)[:160]}", f"{os.path.basename(last.filename)}:{last.lineno} {last.name}" if last else "?",
                   None, (key if mode != "fuzz" else f"fuzz:{key}", mode))
     rows = V.COL.table()
     for r in rows:

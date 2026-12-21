@@ -35,5 +35,5 @@ def test_roster_invariants(env, outdir, mode, kw):
     rep = _scan(mode, outdir, **kw)
     st = rep["stats"][mode]
     assert st["jobs"] > 0 and st.get("strike", 0) > 0   # 계측이 실제로 돌았다
-    bad = [r for r in rep["rows"] if r["kind"] not in V.KNOWN and r["kind"] not in V.INFO]
+    bad = V.unexpected(rep["rows"])
     assert bad == [], bad[:5]

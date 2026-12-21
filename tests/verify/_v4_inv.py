@@ -211,8 +211,10 @@ class IUnit(BASE_UNIT):
     @hp.setter
     def hp(self, v):
         old = self.__dict__.get("_hp")
-        if NO_REVIVE and old is not None and v > old and self.__dict__.get("dead"):
-            v = old   # 실험: 사망한 유닛은 체력이 오르지 않는다 (고친다면 어떻게 바뀌는지 재기)
+        if NO_REVIVE and old is not None and v > old and self.__dict__.get("dead") and sys._getframe(1).f_code.co_name != "lose_hp":
+            # 실험: 사망한 유닛은 회복으로 체력이 오르지 않는다 (고친다면 어떻게 바뀌는지 재기). lose_hp 의 바닥 줄
+            # (u.hp = max(min(before, floor), u.hp): 화상·체력 소모가 1 미만으로 못 내림)은 피해를 되돌리는 것이라 회복이 아니다
+            v = old
         self.__dict__["_hp"] = v
         fr0 = self.__dict__.get("_fr")
         if fr0 is None:
@@ -673,9 +675,21 @@ KNOWN = {"dead_revived", "dead_end_positive", "hp_raise_direct"}   # 따로 xfai
 INFO = {"boss_overkill"}   # 위반이 아니라 정보 (보고서에 빈도만)
 
 
+# 종류만으로는 안 되는 알려진 발견: (종류, 세부 문장 시작) — 보고서 v4.md F3·F4
+KNOWN_DETAIL = (("over_cap", "Breath 횟수 100 > 상한 99"),          # giftreg.angel_cut (캐스크 스피리츠 9180·엔젤스 컷 9178) 이 횟수 상한 없이 +1
+                ("zero_per_step", ""))                               # 퍼징: 'N당' 의 N 이 0 이면 conds.value 가 0 으로 나눔
+
+
+def known_row(r, known=KNOWN):
+    if r["kind"] in known or r["kind"] in INFO:
+        return True
+    return any(r["kind"] == k and all(e["detail"].startswith(d) for e in r["ex"]) for k, d in KNOWN_DETAIL)
+
+
 def unexpected(col, known=KNOWN):
-    """알려진 발견·정보를 뺀 위반 줄."""
-    return [r for r in col.table() if r["kind"] not in known and r["kind"] not in INFO]
+    """알려진 발견·정보를 뺀 위반 줄. col 은 Collector 또는 줄 목록."""
+    rows = col.table() if hasattr(col, "table") else col
+    return [r for r in rows if not known_row(r, known)]
 
 
 # ── 퍼징: 진짜 설명문 줄을 섞어 만든 가짜 인격 (해석기·시뮬이 어떤 문장 조합에도 불변식을 지키는가) ──

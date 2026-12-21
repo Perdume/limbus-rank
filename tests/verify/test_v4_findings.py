@@ -52,3 +52,29 @@ def test_findings_are_only_these(env):
             simenv.run_boss(iid, trials=40)
             sim.NEVER.pop(iid, None)
         assert V.unexpected(col) == []
+
+
+def _gift_solo_kinds(iid, trials=60):
+    import _v3_gift
+    gs = _v3_gift.gs()
+    simenv.setup()
+    T, ta, sup = gs.solo_ctx(iid)
+    b = gs.all_in(gs.families(None, T), [iid], T, ta, [])
+    with pytest.MonkeyPatch.context() as mp:
+        col = V.install(mp)
+        for n in (1, 4, 7):
+            gs.job((iid, b, T, n, ta, sup, {"fixer_last": False}, trials))
+        return col.table()
+
+
+@pytest.mark.xfail(strict=True, reason="발견: giftreg.angel_cut (캐스크 스피리츠 9180 · 엔젤스 컷 9178) 이 [호흡] 횟수를 상한(99) 없이 +1 -> 턴 끝에 100 "
+                                       "(바로 뒤 턴 종료 감소로 99. 게임대로면 99 에서 +1 은 버려지고 98)")
+def test_breath_count_cap_angels_cut(env):
+    bad = [r for r in _gift_solo_kinds(10103) if r["kind"] == "over_cap"]
+    assert not bad, bad[0]["ex"][:1]
+
+
+@pytest.mark.xfail(strict=True, reason="발견(퍼징, 실제 문장엔 없음): 'N당' 의 N 이 0 인 줄이면 conds.value 가 0 으로 나눠 ZeroDivisionError "
+                                       "(conds.py value: int(v // spec['per'][3]))")
+def test_zero_per_step_no_crash(env):
+    sim.run_identity(V.fuzz_ident(1038), {}, "boss", simenv.defs(), seed=1038, trials=10)
