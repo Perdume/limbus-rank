@@ -535,7 +535,8 @@ def split_alt(line):
 
 
 TRANSFORM2_RE = re.compile(r"^\s*['‘](.+?)['’]\s*(?:으)?로\s*(?:발동|변경)")   # 앞 줄 "[사용전] …이면," 에 이어지는 줄
-CAP_DEF_RE = re.compile(r"(?<!횟수 )(?<!횟수)(?:최댓값|최대값|최대치|최대)\s*[:：]\s*(\d+)|(?:^|/|\n)\s*-?\s*최대 (\d+)\s*(?=/|\n|$)")
+# 항목 전체가 "최댓값 N"·"최대 N" 인 꼴은 쌍점이 없어도 상한 ([미끼 요정] '- 최댓값 5', 2026-12-21 V5)
+CAP_DEF_RE = re.compile(r"(?<!횟수 )(?<!횟수)(?:최댓값|최대값|최대치|최대)\s*[:：]\s*(\d+)|(?:^|/|\n)\s*-?\s*(?:최댓값|최대값|최대치|최대)\s*(\d+)\s*(?=/|\n|$)")
 
 
 LIST_RE = re.compile(r"((?:\[[^\]]+\]\s*\d+\s*,\s*)+\[[^\]]+\]\s*\d+)\s*(?:을|를)?\s*(부여|얻음|얻고|획득)")
@@ -1073,22 +1074,61 @@ def json_override(jx, rules, events, defs, buffs=None, passive=False):
     return old_v, old_h, new_v, new_h
 
 
-def compile_identity(ident, defs):
-    """설명문을 흐름 단계별 이벤트(자원 획득·소모)와 조건부 수치 규칙으로 바꾼다."""
-    ident = text_ident(ident)
-    skills = {}
-    caps = {}
+_CAPS = {}
+
+
+def def_caps(defs):
+    """정의문 사전의 자원 상한: 이름(key) -> 최댓값, 이름#횟수 -> 횟수 최댓값.
+    정의문 "최댓값 : N" 이 먼저. "지령의 가호 최댓값: 3" 처럼 다른 자원 이름 바로 뒤의 최댓값은 그 자원의 것이라 건너뛴다.
+    정의문에 없으면 그 정의문의 원본 버프 정적 maxStack (기본 상한 99 보다 작을 때, 7대 키워드·특수 충전 같은 위력·횟수 자원 제외. 2026-12-21 V5:
+    전에는 [주살【독】] 정적 5 가 30 까지, [포박 [홍루]] 정적 3 이 7 까지 쌓였다)."""
+    k_ = id(defs)
+    if k_ in _CAPS and _CAPS[k_][0] is defs:
+        return _CAPS[k_][1]
+    caps, from_st = {}, set()
+    names_ = set(defs)
     for name, d in defs.items():
-        m = CAP_DEF_RE.search(d)
-        if m:
+        for m in CAP_DEF_RE.finditer(d):
+            pre_ = d[:m.start()].rstrip().split()
+            if any(" ".join(pre_[-j:]) in names_ and " ".join(pre_[-j:]) != name for j in range(1, min(4, len(pre_)) + 1)):
+                continue
             caps[key(name)] = int(m.group(1) or m.group(2))
+            break
         m = re.search(r"횟수\s*(?:를|을)?\s*(?:최댓값|최대값|최대)\s*[:：]?\s*(\d+)", d)
         if m:
             caps[key(name) + "#횟수"] = int(m.group(1))
+    for name, d in defs.items():
+        k = key(name)
+        if k in caps or k in KW.values() or k + "#횟수" in caps or re.search(r"(?:^|/)\s*-?\s*특수 충전\s*(?:/|$)", d):
+            continue
+        mx_ = buff_static(name, defs).get("maxStack")
+        if isinstance(mx_, int) and 0 < mx_ < CAP_DEFAULT:
+            caps[k] = mx_
+            from_st.add(k)
     for name in list(caps):   # 단계 자원 ("[경혈] 10 이상이면 경혈 II 로 전환"): 상한은 마지막 단계의 것
         m = re.match(r"(.+?)\s+(II|III|IV)$", name)
         if m and m.group(1) in caps:
             caps[m.group(1)] = max(caps[m.group(1)], caps[name])
+    _CAPS[k_] = (defs, caps, frozenset(from_st))
+    return caps
+
+
+def static_caps(defs):
+    """def_caps 중 정의문이 아니라 정적 maxStack 에서 온 이름들."""
+    def_caps(defs)
+    return _CAPS[id(defs)][2]
+
+
+def compile_identity(ident, defs):
+    """설명문을 흐름 단계별 이벤트(자원 획득·소모)와 조건부 수치 규칙으로 바꾼다. defs 는 인격별 정의문 사전으로 바꿔 쓴다 (ident_defs)."""
+    defs = ident_defs(ident, defs)
+    ident = text_ident(ident)
+    skills = {}
+    caps = dict(def_caps(defs))
+    M_c = MX.get(ident.get("id"))   # 메커니즘 스크립트가 맡은 자원은 스크립트의 장부 꼴을 따른다: 정적 maxStack 상한을 두지 않는다
+    for r_ in (set(getattr(M_c, "OWNS", ())) | {x for v in getattr(M_c, "SOURCES", {}).values() for x in v}) if M_c else ():   # ([해금] 단계 1~3 = 정적 maxStack 1 표식)
+        if key(r_) in static_caps(defs):
+            caps.pop(key(r_), None)
     allsk = ident["skills"] + ident["extra_skills"]
     alltext = "\n".join([s["desc_kr"] + "\n" + "\n".join(x for c in s["coins"] for x in c["desc_kr"]) for s in allsk + ident["defense_skills"]]
                          + [p["desc_kr"] for p in ident["passives"]])
@@ -1100,7 +1140,8 @@ def compile_identity(ident, defs):
     # [보존]·[맥동] 처럼 "충전 위력 및 횟수를 증가, 감소시키는 효과를 동일하게 적용받음": 자기 [충전] 증감이 그 자원으로 간다
     calias = next((key(n) for n in sorted(used) if key(n) in dual and re.search(r"충전 위력 및 횟수를\s*증가,?\s*감소시키는 효과를 동일하게", defs[n])), None)
     # 특수 탄환 ([LCA 균열탄], [가속탄] …): "[재장전]" 은 최댓값까지 다시 채운다 (정의: 보유한 탄환을 모두 버리고 최대치만큼 다시 얻음)
-    ammo = {key(n): caps[key(n)] for n in used if "탄환" in defs[n] and key(n) in caps and key(n) not in KW.values()}
+    # 정적 maxStack 으로만 상한이 생긴 탄환([탄환 - 로직 아틀리에] '외부 효과로 얻을 수 없음')은 특수 탄환 가정(최댓값으로 시작·재장전)에 넣지 않는다
+    ammo = {key(n): caps[key(n)] for n in used if "탄환" in defs[n] and key(n) in caps and key(n) not in KW.values() and key(n) not in static_caps(defs)}
     byname = {}   # 같은 이름이면 공격 스킬을 (반격용 사본 'COUNTER' 보다)
     for s_ in allsk:
         for nm_ in dict.fromkeys([s_["name_kr"], re.sub(r"\s*\[[^\[\]]*\]$", "", s_["name_kr"] or "")]):   # '흑풍마각월참 [黑風馬脚月斬]' 은 '흑풍마각월참' 으로도 (5차)
@@ -1966,7 +2007,11 @@ def one_turn(defs):
     k = id(defs)
     if k not in _ONE_TURN:
         # "이번 턴 동안 …", "한 턴 동안 …"(크리티컬 피해량 증가), 공용 합 위력 증가·감소 ("합 진행 시, 합 위력이 수치만큼": 다음 턴에 얻어 그 턴에만 쓰는 버프)
-        _ONE_TURN[k] = {key(n) for n, d in defs.items() if re.match(r"(?:이번|한) 턴 동안|합 진행 시, 합 위력이 수치만큼", d)} | VOLATILE | {"보호막"}
+        vol = set(VOLATILE)
+        if getattr(defs, "_ident", None) is not None:   # 인격별 정의문 사전: 바꾼 이름은 그 버프 id 의 buffClass 로 (2026-12-21)
+            for n in IDENT_DEF_IDS.get(defs._ident, {}):
+                (vol.add if is_volatile(n, defs) else vol.discard)(key(n))
+        _ONE_TURN[k] = {key(n) for n, d in defs.items() if re.match(r"(?:이번|한) 턴 동안|합 진행 시, 합 위력이 수치만큼", d)} | vol | {"보호막"}
     return _ONE_TURN[k]
 
 
@@ -1974,7 +2019,7 @@ _LIFE = {}
 LIFE_GAIN = re.compile(r"^턴 (종료|시작)\s*시\s*,?\s*((?:다음 턴에\s*)?(?:수치\s*(\d+)\s*당\s*,?\s*)?(?:다음 턴에\s*)?)\[?([가-힣][가-힣 ]*?)\]?\s*(?:을|를)?\s*(\d+)(?:\s*,\s*[가-힣 ]+?\s*\d+)*\s*(?:을|를)?\s*(?:얻|획득)"
                        r"(?:[^(]*\(최대\s*(\d+)\))?")
 LIFE_DEC = re.compile(r"^턴 종료\s*(?:시|후)\s*,?\s*(?:수치|횟수|위력)?\s*(\d+)\s*감소\s*\.?$")
-LIFE_GONE = re.compile(r"^턴 종료\s*(?:시|후)\s*,?\s*(?:이 (?:효과|버프)\s*)?(?:효과\s*)?(?:소멸|사라짐)\s*\.?$|(?:얻|획득)고,?\s*(?:이 효과|사라짐|소멸)")
+LIFE_GONE = re.compile(r"^턴 종료\s*(?:시|후)\s*,?\s*(?:이 (?:효과|버프)\s*)?(?:효과\s*)?(?:소멸|사라짐|제거됨)\s*\.?$|(?:얻|획득)고,?\s*(?:이 효과|사라짐|소멸)")
 
 
 def def_life(defs):
@@ -2039,10 +2084,57 @@ def def_life(defs):
                     r["start" if m.group(1) == "시작" else "end"].append(("inc0", int(m.group(2))))
             if LIFE_GONE.search(part):
                 r["end"].append(("gone",))
+        static_life(name, defs, r)
         if r["start"] or r["end"] or r["use"] or r["after"]:
             out[key(name)] = r
     _LIFE[k_] = out
     return out
+
+
+STATIC_GONE = ("LoseAllStackOnRoundEnd", "LoseAllStackOnBattleEnd", "DestroyOnRoundEnd")
+STATIC_GIVE = {"GiveBuffOnRoundStart": "start", "GiveBuffOnRoundEnd": "end", "GiveBuffOnRSPerStack": "start"}
+
+
+def static_life(name, defs, r):
+    """정의문 해석이 놓친 턴 종료 감소·소멸과 턴 시작·종료 부여를 그 정의문의 원본 버프 정적 데이터에서 더한다 (2026-12-21 V5).
+    - LoseStackOnRoundEnd N -> ("dec", N), LoseStackOnRoundEndByRatio r -> ("ratio", r) (수치 x (1 - r), 소수점 버림), LoseAll…/Destroy…OnRoundEnd -> ("gone",)
+      ([르누아르 우스티드 원단 코트] '…보호막 얻고 수치 1 감소', [뜻에 따라, 베겠습니다.], [못] '절반으로 감소'). 정의문이 이미 감소·소멸을 내면 그것만.
+    - GiveBuffOnRoundStart/End·GiveBuffOnRSPerStack 이 다른 자원 Y 를 자신에게 주면 ("gain", Y …): stack/turn 이 -1 이면 보유 수치만큼
+      ([못] 턴 시작 출혈 1·횟수 +수치, 쐐기 표식 '자신의 진동 횟수 1 증가', [라브젝트] '자신의 출혈 횟수 1 증가', [사중구활] '수치 1 당 공격 레벨 증가 1').
+      자기 자신을 주는 계수기는 SELF_TICK 몫. 같은 때 Y 를 얻는 정의문 항목이 이미 있으면 더하지 않는다.
+    정적에서 더한 항목은 끝에 "static" 표시: 메커니즘 스크립트가 맡은 자원이면 life_tick 이 건너뛴다 (sskip)."""
+    st = buff_static(name, defs)
+    if not st:
+        return
+    for a in st.get("list") or []:
+        ab, v = a.get("ability") or "", a.get("value")
+        has_end = any(x[0] in ("dec", "gone", "ratio") for x in r["end"])
+        if ab in STATIC_GONE and not has_end:
+            r["end"].append(("gone", "static"))
+        elif ab == "LoseStackOnRoundEnd" and v and not has_end:
+            r["end"].append(("dec", int(v), "static"))
+        elif ab == "LoseStackOnRoundEndByRatio" and v and not has_end:
+            r["end"].append(("ratio", float(v), "static"))
+        elif ab in STATIC_GIVE:
+            bd = a.get("buffData") or {}
+            y = bd.get("buffKeyword")
+            if not y or y == st.get("id") or (bd.get("target") or "Self") != "Self":
+                continue
+            ynm = ID2NAME.get(y)
+            if not ynm or not (ynm in defs or ynm in KW):
+                continue
+            yk, when = key(ynm), STATIC_GIVE[ab]
+            if any(x[0] == "gain" and x[1] == yk for x in r[when]):
+                continue
+            per = int(v) if ab == "GiveBuffOnRSPerStack" and v else None
+            mul = 1 if per else (v or 1)
+
+            def amt(x):   # (양, 몇 당): -1 은 보유 수치만큼
+                x = x or 0
+                return (1, 1) if x < 0 else (int(x * mul), per)
+            (pn, pp), (cn, cp) = amt(bd.get("stack")), amt(bd.get("turn"))
+            if pn or cn:
+                r[when].append(("gain", yk, pn, pp, bd.get("limit") or None, bool(bd.get("activeRound")), False, None, "static", cn, cp))
 
 
 PROB_RE = re.compile(r"(?<!당 )(?<!당)(\d+)\s*%\s*확률로")
@@ -2228,9 +2320,10 @@ def def_unb(defs):
 STAGE = {}   # run_identity 가 채운다 (stages(defs))
 
 
-def life_tick(life, u, when, skip=(), other=None, mskip=()):
+def life_tick(life, u, when, skip=(), other=None, mskip=(), sskip=()):
     """턴 시작·종료(·스킬 사용)에 보유 자원의 정의 효과를 낸다 (얻기 먼저, 감소·소멸은 그 뒤). other: 조건 "대상에게 X가 있으면"의 대상.
-    단계 자원은 수치에 맞는 단계(X II/III) 정의의 효과를 낸다. mskip: 메커니즘 스크립트가 맡은 자원 (새로 읽은 정의 효과는 건너뜀)."""
+    단계 자원은 수치에 맞는 단계(X II/III) 정의의 효과를 낸다. mskip: 메커니즘 스크립트가 맡은 자원 (새로 읽은 정의 효과는 건너뜀).
+    sskip: 메커니즘 스크립트가 맡은 자원 — 정적 데이터에서 더한 항목(static_life, 끝이 "static")은 자신·대상 모두 건너뛴다."""
     for k in [k for k in u.st if (k in life or k in STAGE) and k not in skip]:
         have = u.get(k)
         lk = k
@@ -2240,7 +2333,7 @@ def life_tick(life, u, when, skip=(), other=None, mskip=()):
                     lk = nm_
         if lk not in life:
             continue
-        acts = [a for a in life[lk][when] if not (a[0] == "inc0" and k in mskip)]
+        acts = [a for a in life[lk][when] if not (a[0] == "inc0" and k in mskip) and not (k in sskip and "static" in a)]
         for a in acts:
             if len(a) > 7 and a[7]:
                 w_ = other if a[7][0] == "대상" else u
@@ -2249,7 +2342,11 @@ def life_tick(life, u, when, skip=(), other=None, mskip=()):
             if a[0] == "gain" and have:
                 n = a[2] * (have // a[3]) if a[3] else a[2]
                 n = min(n, a[4]) if a[4] else n
-                if n:
+                if len(a) > 9:   # 정적 부여 (static_life): 위력과 횟수를 한 번에 ([못]: 출혈 1, 횟수 +수치)
+                    c = a[9] * (have // a[10]) if a[10] else a[9]
+                    if n or c:
+                        u.add(a[1], n, c, a[5])
+                elif n:
                     u.add(a[1], 0 if a[6:] and a[6] else n, n if a[6:] and a[6] else 0, a[5])
         for a in acts:
             if k not in u.st:
@@ -2263,6 +2360,11 @@ def life_tick(life, u, when, skip=(), other=None, mskip=()):
                 # (2026-12-11 Gemini 대조: 전에는 표식 수치 1 을 빼서 첫 턴 종료에 사라졌다)
                 v = u.st[k]
                 v[0] -= a[1]
+                if v[0] <= 0:
+                    u.st.pop(k, None)
+            elif a[0] == "ratio" and k not in u.dual and k != "Charge" and k not in KW.values() and not k.startswith("진동 - "):
+                v = u.st[k]   # 정적 LoseStackOnRoundEndByRatio: "턴 종료 시 수치가 절반으로 감소 (소수점 버림)"
+                v[0] = int(v[0] * (1 - a[1]))
                 if v[0] <= 0:
                     u.st.pop(k, None)
 
@@ -2288,6 +2390,14 @@ def std_bonus(me, tg, atype, sin=None, addc=True):
     out["en"] += tg.get("공격 위력 감소")
     out["para"] += tg.get("마비")
     return out
+
+
+def clash_level_power(diff):
+    """공격 레벨 차 diff(내 공격 레벨 - 상대 공격 레벨)의 합 위력 (내 쪽, 상대 쪽). 게임 원문 story-data KR_TutorialRenewalDesc
+    "공격 레벨이 대상과 3 차이 날 때마다 합 위력이 1씩 증가", 위키 Battle "1 Power per 3 Level difference, rounded down": 높은 쪽만 3 당 1.
+    score.clash_level_power 와 같은 규칙 (2026-12-21 검증 V2 발견 F11)."""
+    d = int(diff)   # 기프트의 평균 레벨(소수)은 0 쪽으로 버림
+    return (d // 3, 0) if d >= 0 else (0, (-d) // 3)
 
 
 def def_bonus(deffx, me, slot):
@@ -2431,7 +2541,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     kws_ = [KW[k] for k in (ident.get("keywords_kr") or []) if KW.get(k) in ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")]
     if supply is None and G is None and len(kws_) > 1 and DUAL_SUPPLY == "best":
         # 이중 키워드 인격 (출혈·파열 등): 팀원 4명이 한 키워드만 쌓아 주는 덱으로 키워드마다 돌려 높은 쪽 (전에는 둘 다 4명분이라 공급을 두 번 셌다, 2026-12-07)
-        outs = [o for o in (run_identity(ident, row, enemy, defs, turns, seed, trials, supply=[k], never=never) for k in kws_) if o]
+        # block 도 넘긴다 (2026-12-21 검증 V3-1: 안 넘기면 키워드를 끈 실행이 원래 실행과 같아 이중 키워드 39명의 키워드 값이 0)
+        outs = [o for o in (run_identity(ident, row, enemy, defs, turns, seed, trials, supply=[k], never=never, block=block) for k in kws_) if o]
         if not outs:
             return None
         best = max(outs, key=lambda o: o["sim_total"])
@@ -2439,6 +2550,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     if supply is None and len(kws_) > 1 and DUAL_SUPPLY == "half":
         supply = {k: 1.0 / len(kws_) for k in kws_}   # 키워드마다 팀원 공급 반씩
     rnd = random.Random(seed)
+    defs = ident_defs(ident, defs)   # 그 인격이 가리키는 버프 id 의 정의문 (같은 이름의 적판이 아니라, 2026-12-21 V5)
     ident = text_ident(ident)   # 스크립트 TEXT 가 고친 문장을 재사용 규칙(reuse_for)도 읽게 (5차)
     base_sk = [s for s in ident["skills"] if s.get("deck_count", 0) > 0 and s["coins"] and s["def_type"] == "ATTACK"]
     if not base_sk:
@@ -3024,8 +3136,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     else:
                         u.add(k, p)
                 u.next = {}
-            life_tick(life, me, "start", shared, mskip=mres_)
-            life_tick(life, tg, "start")
+            life_tick(life, me, "start", shared, mskip=mres_, sskip=mres_)
+            life_tick(life, tg, "start", sskip=mres_)
             for w_, r_, n_, dup_ in ZT:
                 if w_ == "start" and not (dup_ and r_ in me.st):
                     me.add(r_, n_)
@@ -3252,6 +3364,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 for k in ("final", "clash", "dmg", "coin"):
                     db[k] += sb[k]
                 db["lvl"] += sb["lvl"]
+                # 합에 쓰는 내 공격 레벨 보너스: 정의의 공격 레벨 + [공격 레벨 증가] - [공격 레벨 감소] (+ 기프트). 대상 [방어 레벨 감소]는 피해에만 (합은 공격 레벨끼리)
+                off_lv = db["lvl"] - tg.get("방어 레벨 감소") - me.get("공격 레벨 감소")
                 for k in ("coin", "final", "base", "clash", "dmg"):
                     add[k] += db[k]
                 if G:
@@ -3259,6 +3373,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     for k in ("coin", "final", "base", "clash", "dmg"):
                         add[k] += gm_[k]
                     db["lvl"] += gm_["lvl"]
+                    off_lv += gm_["lvl"] - G.def_now   # 기프트 레벨 중 대상 방어 레벨 감소(def_now)는 합에서 뺀다
                 coins = s["coins"]
                 base = s["base_power"] + add["base"] + add["final"]
                 cpow = [c["power"] + add["coin"] + cpw_[j] for j, c in enumerate(coins)]
@@ -3300,14 +3415,16 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         if b["when"] == "skill" and buff_at(b, "duel"):
                             give_buff(b, C)
                     tgc_ = tg_bonus(TGFX, ident, s, tg, mres_)[1]   # 대상 고유 상태의 "합 위력 -1"
+                    # 공격 레벨 차 합 위력: 내 공격 레벨(스킬 보정 + 버프) - 적 공격 레벨(enemy_level_diff - 대상 [공격 레벨 감소], 적 스킬 보정 0)
+                    lvc_m, lvc_e = clash_level_power((s.get("offense_correction") or 0) + off_lv - (SS.get("enemy_level_diff", 0) - tg.get("공격 레벨 감소")))
                     while my_n > 0 and en_n > 0 and guard < 30:
                         guard += 1
                         p = heads_p(me.sp)
-                        mine = base + add["clash"] + psv_pow
+                        mine = base + add["clash"] + psv_pow + lvc_m
                         for i in range(len(coins) - my_n, len(coins)):
                             if rnd.random() < p:   # 앞면: 더하기 코인은 더하고, 빼기 코인은 뺀다
                                 mine += cpow[i] if not neg else -abs(cpow[i])
-                        his = E["base"] + sum(E["coin"] for _ in range(max(0, en_n - sb["para"])) if rnd.random() < 0.5) - sb["en"] - tgc_
+                        his = E["base"] + sum(E["coin"] for _ in range(max(0, en_n - sb["para"])) if rnd.random() < 0.5) - sb["en"] - tgc_ + lvc_e
                         if mine > his:
                             en_n -= 1
                         elif his > mine:
@@ -3536,8 +3653,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 if hand and G.take_drop():   # 기프트의 [버림] (캐스크 스피리츠): 손에 남은 스킬 중 등급이 가장 낮은 1개를 버리고 다음 턴 새로 뽑음
                     hand.sort(key=lambda s_: s_["tier"])
                     hand.pop(0)
-            life_tick(life, me, "end", shared, mskip=mres_)
-            life_tick(life, tg, "end")
+            life_tick(life, me, "end", shared, mskip=mres_, sskip=mres_)
+            life_tick(life, tg, "end", sskip=mres_)
             for w_, r_, n_, dup_ in ZT:   # 정의문이 같은 증가를 내면 (장부에 있을 때) 그쪽만
                 if w_ == "end" and not (dup_ and r_ in me.st):
                     me.add(r_, n_)
@@ -3756,14 +3873,104 @@ def load_md_swap(D=None):
     if not os.path.exists(p):
         return {}
     return {int(k): tuple(v["deck"]) for k, v in json.load(open(p, encoding="utf-8")).items() if v.get("kind")}
-VOLATILE = set()   # 한 턴짜리 버프 (정적 데이터 buffClass VolatileBuff)
+VOLATILE = set()   # 한 턴짜리 버프 (정적 데이터 buffClass VolatileBuff): 전역 정의문 사전이 쓰는 버프 id 기준 (2026-12-21)
 SELF_TICK = {}   # 버프 id -> [(start|end, 양)]: 정적 데이터 GiveBuffOnRoundStart/End 가 자기 자신을 주는 계수기 ([시[始]] 턴 종료 1 등, 2026-12-07)
+BUFF_ST = {}   # 원본 버프 id -> 정적 버프 데이터 항목 (static-data/buff, 첫 항목)
+DEF_BY_ID = {}   # 원본 버프 id -> (이름, 정의문) (KR_Bufs*, 본편 KR_Bufs.json 먼저)
+DEF_ID = {}   # 이름 -> 전역 정의문 사전이 그 이름에 쓰는 원본 버프 id
+IDENT_DEF_IDS = {}   # 인격 id -> {이름: 버프 id}: 그 인격이 가리키는 버프가 같은 이름의 전역 정의와 다른 판일 때 (ident_defs)
+CAP_DEFAULT = 99   # Unit.add 의 기본 상한: 정적 maxStack 이 이보다 작을 때만 상한으로 쓴다
+_KR_REF = re.compile(r"\[([A-Za-z0-9_]+)\]")
+
+
+class Defs(dict):
+    """정의문 사전 (이름 -> 정의문). ids: 이름 -> 그 정의문의 원본 버프 id (정적 데이터 대조용, 2026-12-21)."""
+    ids = None
+
+
+def _kr_items(kr, prefix):
+    out = {}
+    for f in sorted(glob.glob(os.path.join(kr, prefix + "*.json"))):
+        try:
+            for it in json.load(open(f, encoding="utf-8-sig")).get("dataList", []):
+                if isinstance(it, dict) and "id" in it:
+                    out.setdefault(it["id"], it)
+        except Exception:
+            pass
+    return out
+
+
+def ident_buff_refs(ident, ks=None, kp=None):
+    """인격 하나가 가리키는 원본 버프 id, 우선순위 순서의 묶음: (스킬 부여 데이터 id, 스킬 원문 id, 패시브 원문·시작 버프 id).
+    원문은 story-data KR_Skills*(데이터와 같은 동기화 단계)·KR_Passive* 의 [영문 id] (데이터 desc_kr 은 한국어 이름으로 바뀌어 id 를 잃음).
+    한 인격이 같은 이름의 두 판을 가리키면 앞 묶음 것 (10917 [표류 관성]: 스킬은 ChargeKhakiAlly, 패시브 원문은 ChargeKhaki)."""
+    sks = ident.get("skills", []) + ident.get("extra_skills", []) + ident.get("defense_skills", [])
+    data = {b["keyword"] for s in sks for b in s.get("buffs", [])}
+    stext, ptext = set(), {b.get("buff") for b in ident.get("init_buffs") or [] if b.get("buff")} | set(ident.get("init_zero") or [])
+    up = _assume().get("uptie", 4)
+    for s in sks:
+        it = (ks or {}).get(s.get("text_id") if s.get("text_id") is not None else s["id"])
+        if it:   # 동기화 단계는 데이터와 같게 (단계 <= 가정 동기화 중 가장 높은 것, build.loc_level)
+            stext |= set(_KR_REF.findall(json.dumps(build.loc_level(it, up) if it.get("levelList") else it, ensure_ascii=False)))
+    for p in ident.get("passives", []) + ident.get("support_passives", []):
+        it = (kp or {}).get(p.get("id"))
+        if it:
+            ptext |= set(_KR_REF.findall(json.dumps(it, ensure_ascii=False)))
+    return data, stext - data, ptext - data - stext
+
+
+def ident_defs(ident, defs):
+    """인격 하나가 쓰는 정의문 사전: 그 인격 원문·데이터가 가리키는 버프 id 가 같은 이름의 전역 정의와 다른 판이면 그 id 의 정의문으로.
+    (같은 이름의 적·이벤트판 정의를 쓰지 않게: [해금 - I] 10115·10314 인격판 '방어 레벨 +1' vs 적판 '공격 레벨 +1, 방어 레벨 +1', 2026-12-21 V5)
+    바꿀 것이 없으면 defs 그대로. 바꾼 사전은 캐시해 같은 객체를 돌려준다 (one_turn·def_life 캐시가 id(defs) 를 열쇠로 씀)."""
+    iid = ident.get("id") if isinstance(ident, dict) else ident
+    if getattr(defs, "_ident", None) is not None:   # 이미 인격별 사전: 같은 인격이면 그대로, 다른 인격이면 원래 사전에서
+        if defs._ident == iid:
+            return defs
+        defs = defs._base
+    ov = IDENT_DEF_IDS.get(iid)
+    if not ov:
+        return defs
+    k_ = (id(defs), iid)
+    hit = _IDEFS.get(k_)
+    if hit is None or hit[0] is not defs:
+        d = Defs(defs)
+        d.ids = dict(getattr(defs, "ids", None) or DEF_ID)
+        d._ident, d._base = iid, defs
+        for nm, bid in ov.items():
+            d[nm] = DEF_BY_ID[bid][1]
+            d.ids[nm] = bid
+        hit = _IDEFS[k_] = (defs, d)   # 원래 사전도 붙잡아 id 가 다른 객체에 다시 쓰이지 않게
+    return hit[1]
+
+
+_IDEFS = {}
+
+
+def buff_static(name, defs=None):
+    """이 정의문 사전이 그 이름에 쓰는 원본 버프의 정적 데이터 항목 (없으면 {})."""
+    ids = getattr(defs, "ids", None) or DEF_ID
+    return BUFF_ST.get(ids.get(name)) or {}
+
+
+def is_volatile(name, defs=None):
+    """정적 buffClass VolatileBuff (그 턴이 끝나면 사라짐). 정의문의 원본 id 기준, 그 id 가 정적 데이터에 없으면 같은 이름이 모두 Volatile 일 때."""
+    st = buff_static(name, defs)
+    if st:
+        return st.get("buffClass") == "VolatileBuff"
+    return _CLS_ALL.get(name) == {"VolatileBuff"}
+
+
+_CLS_ALL = {}
 
 
 def load_defs():
-    """버프 정의문: 이름 -> 설명. 같은 이름이 여러 파일에 있으면 본편 KR_Bufs.json 을 먼저 보고,
-    인격 데이터(buffs)가 가리키는 버프 id 의 정의가 있으면 그것을 쓴다 (스토리·이벤트판 같은 이름 정의가 가리지 않게)."""
-    defs, byid = {}, {}
+    """버프 정의문: 이름 -> 설명 (Defs, ids: 이름 -> 원본 버프 id). 같은 이름이 여러 파일에 있으면 본편 KR_Bufs.json 을 먼저 보고,
+    인격이 가리키는 버프 id(스킬 부여 데이터, 그다음 원문 [id]·시작 버프)의 정의가 있으면 그것을 쓴다 (스토리·이벤트판 같은 이름 정의가 가리지 않게).
+    인격마다 가리키는 id 가 전역에 고른 것과 다른 판이면 IDENT_DEF_IDS 에 적어 ident_defs 가 그 인격에만 바꾼다 (2026-12-21 V5:
+    전에는 스킬 부여 데이터의 id 만 골라 원문만 가리키는 [해금 - I]·[당연한 믿음]·[자가 충전]·[재장전] 에 적판·다른 판 정의를 썼다)."""
+    defs, byid = Defs(), {}
+    ids_of = {}
     kr = os.path.join(ROOT, "sources", "story-data", "kr")
     if os.path.isdir(kr):
         files = sorted((f for f in os.listdir(kr) if f.startswith("KR_Bufs")), key=lambda f: (f != "KR_Bufs.json", f))
@@ -3775,11 +3982,16 @@ def load_defs():
                         ID2NAME.setdefault(b["id"], nm)
                     if nm and b.get("desc"):
                         d = re.sub(r"<[^>]+>", "", b["desc"]).replace("\n", " / ")
-                        defs.setdefault(nm, d)
+                        if nm not in defs:
+                            defs[nm] = d
+                            ids_of[nm] = b.get("id")
                         if b.get("id"):
                             byid.setdefault(b["id"], (nm, d))
             except Exception:
                 pass
+    DEF_BY_ID.clear()
+    DEF_BY_ID.update(byid)
+    refs = {}
     try:
         ids_ = json.load(open(os.path.join(ROOT, "data", "identities.json"), encoding="utf-8"))
         ID_TITLE.clear()
@@ -3796,23 +4008,61 @@ def load_defs():
                     atk_[s_["atk_type_kr"]] += s_["deck_count"]
         if atk_:
             globals()["TEAM_ATK"] = (list(atk_), list(atk_.values()))
+        if os.path.isdir(kr):
+            ks_, kp_ = _kr_items(kr, "KR_Skills"), _kr_items(kr, "KR_Passive")
+            refs = {i["id"]: ident_buff_refs(i, ks_, kp_) for i in ids_}
     except Exception:
         used = set()
     for bid in sorted(used):
         if bid in byid:
             nm, d = byid[bid]
             defs[nm] = d
+            ids_of[nm] = bid
+    # 인격별로 이름 -> 가리키는 id (스킬 부여 데이터 먼저, 그다음 스킬 원문, 패시브 원문·시작 버프)
+    pick = {}
+    for iid, grps in refs.items():
+        p_ = {}
+        for grp in grps:
+            for bid in sorted(grp):
+                if bid in byid and byid[bid][0] not in p_:
+                    p_[byid[bid][0]] = bid
+        pick[iid] = p_
+    # 스킬 부여 데이터가 고르지 않은 이름: 원문으로 가리키는 인격이 가장 많은 id (같으면 id 순)
+    data_nm = {byid[b][0] for b in used if b in byid}
+    votes = {}
+    for p_ in pick.values():
+        for nm, bid in p_.items():
+            if nm not in data_nm:
+                votes.setdefault(nm, Counter())[bid] += 1
+    for nm, c_ in votes.items():
+        bid = sorted(c_.items(), key=lambda x: (-x[1], x[0]))[0][0]
+        defs[nm] = byid[bid][1]
+        ids_of[nm] = bid
+    DEF_ID.clear()
+    DEF_ID.update(ids_of)
+    defs.ids = dict(ids_of)
+    IDENT_DEF_IDS.clear()
+    for iid, p_ in pick.items():
+        ov = {nm: bid for nm, bid in p_.items() if ids_of.get(nm) != bid and byid[bid][1] != defs.get(nm)}
+        if ov:
+            IDENT_DEF_IDS[iid] = ov
+    _IDEFS.clear()
     REFRESH.clear()
     REFRESH.update(key(n) for n, d in defs.items() if "합산되지 않" in d)   # "이 효과는 합산되지 않고, 갱신됨": 더하지 않고 큰 값으로
-    # 정적 데이터 buffClass: VolatileBuff 는 그 턴이 끝나면 사라진다 (신속·보호·[지키는 검] 등). 같은 이름의 버프가 모두 Volatile 일 때만
+    # 정적 데이터: buffClass VolatileBuff 는 그 턴이 끝나면 사라진다 (신속·보호·[지키는 검] 등). 정의문을 가져온 그 버프 id 의 것으로 본다
+    # (2026-12-21 V5: 전에는 같은 이름 버프가 모두 Volatile 일 때만이라 적판과 이름이 같은 [찢어진 추억]·[흑운도]·[도깨비팔]이 남았다)
     cls = {}
     SELF_TICK.clear()
+    BUFF_ST.clear()
     for f in sorted(glob.glob(os.path.join(ROOT, "sources", "openlethe", "src", "OpenLethe.Resources", "StaticData", "static-data", "buff", "*.json"))):
         try:
             d_ = json.load(open(f, encoding="utf-8-sig"))
         except Exception:
             continue
         for b in (d_.get("list", []) if isinstance(d_, dict) else d_):
+            if not isinstance(b, dict) or not b.get("id"):
+                continue
+            BUFF_ST.setdefault(b["id"], b)
             nm = ID2NAME.get(b.get("id"))
             if nm:
                 cls.setdefault(nm, set()).add(b.get("buffClass"))
@@ -3821,8 +4071,10 @@ def load_defs():
                 if a_.get("ability") in ("GiveBuffOnRoundStart", "GiveBuffOnRoundEnd") and bd_.get("buffKeyword") == b.get("id") and bd_.get("target") == "Self":
                     SELF_TICK.setdefault(b["id"], []).append(("start" if a_["ability"].endswith("Start") else "end",
                                                               (bd_.get("stack") or 0) * (a_.get("value") or 1)))
+    _CLS_ALL.clear()
+    _CLS_ALL.update(cls)
     VOLATILE.clear()
-    VOLATILE.update(key(n) for n, c in cls.items() if c == {"VolatileBuff"})
+    VOLATILE.update(key(n) for n in set(defs) | set(cls) if is_volatile(n, defs))
     return defs
 
 

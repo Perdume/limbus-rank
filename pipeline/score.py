@@ -26,6 +26,12 @@ import giftval as GVAL   # noqa: E402  거울 던전 기프트 묶음
 import egosup as ESUP   # noqa: E402  E.G.O 서포트 효과 (아군 회복·버프, 적 디버프)
 
 NOHIT = {"DealNoTarget", "ChangeAttackDamageToZero"}
+TAG_TAIL = re.compile(r"\s*\[[^\]]*\]\s*$")
+
+
+def untag(nm):
+    """스킬 이름 끝의 한자 꼬리표를 뗀다 ('흑수 묘 오의 - 운해현현[雲解顯現]' -> '흑수 묘 오의 - 운해현현'). 설명문은 꼬리표 없이 부른다."""
+    return TAG_TAIL.sub("", nm or "")
 
 
 def blend_metrics(ms, w):
@@ -579,6 +585,25 @@ def roll_dist(base, coins, p):
     return {max(k, 0): v for k, v in dist.items()} if min(dist) < 0 else dist
 
 
+def clash_level_power(diff):
+    """공격 레벨 차 diff(내 공격 레벨 - 상대 공격 레벨)의 합 위력 (내 쪽, 상대 쪽). 게임 원문 story-data KR_TutorialRenewalDesc
+    "공격 레벨이 대상과 3 차이 날 때마다 합 위력이 1씩 증가", 위키 Battle "1 Power per 3 Level difference, rounded down": 높은 쪽만 3 당 1.
+    sim.clash_level_power 와 같은 규칙 (2026-12-21 검증 V2 발견 F11)."""
+    d = int(diff)
+    return (d // 3, 0) if d >= 0 else (0, (-d) // 3)
+
+
+def panel_clash_win(base, coins, p, oc, panel, p_enemy):
+    """합 표본(panel) 상대 평균 합 승률. 표본 항목은 (기본 위력, 코인들[, 공격 레벨 보정]). 내 스킬 보정 oc 와 상대 보정의 차로
+    공격 레벨 차 합 위력을 더한다 (같은 레벨 인격끼리라 레벨 차 = 스킬 보정 차)."""
+    tot = 0.0
+    for e in panel:
+        b, cv = e[0], e[1]
+        lm, le = clash_level_power(oc - (e[2] if len(e) > 2 else 0))
+        tot += clash_win(base + lm, coins, p, b + le, cv, p_enemy)
+    return tot / len(panel)
+
+
 @lru_cache(maxsize=None)
 def clash_win(base_a, coins_a, p_a, base_b, coins_b, p_b):
     """합 승률. 매 라운드 남은 코인을 모두 던지고, 진 쪽이 앞 코인 1개를 잃는다. 동률은 재굴림."""
@@ -614,6 +639,7 @@ def skill_metrics(s, A, panel, crit=None):
         r_["rate"] = SIM_REUSE_RATE.get(f"{s.get('id')}:{j}")
     rb = RU.reuse_bonus(s) if ru else {}
     crit = A.get("crit_rate_other", 0.15) if crit is None else crit
+    oc = s.get("offense_correction") or 0   # 합 표본과의 공격 레벨 차 합 위력 (panel_clash_win)
     m = {"max_power": base + sum(x for x in v if x > 0), "min_power": max(0, base + sum(x for x in v if x < 0)),
          "offense_level": A["level"] + s["offense_correction"]}
     hit = s["def_type"] in ("ATTACK", "COUNTER")
@@ -648,7 +674,7 @@ def skill_metrics(s, A, panel, crit=None):
         if tag == "sp45":
             ex45 = ex
         if panel and s["can_clash"] and s["def_type"] in ("ATTACK", "GUARD", "EVADE"):
-            m[f"clash_win_{tag}"] = sum(clash_win(base, v, p, b, cv, A["enemy_head_chance"]) for b, cv in panel) / len(panel)
+            m[f"clash_win_{tag}"] = panel_clash_win(base, v, p, oc, panel, A["enemy_head_chance"])
         else:
             m[f"clash_win_{tag}"] = None
     # 조건 충족 시나리오: 설명문의 조건부 위력/피해량 증가를 최대치로 적용 (정신력 높음 기준)
@@ -689,7 +715,7 @@ def skill_metrics(s, A, panel, crit=None):
     m["reuse_coins"] = [[i + 1, round(ex45[i], 2), round(ex[i], 2)] for i in range(n_c) if ex[i] or ex45[i]]
     if m["clash_win_sp45"] is not None:
         key = (round(cbase + cd["clash"], 2), tuple(round(x, 2) for x in cv))
-        m["clash_win_cond"] = sum(clash_win(key[0], key[1], p, b, c2, A["enemy_head_chance"]) for b, c2 in panel) / len(panel)
+        m["clash_win_cond"] = panel_clash_win(key[0], key[1], p, oc, panel, A["enemy_head_chance"])
     else:
         m["clash_win_cond"] = None
     # 적에게 적중하지 않는 스킬(DealNoTarget, ChangeAttackDamageToZero: 오혈읍루 - 시, 눈부시지 않은 영광 - 유수 등)은 피해·적 상태이상 0
@@ -722,13 +748,13 @@ def skill_metrics(s, A, panel, crit=None):
 
 
 def build_panel(identities, size):
-    """합 기준 상대: 전체 인격 덱 스킬을 기대 위력 순으로 줄 세워 고르게 뽑은 표본."""
+    """합 기준 상대: 전체 인격 덱 스킬을 기대 위력 순으로 줄 세워 고르게 뽑은 표본. 항목 (기본 위력, 코인들, 공격 레벨 보정)."""
     pool = []
     for i in identities:
         for s in i["skills"]:
             if s["def_type"] == "ATTACK" and s["can_clash"] and s["coins"]:
                 v = signed(s)
-                pool += [(s["base_power"] + 0.5 * sum(v), s["base_power"], v)] * s["deck_count"]
+                pool += [(s["base_power"] + 0.5 * sum(v), s["base_power"], v, s.get("offense_correction") or 0)] * s["deck_count"]
     pool.sort()
     return [pool[int((k + 0.5) * len(pool) / size)][1:] for k in range(size)]
 
@@ -841,15 +867,52 @@ def main():
         r["burst_dmg_cond_nr"] = max([m["dmg_total_cond_nr"] for s, m in deck] + [max([m["dmg_total_cond_nr"] for s, m in mets if s["slot"] == "추가"] or [0])])
         # 반격: 맞으면 공짜로 나가는 추가 공격. 가장 강한 반격 피해 x 턴당 발동률 가정.
         # 조건부 변환 반격("'정오의 해체'로 발동됨")과 "[원호 방어] 전용 스킬" 같은 전용 반격은 뺀다 (2026-12-07 전에는 그것도 골랐다)
+        # 2026-12-21 (검증 V8, 사용자 카드 "원문으로 정해진 것부터"): 이름의 한자 꼬리표('운해현현[雲解顯現]')를 떼고도 맞추고,
+        # "골단 스킬 사용"·"반격 시 '…' 스킬을 사용함" 처럼 다른 스킬·코인 설명이 부르는 반격도 변환 반격으로 뺀다
+        # (10212 흑수 - 묘 필두 파우스트, 10508 검계 우두머리 뫼르소, 공명 조건 반격 10306·10814·11012).
+        skill_txt = [(o, t_) for o in i["defense_skills"] + i["skills"] + i["extra_skills"]
+                     for t_ in [o["desc_kr"] or ""] + [d_ or "" for c_ in o.get("coins") or [] for d_ in c_.get("desc_kr") or []] if t_]
         def counter_ok(s_):
             if "전용 스킬" in (s_["desc_kr"] or ""):
                 return False
-            nm_ = re.escape(s_["name_kr"] or "")
-            return not any(o is not s_ and nm_ and re.search(r"[‘'']" + nm_ + r"[’'']\s*(?:으)?로\s*(?:발동|변경)", o["desc_kr"] or "")
-                           for o in i["defense_skills"] + i["skills"])
+            nm0 = s_["name_kr"] or ""
+            if not nm0:
+                return True
+            for nm in {nm0, untag(nm0)}:
+                e_ = re.escape(nm)
+                pats = (r"[‘'’]" + e_ + r"[’'']\s*(?:으)?로\s*(?:발동|변경)",
+                        r"(?<![\w가-힣])" + e_ + r"\s*스킬(?:을|를)?\s*사용",
+                        r"[‘'’]" + e_ + r"[’'']\s*(?:스킬)?(?:을|를)?\s*사용")
+                if any(re.search(p_, t_) for o, t_ in skill_txt if o is not s_ for p_ in pats):
+                    return False
+            return True
         cands_ = [(s, m) for s, m in mets if s["slot"] != "추가" and s.get("deck_count", 0) == 0 and s["def_type_kr"] == "반격" and counter_ok(s)]
         r["counter_dmg"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond"] or 0 for s, m in cands_] or [0])
         r["counter_dmg_nr"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond_nr"] or 0 for s, m in cands_] or [0])
+        # 원호 방어 추가 행동 (2026-12-21 흑수 - 묘 필두 파우스트 63위 점검, 사용자 결정 카드): 아군이 일방 공격을 받을 때 [원호 방어]를 1 소모해
+        # 공격을 대신 받고 쓰는 "[원호 방어] 전용 스킬". 원호 방어를 덱의 공격 스킬("[전투 시작시] [원호 방어] N 얻음")이나 반격 몫으로 세는
+        # 반격으로 얻으면, 그 턴의 행동과 별개로 한 번 더 행동한다 (Prydwen: "Assist Defense lets her use two skills at once").
+        # 피해 = 전용 스킬이 반격이면 그 피해, "'X'로 발동됨"으로 바뀌면 바뀐 스킬 피해 중 큰 것 (조건 충족 값, 다른 계산식 값과 같은 기준).
+        # 턴당 발동률 = cover_hit_rate(그 턴에 아군이 일방 공격을 받을 확률, 가정) x 원호 방어를 가질 확률 1 - Π(1 - 출처 확률).
+        # 출처 확률: 덱 스킬은 회전 비중(deck_weights), 반격은 counter_rate (반격 피해와 같은 가정), cover_from_counter 가 거짓이면 반격 출처는 뺀다.
+        # 회피·방어 수비 스킬이나 패시브로만 얻는 원호 방어는 그 턴 공격을 대신하거나 조건이 따로라 세지 않는다.
+        # 전에는 10212 의 원호 전용 '운해현현'을 반격으로 잘못 세서(counter_dmg 52.5) 이 몫이 우연히 들어 있었다 (2026-12-21 반격 고침으로 빠짐)
+        cov_sk = [(s, m) for s, m in mets if s in i["defense_skills"] and re.search(r"\[원호 방어\]\s*전용 스킬", s["desc_kr"] or "")]
+        cov_d, cov_d_nr = 0.0, 0.0
+        for s_, m_ in cov_sk:
+            outs = [(s_, m_)] if s_["def_type_kr"] == "반격" else []
+            for nm in re.findall(r"[‘'’]([^‘'’]{2,40})[’'](?:으로|로) 발동됨", s_["desc_kr"] or ""):
+                outs += [(e, me) for e, me in mets if e is not s_ and untag(e["name_kr"] or "") == nm]
+            cov_d = max([cov_d] + [me["dmg_total_cond"] or 0 for e, me in outs])
+            cov_d_nr = max([cov_d_nr] + [me["dmg_total_cond_nr"] or 0 for e, me in outs])
+        GAIN_COVER = re.compile(r"\[전투 시작시\][^\n]*\[원호 방어\]\s*\d+\s*얻음")
+        p_src = [w / wsum for (s_, m_), w in zip(deck, wts) if GAIN_COVER.search(s_["desc_kr"] or "")]
+        if A.get("cover_from_counter", True):
+            p_src += [A.get("counter_rate", 0.5) for s_, m_ in cands_ if GAIN_COVER.search(s_["desc_kr"] or "")]
+        p_hold = 1 - math.prod(1 - p for p in p_src) if p_src else 0.0
+        r["cover_rate"] = round(A.get("cover_hit_rate", 0.5) * p_hold, 3) if cov_d else 0.0
+        r["cover_dmg"] = round(r["cover_rate"] * cov_d, 2)
+        r["cover_dmg_nr"] = round(r["cover_rate"] * cov_d_nr, 2)
         # ── 설명문에만 있던 효과들 (가정값은 config.json assumptions) ──
         all_lines = [l for x in i["passives"] + i["skills"] + i["extra_skills"] + i["defense_skills"] for l in x["desc_kr"].split("\n")] \
             + [l for x in i["skills"] + i["extra_skills"] for c_ in x["coins"] for d_ in c_["desc_kr"] for l in d_.split("\n")]
@@ -857,12 +920,14 @@ def main():
         base_rot = r["rot_dmg_cond"] or 0
         # 자동 추가 공격: 저절로 나가는 추가 스킬은 턴당 발동률만큼, 기본 스킬을 대체하는 강화형은 차액만큼 회전 피해에 더한다
         # 형태 전환: 덱 스킬 설명의 "‘X’로 발동됨"을 따라가 강화형 스킬로 바꾼 회전 피해를 구하고, 유지율만큼 섞는다
+        # (2026-12-21 흑수 - 묘 필두 파우스트 점검: 추가 스킬 이름 끝의 한자 꼬리표 '[雲解顯現]' 때문에 4명(10212·10516·10714·11018)이
+        #  형태 전환으로 안 잡히고 '바뀌는 추가 스킬' 몫(extra_swap_rate)으로 셌다. 꼬리표를 떼고도 맞춘다)
         extras = [(s_, m_) for s_, m_ in mets if s_["slot"] in ("추가",) and s_["name_kr"] and m_["dmg_cond"]]
         form_of, form_names = {}, set()
         for s_, m_ in deck:
             cands = []
             for nm in re.findall(r"[‘'’]([^‘'’]{2,40})[’'](?:으로|로) 발동됨", s_["desc_kr"]):
-                cands += [(e, me) for e, me in extras if e["name_kr"] == nm or e["name_kr"].startswith(nm + " ")]
+                cands += [(e, me) for e, me in extras if e["name_kr"] == nm or e["name_kr"].startswith(nm + " ") or untag(e["name_kr"]) == nm]
             if cands:
                 e, me = max(cands, key=lambda t: t[1]["dmg_cond"])
                 form_of[id(s_)] = me
@@ -924,7 +989,7 @@ def main():
         rate = A.get("crit_rate_poise", 0.5) if poise else (A.get("crit_rate_other", 0.15) if has_crit else 0.0)
         r["crit_bonus"] = min(cb, 50.0)
         r["crit_factor"] = round(1 + rate * (0.2 + r["crit_bonus"] / 100), 3)
-        r["rot_dmg_full"] = (r["rot_dmg_cond"] or 0) + (r["rot_status_dmg"] or 0) + r["counter_dmg"] + r["extra_rot_dmg"] + r["form_gain"]
+        r["rot_dmg_full"] = (r["rot_dmg_cond"] or 0) + (r["rot_status_dmg"] or 0) + r["counter_dmg"] + r["cover_dmg"] + r["extra_rot_dmg"] + r["form_gain"]
         r["cond_gain"] = (r["rot_dmg_cond"] or 0) / (r["rot_dmg_sp45"] or 1) - 1
         r["burst_dmg_sp45"] = max([m["dmg_total_sp45"] for s, m in deck] or [0])
         r["extra_skill_count"] = len(i["extra_skills"])
@@ -950,7 +1015,7 @@ def main():
             r[f"md_rot_{key}"] = rot_md(key)
         md_base = r["md_rot_dmg_cond"] or 0
         md_form = form_for(wmd, md_base)[1] if form_of and md_base else 0.0
-        r["md_rot_dmg_full"] = md_base + (r["md_rot_status_dmg"] or 0) + r["counter_dmg"] + extra_gain("dmg_cond", md_base) + md_form
+        r["md_rot_dmg_full"] = md_base + (r["md_rot_status_dmg"] or 0) + r["counter_dmg"] + r["cover_dmg"] + extra_gain("dmg_cond", md_base) + md_form
         r["md_status_total"] = sum(m["status"].get(k, 0) * w for k in MAIN_STATUS for (s, m), w in zip(deck, wmd)) / (sum(wmd) or 1)
         for sin in SINS:
             r[f"sin_{SIN_KR[sin]}"] = sum(s["deck_count"] for s, m in deck if s["sin"] == sin)
@@ -1232,6 +1297,11 @@ def main():
             best.setdefault(frozenset(sinners_of(r)), r)
         grp[a] = list(best.values())
     mixed = []
+    def mixed_ok(ids, combo):
+        """README '한 소속이 5자리 이상이면 그 소속 덱': 자리를 매긴 소속(cnt)이 아니라 실제 소속으로 센다 (2026-12-21 검증 V6).
+        '거미집 약지 아비'처럼 두 소속인 인격은 양쪽에 다 든다. 소속마다 2자리 이상, 5자리 미만."""
+        mem = [sum(slots_of[i] for i in ids if g in assoc_of[i]) for g in combo]
+        return min(mem) >= 2 and max(mem) < 5
     for n_g in (2, 3):
         for combo in _comb(sorted(grp), n_g):
             gi = {g: {r["id"] for r in assoc[g]} for g in combo}
@@ -1251,7 +1321,7 @@ def main():
             pool = sorted(((r, g) for g in combo for r in grp[g]), key=lambda t: -t[0]["score_overall"])
             for r, g in pool:
                 take(r, g)
-            if len(used) < 7 or min(cnt[g] for g in combo) < 2 or max(cnt.values()) >= 5:
+            if len(used) < 7 or min(cnt[g] for g in combo) < 2 or max(cnt.values()) >= 5 or not mixed_ok([r["id"] for r in team], combo):
                 continue
             ids = [r["id"] for r in team]
             # 결속은 같은 소속끼리만 센다: 소속별로 따로 이어진 인격을 모은다
@@ -1573,6 +1643,7 @@ def main():
     for r in id_rows:
         full_ = r.get("rot_dmg_full") or 0
         cut_ = ((r.get("rot_dmg_cond") or 0) - (r.get("rot_dmg_cond_nr") or 0) + (r.get("counter_dmg") or 0) - (r.get("counter_dmg_nr") or 0)
+                + (r.get("cover_dmg") or 0) - (r.get("cover_dmg_nr") or 0)
                 + (r.get("extra_rot_dmg") or 0) - (r.get("extra_rot_dmg_nr") or 0))
         psv_nr = r["rot_dmg_psv"] * max(0.0, full_ - cut_) / full_ if full_ > 0 else r["rot_dmg_psv"]
         bc_ = r.get("burst_dmg_cond") or 0
@@ -2081,6 +2152,10 @@ def main():
         mx_, bench_of = [], {}
         for sc, base, coh, combo, ids, link, cnt, gpos in top:
             t2, b2 = pick_best(ids, [gids[g] for g in gpos], frozenset(x for g in combo for x in gids[g]))
+            if not mixed_ok(t2, combo):      # 바꿔 보기가 한 소속을 5자리로 만들면 탐욕 편성 그대로 (그것도 규칙 밖이면 뺌)
+                if not mixed_ok(ids, combo):
+                    continue
+                t2, b2 = list(ids), []
             bench_of[frozenset(t2)] = b2
             mx_.append((lineup(t2, b2), base, coh, combo, t2, link, cnt, gpos))
         mx_.sort(key=lambda m: -m[0])
@@ -2190,7 +2265,7 @@ def main():
         write_csv(os.path.join(R, f"ego_{name}.csv"), sorted(ego_rows, key=lambda r: r[f"rank_{name}"]), cols)
 
     json.dump({"assumptions": A, "presets": cfg["presets"], "ego_presets": cfg["ego_presets"],
-               "clash_panel": [{"base": b, "coins": list(c)} for b, c in panel],
+               "clash_panel": [{"base": b, "coins": list(c), "oc": o} for b, c, o in panel],
                "identities": id_rows, "egos": ego_rows},
               open(os.path.join(D, "metrics.json"), "w", encoding="utf-8"), ensure_ascii=False)
     def slim(s):
