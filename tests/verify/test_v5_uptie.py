@@ -65,7 +65,7 @@ def slot_rows(i, u):
 @pytest.mark.parametrize("u", [1, 2, 3])
 def test_동기화_단계별_인격_수치(built, at, u):
     """동기화 u: 속도(u 번째), 시작 버프·정신력 조건(단계 <= u), 해금된 덱 스킬 슬롯, 모든 스킬의 위력·코인·부여 버프, 패시브 목록·조건.
-    손 입력 인격(10516·11018)은 아래 발견 테스트에서 따로 본다."""
+    손 입력 인격은 빼고 본다 (12/21 부터 손 입력 없음: 12/10 패치 인격 10516·11018 도 원본에서 와서 여기 든다)."""
     at(u)
     I = [i for i in built[u] if i["id"] not in MANUAL]
     rows = [r for i in I for r in C.identity_rows(i)]
@@ -76,13 +76,21 @@ def test_동기화_단계별_인격_수치(built, at, u):
     assert rows == [], _fmt(rows)
 
 
-@pytest.mark.xfail(strict=True, reason="발견: 손 입력(manual/static/20261210.json) 인격 10516 흑수 - 사 필두·11018 취수야객은 스킬 skillData 를 "
-                   "동기화 4 하나만 넣어서 동기화 1~3 build 에 스킬이 하나도 없다 (공식 원본은 단계 1~4 가 다 있음). 그래서 도상구축 단계 점수 "
-                   "craft_sync.json s1~s3 가 -4.1~-4.4 (합 -10.2, 다른 인격 최저 -1.9)로 바닥이다")
+# 12/10 패치 인격 10516 흑수 - 사 필두·11018 취수야객. 12/21 까지는 손 입력(manual/static/20261210.json)이 스킬 skillData 를 동기화 4 하나만
+# 넣어서 동기화 1~3 build 에 스킬이 하나도 없었다 (발견, 도상구축 craft_sync.json s1~s3 가 -4.1~-4.4 로 바닥). 공식 원본(openlethe 83f5838)으로
+# 바꾼 뒤에는 단계 1~4 가 다 있으므로 위 테스트(MANUAL 이 비어 두 인격도 포함)와 이 테스트가 통과해야 한다.
+NEW_1210 = {10516, 11018}
+
+
 @pytest.mark.parametrize("u", [1, 2, 3])
-def test_동기화_단계별_손입력_인격_스킬(built, at, u):
+def test_동기화_단계별_12월10일_인격_스킬(built, at, u):
+    """12/10 패치 인격 두 명이 동기화 1~3 build 에도 있고, 덱 스킬 슬롯·모든 스킬 수치가 그 단계 원본과 같다 (손 입력이 아니라 원본에서 옴)."""
     at(u)
-    rows = [r for i in built[u] if i["id"] in MANUAL for r in slot_rows(i, u)]
+    I = [i for i in built[u] if i["id"] in NEW_1210]
+    assert {i["id"] for i in I} == NEW_1210 and not any(i.get("manual") for i in I)
+    rows = [r for i in I for r in slot_rows(i, u)]
+    rows += [r for i in I for s in C.all_identity_skills(i) for r in C.skill_rows(i["id"], s, u)]
+    assert all(i["skills"] for i in I)
     assert rows == [], _fmt(rows)
 
 
