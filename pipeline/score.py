@@ -26,6 +26,12 @@ import giftval as GVAL   # noqa: E402  거울 던전 기프트 묶음
 import egosup as ESUP   # noqa: E402  E.G.O 서포트 효과 (아군 회복·버프, 적 디버프)
 
 NOHIT = {"DealNoTarget", "ChangeAttackDamageToZero"}
+TAG_TAIL = re.compile(r"\s*\[[^\]]*\]\s*$")
+
+
+def untag(nm):
+    """스킬 이름 끝의 한자 꼬리표를 뗀다 ('흑수 묘 오의 - 운해현현[雲解顯現]' -> '흑수 묘 오의 - 운해현현'). 설명문은 꼬리표 없이 부른다."""
+    return TAG_TAIL.sub("", nm or "")
 
 
 def blend_metrics(ms, w):
@@ -872,7 +878,7 @@ def main():
             nm0 = s_["name_kr"] or ""
             if not nm0:
                 return True
-            for nm in {nm0, re.sub(r"\s*\[[^\]]*\]\s*$", "", nm0)}:
+            for nm in {nm0, untag(nm0)}:
                 e_ = re.escape(nm)
                 pats = (r"[‘'’]" + e_ + r"[’'']\s*(?:으)?로\s*(?:발동|변경)",
                         r"(?<![\w가-힣])" + e_ + r"\s*스킬(?:을|를)?\s*사용",
@@ -883,6 +889,30 @@ def main():
         cands_ = [(s, m) for s, m in mets if s["slot"] != "추가" and s.get("deck_count", 0) == 0 and s["def_type_kr"] == "반격" and counter_ok(s)]
         r["counter_dmg"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond"] or 0 for s, m in cands_] or [0])
         r["counter_dmg_nr"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond_nr"] or 0 for s, m in cands_] or [0])
+        # 원호 방어 추가 행동 (2026-12-21 흑수 - 묘 필두 파우스트 63위 점검, 사용자 결정 카드): 아군이 일방 공격을 받을 때 [원호 방어]를 1 소모해
+        # 공격을 대신 받고 쓰는 "[원호 방어] 전용 스킬". 원호 방어를 덱의 공격 스킬("[전투 시작시] [원호 방어] N 얻음")이나 반격 몫으로 세는
+        # 반격으로 얻으면, 그 턴의 행동과 별개로 한 번 더 행동한다 (Prydwen: "Assist Defense lets her use two skills at once").
+        # 피해 = 전용 스킬이 반격이면 그 피해, "'X'로 발동됨"으로 바뀌면 바뀐 스킬 피해 중 큰 것 (조건 충족 값, 다른 계산식 값과 같은 기준).
+        # 턴당 발동률 = cover_hit_rate(그 턴에 아군이 일방 공격을 받을 확률, 가정) x 원호 방어를 가질 확률 1 - Π(1 - 출처 확률).
+        # 출처 확률: 덱 스킬은 회전 비중(deck_weights), 반격은 counter_rate (반격 피해와 같은 가정), cover_from_counter 가 거짓이면 반격 출처는 뺀다.
+        # 회피·방어 수비 스킬이나 패시브로만 얻는 원호 방어는 그 턴 공격을 대신하거나 조건이 따로라 세지 않는다.
+        # 전에는 10212 의 원호 전용 '운해현현'을 반격으로 잘못 세서(counter_dmg 52.5) 이 몫이 우연히 들어 있었다 (2026-12-21 반격 고침으로 빠짐)
+        cov_sk = [(s, m) for s, m in mets if s in i["defense_skills"] and re.search(r"\[원호 방어\]\s*전용 스킬", s["desc_kr"] or "")]
+        cov_d, cov_d_nr = 0.0, 0.0
+        for s_, m_ in cov_sk:
+            outs = [(s_, m_)] if s_["def_type_kr"] == "반격" else []
+            for nm in re.findall(r"[‘'’]([^‘'’]{2,40})[’'](?:으로|로) 발동됨", s_["desc_kr"] or ""):
+                outs += [(e, me) for e, me in mets if e is not s_ and untag(e["name_kr"] or "") == nm]
+            cov_d = max([cov_d] + [me["dmg_total_cond"] or 0 for e, me in outs])
+            cov_d_nr = max([cov_d_nr] + [me["dmg_total_cond_nr"] or 0 for e, me in outs])
+        GAIN_COVER = re.compile(r"\[전투 시작시\][^\n]*\[원호 방어\]\s*\d+\s*얻음")
+        p_src = [w / wsum for (s_, m_), w in zip(deck, wts) if GAIN_COVER.search(s_["desc_kr"] or "")]
+        if A.get("cover_from_counter", True):
+            p_src += [A.get("counter_rate", 0.5) for s_, m_ in cands_ if GAIN_COVER.search(s_["desc_kr"] or "")]
+        p_hold = 1 - math.prod(1 - p for p in p_src) if p_src else 0.0
+        r["cover_rate"] = round(A.get("cover_hit_rate", 0.5) * p_hold, 3) if cov_d else 0.0
+        r["cover_dmg"] = round(r["cover_rate"] * cov_d, 2)
+        r["cover_dmg_nr"] = round(r["cover_rate"] * cov_d_nr, 2)
         # ── 설명문에만 있던 효과들 (가정값은 config.json assumptions) ──
         all_lines = [l for x in i["passives"] + i["skills"] + i["extra_skills"] + i["defense_skills"] for l in x["desc_kr"].split("\n")] \
             + [l for x in i["skills"] + i["extra_skills"] for c_ in x["coins"] for d_ in c_["desc_kr"] for l in d_.split("\n")]
@@ -890,12 +920,14 @@ def main():
         base_rot = r["rot_dmg_cond"] or 0
         # 자동 추가 공격: 저절로 나가는 추가 스킬은 턴당 발동률만큼, 기본 스킬을 대체하는 강화형은 차액만큼 회전 피해에 더한다
         # 형태 전환: 덱 스킬 설명의 "‘X’로 발동됨"을 따라가 강화형 스킬로 바꾼 회전 피해를 구하고, 유지율만큼 섞는다
+        # (2026-12-21 흑수 - 묘 필두 파우스트 점검: 추가 스킬 이름 끝의 한자 꼬리표 '[雲解顯現]' 때문에 4명(10212·10516·10714·11018)이
+        #  형태 전환으로 안 잡히고 '바뀌는 추가 스킬' 몫(extra_swap_rate)으로 셌다. 꼬리표를 떼고도 맞춘다)
         extras = [(s_, m_) for s_, m_ in mets if s_["slot"] in ("추가",) and s_["name_kr"] and m_["dmg_cond"]]
         form_of, form_names = {}, set()
         for s_, m_ in deck:
             cands = []
             for nm in re.findall(r"[‘'’]([^‘'’]{2,40})[’'](?:으로|로) 발동됨", s_["desc_kr"]):
-                cands += [(e, me) for e, me in extras if e["name_kr"] == nm or e["name_kr"].startswith(nm + " ")]
+                cands += [(e, me) for e, me in extras if e["name_kr"] == nm or e["name_kr"].startswith(nm + " ") or untag(e["name_kr"]) == nm]
             if cands:
                 e, me = max(cands, key=lambda t: t[1]["dmg_cond"])
                 form_of[id(s_)] = me
@@ -957,7 +989,7 @@ def main():
         rate = A.get("crit_rate_poise", 0.5) if poise else (A.get("crit_rate_other", 0.15) if has_crit else 0.0)
         r["crit_bonus"] = min(cb, 50.0)
         r["crit_factor"] = round(1 + rate * (0.2 + r["crit_bonus"] / 100), 3)
-        r["rot_dmg_full"] = (r["rot_dmg_cond"] or 0) + (r["rot_status_dmg"] or 0) + r["counter_dmg"] + r["extra_rot_dmg"] + r["form_gain"]
+        r["rot_dmg_full"] = (r["rot_dmg_cond"] or 0) + (r["rot_status_dmg"] or 0) + r["counter_dmg"] + r["cover_dmg"] + r["extra_rot_dmg"] + r["form_gain"]
         r["cond_gain"] = (r["rot_dmg_cond"] or 0) / (r["rot_dmg_sp45"] or 1) - 1
         r["burst_dmg_sp45"] = max([m["dmg_total_sp45"] for s, m in deck] or [0])
         r["extra_skill_count"] = len(i["extra_skills"])
@@ -983,7 +1015,7 @@ def main():
             r[f"md_rot_{key}"] = rot_md(key)
         md_base = r["md_rot_dmg_cond"] or 0
         md_form = form_for(wmd, md_base)[1] if form_of and md_base else 0.0
-        r["md_rot_dmg_full"] = md_base + (r["md_rot_status_dmg"] or 0) + r["counter_dmg"] + extra_gain("dmg_cond", md_base) + md_form
+        r["md_rot_dmg_full"] = md_base + (r["md_rot_status_dmg"] or 0) + r["counter_dmg"] + r["cover_dmg"] + extra_gain("dmg_cond", md_base) + md_form
         r["md_status_total"] = sum(m["status"].get(k, 0) * w for k in MAIN_STATUS for (s, m), w in zip(deck, wmd)) / (sum(wmd) or 1)
         for sin in SINS:
             r[f"sin_{SIN_KR[sin]}"] = sum(s["deck_count"] for s, m in deck if s["sin"] == sin)
@@ -1611,6 +1643,7 @@ def main():
     for r in id_rows:
         full_ = r.get("rot_dmg_full") or 0
         cut_ = ((r.get("rot_dmg_cond") or 0) - (r.get("rot_dmg_cond_nr") or 0) + (r.get("counter_dmg") or 0) - (r.get("counter_dmg_nr") or 0)
+                + (r.get("cover_dmg") or 0) - (r.get("cover_dmg_nr") or 0)
                 + (r.get("extra_rot_dmg") or 0) - (r.get("extra_rot_dmg_nr") or 0))
         psv_nr = r["rot_dmg_psv"] * max(0.0, full_ - cut_) / full_ if full_ > 0 else r["rot_dmg_psv"]
         bc_ = r.get("burst_dmg_cond") or 0

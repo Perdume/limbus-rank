@@ -7,9 +7,9 @@
 """
 
 
-def hit(cx, base, coins, atk="참격", lvl=0, dmg=0.0, crit_dmg=0.0, on_coin=None, mul=1.0, final=0.0, on_sink=None):
+def hit(cx, base, coins, atk="참격", lvl=0, dmg=0.0, crit_dmg=0.0, on_coin=None, mul=1.0, final=0.0, on_sink=None, coin_dmg=None):
     """일방 공격. coins: 더하기 코인 위력 목록. on_coin(i, head, crit) 은 코인 적중마다 (부여·발동 같은 효과).
-    mul: 피해 배율 (흐트러진 대상 등, 부르는 쪽이 정함), final: 최종 위력 더하기.
+    mul: 피해 배율 (흐트러진 대상 등, 부르는 쪽이 정함), final: 최종 위력 더하기. coin_dmg: 코인마다 더하는 피해량 (그 코인 줄의 '피해량 +N%').
     코인마다 on_coin 뒤 시뮬 본체처럼 대상 [파열]·[침잠] 피해(위력만큼, 횟수 1 감소)를 키워드 피해로 낸다. on_sink() 는 [침잠] 피해 때.
     돌려주는 값: 직접 피해 합."""
     me, tg, rnd = cx.me, cx.tg, cx.rnd
@@ -27,7 +27,7 @@ def hit(cx, base, coins, atk="참격", lvl=0, dmg=0.0, crit_dmg=0.0, on_coin=Non
         up = (min(me.get("피해량 증가"), 10) + min(me.get(f"{atk} 피해량 증가"), 10)
               + min(tg.get("취약"), 10) + min(tg.get(f"{atk} 취약"), 10)) * 0.1
         crit = rnd.random() < min(1.0, me.get("Breath") * 0.05)
-        tot += max(0.0, power) * lvlf * (1 + up + dmg) * ((1.2 + crit_dmg) if crit else 1.0) * mul
+        tot += max(0.0, power) * lvlf * (1 + up + dmg + (coin_dmg[i] if coin_dmg else 0.0)) * ((1.2 + crit_dmg) if crit else 1.0) * mul
         if crit:
             me.tick("Breath")
         if on_coin:

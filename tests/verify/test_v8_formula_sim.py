@@ -101,6 +101,32 @@ def test_10212_counter_excludes_conversion(data):
     assert cdmg <= 0.5 * base + 0.01, f"counter_dmg {cdmg} > 0.5 x 존명. {base}"
 
 
+def test_10212_cover_extra_action(data):
+    """원호 방어 추가 행동 (2026-12-21 사용자 결정 '턴당 0.25로 넣기'): 흑수 - 묘 필두 파우스트는 스킬 3(회전 비중 1/6)과
+    반격 '존명.'(반격 발동률 0.5)으로 [원호 방어]를 얻고, 원호 전용 '초속호위'가 [천구성도] 10 이상이면 '운해현현'으로 바뀐다.
+    발동률 = 0.5 x (1 - (1 - 1/6)(1 - 0.5)) = 0.292, 피해 = 운해현현 조건 충족 피해 x 발동률."""
+    M, _, I, _ = data
+    r = M[10212]
+    assert abs(r["cover_rate"] - 0.5 * (1 - (5 / 6) * 0.5)) < 0.002, r["cover_rate"]
+    un = max(s["metrics"]["dmg_total_cond"] for s in I[10212]["defense_skills"] if s["name_kr"].startswith("흑수 묘 오의 - 운해현현"))
+    assert abs(r["cover_dmg"] - r["cover_rate"] * un) < 0.05, (r["cover_dmg"], un)
+
+
+def test_cover_only_from_attack_or_counter(data):
+    """회피·방어 수비 스킬로만 [원호 방어]를 얻는 인격(거미집 약지 아비, 쐐기 사무소 대표)은 원호 추가 행동을 세지 않는다 (그 턴 공격을 대신함).
+    반격 '수호자'로 얻는 새벽 사무소 대표는 반격 몫 가정(0.5)으로 0.25."""
+    M, _, _, _ = data
+    assert M[10614]["cover_dmg"] == 0 and M[11116]["cover_dmg"] == 0
+    assert abs(M[11216]["cover_rate"] - 0.25) < 0.002 and M[11216]["cover_dmg"] > 0
+
+
+@pytest.mark.parametrize("iid", [10212, 10516, 10714, 11018])
+def test_form_transform_matches_tagged_name(data, iid):
+    """"'X'로 발동됨" 형태 전환은 추가 스킬 이름 끝 한자 꼬리표('[雲解顯現]')를 떼고도 맞춘다 (2026-12-21, 전에는 4명이 빠짐)."""
+    M, _, _, _ = data
+    assert M[iid]["form_rot_dmg"] is not None
+
+
 def test_10508_golddan_is_s3_followup(data):
     """검계 우두머리 뫼르소: '골단' 은 S3 '육참' 의 '[합 패배] 피격 후 골단 스킬 사용' 으로만 나가는 반격이다."""
     _, _, I, _ = data
