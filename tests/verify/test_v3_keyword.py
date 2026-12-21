@@ -52,9 +52,8 @@ def test_dual_keyword_block_changes_result():
         assert sim.kw_part(off) < sim.kw_part(full), (iid, x["title_kr"], names, sim.kw_part(full), sim.kw_part(off))
 
 
-@pytest.mark.xfail(strict=True, reason="발견 V3-1: data/sim.json 에서 상태이상 키워드 2개 이상 인격 39명이 sim_kwv = 0, "
-                                        "kw_part(full) == sim_kwv_off (키워드를 꺼도 아무것도 안 바뀐 것으로 기록)")
 def test_committed_dual_keyword_kwv_not_zero(outdir):
+    """발견 V3-1 (12/18 data 에서 이중 키워드 39명 sim_kwv = 0) 은 2026-12-21 고치고 다시 계산함."""
     zero = []
     for o in simenv.load("sim.json"):
         if len(_kws(o)) >= 2 and abs(sim.kw_part(o) - o["sim_kwv_off"]) < 1e-6:

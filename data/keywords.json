@@ -403,6 +403,10 @@
   "kr": "차원 표류",
   "en": "Dimensional Castaway"
  },
+ "DrunkAwakeningAlly": {
+  "kr": "정신 각성[취기]",
+  "en": "Mental Awakening [Drunken Haze]"
+ },
  "DuelDeclaration_DonQuixote": {
   "kr": "결투 선포 - 돈키호테",
   "en": "Declared Duel - Don Quixote"
@@ -562,6 +566,10 @@
  "HitTakeDamageUp": {
   "kr": "타격 취약",
   "en": "Blunt Fragility"
+ },
+ "Hoegwangbanjo": {
+  "kr": "낭랑[浪浪]",
+  "en": "Unrestrained Ripples [浪浪]"
  },
  "HoldingBreath": {
   "kr": "깊은 들숨",
@@ -911,6 +919,10 @@
   "kr": "나생[羅生]",
   "en": "Entangled Life [羅生]"
  },
+ "SamjaeGeombeop": {
+  "kr": "낭랑검법",
+  "en": "Blade Art of Unrestrained Ripples"
+ },
  "ScarletDamageUp": {
   "kr": "색욕 피해량 증가",
   "en": "Lust DMG Up"
@@ -959,6 +971,10 @@
   "kr": "나비",
   "en": "Butterfly"
  },
+ "SipOfAlcoholAlly": {
+  "kr": "한 모금(眞)",
+  "en": "Swig (眞)"
+ },
  "SlashDamageUp": {
   "kr": "참격 피해량 증가",
   "en": "Slash DMG Up"
@@ -978,6 +994,14 @@
  "SlashTakeDamageUp": {
   "kr": "참격 취약",
   "en": "Slash Fragility"
+ },
+ "SnakeHeatMeursault": {
+  "kr": "패사암야[伯巳暗夜]",
+  "en": "Headserpent's Shadowskulk [伯巳暗夜]"
+ },
+ "SnakePoison": {
+  "kr": "뱀 독",
+  "en": "Snake Venom"
  },
  "SnakeStance": {
   "kr": "사완",
@@ -1205,11 +1229,11 @@
  },
  "YesdragonBlood": {
   "kr": "오혈루",
-  "en": "YesdragonBlood"
+  "en": "Tarnished Bloodtears"
  },
  "YesdragonHarpoon": {
   "kr": "매화첨-춘[埋花櫼-春]",
-  "en": "YesdragonHarpoon"
+  "en": "Flower-burying Wedge - Spring [埋花櫼-春]"
  },
  "YesdragonNodie": {
   "kr": "불허[不許]",

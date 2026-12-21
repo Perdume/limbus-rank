@@ -3,7 +3,7 @@
 같은 인격을 공식(data/metrics.json)과 시뮬(data/sim.json)이 따로 계산한다. 순위가 크게 엇갈리면 적어도 하나가 설명문을 잘못 읽었을 수 있다.
 - 순위 상관이 오늘 값보다 떨어지지 않는지, 공식 상위·시뮬 하위 같은 교차 이상치가 없는지.
 - 회귀 잔차가 큰 인격은 손으로 읽어 진단한 목록 안에 있어야 한다 (새 이상치가 생기면 읽고 목록에 넣는다).
-- 공식 쪽 반격 후보 고르기(score.counter_ok)가 '다른 스킬로 발동되는 반격'을 놓친 인격은 xfail(strict) 로 남긴다.
+- 공식 쪽 반격 후보 고르기(score.counter_ok)가 '다른 스킬로 발동되는 반격'을 빼는지 본다 (12/18 발견, 2026-12-21 고침).
 표와 진단은 tools/verify/v8_formula_sim.py 가 /tmp/limbus_verify/v8/formula_sim.tsv, counter_audit.tsv 에 쓴다.
 """
 import pytest
@@ -16,19 +16,22 @@ SPEARMAN_MIN = {("rot_dmg_psv", "sim_dmg"): 0.85,          # 오늘 0.8695
                 ("rot_dmg_total_cond", "sim_total"): 0.70}  # 오늘 0.7236
 # log(sim_dmg) ~ log(rot_dmg_psv) 잔차 |z| >= 2 인 인격, 손으로 읽은 진단 (보고서 (d))
 KNOWN_RESID = {
-    10508: "공식 결함 — 골단(S3 합 패배 뒤 사용)을 반격으로 셈",
     11018: "모형 차이 — 변신·추가 스킬 스크립트",
     10415: "모형 차이 — 공간참 추가 스킬 연쇄",
     11005: "공식 한계 — 마이너스 코인",
     11205: "생존 결합 — 시뮬에서 일찍 죽음",
     11007: "생존 결합",
     11001: "생존 결합",
-    10212: "공식 결함 — 운해현현[雲解顯現] 꼬리표 때문에 변환 반격을 못 거름",
     10711: "모형 차이 — 집중【저격】 스크립트",
     10613: "팀 가정 차이 — 흑수환염 최대 중첩",
+    # 2026-12-21 고친 뒤 다시 계산한 data 에서 새로 문턱(2)을 넘은 셋. 10508·10212(공식 결함)는 counter_ok 고침으로 빠짐.
+    10113: "모형 차이 — [찢어진 추억] 턴 종료 소멸(VolatileBuff)을 시뮬만 반영 (12/21 버프 정의 고침, sim_dmg 35.7 → 32.4, 공식 그대로)",
+    10702: "생존 결합 (sim_dead 0.19). 값은 그대로, 큰 잔차 둘이 빠져 잔차 폭이 줄며 z -1.81 → -2.16",
+    10617: "원인 미진단 — 시뮬 값은 31.4 → 33.5 로 올랐는데 전체 시뮬이 더 올라(공격 레벨 차 합 위력) z -1.88 → -2.08",
 }
-# 다른 스킬이 부르는 반격을 빼면 counter_dmg 가 바뀌는 인격 (tools/verify/v8_formula_sim.py)
-KNOWN_COUNTER = {10212, 10306, 10508, 10814, 11012}
+# 다른 스킬이 부르는 반격을 빼면 counter_dmg 가 바뀌는 인격 (tools/verify/v8_formula_sim.py).
+# 12/18 에는 10212·10306·10508·10814·11012 다섯. 2026-12-21 score.counter_ok 가 같은 규칙으로 고쳐져 이제 없다.
+KNOWN_COUNTER = set()
 
 
 @pytest.fixture(scope="module")
@@ -70,7 +73,7 @@ def test_counter_audit_matches_score_when_nothing_dropped(data):
 
 
 def test_counter_audit_changed_known(data):
-    """한자 꼬리표를 떼고 '… 스킬 사용' 까지 읽으면 counter_dmg 가 바뀌는 인격은 오늘 아는 다섯뿐."""
+    """한자 꼬리표를 떼고 '… 스킬 사용' 까지 읽어도 counter_dmg 가 바뀌는 인격이 없다 (score.counter_ok 와 다시 읽기가 같은 규칙)."""
     M, _, I, SK = data
     changed = {x["id"] for x in F.counter_audit(I, SK, M) if abs(x["counter_dmg"] - x["recalc"]) > 0.01}
     assert changed == KNOWN_COUNTER
@@ -92,9 +95,6 @@ def test_10212_conversion_counter_is_referenced(data):
     assert "흑수 묘 오의 - 운해현현[雲解顯現]" in [s["name_kr"] for s in i["defense_skills"]]
 
 
-@pytest.mark.xfail(strict=True, reason="발견: score.counter_ok 가 한자 꼬리표 붙은 변환 반격을 못 거름 — 10212 흑수 - 묘 필두 파우스트, "
-                                      "원문 \"[사용전] [천구성도]가 10 이상이면, '흑수 묘 오의 - 운해현현'으로 발동됨\" 인데 스킬 이름은 "
-                                      "'흑수 묘 오의 - 운해현현[雲解顯現]' 이라 정규식이 안 맞음. counter_dmg 52.54 (=0.5x105.08), 진짜 반격 '존명.' 이면 12.7")
 def test_10212_counter_excludes_conversion(data):
     """counter_dmg 는 기본 반격 '존명.' 의 피해(x 반격 발동률 0.5)를 넘지 않아야 한다. 변환 반격은 [천구성도] 10 이상일 때만."""
     cdmg, base = _counter(data, 10212, "존명.")
@@ -110,9 +110,6 @@ def test_10508_golddan_is_s3_followup(data):
     assert {s["name_kr"] for s in i["defense_skills"] if s["def_type_kr"] == "반격"} == {"살주", "골단"}
 
 
-@pytest.mark.xfail(strict=True, reason="발견: score.counter_ok 가 '… 스킬 사용' 표현을 못 거름 — 10508 검계 우두머리 뫼르소, S3 육참 원문 "
-                                      "'[합 패배] 피격 후 골단 스킬 사용'. 골단(121.5)을 수비 반격으로 셈해 counter_dmg 60.75, "
-                                      "rot_dmg_psv 공식 #6 대 시뮬 #102 (잔차 z -3.05, 전체 1위). 수비 반격 '살주' 면 10.94")
 def test_10508_counter_is_overthrow(data):
     """counter_dmg 는 수비 칸 반격 '살주' 의 피해 x 0.5 여야 한다."""
     cdmg, base = _counter(data, 10508, "살주")
@@ -120,9 +117,6 @@ def test_10508_counter_is_overthrow(data):
 
 
 @pytest.mark.parametrize("iid,base_name", [(10306, "배로 갚기"), (10814, "가만 안둬요"), (11012, "동부에서 몸 좀 풀어보죠")])
-@pytest.mark.xfail(strict=True, reason="발견(중간 확신): 공명 조건으로 바뀌는 반격 \"… 이상이면, 반격 시 '…' 스킬을 사용함\" 을 counter_ok 가 "
-                                      "못 거름. score.py 주석은 '조건부 변환 반격은 뺀다' 고 하나 정규식은 '…으로 발동/변경' 만 봄 "
-                                      "(10306 22.25→10.7, 10814 33.0→11.1, 11012 40.3→10.7)")
 def test_resonance_counter_excluded(data, iid, base_name):
     """질투 완전 공명 등 조건으로만 쓰는 반격은 빼고, 기본 반격 피해 x 0.5 가 counter_dmg 여야 한다 (score.py 의 '조건부 변환 반격' 규칙)."""
     cdmg, base = _counter(data, iid, base_name)
