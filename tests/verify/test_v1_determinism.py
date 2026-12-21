@@ -267,23 +267,35 @@ def test_aux_team_values_reproduce(env):
 
 @pytest.mark.slow
 def test_aux_team_supply_and_team_dmg(env):
-    """팀 키워드 공급(sim_team_supply.json, 60회 x 198명)과 보스 흐트러짐 모형의 팀 평균(TEAM_DMG, 40회 x 198명)을 캐시 없이 다시 잰다."""
+    """팀 키워드 공급(sim_team_supply.json, 60회 x 198명)과 보스 흐트러짐 모형의 팀 평균(TEAM_DMG, 40회 x 198명)을 캐시 없이 다시 잰다.
+    sim.main 과 같은 전역에서 잰다: 팀 공급은 다른 팀 값·NEVER·TEAM_DMG 가 모두 빈 채로, TEAM_DMG 사전 실행은 팀 공급·부정 효과·자기 버프를
+    채우고 NEVER·TEAM_DMG 는 빈 채로 (12/21: 앞 검증들이 채운 전역 그대로 재면 팀 공급 5키워드가 다 어긋남 -> 테스트 쪽 원인이었음)."""
     sim, ids = env.sim, env.ids()
-    saved = dict(sim.TEAM_KW_SUPPLY_BY), list(sim.TEAM_DMG)
+    names = ("TEAM_KW_SUPPLY_BY", "TEAM_NEG_BY", "ALLY_SUP", "NEVER")
+    saved = {k: dict(getattr(sim, k)) for k in names}, list(sim.TEAM_DMG), dict(getattr(sim, "ASSOC", {}))
     try:
+        for k in names:
+            getattr(sim, k).clear()
+        sim.TEAM_DMG[:] = []
+        if hasattr(sim, "ASSOC"):
+            sim.ASSOC.clear()
         sup = sim.measure_team_supply(ids, env.rows(), env.defs(), sim._assume().get("team_kw_mates", 4))
         assert {k: list(v) for k, v in sup.items()} == env.load("sim_team_supply.json")
-        sim.TEAM_KW_SUPPLY_BY.clear()
         sim.TEAM_KW_SUPPLY_BY.update({k: tuple(v) for k, v in env.load("sim_team_supply.json").items()})
-        sim.TEAM_DMG[:] = []
+        sim.TEAM_NEG_BY.update(saved[0]["TEAM_NEG_BY"])
+        sim.ALLY_SUP.update(saved[0]["ALLY_SUP"])
         sim._P.update(defs=env.defs(), rows=env.rows())
         pre = [x for x in sim.pmap(sim._pre_one, ids) if x]
         td = [round(sum(x[0] for x in pre) / len(pre), 2), round(sum(x[1] for x in pre) / len(pre), 2)]
         assert td == saved[1]
     finally:
-        sim.TEAM_KW_SUPPLY_BY.clear()
-        sim.TEAM_KW_SUPPLY_BY.update(saved[0])
+        for k in names:
+            getattr(sim, k).clear()
+            getattr(sim, k).update(saved[0][k])
         sim.TEAM_DMG[:] = saved[1]
+        if hasattr(sim, "ASSOC"):
+            sim.ASSOC.clear()
+            sim.ASSOC.update(saved[2])
 
 
 def _swap_rec(i):
