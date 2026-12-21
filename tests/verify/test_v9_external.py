@@ -26,6 +26,7 @@ ALLOWED_DUP = {
     "gamsgo_ko": {10316},  # 쐐기 사무소 해결사 돈키호테·싱클레어가 각각 A (우리 표에서 한 행)
     "pocketgamer_en": {10316, 11115, 10907, 10911, 10104, 11014, 11015, 10413},
     "beebom_en": set(),
+    "prydwen_en": {10316},  # 쐐기 사무소 해결사 돈키호테·싱클레어 페이지가 따로 있고 둘 다 SS (우리 표에서 한 행)
 }
 
 # 외부 최근 목록이 모두 맨 위 티어로 둔 인격이 우리 D 에 있어도 되는 사유 (문서화된 예외). 지금은 없음.
@@ -262,7 +263,7 @@ def test_snapshot_unmapped_lines_have_reasons(snap):
 
 # ---------------------------------------------------------------- 일치도
 
-@pytest.mark.parametrize("key", ["gamsgo_ko", "pocketgamer_en"])
+@pytest.mark.parametrize("key", ["gamsgo_ko", "pocketgamer_en", "prydwen_en"])
 def test_spearman_per_recent_source(snap, rows, key):
     """최근 목록마다 우리 종합 판단과 Spearman ρ ≥ 0.45.
 
@@ -288,7 +289,7 @@ def test_consensus_spearman_and_kendall(snap, rows):
     assert a["rho"] >= 0.55 and a["tau"] >= 0.40, a
 
 
-@pytest.mark.parametrize("key", ["gamsgo_ko", "pocketgamer_en"])
+@pytest.mark.parametrize("key", ["gamsgo_ko", "pocketgamer_en", "prydwen_en"])
 def test_agreement_beyond_release_date(snap, rows, key):
     """출시일을 통제해도 우리 점수와 외부 티어의 부분 Spearman ≥ 0.20.
 
@@ -388,3 +389,52 @@ def test_mirror_gift_score_at_least_as_aligned_as_base_mirror(snap, rows):
     base = agreement(rows, ext, "score_mirror")["rho"]
     gift = agreement(rows, ext, "score_mirror_gift")["rho"]
     assert gift >= base - 0.05, (round(gift, 3), round(base, 3))
+
+
+# ---------------------------------------------------------------- 보강 (2026-12-18 오후): Prydwen 태그 대조, 약화 세기
+
+TAG_KW = {"Burn": "화상", "Bleed": "출혈", "Tremor": "진동", "Rupture": "파열", "Sinking": "침잠", "Poise": "호흡", "Charge": "충전"}
+
+
+def test_prydwen_keyword_tags_mostly_match_ours(snap, rows):
+    """Prydwen 인격 페이지 특기 태그(7개 키워드만)와 우리 keywords 열이 같은 인격이 90% 이상.
+
+    근거: 키워드는 원문 데이터에서 뽑는 값이라 대부분 같아야 한다. 다른 것은 점묘파 스튜던트처럼 '모든 상태' 인격이나
+    부수 효과로 한 번 거는 키워드를 어느 쪽이 세느냐의 차이다(tools/verify/v9_diagnose.py 4절 목록).
+    2026-12-18 측정: 177명 중 166명(94%) 같음.
+    """
+    src = next(s for s in snap["sources"] if s["key"] == "prydwen_en")
+    n = same = 0
+    for e in src["entries"]:
+        if "tags" not in e or e["id"] not in rows:
+            continue
+        tg = {TAG_KW[t] for t in e["tags"] if t in TAG_KW}
+        ok = set((rows[e["id"]].get("keywords") or "").split("/")) - {""}
+        n += 1
+        same += tg == ok
+    assert n >= 150
+    assert same >= 0.90 * n, (same, n)
+
+
+DEBUFFS = ("속박", "마비", "취약", "공격 레벨 감소", "방어 레벨 감소", "공격 위력 감소", "수비 위력 감소", "위력 감소", "피해량 감소", "받는 피해량 증가",
+           "참격 취약", "관통 취약", "타격 취약", "무장 해제", "침묵")
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "발견(2026-12-18): pipeline/score.py sup_debuffs 는 '[취약' 처럼 대괄호로 시작하는 꼴만 센다. 2023~24 인격 41명은 원문이 "
+    "'[적중시] 취약 5 부여' 처럼 대괄호 없이 적혀 약화 부여가 0 으로 잡힌다(LCCB 대리 이스마엘 0→4 등). 지원 기준 15% 몫이라 "
+    "종합 순위 영향은 작다(합의 ρ +0.001, LCCB 대리 이스마엘 163→155위). 세는 식을 고치면 이 xfail 을 지울 것."))
+def test_sup_debuffs_counts_plain_debuff_application(rows):
+    import re
+    ids = json.load(open(os.path.join(ROOT, "data", "identities.json"), encoding="utf-8"))
+    missed = []
+    for i in ids:
+        if i["id"] not in rows:
+            continue
+        txt = " ".join([p["desc_kr"] for p in i["passives"] + i.get("support_passives", [])]
+                       + [s["desc_kr"] for s in i["skills"] + i.get("extra_skills", [])]
+                       + [d for s in i["skills"] + i.get("extra_skills", []) for c in s["coins"] for d in c["desc_kr"]])
+        n = sum(1 for w in DEBUFFS if "[" + w in txt or re.search(r"(?<!\[)" + re.escape(w) + r"\s*\d*\s*(을 |를 )?부여", txt))
+        if n > (rows[i["id"]].get("sup_debuffs") or 0):
+            missed.append((i["id"], i["title_kr"], rows[i["id"]].get("sup_debuffs"), n))
+    assert not missed, (len(missed), missed[:5])
