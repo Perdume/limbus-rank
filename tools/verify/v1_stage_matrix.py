@@ -249,12 +249,23 @@ def chain_A(work, steps, var, log, timeout, keep=False, upto=None):
     done = os.path.join(sdir, "done.json")
     if keep and os.path.exists(done):
         return sdir, json.load(open(done))
-    make_copy(repo)
-    os.makedirs(sdir, exist_ok=True)
-    snap(repo, os.path.join(sdir, "00_start"))
+    first = 1
+    have = [k for k in range(len(steps) + 1) if os.path.isdir(os.path.join(sdir, f"{k:02d}_{steps[k - 1][0]}" if k else "00_start"))]
+    if keep and have and have == list(range(len(have))) and os.path.isdir(repo):
+        # 앞 실행이 중간에 멈춤: 마지막으로 다 찍은 단계(그다음 단계를 시작했으니 찍기는 끝남) 상태로 되돌려 이어 감
+        last = have[-1]
+        restore(os.path.join(sdir, f"{last:02d}_{steps[last - 1][0]}" if last else "00_start"), repo)
+        first = last + 1
+        print(f"[A] 찍어 둔 {last}단계까지 그대로, {first}단계부터 이어 감", flush=True)
+    else:
+        make_copy(repo)
+        os.makedirs(sdir, exist_ok=True)
+        snap(repo, os.path.join(sdir, "00_start"))
     env_v, py = var["A"]
     times = {}
     for k, (name, step) in enumerate(steps, 1):
+        if k < first:
+            continue
         if upto and k > upto:
             break
         rc, sec = run_stage(repo, step, env_v, py, log, timeout)
