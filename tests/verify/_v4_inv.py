@@ -460,11 +460,11 @@ def _wrap_frac(orig):
 
 
 def _wrap_life(orig):
-    def life_tick(life, u, when, skip=(), other=None, mskip=()):
+    def life_tick(life, u, when, skip=(), other=None, mskip=(), **kw):   # kw: sskip (2026-12-21 정적 정의 효과)
         fr = u.__dict__.get("_fr") if isinstance(u, IUnit) else None
         if fr is not None and u is fr.f_locals.get("me"):
             sweep(fr, when + "-")
-        orig(life, u, when, skip, other, mskip)
+        orig(life, u, when, skip, other, mskip, **kw)
         if fr is not None and u is fr.f_locals.get("me"):
             sweep(fr, when)
     return life_tick
