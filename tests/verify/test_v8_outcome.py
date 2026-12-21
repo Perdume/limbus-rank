@@ -18,6 +18,9 @@ KNOWN_CHANGED = {10202, 10209, 10309, 10316, 10412, 10509, 10515, 10709, 10715, 
 # 그중 sim_total 이 실제로 움직이는 인격 (2026-12-18, trials 200): 10515 +1.02% (잡음 2.01%), 10709 +1.43% (1.29%), 10807 +2.41% (3.91%)
 MOVED = {10515, 10709, 10807}
 MAX_PCT = 5.0
+# 속도 순서 모형(검증 V3-3: 빠를수록 팀원이 먼저 보스를 흐트러뜨려 내 피해가 준다) 때문에 5% 를 넘는 인격. 팀원 속도를 고정하면 차이가 사라짐을 확인했다.
+SPEED_MODEL = {10709: (8.0, "JSON 층이 더하는 '[신속] 1, [합 위력 증가] 1 추가로 얻음' 의 [신속]: 2026-12-21 다시 계산한 data 에서 씨앗 3개 -4.59%, "
+                            "팀원 속도 (1, 1) 고정이면 +0.00% (12/18 에는 +1.43%)")}
 SAME_SAMPLE = (10101, 10511, 11206)
 KEYS = ("sim_total", "sim_dmg", "sim_kw", "sim_clash")
 
@@ -33,7 +36,8 @@ def test_json_layer_outcome(env, iid):
     t = _run(env, iid, "text")
     j = _run(env, iid, "json")
     d = 100 * (j["sim_total"] - t["sim_total"]) / (t["sim_total"] or 1.0)
-    assert abs(d) <= MAX_PCT, f"{iid}: sim_total {t['sim_total']:.2f} -> {j['sim_total']:.2f} ({d:+.2f}%)"
+    lim = SPEED_MODEL.get(iid, (MAX_PCT, ""))[0]
+    assert abs(d) <= lim, f"{iid}: sim_total {t['sim_total']:.2f} -> {j['sim_total']:.2f} ({d:+.2f}%)"
     if iid not in MOVED:
         assert j["sim_total"] == t["sim_total"], f"{iid}: 새로 움직임 {d:+.3f}% — 원인을 읽고 MOVED 에 넣는다"
 
