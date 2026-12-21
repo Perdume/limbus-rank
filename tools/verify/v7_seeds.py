@@ -50,8 +50,22 @@ def _task(t):
     return iid, k, trials, o, time.time() - t0
 
 
-def run(ids, seeds, trials_list, turns=8, procs=1, parts=_PARTS, reuse_committed=True, log=True):
-    """{(iid, k, trials): 값}. k=0·trials=200·turns=8·전체 parts 면 커밋된 sim.json 값을 쓴다 (짝 인격 빼고, 테스트가 같음을 확인)."""
+def load_prev(paths):
+    """앞서 돌린 seeds_*.json 들의 원값 {(iid, k, trials): 값}. 같은 씨앗·시행 수는 결정적이라 다시 돌리지 않고 이어 붙인다 (--reuse)."""
+    prev = {}
+    for p in paths:
+        d = json.load(open(p, encoding="utf-8"))
+        if d.get("turns", 8) != 8:
+            continue
+        for o in d["runs"]:
+            if "sim_total" in o and "error" not in o:
+                prev[(o["id"], o["k"], o["trials"])] = {"id": o["id"], **{x: v for x, v in o.items() if x not in ("id", "k", "trials")}}
+    return prev
+
+
+def run(ids, seeds, trials_list, turns=8, procs=1, parts=_PARTS, reuse_committed=True, log=True, prev=None):
+    """{(iid, k, trials): 값}. k=0·trials=200·turns=8·전체 parts 면 커밋된 sim.json 값을 쓴다 (짝 인격 빼고, 테스트가 같음을 확인).
+    prev(load_prev) 에 있는 (인격, 씨앗, 시행 수)는 다시 돌리지 않는다."""
     global _PARTS
     _PARTS = tuple(parts)
     L.senv()
@@ -61,7 +75,9 @@ def run(ids, seeds, trials_list, turns=8, procs=1, parts=_PARTS, reuse_committed
     for T in trials_list:
         for iid in ids:
             for k in range(seeds + 1):
-                if (reuse_committed and k == 0 and T == 200 and turns == 8 and set(parts) == set(_PARTS) == {"boss", "strong", "kwv"}
+                if prev and (iid, k, T) in prev and turns == 8 and set(parts) == {"boss", "strong", "kwv"}:
+                    res[(iid, k, T)] = prev[(iid, k, T)]
+                elif (reuse_committed and k == 0 and T == 200 and turns == 8 and set(parts) == set(_PARTS) == {"boss", "strong", "kwv"}
                         and iid in cs and iid not in pairs):
                     o = cs[iid]
                     res[(iid, k, T)] = {"id": iid, **{x: o.get(x) for x in L.NUM_KEYS if x in o}, "sim_shared": o.get("sim_shared"),
@@ -196,23 +212,32 @@ def scaling(res, ids, seeds, trials_list, key="sim_total"):
 
 
 def propagate(res, ids, seeds, T=200, tag="main", log=True):
-    """다른 씨앗 sim.json 으로 score.py 를 종합 판단 순위까지 돌려 커밋 순위와 비교 (잡음만으로 바뀌는 순위)."""
-    files = []
-    for k in range(1, seeds + 1):
+    """다른 씨앗 sim.json 으로 score.py 를 종합 판단 순위까지 돌려 커밋 순위와 비교 (잡음만으로 바뀌는 순위).
+    T 가 200 이 아니면 생산 씨앗(k=0)도 그 시행 수로 다시 돌린 것이라 k=0 부터 전파한다 (v7_ci.py 는 그때 커밋 값 대신 k=0 을 씀)."""
+    files, ks = [], (range(1, seeds + 1) if T == 200 else range(0, seeds + 1))
+    for k in ks:
         runs = {i: res[(i, k, T)] for i in ids if isinstance(res.get((i, k, T)), dict) and "error" not in res[(i, k, T)]}
         files.append(L.save(f"sim_seed{k}_T{T}_{tag}.json", L.alt_simjson(runs)))
-    return propagate_files(files, tag, log)
+    out = propagate_files(files, tag, log, ks=list(ks))
+    out["trials"] = T
+    return out
 
 
-def propagate_files(files, tag="main", log=True):
+def propagate_files(files, tag="main", log=True, ks=None):
     """sim.json 사본들로 종합 판단 순위·점수를 다시 내고 커밋 값과 비교. 점수 표준편차로 이웃 순위가 잡음 안인지도 본다."""
     m = L.committed_metrics()
     base = {i: m[i]["rank_holistic"] for i in m}
     out = {"seeds": [], "ranks": {}, "scores": {}}
-    for k, p in enumerate(files, 1):
+    pairs = list(zip(ks or range(1, len(files) + 1), files))
+
+    def one(kp):   # 씨앗마다 score.py 하위 프로세스 하나 (스레드로 나란히, V7_PROP_PROCS 개)
+        k, p = kp
         sl = json.load(open(p, encoding="utf-8"))
-        rd = L.make_run_dir(f"prop{k}_{tag}", sim_list=sl)
-        r = L.fast_rank(rd)
+        return k, p, L.fast_rank(L.make_run_dir(f"prop{k}_{tag}", sim_list=sl))
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max(1, int(os.environ.get("V7_PROP_PROCS") or os.cpu_count() or 1))) as ex:
+        done = list(ex.map(one, pairs))
+    for k, p, r in done:
         alt = {i: r[i]["rank_holistic"] for i in r}
         c = L.rank_compare(base, alt)
         c["k"] = k
@@ -290,6 +315,8 @@ def main():
     ap.add_argument("--tag", default=None)
     ap.add_argument("--simjson", action="store_true", help="(--ids all) 다른 씨앗 sim.json 을 V7_OUT 에 쓴다")
     ap.add_argument("--propagate", action="store_true", help="(--ids all) 그 sim.json 으로 종합 판단 순위 비교")
+    ap.add_argument("--prop-trials", type=int, default=None, help="전파할 시행 수 (기본 200, 없으면 가장 큰 값)")
+    ap.add_argument("--reuse", default=None, help="앞서 돌린 seeds_*.json (쉼표): 같은 (인격, 씨앗, 시행 수)는 다시 안 돌림")
     ap.add_argument("--from-files", default=None, help="시뮬 없이 이미 만든 sim_seed*.json (쉼표) 으로 전파·분해만")
     a = ap.parse_args()
     if a.from_files:
@@ -306,7 +333,8 @@ def main():
     trials = [int(x) for x in a.trials.split(",")]
     tag = a.tag or f"{a.ids.replace(':', '')}_K{a.seeds}"
     t0 = time.time()
-    res = run(ids, a.seeds, trials, a.turns, a.procs, a.parts.split(","))
+    prev = load_prev([p if os.path.isabs(p) else os.path.join(L.OUT, p) for p in a.reuse.split(",")]) if a.reuse else None
+    res = run(ids, a.seeds, trials, a.turns, a.procs, a.parts.split(","), prev=prev)
     el = time.time() - t0
     L.save(f"seeds_{tag}.json", {"ids": ids, "seeds": a.seeds, "trials": trials, "turns": a.turns, "elapsed": el,
                                  "runs": [{"id": i, "k": k, "trials": T, **({x: v for x, v in o.items() if x != "id"} if isinstance(o, dict) else {})}
@@ -322,10 +350,11 @@ def main():
     if "scaling" in summ:
         print("[v7_seeds] log SD ~ log 시행 기울기 (√n 이면 -0.5):", {k: round(v["loglog_slope"], 3) for k, v in summ["scaling"].items() if v["loglog_slope"] is not None})
     if a.simjson or a.propagate:
-        if 200 not in trials:
-            sys.exit("--simjson/--propagate 는 --trials 에 200 이 있어야 한다")
-        pr = propagate(res, ids, a.seeds, 200, tag)
-        if a.ids == "all":
+        T = a.prop_trials or (200 if 200 in trials else max(trials))
+        if T not in trials:
+            sys.exit("--prop-trials 는 --trials 안에 있어야 한다")
+        pr = propagate(res, ids, a.seeds, T, tag)
+        if a.ids == "all" and T == 200:
             pr["decompose"] = decompose(pr["seeds"][0]["simjson"], tag)
             pr["signal_simw0"] = signal(tag)
         L.save(f"noise_prop_{tag}.json", pr)
