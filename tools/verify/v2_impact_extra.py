@@ -5,6 +5,7 @@
 
 - F11: 합 루프에서 공격 레벨 차 lv = 스킬 보정 + 자신의 [공격 레벨 증가] - enemy_level_diff 의 3 당 합 위력 1 (높은 쪽만).
   출처 story-data KR_TutorialRenewalDesc "공격 레벨이 대상과 3 차이 날 때마다 합 위력이 1씩 증가", 위키 Battle.
+  2026-12-21 엔진에 들어감 (sim.clash_level_power): 이제 f11 은 'F11 을 끈 엔진(원본)' 대 '지금 엔진(고침)' 을 잰다.
 - F12: 대상 [마비]는 합 라운드에서 적이 던지는 코인마다 1 씩 소모 (위키 Paralyze).
 - 손계산(시뮬 없이): 덱 스킬(맨 숫자)의 보스 합 승률 정확값을 F11 전후로 (정신력 0, 45), 덱 장수 가중.
 출력: <LIMBUS_VERIFY_OUT>/v2_impact_extra.tsv, v2_impact_extra_oracle.tsv 와 요약.
@@ -24,33 +25,58 @@ import _v2_oracle as O  # noqa: E402
 
 sim = simenv.sim
 F11_PRE = '                    while my_n > 0 and en_n > 0 and guard < 30:\n'
-F11_ADD = ('                    lv_ = (s.get("offense_correction") or 0) + me.get("공격 레벨 증가") - SS.get("enemy_level_diff", 0)\n'
-           '                    lvc_m, lvc_e = (lv_ // 3, 0) if lv_ >= 0 else (0, (-lv_) // 3)\n')
-MINE0 = 'mine = base + add["clash"] + psv_pow\n'
-HIS0 = 'his = E["base"] + sum(E["coin"] for _ in range(max(0, en_n - sb["para"])) if rnd.random() < 0.5) - sb["en"] - tgc_\n'
+HIS0 = 'his = E["base"] + sum(E["coin"] for _ in range(max(0, en_n - sb["para"])) if rnd.random() < 0.5) - sb["en"] - tgc_ + lvc_e\n'
 F12_ADD = '                    para_ = sb["para"]\n'
 HIS12 = ('z_ = min(para_, en_n)\n'
          '                        para_ -= z_\n'
-         '                        his = E["base"] + sum(E["coin"] for _ in range(en_n - z_) if rnd.random() < 0.5) - sb["en"] - tgc_\n')
+         '                        his = E["base"] + sum(E["coin"] for _ in range(en_n - z_) if rnd.random() < 0.5) - sb["en"] - tgc_ + lvc_e\n')
+
+
+TD = {}   # 보스 체력 모형의 팀 평균(TEAM_DMG): "on" 지금 엔진, "off" F11 을 끈 엔진 (F11 은 모든 인격의 피해를 바꿔 보스 체력도 바꾼다)
+
+
+def _team_dmg(off):
+    """sim.main 의 사전 실행과 같은 팀 평균 (턴당 문턱 피해, 직접 피해). off 면 공격 레벨 차 합 위력 없이."""
+    real = sim.clash_level_power
+    if off:
+        sim.clash_level_power = lambda d: (0, 0)
+    try:
+        sim.TEAM_DMG[:] = []
+        pre = [x for x in sim.pmap(sim._pre_one, simenv.ids()) if x]
+    finally:
+        sim.clash_level_power = real
+    return [round(sum(x[0] for x in pre) / len(pre), 2), round(sum(x[1] for x in pre) / len(pre), 2)]
+
+
+def _no_f11(*a, **k):
+    """공격 레벨 차 합 위력을 0 으로 둔 지금 엔진 (2026-12-21 전 엔진과 같은 합, 보스 체력도 그때 팀 평균으로). 모듈 전역을 잠깐 바꿔 부른다."""
+    real, td = sim.clash_level_power, list(sim.TEAM_DMG)
+    sim.clash_level_power = lambda d: (0, 0)
+    sim.TEAM_DMG[:] = TD["off"]
+    try:
+        return ORIG(*a, **k)
+    finally:
+        sim.clash_level_power = real
+        sim.TEAM_DMG[:] = td
 
 
 def patched(which):
+    """which 의 (원본, 고친 사본) run_identity. f11: (F11 을 끈 엔진, 지금 엔진). f12: (지금 엔진, 마비 소모 사본).
+    고친 사본은 sim 모듈 이름공간 그 자체에 다른 이름으로 만든다: 모듈 사전을 복사한 이름공간에서 돌리면 simenv.run_boss 가
+    부를 때마다 바꾸는 sim 전역을 못 보고 복사한 때의 값을 읽어 원본과 다른 실행이 된다 (2026-12-21 확인: 10101 sim_total 14.33, 커밋 13.48)."""
+    if which == "f11":
+        if "off" not in TD:
+            TD["on"] = list(sim.TEAM_DMG)
+            TD["off"] = _team_dmg(True)
+            sim.TEAM_DMG[:] = TD["on"]
+            print(f"[f11] 보스 체력 팀 평균 TEAM_DMG: F11 끔 {TD['off']} / 지금 {TD['on']}")
+        return _no_f11, ORIG
     src = inspect.getsource(sim.run_identity)
-    for t in (F11_PRE, MINE0, HIS0):
+    for t in (F11_PRE, HIS0):
         assert src.count(t) == 1, t
-    pre = ""
-    if "f11" in which:
-        pre += F11_ADD
-        src = src.replace(MINE0, MINE0.rstrip("\n") + " + lvc_m\n")
-    if "f12" in which:
-        pre += F12_ADD
-        src = src.replace(HIS0, HIS12)
-    if "f11" in which:
-        src = src.replace(" - sb[\"en\"] - tgc_\n", " - sb[\"en\"] - tgc_ + lvc_e\n")
-    src = src.replace(F11_PRE, pre + F11_PRE)
-    ns = dict(sim.__dict__)
-    exec(compile(src, sim.__file__, "exec"), ns)
-    return ns["run_identity"]
+    src = src.replace(HIS0, HIS12).replace(F11_PRE, F12_ADD + F11_PRE).replace("def run_identity(", "def _run_identity_f12(", 1)
+    exec(compile(src, sim.__file__, "exec"), sim.__dict__)
+    return ORIG, sim._run_identity_f12
 
 
 ORIG = sim.run_identity
@@ -62,10 +88,10 @@ SEEDS = [1]
 
 def _one(arg):
     """시드 SEEDS 개 평균 (난수 흐름이 갈라져 한 시드 차이는 잡음이 크다: 10102 마비 한 시드 +0.033, 6 시드 평균 -0.039).
-    첫 시드는 파이프라인과 같은 seed=id 라 원본 값이 data/sim.json 과 같아야 한다 (match)."""
+    첫 시드는 파이프라인과 같은 seed=id 라 원본 값이 data/sim.json 과 같아야 한다 (match; f11 은 F11 전 데이터일 때)."""
     iid, which = arg
     out = {}
-    for tag, fn in (("orig", ORIG), ("fix", FIX[which])):
+    for tag, fn in zip(("orig", "fix"), FIX[which]):
         acc = []
         for k in range(SEEDS[0]):
             sim.run_identity = fn

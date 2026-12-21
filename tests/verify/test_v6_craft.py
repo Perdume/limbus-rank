@@ -151,7 +151,7 @@ def test_craft_sync_clash_panel_same_scale(uptie12):
     """'4단계와 같은 눈금' 이면 단계 점수의 합 승률도 같은 상대(4단계 표본)로 재야 한다: 1단계 실행이 쓰는 표본 = metrics.json clash_panel."""
     import score
     A = V.config()["assumptions"]
-    p1 = [{"base": b, "coins": list(c)} for b, c in score.build_panel(uptie12[1], A["clash_panel_size"])]
+    p1 = [{"base": e[0], "coins": list(e[1])} for e in score.build_panel(uptie12[1], A["clash_panel_size"])]
     p4 = V.metrics()["clash_panel"]
     assert len(p4) == A["clash_panel_size"]
     m = lambda p: sum(x["base"] + 0.5 * sum(x["coins"]) for x in p) / len(p)
