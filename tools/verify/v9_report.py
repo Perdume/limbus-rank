@@ -62,11 +62,12 @@ def main():
     a = T.agreement(rows, ce)
     ids = list(ce)
     rr = T.spearman([len(str(rows[i]["rarity"])) for i in ids], [ce[i] for i in ids])
-    print("| 합의(최근 2) | - | %d | %s | %s | %s | %s | %s | %s |" % (a["n"], f(a["rho"]), f(a["tau"]), f(a["rho_date_ext"]),
+    nrec = sum(1 for s_ in snap["sources"] if T.is_recent(s_))
+    print("| 합의(최근 %d) | - | %d | %s | %s | %s | %s | %s | %s |" % (nrec, a["n"], f(a["rho"]), f(a["tau"]), f(a["rho_date_ext"]),
           f(a["rho_date_ours"]), f(a["partial_date"]), f(rr)))
     call = T.consensus(snap, rows, recent_only=False)
     a3 = T.agreement(rows, {i: v for i, (v, _) in call.items()})
-    print("| 합의(3개) | - | %d | %s | %s | %s | %s | %s | - |" % (a3["n"], f(a3["rho"]), f(a3["tau"]), f(a3["rho_date_ext"]),
+    print("| 합의(전체 %d개) | - |" % len(snap["sources"]) + " %d | %s | %s | %s | %s | %s | - |" % (a3["n"], f(a3["rho"]), f(a3["tau"]), f(a3["rho_date_ext"]),
           f(a3["rho_date_ours"]), f(a3["partial_date"])))
 
     print("\n## 목록끼리")
@@ -77,7 +78,7 @@ def main():
             print("- %s vs %s: n %d, ρ %s, τb %s" % (ks[x], ks[y], len(com), f(T.spearman([ords[ks[x]][i] for i in com], [ords[ks[y]][i] for i in com])),
                   f(T.kendall_tau_b([ords[ks[x]][i] for i in com], [ords[ks[y]][i] for i in com]))))
 
-    print("\n## 우리 다른 점수·기준과 합의(최근 2)의 ρ (괄호: 날짜 통제 부분ρ)")
+    print("\n## 우리 다른 점수·기준과 합의(최근 %d)의 ρ (괄호: 날짜 통제 부분ρ)" % nrec)
     for fld in ("score_holistic", "score_overall", "score_base", "score_mirror", "score_mirror_gift", "c_damage", "c_clash",
                 "c_keyword", "c_support", "c_cohesion", "score_survival", "score_deck"):
         if fld in rows[10101]:

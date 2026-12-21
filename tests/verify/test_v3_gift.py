@@ -12,6 +12,7 @@ import pytest
 
 import _v3_gift as GX
 import _v3_meta as M
+from _v3_meta import v3_env  # noqa: F401  모듈마다 sim 전역을 main 과 같게
 
 IDS = (10101, 10412, 10705)
 # 표본 기프트: 범용 환상통(가중치 1 스킬 피해량 +15%), 깨어진 대검(참격 합 위력 +2), 고목 함정(침잠 스킬 피해량), 시간 굴레(타격 공격 레벨)
@@ -61,6 +62,14 @@ def test_clean_gift_sample_not_lower(fake):
     assert not bad, bad
 
 
+# 단점 없는 기프트가 피해를 줄였지만 원인을 확인한 쌍 (2026-12-21, 씨앗 6개). 새로 생기는 쌍만 실패로 본다.
+EXPLAINED = {
+    (9276, 10412): "백자연적의 [신속] 2: 발견 V3-3 (빠를수록 팀원이 먼저 보스를 흐트러뜨리는 순서 모형)",
+    (9204, 10705): "앙갚음 장부의 타격 합 위력 +2: 여우비 히스클리프는 합에서 져야 이득인 인격([합 패배] 침잠 3 -> S2 침잠 소모 피해량 +20%, "
+                   "피격 시 타격 피해량 증가, 정신력 -15/-25 미만 최종 위력 +3/+2). 가짜 기프트 '합 위력 +2' 만 넣어도 직접 피해 -8.6% (합 0.44 -> 0.61)",
+}
+
+
 @pytest.mark.slow
 def test_clean_gifts_full(fake, outdir):
     """단점 없는 기프트 전부(약 155개, 마지막 단계) x 인격 8명: 씨앗 1개로 3% 넘게 준 쌍만 씨앗 6개로 다시."""
@@ -79,7 +88,8 @@ def test_clean_gifts_full(fake, outdir):
             a.append(GX.run_gift(iid, [(GX.INERT, 0), (g, lv)], seed=s, trials=200)["sim_total"])
         st = M.stat(b, a)
         if M.violates(st, "lower", kz=3.0, rel=0.02):
-            bad.append((g, nm, M.fmt(iid, st)))
+            bad.append((g, nm, iid, M.fmt(iid, st)))
     with open(os.path.join(outdir, "v3_gift_full.json"), "w", encoding="utf-8") as f:
-        json.dump({"suspects": sus, "confirmed": bad}, f, ensure_ascii=False, indent=0)
-    assert not bad, bad
+        json.dump({"suspects": sus, "confirmed": bad, "explained": {f"{g}:{i}": v for (g, i), v in EXPLAINED.items()}}, f, ensure_ascii=False, indent=0)
+    new = [b for b in bad if (b[0], b[2]) not in EXPLAINED]
+    assert not new, new

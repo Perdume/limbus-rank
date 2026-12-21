@@ -13,6 +13,8 @@ import sys
 
 import pytest
 
+from _v3_meta import v3_env  # noqa: F401  모듈마다 sim 전역을 main 과 같게
+
 import simenv
 
 ROOT = simenv.ROOT

@@ -13,10 +13,22 @@ import copy
 import math
 import statistics
 
+import pytest
+
 import simenv
 
-sim = simenv.sim
+# sim 전역(팀 공급·아군 공급·TEAM_DMG)을 sim.main 과 같게. 전에는 V3 테스트가 env 픽스처를 쓰지 않아, 앞서 돈 다른 테스트가
+# setup 을 불렀는지(또는 giftsim.load 만 불렀는지)에 따라 TEAM_DMG 가 측정값([60.6, 39.0])과 기본값(45, 30) 사이를 오가며
+# 같은 테스트가 실행 순서에 따라 통과·실패했다 (2026-12-18: test_v3_gift 다음에 돌면 test_v3_strip 의 10103 합 승률 기준이 0.615 -> 0.545).
+sim = simenv.setup()
 _NEV = {}
+
+
+@pytest.fixture(autouse=True, scope="module")
+def v3_env():
+    """V3 테스트 모듈마다 sim 전역을 main 과 같게 다시 맞춘다 (테스트 파일에서 `from _v3_meta import v3_env` 로 켠다)."""
+    simenv.setup()
+    yield
 _BASE = {}   # 기준 실행 캐시 (인격 id, 씨앗, 시행) -> 결과
 
 

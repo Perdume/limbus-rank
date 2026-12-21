@@ -18,10 +18,14 @@ from collections import defaultdict
 from functools import lru_cache
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ST = os.path.join(ROOT, "sources", "openlethe", "src", "OpenLethe.Resources", "StaticData", "static-data")
-EN = os.path.join(ROOT, "sources", "openlethe", "src", "OpenLethe.Resources", "Localize", "en")
-KR = os.path.join(ROOT, "sources", "story-data", "kr")
+# 다른 원본 판(예: 최신 openlethe·story-data)을 같은 판독기로 읽을 때 LIMBUS_V5_SOURCES=<openlethe·story-data 가 든 폴더>.
+# LIMBUS_V5_NO_MANUAL=1 이면 manual/static 손 입력을 섞지 않는다 (공식 원본만). tools/verify/v5_drift.py 가 쓴다.
+SRC = os.environ.get("LIMBUS_V5_SOURCES") or os.path.join(ROOT, "sources")
+ST = os.path.join(SRC, "openlethe", "src", "OpenLethe.Resources", "StaticData", "static-data")
+EN = os.path.join(SRC, "openlethe", "src", "OpenLethe.Resources", "Localize", "en")
+KR = os.path.join(SRC, "story-data", "kr")
 MANUAL = os.path.join(ROOT, "manual", "static")
+NO_MANUAL = os.environ.get("LIMBUS_V5_NO_MANUAL") == "1"
 DATA = os.path.join(ROOT, "data")
 
 FIXED_FILES = []   # 후행 쉼표를 지워야 읽힌 원본 파일
@@ -103,6 +107,8 @@ def static(sub, key="id"):
 def manual():
     """manual/static/*.json: 종류 -> [(파일, 항목)]."""
     out = defaultdict(list)
+    if NO_MANUAL:
+        return {}
     for f in sorted(glob.glob(os.path.join(MANUAL, "*.json"))):
         for k, v in read(f).items():
             if isinstance(v, list):

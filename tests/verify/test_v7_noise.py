@@ -99,3 +99,40 @@ def test_sqrt_n_scaling():
     s200 = _boss_seeds(SAMPLE, NSEED, 200).std(axis=1, ddof=1)
     slope = float(np.mean(np.log(s200 / s50)) / math.log(4))
     assert -0.75 <= slope <= -0.25, slope
+
+
+# ── 순위 신뢰구간 도구 (tools/verify/v7_ci.py) ──
+def test_v7_ci_rank_and_tier_helpers():
+    """ranks_of 가 큰 점수부터 1, tier_index 가 score.py tier_of 와 같은 경계, 잡음 0 이면 구간 폭 0·등급 유지 1."""
+    import v7_ci as C
+    S = np.array([[0.3, 0.9, 0.1, 0.5]])
+    assert C.ranks_of(S).tolist() == [[3, 1, 4, 2]]
+    n = 198
+    assert [("SABCD")[t] for t in C.tier_index(np.arange(n), n)] == [L.tier_of(p, n) for p in range(n)]
+    mu = np.linspace(2, -2, 50)
+    R = C.simulate(mu, np.zeros(50), None, B=200)
+    s = C.summarize_ranks(R, np.arange(1, 51), 50)
+    assert (s["p95"] - s["p5"]).max() == 0 and s["tier_same"].min() == 1.0
+
+
+def test_v7_ci_noise_widens_with_sd():
+    """점수 잡음이 이웃 간격보다 크면 구간이 넓어지고, 가정값 이동(shift)은 그 표본 순위를 그대로 따른다."""
+    import v7_ci as C
+    mu = np.linspace(1, 0, 40)   # 간격 0.0256
+    small = C.summarize_ranks(C.simulate(mu, np.full(40, 0.002), None, B=4000), np.arange(1, 41), 40)
+    big = C.summarize_ranks(C.simulate(mu, np.full(40, 0.05), None, B=4000), np.arange(1, 41), 40)
+    assert (big["p95"] - big["p5"]).mean() > 3 * max(1.0, (small["p95"] - small["p5"]).mean())
+    sh = np.zeros((2, 40))
+    sh[1, 0] = -2.0   # 1위가 꼴찌로 가는 표본
+    R = C.simulate(mu, np.zeros(40), sh, B=4000, noise=False)
+    assert set(np.unique(R[:, 0])) == {1, 40}
+
+
+def test_v7_seeds_reuse_roundtrip(tmp_path):
+    """--reuse: seeds_*.json 원값을 (인격, 씨앗, 시행 수) 키로 다시 읽는다 (같은 씨앗은 결정적이라 다시 돌리지 않음)."""
+    import json as _j
+    p = tmp_path / "seeds_x.json"
+    _j.dump({"turns": 8, "runs": [{"id": 1, "k": 2, "trials": 200, "sim_total": 3.0, "sim_dmg": 1.0},
+                                  {"id": 1, "k": 3, "trials": 200, "error": "x"}]}, open(p, "w"))
+    prev = S.load_prev([str(p)])
+    assert list(prev) == [(1, 2, 200)] and prev[(1, 2, 200)]["sim_total"] == 3.0
