@@ -2290,6 +2290,14 @@ def std_bonus(me, tg, atype, sin=None, addc=True):
     return out
 
 
+def clash_level_power(diff):
+    """공격 레벨 차 diff(내 공격 레벨 - 상대 공격 레벨)의 합 위력 (내 쪽, 상대 쪽). 게임 원문 story-data KR_TutorialRenewalDesc
+    "공격 레벨이 대상과 3 차이 날 때마다 합 위력이 1씩 증가", 위키 Battle "1 Power per 3 Level difference, rounded down": 높은 쪽만 3 당 1.
+    score.clash_level_power 와 같은 규칙 (2026-12-21 검증 V2 발견 F11)."""
+    d = int(diff)   # 기프트의 평균 레벨(소수)은 0 쪽으로 버림
+    return (d // 3, 0) if d >= 0 else (0, (-d) // 3)
+
+
 def def_bonus(deffx, me, slot):
     """보유한 자원의 정의 효과 합계."""
     add = {"coin": 0.0, "final": 0.0, "base": 0.0, "clash": 0.0, "dmg": 0.0, "lvl": 0}
@@ -3252,6 +3260,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 for k in ("final", "clash", "dmg", "coin"):
                     db[k] += sb[k]
                 db["lvl"] += sb["lvl"]
+                # 합에 쓰는 내 공격 레벨 보너스: 정의의 공격 레벨 + [공격 레벨 증가] - [공격 레벨 감소] (+ 기프트). 대상 [방어 레벨 감소]는 피해에만 (합은 공격 레벨끼리)
+                off_lv = db["lvl"] - tg.get("방어 레벨 감소") - me.get("공격 레벨 감소")
                 for k in ("coin", "final", "base", "clash", "dmg"):
                     add[k] += db[k]
                 if G:
@@ -3259,6 +3269,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     for k in ("coin", "final", "base", "clash", "dmg"):
                         add[k] += gm_[k]
                     db["lvl"] += gm_["lvl"]
+                    off_lv += gm_["lvl"] - G.def_now   # 기프트 레벨 중 대상 방어 레벨 감소(def_now)는 합에서 뺀다
                 coins = s["coins"]
                 base = s["base_power"] + add["base"] + add["final"]
                 cpow = [c["power"] + add["coin"] + cpw_[j] for j, c in enumerate(coins)]
@@ -3300,14 +3311,16 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                         if b["when"] == "skill" and buff_at(b, "duel"):
                             give_buff(b, C)
                     tgc_ = tg_bonus(TGFX, ident, s, tg, mres_)[1]   # 대상 고유 상태의 "합 위력 -1"
+                    # 공격 레벨 차 합 위력: 내 공격 레벨(스킬 보정 + 버프) - 적 공격 레벨(enemy_level_diff - 대상 [공격 레벨 감소], 적 스킬 보정 0)
+                    lvc_m, lvc_e = clash_level_power((s.get("offense_correction") or 0) + off_lv - (SS.get("enemy_level_diff", 0) - tg.get("공격 레벨 감소")))
                     while my_n > 0 and en_n > 0 and guard < 30:
                         guard += 1
                         p = heads_p(me.sp)
-                        mine = base + add["clash"] + psv_pow
+                        mine = base + add["clash"] + psv_pow + lvc_m
                         for i in range(len(coins) - my_n, len(coins)):
                             if rnd.random() < p:   # 앞면: 더하기 코인은 더하고, 빼기 코인은 뺀다
                                 mine += cpow[i] if not neg else -abs(cpow[i])
-                        his = E["base"] + sum(E["coin"] for _ in range(max(0, en_n - sb["para"])) if rnd.random() < 0.5) - sb["en"] - tgc_
+                        his = E["base"] + sum(E["coin"] for _ in range(max(0, en_n - sb["para"])) if rnd.random() < 0.5) - sb["en"] - tgc_ + lvc_e
                         if mine > his:
                             en_n -= 1
                         elif his > mine:

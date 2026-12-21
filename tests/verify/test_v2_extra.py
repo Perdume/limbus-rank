@@ -14,6 +14,8 @@
 
 엔진(pipeline/sim.py)은 건드리지 않는다. 규칙과 다른 곳은 strict xfail 로 두고, 지금 엔진이 실제로 하는 일은 통과 테스트로 따로 적어
 xfail 이 엉뚱한 까닭으로 실패하지 않게 한다.
+2026-12-21: F11 (공격 레벨 차 합 위력)을 sim.py 합 루프·score.py 합 표본에 넣어 F11 테스트는 xfail 을 떼고 통과 테스트가 됐다
+(옛 엔진 동작을 고정하던 test_current_engine_clash_ignores_offense_level 은 지웠다).
 """
 import functools
 
@@ -42,24 +44,72 @@ def _run_oc(oc, sp, trials=1200):
 
 
 # ── 공격 레벨 차 합 위력 ──
-@pytest.mark.parametrize("oc,sp", [(3, 0), (5, 0), (-3, 0), (5, 45)])
-def test_current_engine_clash_ignores_offense_level(env, oc, sp):
-    """지금 엔진: 합 승률이 공격 레벨 보정과 상관없이 보정 0 의 정확값과 같다 (합 루프 mine = base + 합 위력 + 패시브 위력, 레벨 몫 없음)."""
-    r = _run_oc(oc, sp)
-    cw = _cw(3, [4, 4, 4], sp)
-    assert abs(r["sim_clash"] - cw) <= O.tol(cw * (1 - cw), 1200 * 8, 3), (oc, sp, r["sim_clash"], cw)
-
-
-@pytest.mark.xfail(strict=True, reason="발견 F11: 공격 레벨 차 합 위력(3 차이마다 +1, KR_TutorialRenewalDesc 원문)이 sim 합에 없다. "
-                                      "보정 +3·+5 스킬(덱 장수 403/1194)이 합 위력 1 을 잃고, -3 스킬(12장)은 적이 1 을 못 받는다. "
-                                      "3 + 4x3 대 보스, 정신력 0: 규칙 0.537 / sim 0.275")
-@pytest.mark.parametrize("oc,sp", [(3, 0), (5, 0), (-3, 0), (5, 45)])
+# 발견 F11 (2026-12-18): 공격 레벨 차 합 위력(3 차이마다 +1, KR_TutorialRenewalDesc 원문)이 sim 합에 없었다.
+# 보정 +3·+5 스킬(덱 장수 403/1194)이 합 위력 1 을 잃고, -3 스킬(12장)은 적이 1 을 못 받았다. 3 + 4x3 대 보스, 정신력 0: 규칙 0.537 / sim 0.275.
+# 2026-12-21 sim.py 합 루프에 넣어 통과.
+@pytest.mark.parametrize("oc,sp", [(0, 0), (2, 0), (3, 0), (5, 0), (6, 0), (-2, 0), (-3, 0), (5, 45)])
 def test_offense_level_gives_clash_power(env, oc, sp):
-    """규칙: 보정 oc 스킬의 합 = 기본 위력에 oc//3 을 더한 스킬(oc >= 3) 또는 적 기본 위력에 (-oc)//3 을 더한 합(oc <= -3)."""
+    """규칙: 보정 oc 스킬의 합 = 기본 위력에 oc//3 을 더한 스킬(oc >= 3) 또는 적 기본 위력에 (-oc)//3 을 더한 합(oc <= -3).
+    차이 2 이하는 그대로 (0, 2, -2), 6 은 +2."""
     mb, eb = _lvl_bonus(oc)
     cw = _cw(3 + mb, [4, 4, 4], sp, eb=5 + eb)
     r = _run_oc(oc, sp)
     assert abs(r["sim_clash"] - cw) <= O.tol(cw * (1 - cw), 1200 * 8, 3), (oc, sp, r["sim_clash"], cw)
+
+
+@functools.lru_cache(maxsize=None)
+def _run_buff(oc, mine, theirs, ss=None, trials=1200):
+    """보정 oc 스킬, 턴 시작마다 자신에게 mine, 대상에게 theirs ({이름: 수치}) 를 건 정신력 0 실행. ss: sim_state 덮어쓸 값."""
+    def put(cx):
+        for who, d in ((cx.me, mine), (cx.tg, theirs)):
+            for k, v in d:
+                who.st.pop(k, None)
+                who.add(k, v)
+    i = O.ident([O.skill(3, [4, 4, 4], oc=oc)], hp=100000)
+    with O.ctl(hooks=O.pin_sp(0, extra=put), free=0, state=dict(ss or ())):
+        return O.run(i, trials, seed=503 + oc * 11 + len(mine) * 3 + len(theirs))
+
+
+@pytest.mark.parametrize("oc,mine,theirs,ss,lv", [
+    (0, (("공격 레벨 증가", 3),), (), (), 3),            # 자신 [공격 레벨 증가] 3 → +1
+    (-3, (("공격 레벨 증가", 3),), (), (), 0),           # 보정 -3 을 버프가 메움 → 0
+    (0, (), (("방어 레벨 감소", 6),), (), 0),            # 대상 [방어 레벨 감소] 는 피해에만, 합은 공격 레벨끼리 → 0
+    (0, (), (("공격 레벨 감소", 3),), (), 3),            # 대상 [공격 레벨 감소] 3 → 적 공격 레벨 -3 → 내 쪽 +1
+    (3, (), (), (("enemy_level_diff", 3),), 0),        # 적 레벨 3 높음 → 보정 +3 상쇄
+    (0, (), (), (("enemy_level_diff", 6),), -6),       # 적 레벨 6 높음 → 적 합 위력 +2
+])
+def test_offense_level_buffs_in_clash(env, oc, mine, theirs, ss, lv):
+    """합의 공격 레벨 차 = 스킬 보정 + 자신 [공격 레벨 증가] - (enemy_level_diff - 대상 [공격 레벨 감소]). 대상 [방어 레벨 감소]는 합에 안 들어간다."""
+    mb, eb = _lvl_bonus(lv)
+    cw = _cw(3 + mb, [4, 4, 4], 0, eb=5 + eb)
+    r = _run_buff(oc, mine, theirs, ss)
+    assert abs(r["sim_clash"] - cw) <= O.tol(cw * (1 - cw), 1200 * 8, 3), (oc, mine, theirs, ss, r["sim_clash"], cw)
+
+
+def test_score_panel_offense_level_both_sides(env):
+    """score 합 표본 항목의 세 번째 값(상대 스킬 보정)도 레벨 차에 들어간다: 내 보정 0 대 상대 +3 = 상대 기본 위력 +1, 내 +5 대 상대 +3 = 그대로, 내 +6 대 0 = 내 +2."""
+    import json
+    import os
+    import score
+    A = json.load(open(os.path.join(O.simenv.ROOT, "config.json"), encoding="utf-8"))["assumptions"]
+    m = lambda base, oc, panel: score.skill_metrics(O.skill(base, [4, 4, 4], oc=oc), A, panel)["clash_win_sp45"]
+    assert abs(m(3, 0, [(5, (3, 3, 3), 3)]) - m(3, 0, [(6, (3, 3, 3), 0)])) < 1e-12
+    assert abs(m(3, 5, [(5, (3, 3, 3), 3)]) - m(3, 0, [(5, (3, 3, 3), 0)])) < 1e-12
+    assert abs(m(3, 6, [(5, (3, 3, 3))]) - m(5, 0, [(5, (3, 3, 3))])) < 1e-12
+    assert m(3, 0, [(5, (3, 3, 3), 3)]) < m(3, 0, [(5, (3, 3, 3), 0)]) < m(3, 3, [(5, (3, 3, 3), 0)])
+
+
+def test_score_build_panel_keeps_offense_correction(env):
+    """score.build_panel 항목 = (기본 위력, 코인들, 공격 레벨 보정), 보정은 그 스킬의 offense_correction."""
+    import score
+    pool = {}
+    for i in O.simenv.ids():
+        for s in i["skills"]:
+            if s["def_type"] == "ATTACK" and s["can_clash"] and s["coins"]:
+                pool.setdefault((s["base_power"], tuple(c["power"] if c["op"] == "ADD" else -c["power"] for c in s["coins"])), set()).add(s["offense_correction"] or 0)
+    panel = score.build_panel(O.simenv.ids(), 24)
+    assert len(panel) == 24 and all(len(e) == 3 for e in panel)
+    assert all(e[2] in pool[(e[0], tuple(e[1]))] for e in panel), [e for e in panel if e[2] not in pool.get((e[0], tuple(e[1])), ())]
 
 
 def test_level_clash_rule_matters_by_oracle():
@@ -68,8 +118,8 @@ def test_level_clash_rule_matters_by_oracle():
     assert round(_cw(4, [7], 45), 3) == 0.655 and round(_cw(5, [7], 45), 3) == 0.784
 
 
-@pytest.mark.xfail(strict=True, reason="발견 F11 (score 쪽): score.skill_metrics 의 clash_win_sp45 도 공격 레벨 차 합 위력을 넣지 않는다 "
-                                      "(패널 적과 clash_win(base, …) 그대로)")
+# 발견 F11 (score 쪽, 2026-12-18): score.skill_metrics 의 clash_win_sp45 도 공격 레벨 차 합 위력을 넣지 않았다 (패널 적과 clash_win(base, …) 그대로).
+# 2026-12-21 score.panel_clash_win 으로 넣어 통과.
 def test_score_clash_win_uses_offense_level(env):
     import json
     import os

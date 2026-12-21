@@ -35,7 +35,8 @@ def _expected(i, p=0.95, weights=None):
     for s in _deck(i):
         if not s["can_clash"]:
             continue
-        w, _, _ = O.clash(s["base_power"], _signed(s), p, 5, 3, 3)
+        oc = s["offense_correction"] or 0   # 공격 레벨 차 합 위력 (3 차이마다 1, 높은 쪽만; 표준 보스 레벨 = 인격 레벨, 적 보정 0)
+        w, _, _ = O.clash(s["base_power"] + (oc // 3 if oc > 0 else 0), _signed(s), p, 5 + ((-oc) // 3 if oc < 0 else 0), 3, 3)
         u = weights[s["tier"]] if weights else sum(t[s["tier"]] for t in _usage())
         num += u * sum(w.values())
         den += u

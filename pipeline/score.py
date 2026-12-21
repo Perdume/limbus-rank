@@ -579,6 +579,25 @@ def roll_dist(base, coins, p):
     return {max(k, 0): v for k, v in dist.items()} if min(dist) < 0 else dist
 
 
+def clash_level_power(diff):
+    """공격 레벨 차 diff(내 공격 레벨 - 상대 공격 레벨)의 합 위력 (내 쪽, 상대 쪽). 게임 원문 story-data KR_TutorialRenewalDesc
+    "공격 레벨이 대상과 3 차이 날 때마다 합 위력이 1씩 증가", 위키 Battle "1 Power per 3 Level difference, rounded down": 높은 쪽만 3 당 1.
+    sim.clash_level_power 와 같은 규칙 (2026-12-21 검증 V2 발견 F11)."""
+    d = int(diff)
+    return (d // 3, 0) if d >= 0 else (0, (-d) // 3)
+
+
+def panel_clash_win(base, coins, p, oc, panel, p_enemy):
+    """합 표본(panel) 상대 평균 합 승률. 표본 항목은 (기본 위력, 코인들[, 공격 레벨 보정]). 내 스킬 보정 oc 와 상대 보정의 차로
+    공격 레벨 차 합 위력을 더한다 (같은 레벨 인격끼리라 레벨 차 = 스킬 보정 차)."""
+    tot = 0.0
+    for e in panel:
+        b, cv = e[0], e[1]
+        lm, le = clash_level_power(oc - (e[2] if len(e) > 2 else 0))
+        tot += clash_win(base + lm, coins, p, b + le, cv, p_enemy)
+    return tot / len(panel)
+
+
 @lru_cache(maxsize=None)
 def clash_win(base_a, coins_a, p_a, base_b, coins_b, p_b):
     """합 승률. 매 라운드 남은 코인을 모두 던지고, 진 쪽이 앞 코인 1개를 잃는다. 동률은 재굴림."""
@@ -614,6 +633,7 @@ def skill_metrics(s, A, panel, crit=None):
         r_["rate"] = SIM_REUSE_RATE.get(f"{s.get('id')}:{j}")
     rb = RU.reuse_bonus(s) if ru else {}
     crit = A.get("crit_rate_other", 0.15) if crit is None else crit
+    oc = s.get("offense_correction") or 0   # 합 표본과의 공격 레벨 차 합 위력 (panel_clash_win)
     m = {"max_power": base + sum(x for x in v if x > 0), "min_power": max(0, base + sum(x for x in v if x < 0)),
          "offense_level": A["level"] + s["offense_correction"]}
     hit = s["def_type"] in ("ATTACK", "COUNTER")
@@ -648,7 +668,7 @@ def skill_metrics(s, A, panel, crit=None):
         if tag == "sp45":
             ex45 = ex
         if panel and s["can_clash"] and s["def_type"] in ("ATTACK", "GUARD", "EVADE"):
-            m[f"clash_win_{tag}"] = sum(clash_win(base, v, p, b, cv, A["enemy_head_chance"]) for b, cv in panel) / len(panel)
+            m[f"clash_win_{tag}"] = panel_clash_win(base, v, p, oc, panel, A["enemy_head_chance"])
         else:
             m[f"clash_win_{tag}"] = None
     # 조건 충족 시나리오: 설명문의 조건부 위력/피해량 증가를 최대치로 적용 (정신력 높음 기준)
@@ -689,7 +709,7 @@ def skill_metrics(s, A, panel, crit=None):
     m["reuse_coins"] = [[i + 1, round(ex45[i], 2), round(ex[i], 2)] for i in range(n_c) if ex[i] or ex45[i]]
     if m["clash_win_sp45"] is not None:
         key = (round(cbase + cd["clash"], 2), tuple(round(x, 2) for x in cv))
-        m["clash_win_cond"] = sum(clash_win(key[0], key[1], p, b, c2, A["enemy_head_chance"]) for b, c2 in panel) / len(panel)
+        m["clash_win_cond"] = panel_clash_win(key[0], key[1], p, oc, panel, A["enemy_head_chance"])
     else:
         m["clash_win_cond"] = None
     # 적에게 적중하지 않는 스킬(DealNoTarget, ChangeAttackDamageToZero: 오혈읍루 - 시, 눈부시지 않은 영광 - 유수 등)은 피해·적 상태이상 0
@@ -722,13 +742,13 @@ def skill_metrics(s, A, panel, crit=None):
 
 
 def build_panel(identities, size):
-    """합 기준 상대: 전체 인격 덱 스킬을 기대 위력 순으로 줄 세워 고르게 뽑은 표본."""
+    """합 기준 상대: 전체 인격 덱 스킬을 기대 위력 순으로 줄 세워 고르게 뽑은 표본. 항목 (기본 위력, 코인들, 공격 레벨 보정)."""
     pool = []
     for i in identities:
         for s in i["skills"]:
             if s["def_type"] == "ATTACK" and s["can_clash"] and s["coins"]:
                 v = signed(s)
-                pool += [(s["base_power"] + 0.5 * sum(v), s["base_power"], v)] * s["deck_count"]
+                pool += [(s["base_power"] + 0.5 * sum(v), s["base_power"], v, s.get("offense_correction") or 0)] * s["deck_count"]
     pool.sort()
     return [pool[int((k + 0.5) * len(pool) / size)][1:] for k in range(size)]
 
@@ -2190,7 +2210,7 @@ def main():
         write_csv(os.path.join(R, f"ego_{name}.csv"), sorted(ego_rows, key=lambda r: r[f"rank_{name}"]), cols)
 
     json.dump({"assumptions": A, "presets": cfg["presets"], "ego_presets": cfg["ego_presets"],
-               "clash_panel": [{"base": b, "coins": list(c)} for b, c in panel],
+               "clash_panel": [{"base": b, "coins": list(c), "oc": o} for b, c, o in panel],
                "identities": id_rows, "egos": ego_rows},
               open(os.path.join(D, "metrics.json"), "w", encoding="utf-8"), ensure_ascii=False)
     def slim(s):
