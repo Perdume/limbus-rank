@@ -30,12 +30,10 @@ def test_deck_lineup_12(decks):
     assert not bad, bad
 
 
-@pytest.mark.xfail(strict=True, reason="발견 (2026-12-21 다시 계산한 data): 혼합 덱 '거미집 + 약지 + 중지' 가 소속으로 세면 거미집 5자리 "
-                                      "(거미집 5, 약지 3, 중지 3). score.py 혼합 덱은 인격마다 한 소속에만 자리를 매겨 세므로 "
-                                      "'거미집 약지 아비'처럼 두 소속인 인격이 겹쳐 README 의 '한 소속이 5자리 이상이면 그 소속 덱' 규칙을 못 거름")
 def test_deck_type_rules(decks):
     """덱 종류 규칙은 출전 7명에: 핵심 후보(members)의 출전 자리 수 ≥ 키워드·복합 5 / 소속 4 (config deck_min_sinners, deck.min_core_sinners).
-    키워드 덱은 출전 중 그 키워드 인격이 5자리 이상, 혼합 덱은 묶은 소속마다 2자리 이상 5자리 미만."""
+    키워드 덱은 출전 중 그 키워드 인격이 5자리 이상, 혼합 덱은 묶은 소속마다 2자리 이상 5자리 미만.
+    2026-12-21: 두 소속인 인격이 겹쳐 '거미집 + 약지 + 중지' 가 거미집 5자리였던 것을 score.py mixed_ok 로 고침."""
     cfg = V.config()
     need = {"keyword": cfg["deck_min_sinners"], "hybrid": cfg["deck_min_sinners"], "assoc": cfg["deck"]["min_core_sinners"]}
     bad = []

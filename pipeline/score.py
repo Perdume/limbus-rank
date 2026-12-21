@@ -1265,6 +1265,11 @@ def main():
             best.setdefault(frozenset(sinners_of(r)), r)
         grp[a] = list(best.values())
     mixed = []
+    def mixed_ok(ids, combo):
+        """README '한 소속이 5자리 이상이면 그 소속 덱': 자리를 매긴 소속(cnt)이 아니라 실제 소속으로 센다 (2026-12-21 검증 V6).
+        '거미집 약지 아비'처럼 두 소속인 인격은 양쪽에 다 든다. 소속마다 2자리 이상, 5자리 미만."""
+        mem = [sum(slots_of[i] for i in ids if g in assoc_of[i]) for g in combo]
+        return min(mem) >= 2 and max(mem) < 5
     for n_g in (2, 3):
         for combo in _comb(sorted(grp), n_g):
             gi = {g: {r["id"] for r in assoc[g]} for g in combo}
@@ -1284,7 +1289,7 @@ def main():
             pool = sorted(((r, g) for g in combo for r in grp[g]), key=lambda t: -t[0]["score_overall"])
             for r, g in pool:
                 take(r, g)
-            if len(used) < 7 or min(cnt[g] for g in combo) < 2 or max(cnt.values()) >= 5:
+            if len(used) < 7 or min(cnt[g] for g in combo) < 2 or max(cnt.values()) >= 5 or not mixed_ok([r["id"] for r in team], combo):
                 continue
             ids = [r["id"] for r in team]
             # 결속은 같은 소속끼리만 센다: 소속별로 따로 이어진 인격을 모은다
@@ -2114,6 +2119,10 @@ def main():
         mx_, bench_of = [], {}
         for sc, base, coh, combo, ids, link, cnt, gpos in top:
             t2, b2 = pick_best(ids, [gids[g] for g in gpos], frozenset(x for g in combo for x in gids[g]))
+            if not mixed_ok(t2, combo):      # 바꿔 보기가 한 소속을 5자리로 만들면 탐욕 편성 그대로 (그것도 규칙 밖이면 뺌)
+                if not mixed_ok(ids, combo):
+                    continue
+                t2, b2 = list(ids), []
             bench_of[frozenset(t2)] = b2
             mx_.append((lineup(t2, b2), base, coh, combo, t2, link, cnt, gpos))
         mx_.sort(key=lambda m: -m[0])
