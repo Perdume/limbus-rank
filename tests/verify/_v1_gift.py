@@ -5,6 +5,7 @@ giftsim.main 은 모든 맥락을 한 번에 돌리므로, 인격 하나의 data
 job() 은 giftsim 의 것을 그대로 쓰며, 프로세스 풀 없이 한 줄로 돈다.
 """
 import collections
+import contextlib
 import itertools
 import math
 import os
@@ -25,6 +26,27 @@ def load():
     return GS.W
 
 
+@contextlib.contextmanager
+def giftsim_process_globals():
+    """giftsim.py 프로세스와 같은 sim 전역으로 잠깐 바꿈 (2026-12-21).
+    giftsim.load 는 팀 공급·부정 효과·자기 버프·NEVER 만 파일에서 다시 채우고, sim.main 이 재는 TEAM_DMG(보스 흐트러짐 모형 팀 평균)와
+    ASSOC(소속 아군, PR #66)는 건드리지 않는다. giftsim.py 를 따로 돌리면 둘 다 비어 있다(config 기본 45·30, 아군 보정 없음).
+    같은 pytest 세션의 simenv.setup 이 TEAM_DMG 를 채워 두므로, 그대로 두면 data/gift_sim.json 과 다른 보스 모형으로 돈다
+    (12/18 느린 검증에서 87/198명이 어긋났던 원인). 끝나면 되돌려 다른 검증에 영향 없음."""
+    S = GS.S
+    saved = list(S.TEAM_DMG), dict(getattr(S, "ASSOC", {}))
+    S.TEAM_DMG[:] = []
+    if hasattr(S, "ASSOC"):
+        S.ASSOC.clear()
+    try:
+        yield
+    finally:
+        S.TEAM_DMG[:] = saved[0]
+        if hasattr(S, "ASSOC"):
+            S.ASSOC.clear()
+            S.ASSOC.update(saved[1])
+
+
 def solo_args(i):
     """단독 맥락의 (T, ta, sup, 묶음 전부, 범용만, 맥락 이름)."""
     W = load()
@@ -38,7 +60,12 @@ def solo_args(i):
 
 
 def solo_entry(i, search_trials=None, trials=None):
-    """data/gift_sim.json identities[str(i)] 와 같은 dict (giftsim.main 단독 맥락 부분과 같은 계산)."""
+    """data/gift_sim.json identities[str(i)] 와 같은 dict (giftsim.main 단독 맥락 부분과 같은 계산, giftsim.py 프로세스와 같은 sim 전역)."""
+    with giftsim_process_globals():
+        return _solo_entry(i, search_trials, trials)
+
+
+def _solo_entry(i, search_trials=None, trials=None):
     W = load()
     ST = search_trials or GS.SEARCH_TRIALS
     TR = trials or GS.TRIALS
@@ -100,7 +127,8 @@ def solo_entry(i, search_trials=None, trials=None):
 def one_job(i, trials=40, gift="floor"):
     """단독 맥락 기프트 job 하나 (결정성 검증용, 편성 번호 1)."""
     T, ta, sup, b, floor, nm, fm = solo_args(i)
-    return GS.job((i, floor if gift == "floor" else b, T, 1, ta, sup, {"fixer_last": False}, trials))
+    with giftsim_process_globals():
+        return GS.job((i, floor if gift == "floor" else b, T, 1, ta, sup, {"fixer_last": False}, trials))
 
 
 def counter_free(o):
