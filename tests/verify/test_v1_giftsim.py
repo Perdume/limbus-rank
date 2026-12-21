@@ -16,6 +16,7 @@ import _v1_gift as VG
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+HAS_PAR = os.path.exists(os.path.join(ROOT, "pipeline", "par.py"))   # PR #63: giftsim 이 par.pmap(init=load) 로 spawn 작업자 상태를 다시 만듦
 GIFT_SAMPLE = (10101, 10404, 10316, 10715, 11213, 10608, 10917, 11107)   # 10316 = 짝 인격 (자리 둘)
 
 
@@ -85,15 +86,16 @@ def test_gift_solo_entries_all(gs, outdir):
     assert not bad, list(bad)[:10]
 
 
-@pytest.mark.xfail(strict=True, reason="발견: giftsim.main 은 multiprocessing.Pool() 기본 시작 방식을 써서 작업자가 fork 로 물려받은 "
+@pytest.mark.xfail(not HAS_PAR, strict=True, reason="발견 (main): giftsim.main 은 multiprocessing.Pool() 기본 시작 방식을 써서 작업자가 fork 로 물려받은 "
                                        "전역 W 에 기댄다. spawn(Windows 기본)·forkserver(파이썬 3.14 리눅스 기본)에서는 W 가 비어 "
                                        "job 이 KeyError. sim.pmap 처럼 fork 문맥을 명시하거나 한 줄로 돌려야 함. SIM_PROCS 도 안 따름")
 def test_giftsim_job_needs_fork(gs):
-    """giftsim.job 을 spawn 작업자에서 돌려도 이 프로세스와 같은 값이어야 한다."""
+    """giftsim.job 을 spawn 작업자에서 돌려도 이 프로세스와 같은 값이어야 한다.
+    par.py 가 있는 브랜치(PR #63~)는 giftsim.run_jobs 가 par.pmap(init=load) 로 돌므로 같은 꼴(작업자마다 load)로 본다 -> 통과해야 함."""
     import giftsim as GS
     T, ta, sup, b, floor, nm, fm = VG.solo_args(10101)
     a = (10101, floor, T, 1, ta, sup, {"fixer_last": False}, 20)
     here = GS.job(a)
-    with multiprocessing.get_context("spawn").Pool(1) as p:
+    with multiprocessing.get_context("spawn").Pool(1, initializer=GS.load if HAS_PAR else None) as p:
         there = p.map(GS.job, [a])[0]
     assert there == here
