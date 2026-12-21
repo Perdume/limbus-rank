@@ -175,7 +175,10 @@ def test_deck_gift_points(decks):
     _, sdb = V.mean_sd(d["mirror_base"] for d in decks)
     assert abs(sdg - gu["sd_gift_raw"]) <= 5e-4 and abs(sdb - gu["sd_mirror_base"]) <= 5e-4
     hi = max(raws + [gu["floor"] + 1e-6])
-    e1 = max(abs(W * K * (d["gift_sim"]["mean_lg"] - d["gift_sim"]["mean_lg_floor"]) - d["gift_pts"]) for d in decks)
+    # K 는 탐색기에 소수 셋째 자리로 반올림돼 있어(score.py gift_sim_unit.k) 그 오차 0.0005 x |Δln| 만큼 더 벌어질 수 있다
+    # (12/21 공식 원본으로 다시 계산하면 '진동 + 충전' W|Δln| 3.45 에서 0.00105, 반올림 몫 안).
+    e1 = max(abs(W * K * (d["gift_sim"]["mean_lg"] - d["gift_sim"]["mean_lg_floor"]) - d["gift_pts"])
+             - 5e-4 * W * abs(d["gift_sim"]["mean_lg"] - d["gift_sim"]["mean_lg_floor"]) for d in decks)
     e2 = max(abs(W * max(0.0, d["gift_raw"] - gu["floor"]) / sdg * sdb - d["gift_pts_review"]) for d in decks)
     e3 = max(abs(round(max(0.0, (d["gift_raw"] - gu["floor"]) / (hi - gu["floor"])), 3) - d["gift_score"]) for d in decks)
     V.record("deck_gift_pts", e1)
@@ -260,7 +263,9 @@ def test_deck_picks_lineup_matches_published(decks):
     assert set(dp) == {d["key"] for d in decks}
     for d in decks:
         p = dp[d["key"]]
-        assert (p["team"], p["bench"], p["ego"]["loadout"], p["type"]) == (d["team"], d["bench"], d["ego"]["loadout"], d["type"]), d["key"]
+        # 대기 5명은 실행마다 대기 값 순으로 다시 줄 세운다(synergy.Standby.order). --feedback 은 점수가 바뀌어 비슷한 두 명 순서가
+        # 뒤집힐 수 있으므로(12/21 공식 원본 재계산의 '약지' 11217·11018) 대기는 명단으로 견준다.
+        assert (p["team"], sorted(p["bench"]), p["ego"]["loadout"], p["type"]) == (d["team"], sorted(d["bench"]), d["ego"]["loadout"], d["type"]), d["key"]
 
 
 @pytest.mark.xfail(strict=True, reason="발견(경미): data/deck_picks.json 의 점수·순위는 두 번째 score 의 값이라 게시된 덱(--feedback, deck_tiers.csv·탐색기)과 다르다. "
