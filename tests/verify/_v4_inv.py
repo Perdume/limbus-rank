@@ -24,6 +24,8 @@ CD = sim.CD
 BASE_UNIT = sim.Unit
 RUN = sim.run_identity
 RUN_CODE = RUN.__code__
+# 계측 전 원본: install 을 되돌리지 않고 다시 불러도 (한 프로세스에서 v4_scan.main 여러 번) 감싸기가 겹치지 않게 늘 원본을 감싼다
+ORIG = {"value": CD.value, "frac": sim.frac, "life_tick": sim.life_tick}
 EPS = 1e-6
 KWV = set(sim.KW.values())
 GAME_MAX = 99
@@ -495,9 +497,9 @@ def install(monkeypatch, no_revive=False):
     monkeypatch.setattr(sys.modules[__name__], "NO_REVIVE", no_revive)
     monkeypatch.setattr(sim, "Unit", IUnit)
     monkeypatch.setattr(sim, "random", _RandomShim())
-    monkeypatch.setattr(CD, "value", _wrap_value(CD.value))
-    monkeypatch.setattr(sim, "frac", _wrap_frac(sim.frac))
-    monkeypatch.setattr(sim, "life_tick", _wrap_life(sim.life_tick))
+    monkeypatch.setattr(CD, "value", _wrap_value(ORIG["value"]))
+    monkeypatch.setattr(sim, "frac", _wrap_frac(ORIG["frac"]))
+    monkeypatch.setattr(sim, "life_tick", _wrap_life(ORIG["life_tick"]))
     monkeypatch.setattr(sim, "run_identity", _wrap_run(RUN, None))
     return COL
 

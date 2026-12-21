@@ -3,7 +3,7 @@
 모든 인격을 계측(tests/verify/_v4_inv.py)을 건 채 여러 실행 경로로 돌려 위반을 모은다.
 
   python tools/verify/v4_scan.py [--modes base,main,swap,gift,deck,ego,fuzz] [--trials 40] [--fuzz 2000]
-                                 [--procs N] [--out /tmp/limbus_verify_out/v4_scan.json] [--ids 10101 10102 ...]
+                                 [--procs N] [--out /tmp/limbus_verify_out/v4_scan.json] [--ids 10101 10102 ...] [--shard k/n]
 
 경로 (mode):
   base  보스(NEVER 다시 돌리기 포함)·강한 적, --trials 회 (예전 v4_scan 과 같음)
@@ -53,6 +53,8 @@ def _prep(modes, trials):
     if "ego" in modes:
         _A["egos"] = {e["id"]: e for e in simenv.load("egos.json")}
     import pytest
+    if "mp" in _A:   # 같은 프로세스에서 다시 부르면 (pytest 가 경로마다) 앞 계측을 먼저 되돌린다
+        _A["mp"].undo()
     _A["mp"] = pytest.MonkeyPatch()
     V.install(_A["mp"])
 
@@ -159,6 +161,7 @@ def main(argv=None):
     ap.add_argument("--procs", type=int, default=int(os.environ.get("LIMBUS_PROCS") or os.cpu_count() or 1))
     ap.add_argument("--out", default=os.path.join(os.environ.get("LIMBUS_VERIFY_OUT", "/tmp/limbus_verify_out"), "v4_scan.json"))
     ap.add_argument("--ids", type=int, nargs="*")
+    ap.add_argument("--shard", default="0/1", help="k/n: 일 목록의 k 번째 몫만 (pytest -n 으로 나눠 돌릴 때)")
     a = ap.parse_args(argv)
     modes = [m for m in a.modes.split(",") if m]
     bad = set(modes) - set(MODES)
@@ -167,6 +170,8 @@ def main(argv=None):
     t0 = time.time()
     _prep(modes, a.trials)
     js = jobs_for(modes, set(a.ids or ()), a.fuzz)
+    sk, sn = (int(x) for x in a.shard.split("/"))
+    js = js[sk::sn]
     print(f"[v4] 일 {len(js)}개 ({', '.join(f'{m} {sum(1 for j in js if j[0] == m)}' for m in modes)}), 프로세스 {a.procs}", flush=True)
     if a.procs > 1 and "fork" in mp.get_all_start_methods():
         with mp.get_context("fork").Pool(a.procs) as pool:
@@ -192,7 +197,7 @@ def main(argv=None):
                     "kinds": dict(sorted(((kd, sum(x["n"] for x in rows if x["mode"] == m and x["kind"] == kd))
                                           for kd in {x["kind"] for x in rows if x["mode"] == m}), key=lambda kv: -kv[1]))}
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-    rep = {"modes": modes, "trials": a.trials, "fuzz": a.fuzz, "procs": a.procs, "secs": round(time.time() - t0, 1),
+    rep = {"modes": modes, "trials": a.trials, "fuzz": a.fuzz, "procs": a.procs, "shard": a.shard, "secs": round(time.time() - t0, 1),
            "kinds": dict(kinds), "stats": stats, "rows": rows, "known": sorted(V.KNOWN), "info": sorted(V.INFO)}
     json.dump(rep, open(a.out, "w"), ensure_ascii=False, indent=1, default=str)
     print(f"[v4] {time.time() - t0:.0f}s 위반 종류:", dict(kinds))
