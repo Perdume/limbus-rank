@@ -10,6 +10,7 @@
 import pytest
 
 import _v3_meta as M
+from _v3_meta import v3_env  # noqa: F401  모듈마다 sim 전역을 main 과 같게
 import simenv
 
 sim = simenv.sim
@@ -19,7 +20,7 @@ sim = simenv.sim
                                         "씨앗 6개 z -17.9/-12.0): 나보다 빠른 팀원 수만큼만 보스 흐트러짐을 먼저 당기는 순서 모형")
 @pytest.mark.parametrize("iid", (10401, 10211))
 def test_faster_not_worse(iid):
-    st = M.paired(iid, make=M.faster(3), key="sim_dmg", k=3, trials=100)
+    st = M.paired(iid, make=M.faster(3), key="sim_dmg", k=6, trials=100)
     assert not M.violates(st, "lower", rel=0.05), M.fmt(iid, st)
 
 
