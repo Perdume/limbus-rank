@@ -2431,7 +2431,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     kws_ = [KW[k] for k in (ident.get("keywords_kr") or []) if KW.get(k) in ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")]
     if supply is None and G is None and len(kws_) > 1 and DUAL_SUPPLY == "best":
         # 이중 키워드 인격 (출혈·파열 등): 팀원 4명이 한 키워드만 쌓아 주는 덱으로 키워드마다 돌려 높은 쪽 (전에는 둘 다 4명분이라 공급을 두 번 셌다, 2026-12-07)
-        outs = [o for o in (run_identity(ident, row, enemy, defs, turns, seed, trials, supply=[k], never=never) for k in kws_) if o]
+        # block 도 넘긴다 (2026-12-21 검증 V3-1: 안 넘기면 키워드를 끈 실행이 원래 실행과 같아 이중 키워드 39명의 키워드 값이 0)
+        outs = [o for o in (run_identity(ident, row, enemy, defs, turns, seed, trials, supply=[k], never=never, block=block) for k in kws_) if o]
         if not outs:
             return None
         best = max(outs, key=lambda o: o["sim_total"])

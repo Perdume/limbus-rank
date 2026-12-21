@@ -41,10 +41,9 @@ def test_keyword_value_unclipped_not_negative_committed():
     assert not bad, bad
 
 
-@pytest.mark.xfail(strict=True, reason="발견 V3-1: run_identity 의 이중 키워드 재귀(DUAL_SUPPLY best)가 block 을 넘기지 않아 "
-                                        "keyword_value 의 '끈' 실행이 원래 실행과 같다 -> 상태이상 키워드 2개 이상 인격 39명 sim_kwv = 0")
 def test_dual_keyword_block_changes_result():
-    """이중 키워드 인격에 자기 키워드를 모두 끄면(block) 결과가 달라져야 한다 (적어도 키워드 피해가 준다)."""
+    """이중 키워드 인격에 자기 키워드를 모두 끄면(block) 결과가 달라져야 한다 (적어도 키워드 피해가 준다).
+    발견 V3-1 (재귀가 block 을 안 넘김) 은 2026-12-21 sim.run_identity 에서 고침."""
     for iid in DUAL_IDS:
         x = M.ident(iid)
         names = [k for k in x["keywords_kr"] if k in sim.KW]

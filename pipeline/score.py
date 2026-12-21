@@ -841,12 +841,25 @@ def main():
         r["burst_dmg_cond_nr"] = max([m["dmg_total_cond_nr"] for s, m in deck] + [max([m["dmg_total_cond_nr"] for s, m in mets if s["slot"] == "추가"] or [0])])
         # 반격: 맞으면 공짜로 나가는 추가 공격. 가장 강한 반격 피해 x 턴당 발동률 가정.
         # 조건부 변환 반격("'정오의 해체'로 발동됨")과 "[원호 방어] 전용 스킬" 같은 전용 반격은 뺀다 (2026-12-07 전에는 그것도 골랐다)
+        # 2026-12-21 (검증 V8, 사용자 카드 "원문으로 정해진 것부터"): 이름의 한자 꼬리표('운해현현[雲解顯現]')를 떼고도 맞추고,
+        # "골단 스킬 사용"·"반격 시 '…' 스킬을 사용함" 처럼 다른 스킬·코인 설명이 부르는 반격도 변환 반격으로 뺀다
+        # (10212 흑수 - 묘 필두 파우스트, 10508 검계 우두머리 뫼르소, 공명 조건 반격 10306·10814·11012).
+        skill_txt = [(o, t_) for o in i["defense_skills"] + i["skills"] + i["extra_skills"]
+                     for t_ in [o["desc_kr"] or ""] + [d_ or "" for c_ in o.get("coins") or [] for d_ in c_.get("desc_kr") or []] if t_]
         def counter_ok(s_):
             if "전용 스킬" in (s_["desc_kr"] or ""):
                 return False
-            nm_ = re.escape(s_["name_kr"] or "")
-            return not any(o is not s_ and nm_ and re.search(r"[‘'']" + nm_ + r"[’'']\s*(?:으)?로\s*(?:발동|변경)", o["desc_kr"] or "")
-                           for o in i["defense_skills"] + i["skills"])
+            nm0 = s_["name_kr"] or ""
+            if not nm0:
+                return True
+            for nm in {nm0, re.sub(r"\s*\[[^\]]*\]\s*$", "", nm0)}:
+                e_ = re.escape(nm)
+                pats = (r"[‘'’]" + e_ + r"[’'']\s*(?:으)?로\s*(?:발동|변경)",
+                        r"(?<![\w가-힣])" + e_ + r"\s*스킬(?:을|를)?\s*사용",
+                        r"[‘'’]" + e_ + r"[’'']\s*(?:스킬)?(?:을|를)?\s*사용")
+                if any(re.search(p_, t_) for o, t_ in skill_txt if o is not s_ for p_ in pats):
+                    return False
+            return True
         cands_ = [(s, m) for s, m in mets if s["slot"] != "추가" and s.get("deck_count", 0) == 0 and s["def_type_kr"] == "반격" and counter_ok(s)]
         r["counter_dmg"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond"] or 0 for s, m in cands_] or [0])
         r["counter_dmg_nr"] = A.get("counter_rate", 0.5) * max([m["dmg_total_cond_nr"] or 0 for s, m in cands_] or [0])
