@@ -3,10 +3,13 @@
 1) 지금 sources/ 가 data/sources.json 에 적힌 커밋인지 (다른 판이면 V5 대조 전체가 다른 원본과 견주게 된다).
 2) LIMBUS_V5_LATEST=<최신 openlethe·story-data 를 받은 폴더> 를 주면, 기록된 원본(+손 입력)과 최신 공식 원본을 같은 독립 판독기로 읽어
    - 손 입력(manual/static) 항목이 공식 원본에 올라왔을 때 손 입력값이 공식값과 같은지
-   - 그 밖에 바뀐 수치가 무엇인지(지금은 소속 표식 unit_keywords 만), 그 바뀐 값을 쓰는 문구가 있는지
+   - 그 밖에 바뀐 수치·문구가 무엇인지
    를 본다. 표: python tools/verify/v5_drift.py <최신 원본 폴더>.
+
+2026-12-21: 기록된 원본을 openlethe 83f5838(12/12)·story-data 698fcc4(12/17)로 옮기고, 12/10 패치 손 입력(manual/static/20261210*.json)을
+지웠다 (공식 원본에 인격 10516·11018, E.G.O 20811, 기프트 9303~9313 이 모두 올라옴). 그래서 기록된 원본 = 최신이면 차이가 0 이어야 하고,
+최신이 앞서면 아래 테스트가 새로 생긴 항목·바뀐 칸을 알린다.
 """
-import json
 import os
 import subprocess
 import sys
@@ -45,27 +48,28 @@ def drift():
 
 @need_latest
 def test_최신_원본에_새로_생기거나_빠진_항목(drift):
-    """최신 원본에만 있거나 기록된 원본(+손 입력)에만 있는 인격·E.G.O·기프트가 없다 (새 패치 항목은 손 입력으로 이미 들어가 있다)."""
+    """최신 원본에만 있거나 기록된 원본(+손 입력)에만 있는 인격·E.G.O·기프트가 없다 (새 패치 항목이 나오면 원본을 다시 받거나 손 입력으로 넣는다)."""
     res, _o, _n = drift
     assert res["only_new"] == {"identities": [], "egos": [], "gifts": []}, res["only_new"]
     assert res["only_old"] == {"identities": [], "egos": [], "gifts": []}, res["only_old"]
 
 
 @need_latest
-def test_손입력_항목이_공식_원본에_올라왔다(drift):
-    """12/10 패치 손 입력 항목(인격 10516·11018, E.G.O 20811, 기프트 9303~9313)이 최신 공식 원본에 모두 있다 -> 다시 받으면 손 입력은 안 쓰인다."""
+def test_공식_원본에_올라온_손입력이_남아_있지_않다(drift):
+    """손 입력(manual/static) 항목 가운데 최신 공식 원본에 같은 id 가 있는 것이 없다. 있으면 build 는 원본을 쓰지만
+    (손 입력은 안 쓰임) 손 입력 파일·data/sources.json 의 manual 기록이 남아 헷갈리므로 원본을 다시 받고 그 파일을 지운다.
+    12/18 검증 때는 12/10 패치 손 입력(인격 10516·11018, E.G.O 20811, 기프트 9303~9313)이 모두 여기 걸렸고 12/21 에 지웠다."""
     res, _o, _n = drift
-    got = {k: sorted(v, key=int) for k, v in res["manual_vs_official"].items()}
-    assert got.get("identities") == ["10516", "11018"] and got.get("egos") == ["20811"], got
-    assert got.get("gifts") == [str(i) for i in range(9303, 9314)], got
+    assert {k: sorted(v, key=int) for k, v in res["manual_vs_official"].items() if v} == {}
 
 
 @need_latest
-@pytest.mark.xfail(strict=True, reason="발견: 연심에서 손으로 옮긴 12/10 인격 2명은 위력·코인·속도·체력·내성은 공식과 같지만 스킬 부여 데이터 일부가 빠짐 "
-                   "(10516 흑수 - 사 필두: [뱀 독]·[합 위력 감소]·[방어 레벨 감소]·[주살【독】]·[사완]·[호흡], 11018 취수야객: [신속]·[취약]·[낭랑[浪浪]]·[호흡] 등, "
-                   "1101804 합 가능 true -> 공식 false), E.G.O 20811 패시브 해금 동기화 1 -> 공식 2, 기프트 9303~9313 은 공식에서 현재 드롭 풀. "
-                   "공식 값으로 다시 계산하면 흑수 - 사 필두 종합 11위 -> 6위, 취수야객 15위 -> 13위 (호흡 부여 +1), 덱 '호흡' 13위 -> 11위 (A)")
 def test_손입력_수치가_공식과_같다(drift):
+    """손 입력 항목이 공식 원본에 올라왔다면 손 입력 수치가 공식과 같다.
+    12/18 검증 발견(그때 xfail): 연심에서 손으로 옮긴 12/10 인격 2명은 위력·코인·속도·체력·내성은 공식과 같지만 스킬 부여 데이터 일부가 빠짐
+    (10516 흑수 - 사 필두: [뱀 독]·[합 위력 감소]·[방어 레벨 감소]·[주살【독】]·[사완]·[호흡], 11018 취수야객: [신속]·[취약]·[낭랑[浪浪]]·[호흡] 등,
+    1101804 합 가능 true -> 공식 false), E.G.O 20811 패시브 해금 동기화 1 -> 공식 2, 기프트 9303~9313 은 공식에서 현재 드롭 풀.
+    12/21 손 입력을 지우고 공식 원본으로 바꿔 풀림."""
     res, _o, _n = drift
     bad = {f"{kind}/{k}": [p for p, *_x in v["num"]] for kind, d in res["manual_vs_official"].items() for k, v in d.items() if v["num"]}
     assert bad == {}
@@ -83,17 +87,12 @@ def test_손입력_기본_수치는_공식과_같다(drift):
 
 
 @need_latest
-def test_최신_원본에서_바뀐_수치는_소속_표식뿐(drift):
-    """손 입력 밖 항목에서 11/26 -> 최신 사이에 바뀐 수치는 unit_keywords(동부·보필하는 자·통치하는 자 표식) 뿐이고,
-    지금 data 의 어떤 문구도 그 표식 이름을 쓰지 않아 점수·시뮬 영향이 없다. 바뀐 문구는 영문 이름뿐."""
+def test_기록된_원본과_최신_원본_사이_바뀐_수치_문구(drift):
+    """손 입력 밖 항목에서 기록된 원본과 최신 원본 사이에 바뀐 수치·문구가 없다 (12/21 기록 원본 = 최신 83f5838·698fcc4).
+    최신이 앞서면 바뀐 칸을 알린다: 표(python tools/verify/v5_drift.py <최신 원본 폴더>)를 보고 원본을 다시 받을지 정한다.
+    참고로 11/26(281f0bf) -> 12/12(83f5838) 사이에는 인격 36명의 unit_keywords(동부·보필하는 자·통치하는 자 표식)와 영문 이름만 바뀌었었다."""
     res, _o, _n = drift
     paths = {p for kind, d in res["changed_num"].items() for rows in d.values() for p, *_x in rows}
-    assert paths <= {"num.unit_keywords"}, sorted(paths)
+    assert paths == set(), sorted(paths)
     tpaths = {p.split(".")[-1] for kind, d in res["changed_text"].items() for rows in d.values() for p, *_x in rows}
-    assert tpaths <= {"name_en", "title_en"}, sorted(tpaths)
-    words = ("동부>", "<동부", "동부 소속", "보필하는 자", "통치하는 자")
-    used = []
-    for f in ("identities.json", "egos.json", "gifts.json"):
-        t = json.dumps(R.data(f), ensure_ascii=False)
-        used += [(f, w) for w in words if w in t]
-    assert used == [], used
+    assert tpaths == set(), sorted(tpaths)

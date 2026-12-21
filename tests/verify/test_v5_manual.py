@@ -3,7 +3,10 @@
 원본(openlethe)에 아직 없는 12/10 패치 인격 2명(10516·11018)·E.G.O 20811·기프트 9303~9313 을 원본과 같은 꼴로 손으로 넣은 파일이
 (1) 원본 꼴(키 이름·중첩 구조)과 맞고 (2) 값이 비지 않고 숫자 자리에 '?'·None 이 없으며 (3) 원본 197명이 모두 지키는 불변식을 지키고
 (4) build 가 '원본에 같은 id 가 없을 때만' 쓰는지, (5) pending.py 의 '?'(미확인) 행이 실제 행과 겹치지 않는지 본다.
+2026-12-21: 공식 원본(openlethe 83f5838)에 12/10 항목이 모두 올라와 손 입력 4개 파일을 지우고 원본을 쓴다. 지금은 손 입력이 없어 (1)~(3) 은
+빈 목록을 돌고, 다음 패치 때 손 입력이 다시 생기면 그 파일을 같은 잣대로 본다.
 """
+import glob
 import json
 import os
 import re
@@ -94,8 +97,9 @@ def test_손입력_스크립트_이름():
     new = sorted({a.get("scriptName") for f, s in R.manual().get("skill", []) for d in s["skillData"]
                   for lst in [d.get("abilityScriptList") or []] + [c.get("abilityScriptList") or [] for c in d.get("coinList") or []]
                   for a in lst if fam(a.get("scriptName")) not in known})
-    assert new == ["20811DmgUpAndHpUseOnStartCoin_used10", "20811HpUseOnStartCoinAndAdditionalDmg_used51_div10", "20811TargetNumAdderOnBB",
-                   "AttackDmgMultiplierBeforeAttackDivideByLessThenTargetNum_1", "SkillPowerResultUp"], new
+    # 12/10 패치 손 입력 때는 ["20811DmgUpAndHpUseOnStartCoin_used10", "20811HpUseOnStartCoinAndAdditionalDmg_used51_div10",
+    # "20811TargetNumAdderOnBB", "AttackDmgMultiplierBeforeAttackDivideByLessThenTargetNum_1", "SkillPowerResultUp"] 였다 (12/21 손 입력 지움).
+    assert new == [], new
 
 
 def test_손입력_인격_불변식():
@@ -136,14 +140,29 @@ def test_손입력_스킬_값():
 
 
 def test_손입력은_원본에_같은_id_가_없을_때만_쓰인다():
-    """build: 원본에 같은 id 가 생기면 원본이 이긴다. 지금은 손 입력 id 가 원본에 없고, data 의 manual 표시가 손 입력과 정확히 같다."""
+    """build: 원본에 같은 id 가 생기면 원본이 이긴다. 손 입력 id 가 원본에 없고, data 의 manual 표시가 손 입력과 정확히 같다
+    (12/21 부터 손 입력이 없으므로 data 에도 manual 표시가 없어야 한다)."""
     for kind, sub in (("personality", "personality"), ("skill", "skill"), ("passive", "passive"), ("ego", "ego"),
                       ("ego-gift-mirrordungeon", "ego-gift-mirrordungeon")):
         st = R.static(sub)[0]
         assert [it["id"] for _f, it in R.manual().get(kind, []) if it["id"] in st] == [], kind
-    assert {i["id"] for i in C.ids() if i.get("manual")} == {p["id"] for _f, p in R.manual()["personality"]}
+    assert {i["id"] for i in C.ids() if i.get("manual")} == {p["id"] for _f, p in R.manual().get("personality", [])}
+    assert {e["id"] for e in C.egos() if e.get("manual")} == {e["id"] for _f, e in R.manual().get("ego", [])}
     gifts = R.data("gifts.json")["gifts"]
-    assert {g["id"] for g in gifts if g.get("manual")} == {g["id"] for _f, g in R.manual()["ego-gift-mirrordungeon"]}
+    assert {g["id"] for g in gifts if g.get("manual")} == {g["id"] for _f, g in R.manual().get("ego-gift-mirrordungeon", [])}
+
+
+def test_12월10일_패치_항목은_공식_원본에서_온다():
+    """12/10 패치 인격 10516·11018, E.G.O 20811, 기프트 9303~9313 이 기록된 원본(data/sources.json 커밋)에 있고, 손 입력은 없으며,
+    data/sources.json 의 manual 기록이 manual/static 파일 목록과 같다 (12/21 에 손 입력을 지우고 원본으로 바꿈)."""
+    assert {10516, 11018} <= set(R.static("personality")[0])
+    assert 20811 in R.static("ego")[0]
+    assert set(range(9303, 9314)) <= set(R.static("ego-gift-mirrordungeon")[0])
+    assert R.manual() == {}
+    files = sorted(f"manual/static/{os.path.basename(f)}" for f in glob.glob(os.path.join(R.MANUAL, "*.json")))
+    assert R.data("sources.json").get("manual", {}).get("paths", []) == files
+    ids_ = {i["id"]: i for i in C.ids()}
+    assert {10516, 11018} <= set(ids_) and not any(ids_[k].get("manual") for k in (10516, 11018))
 
 
 def test_손입력_기프트_값():
@@ -157,8 +176,8 @@ def test_손입력_기프트_값():
 
 
 def test_미확인_물음표_행이_실제_행과_겹치지_않는다():
-    """pending.py: 원본·손 입력에 수치가 없는 새 E.G.O·기프트만 탐색기에 '?' 행으로 넣는다. 지금은 20811·9303~9307 이 손 입력으로 실제 행이
-    있으므로 '?' 행이 없어야 하고, 탐색기 목록에 같은 id 가 두 번 나오지 않으며, data/ 에는 pending 행이 없다."""
+    """pending.py: 원본·손 입력에 수치가 없는 새 E.G.O·기프트만 탐색기에 '?' 행으로 넣는다. 지금은 20811·9303~9307 이 원본(12/21 전에는
+    손 입력)으로 실제 행이 있으므로 '?' 행이 없어야 하고, 탐색기 목록에 같은 id 가 두 번 나오지 않으며, data/ 에는 pending 행이 없다."""
     root = R.ROOT
     M = json.load(open(os.path.join(root, "viewer", "metrics.json"), encoding="utf-8"))
     G = json.load(open(os.path.join(root, "viewer", "gifts.json"), encoding="utf-8"))

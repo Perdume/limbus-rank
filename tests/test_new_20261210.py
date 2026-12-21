@@ -1,4 +1,7 @@
-"""2026-12-10 패치 새 인격 (원본에 없어 manual/static 수치로 넣음): 꺾쇠 소속 글자 유지, 손으로 넣은 수치, 메커니즘 스크립트."""
+"""2026-12-10 패치 새 인격: 꺾쇠 소속 글자 유지, 수치, 메커니즘 스크립트.
+
+처음엔 공식 원본에 없어 manual/static 에 손으로 넣었고(연심 저장소 12/10 게임 데이터), 2026-12-21 공식 원본(openlethe 83f5838)에
+모두 올라와 손 입력을 지웠다. 인격·E.G.O 기본 수치는 손 입력과 공식이 같았고, 기프트는 테마팩·하드 전용이 공식 값으로 바뀌었다."""
 import json
 import os
 import random
@@ -26,9 +29,9 @@ def test_clean_text_keeps_angle_names():
     assert build.clean_text("<color=#7d7d7d><s>동부십검</s></color>", {}) == "동부십검"
 
 
-def test_manual_identities_built_from_given_numbers():
+def test_1210_identities_from_official_source():
     m, s = IDS[10516], IDS[11018]
-    assert m.get("manual") and s.get("manual")
+    assert not m.get("manual") and not s.get("manual")   # 12/21 부터 공식 원본 (손 입력 수치와 같음)
     assert int(m["hp_base"] + 65 * m["hp_per_level"]) == 271 and int(s["hp_base"] + 65 * s["hp_per_level"]) == 268
     assert m["stagger_thresholds"] == [50] and s["stagger_thresholds"] == [60]
     assert s["resist"] == {"SLASH": 0.5, "PENETRATE": 2, "HIT": 1}
@@ -38,23 +41,26 @@ def test_manual_identities_built_from_given_numbers():
     assert any("<H사>" in p["desc_kr"] for p in m["passives"])
 
 
-def test_manual_ego_built_from_wiki_numbers():
-    # 오혈읍루 이스마엘: 위키 사본 수치 (각성 8 +6 x2, 침식 14 -3 x3, 자원 탐식 6·우울 2·질투 2)
+def test_1210_ego_from_official_source():
+    # 오혈읍루 이스마엘: 각성 8 +6 x2, 침식 14 -3 x3, 자원 탐식 6·우울 2·질투 2 (손 입력·위키 사본 값과 공식 원본이 같음)
     e = EGOS[20811]
-    assert e.get("manual") and e["grade"] == "WAW" and e["cost_kr"] == {"탐식": 6, "우울": 2, "질투": 2}
+    assert not e.get("manual") and e["grade"] == "WAW" and e["cost_kr"] == {"탐식": 6, "우울": 2, "질투": 2}
     a, c = e["awakening"], e["corrosion"]
     assert (a["base_power"], [(x["op"], x["power"], x["unbreakable"]) for x in a["coins"]], a["offense_correction"], a["sp_cost"]) == (8, [("ADD", 6, True)] * 2, 2, 10)
     assert (c["base_power"], [(x["op"], x["power"], x["unbreakable"]) for x in c["coins"]], c["offense_correction"], c["sp_cost"]) == (14, [("SUB", 3, True)] * 3, 4, 25)
     assert a["sin_kr"] == "탐식" and a["atk_type_kr"] == "관통" and "파열" in a["keywords_kr"]
-    assert e["resist"]["VIOLET"] == 0.5   # 연심 저장소 게임 데이터 (위키 읽기 0.75 는 틀렸음)
+    assert e["resist"]["VIOLET"] == 0.5   # 공식 원본·연심 저장소 게임 데이터 (위키 읽기 0.75 는 틀렸음)
 
 
-def test_manual_gifts_from_game_data():
-    # 12/10 새 거울 던전 기프트: 연심 저장소 게임 데이터로 등급·속성·가격·테마팩, 직접 평가 행도 있음
+def test_1210_gifts_from_official_source():
+    # 12/10 새 거울 던전 기프트: 공식 원본으로 등급·속성·가격, 직접 평가 행도 있음.
+    # 손 입력(연심 저장소) 때는 6호선 테마팩 1525~1529 전용으로 넣었지만 공식 테마팩의 전용 풀(specificEgoGiftPool)은 비어 있고
+    # 현재 드롭 풀에만 있다 -> 테마팩 없음 (12/21).
     G = {g["id"]: g for g in json.load(open(os.path.join(ROOT, "data", "gifts.json"), encoding="utf-8"))["gifts"]}
     got = {i: (G[i]["tier"], G[i]["keyword"], G[i]["sin"], G[i]["price"], G[i]["themes"], G[i]["current"], bool(G[i].get("manual"))) for i in range(9303, 9308)}
-    assert got[9303] == ("4", "범용", "탐식", 400, ["6호선 - 염오"], True, True)
-    assert got[9305][2:5] == ("오만", 401, ["6호선 - 애증"]) and got[9307][2:5] == ("질투", 404, ["블랙 컨슈머"])
+    assert got[9303] == ("4", "범용", "탐식", 400, [], True, False)
+    assert got[9305][2:5] == ("오만", 401, []) and got[9307][2:5] == ("질투", 404, [])
+    assert not any(G[i]["hard_only"] for i in range(9303, 9308))
     rev = {json.loads(l)["id"] for l in open(os.path.join(ROOT, "data", "gift_review.jsonl"), encoding="utf-8") if l.strip()}
     assert set(range(9303, 9308)) <= rev
 
@@ -166,10 +172,11 @@ def _gr(iid, gift, ta=None, T=None):
 
 def test_bokgak_gifts_data():
     G = {g["id"]: g for g in json.load(open(os.path.join(ROOT, "data", "gifts.json"), encoding="utf-8"))["gifts"]}
+    # 12/21 공식 원본: 9308~9312 는 nonAcquireableInEasyIds(하드 전용)에 있고 9313 은 없다 (손 입력 때는 거꾸로 9313 만 하드 전용으로 둠).
     for i in range(9308, 9313):
-        assert G[i]["tier"] == "3" and G[i]["current"] and G[i]["themes"] == ["절차탁춘 BokGak"] and not G[i]["hard_only"] and G[i].get("manual")
+        assert G[i]["tier"] == "3" and G[i]["current"] and G[i]["themes"] == ["절차탁춘 BokGak"] and G[i]["hard_only"] and not G[i].get("manual")
     assert [G[i]["keyword"] for i in range(9308, 9314)] == ["파열", "파열", "진동", "호흡", "호흡", "파열"]
-    assert G[9313]["hard_only"] and sorted(G[9313]["themes"]) == ["넘쳐흐른 탐식", "파죽지세"]
+    assert not G[9313]["hard_only"] and G[9313]["current"] and sorted(G[9313]["themes"]) == ["넘쳐흐른 탐식", "파죽지세"]
     assert G[9819]["themes"] == ["절차탁춘", "절차탁춘 BokGak"]   # 원래 절차탁춘 전용 기프트도 복각 테마팩에서 나옴
     assert G[9312]["identities"] == [11018] and 10516 in G[9311]["identities"]
     rev = {json.loads(l)["id"] for l in open(os.path.join(ROOT, "data", "gift_review.jsonl"), encoding="utf-8") if l.strip()}
