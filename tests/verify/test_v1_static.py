@@ -20,6 +20,8 @@ KNOWN = {
     ("craft_sim.py", "abnormality-part"): "위와 같음",
     ("gifts.py", "mirrordungeon-theme-floor"): "themes 순서가 파일 순서를 따름 (test_gifts_reverse_file_order_same 가 xfail 로 기록)",
     ("site.py", "listdir(src)"): "json 복사만 (순서 무관)",
+    ("runinfo.py", "os.walk(os.path.join(root, top))"): "실행 기록 코드 지문: 하위 폴더(ds[:] = sorted)와 파일(sorted(fs))을 정렬해서 씀",
+    ("runinfo.py", 'os.walk(os.path.join(root, "data"))'): "실행 기록 출력 해시: ds.sort()·sorted(fs), 결과는 경로 키 사전",
 }
 
 

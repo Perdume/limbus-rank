@@ -10,10 +10,34 @@
 
 ## 실행
 
-    python run.py             # 원본 갱신 + 전체 재계산 (패치 후 다시 실행)
-    python run.py --no-fetch  # 내려받은 원본으로 재계산만
+    python run.py                   # data/sources.json 에 적힌 원본 커밋으로 맞추고 전체 재계산 (원본은 안 옮김)
+    python run.py --update-sources  # 원본을 최신으로 옮기고 재계산 (게임 패치 뒤. 그 커밋에는 원본 갱신만 넣기)
+    python run.py --no-fetch        # sources/ 그대로 (data/sources.json 커밋과 다르면 멈춤)
+    python run.py --procs 32        # 작업자 수 (기본 CPU 수, 환경 변수 LIMBUS_PROCS 로도)
+    python run.py --resume          # 멈춘 실행을 마지막으로 끝난 단계 다음부터 (sources/run_state/ 중간 저장)
+    python run.py --trials-x 4      # 시뮬 시행 수 4배 (기본 1 = 지금 결과 그대로)
+    python run.py --passes 1        # 덱 편성 수렴 확인만 하고 더 돌리지 않음 (기본 최대 3번)
+    python run.py --help
 
-Python 3.9 이상과 git만 있으면 된다. 추가 패키지는 필요 없다.
+Python 3.12 이상과 git만 있으면 된다 (sim.py 가 3.12 의 f-문자열 문법을 씀, 데비안 12 기본 3.11 은 안 됨). 끝의 빠른 검증에는
+`pip install pytest pytest-xdist hypothesis numpy` 가 필요하다 (없으면 실행 기록에 '검증 안 함'으로 남고 게시가 막힘).
+단계가 실패하면 그 단계 직전 상태로 되돌려 작업자 수를 반으로 줄여 한 번 더 돌린다(`--retries`). 끝나면 단계별 시간·바쁜 코어 수·메모리를
+보여 주고 `sources/run_state/report.json`, `cpu.csv` 에 남긴다. 해시 씨앗을 0 으로 고정해(`PYTHONHASHSEED`) 같은 코드·같은 원본이면
+작업자 수·기계와 상관없이 결과가 같다. 두 결과 폴더 대조: `python tools/compare_data.py A B`.
+
+한 번 돌리면 믿을 수 있게 (2026-12-22):
+- **원본 고정이 기본.** 코드 고침과 게임 패치 변화가 한 결과에 섞이지 않게, 원본 갱신은 `--update-sources` 로 따로 한다.
+- **덱 편성 수렴.** 첫 score 는 앞 실행의 `sim.json`·`md_swap.json`·`gift_sim.json` 을, 두 번째 score 는 앞 실행의 `gift_sim.json` 을 읽어
+  결과가 앞 실행에도 기댄다. `score --feedback` 뒤에 score 를 한 번 더 돌려 이번 실행의 두 score 출력과 같은지 보고(같으면 다음 실행도 같은 결과),
+  다르면 sim → score → giftsim → score --feedback 을 다시 돈다 (최대 `--passes` 번).
+- **빠른 검증.** 끝에 `python -m pytest tests` (느린 것 빼고). 출력 `sources/run_state/tests.log`.
+- **실행 기록 `data/run_manifest.json`.** 코드 커밋과 내용 지문(code_hash: pipeline/·manual/·config.json·data/gift_review.jsonl), 원본 커밋,
+  파이썬 판·해시 씨앗·작업자 수·시행 배수, 단계별 시간, 수렴·검증 결과, 시작 상태 대비 순위 변화, data/·viewer/*.json 출력 해시.
+- **게시 확인.** `python pipeline/site.py` 는 실행 기록의 검사가 통과했고, 그 뒤 data 가 그대로이며, 지금 코드·원본이 그 실행과 같을 때만
+  `_site/` 를 만든다 (`--force` 로 건너뜀). 게시본에 `run_manifest.json` 을 같이 올려 웹에 올라간 것이 어느 실행인지 남긴다.
+
+무거운 계산은 GCP 32코어 스팟 VM 으로: Claude 스레드나 gcloud 로그인된 셸에서 `bash tools/gcp/remote_run.sh` (작업 트리를 묶어 VM 에서 돌리고
+결과를 받아 옴, 약 10~15분·₩100~200). Cloud Shell 에서 커밋으로 돌리기는 `tools/gcp/README.md`.
 
 ## 구성
 
@@ -820,6 +844,10 @@ Gemini 가정 검증 (출처: 인격 정적 데이터 `mentalConditionInfo`·`br
   덱: 출전 편성이 같은 덱은 그대로, 르누아르 7 → 5위, 르누아르 + 새벽 사무소 12 → 9위. 르루주 소속 덱의 남는 자리가 르누아르로 채워져 시지프와 합쳐졌고("시지프 (= 르루주)"), 예전 르루주 편성은 "출혈" 덱(7위)으로,
   엄지 소속 덱은 르누아르와 합쳐졌다("르누아르 (= 엄지)"). 혼합 덱 두 개가 바뀜(중지 + 검지, 라만차랜드 + 르루주 → 중지 + 르누아르, 쐐기 사무소 + 거미집 + 중지). 비교표 `sim/keyword_floor_changes.csv` (프로젝트 파일).
 - 병렬 실행: 인격마다 독립인 시뮬을 프로세스 여러 개로 돈다(`SIM_PROCS`, 기본 CPU 수). 시드가 인격마다 정해져 결과는 한 줄로 돌릴 때와 같다.
+  2026-12-11 (사용자 "멀티코어 32개를 쉴 타이밍 없이 풀로"): 병렬 도구를 `pipeline/par.py` 하나로 모음. 작업자 수 `LIMBUS_PROCS`(> `SIM_PROCS` > CPU 수).
+  sim·giftsim(8개 상한 없앰)·score(덱 편성 바꿔 보기, 혼합 조합 목표값, 기프트 묶음 고르기)·craft(모의 판) 를 나눠 돈다. 오래 걸린 작업부터 나눠 준다
+  (지난 실행 `sources/run_cache/`, 없으면 저장소 힌트 `tools/cost_hints/`). 윈도우는 fork 가 없어 sim·giftsim 이 spawn(작업자마다 입력을 다시 읽음)으로,
+  score·craft 의 병렬 구간은 한 줄로 돈다. 어느 길이든 값은 같다 (4코어 전체 계산으로 확인: 파일 268개 값이 옛 코드와 같음).
 
 ## 엔진 공통 원인 고침 (2026-12-07, 사용자 "일단 각자 나눠서 수정해봐")
 인격·기프트 점검(수감자별·키워드별 스레드)에서 여러 인격에 같이 걸린 해석 오류를 `pipeline/sim.py`·`conds.py`·`flow.py`·`score.py` 의 일반 규칙으로 고쳤다. 인격 하나에만 있는 꼴은 `pipeline/mech` 스크립트와 `manual/kit_review.jsonl` 몫이고, 스크립트가 TEXT 로 지운 원문 줄은 엔진이 다시 읽지 않아 두 번 세지 않는다. 테스트 `tests/test_engine_common.py`, 순위 변화표 `sim/engine_common_changes.csv`.

@@ -245,6 +245,21 @@ class Bundler:
         c = collections.Counter(self.tier[r["id"]] for r, _ in S)
         return all(c[t] <= n for t, n in self.tcap.items())
 
+    def prefetch(self, attrs):
+        """여러 덱 속성의 묶음을 미리 프로세스 여러 개로 골라 cache 에 넣는다 (2026-12-11, 32코어 준비).
+        bundle 은 덱 속성만 보는 순수 계산이라 값은 하나씩 부를 때와 같다. 묶음 고르기가 score.py 시간의 절반이었다."""
+        import par as PAR
+        todo, seen = [], set()
+        for A in attrs:
+            key = frozenset((k, v) for k, v in A.items() if v)
+            if key not in self.cache and key not in seen:
+                seen.add(key)
+                todo.append(A)
+        if len(todo) < 2:
+            return
+        for A, res in zip(todo, PAR.pmap(self.bundle, todo)):
+            self.cache[frozenset((k, v) for k, v in A.items() if v)] = res
+
     def bundle(self, A):
         """덱 속성 A 로 묶음을 고름 -> (묶음 값, [{id, name, lv, cost, own, drop}]). drop = 묶음에서 뺐을 때 떨어지는 값."""
         key = frozenset((k, v) for k, v in A.items() if v)

@@ -154,11 +154,10 @@ def test_load_defs_and_mech_order_independent(env, monkeypatch):
 
 # ---------- score.py: 앞 실행 data/ 의존 ----------
 
-@pytest.mark.xfail(strict=True, reason="발견: data/deck_picks.json 의 거울 던전 칸은 앞 실행의 gift_sim.json 으로 계산됨 "
-                                       "(run.py 두 번째 score 가 giftsim 보다 먼저 돎). 커밋된 38개 덱 모두 gift_sim=None, "
-                                       "mirror_rank 가 viewer/metrics.json 덱 표와 다름 (시지프 15위 vs 2위)")
 def test_deck_picks_consistent_with_final_decks():
-    """커밋된 덱 편성 파일(deck_picks.json)의 거울 던전 순위·기프트 시뮬 칸이 최종 덱 표(viewer/metrics.json decks)와 같다."""
+    """커밋된 덱 편성 파일(deck_picks.json)의 거울 던전 순위·기프트 시뮬 칸이 최종 덱 표(viewer/metrics.json decks)와 같다.
+    12/18 발견(앞 실행의 gift_sim.json 으로 계산돼 38개 덱 모두 gift_sim=None, 시지프 15위 vs 2위)은 12/22 run.py 덱 편성 수렴
+    확인으로 풀림: 두 번째 score 가 읽은 gift_sim 이 이번 giftsim 결과와 같은 고정점에서만 실행이 끝난다."""
     dp = {d["key"]: d for d in _load(os.path.join(ROOT, "data", "deck_picks.json"))}
     vm = {d["key"]: d for d in _load(os.path.join(ROOT, "viewer", "metrics.json"))["decks"]}
     bad = {k: (d.get("mirror_rank"), vm[k].get("mirror_rank")) for k, d in dp.items()

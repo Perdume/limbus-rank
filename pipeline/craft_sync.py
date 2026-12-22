@@ -42,6 +42,18 @@ SIMK = {"c_damage": "dmg", "c_keyword": "kw", "c_clash": "clash"}
 KWS = ["화상", "출혈", "진동", "파열", "침잠", "호흡", "충전"]
 
 
+def link_dir(src, dst):
+    """원본 폴더를 작업 폴더에 잇는다. 윈도우는 관리자 권한 없이 심볼릭 링크를 못 만들 수 있어 정션(mklink /J), 그것도 안 되면 복사 (2026-12-11)."""
+    try:
+        os.symlink(src, dst, target_is_directory=True)
+        return
+    except OSError:
+        if os.name != "nt":
+            raise
+    if subprocess.run(["cmd", "/c", "mklink", "/J", dst, src], capture_output=True).returncode != 0:
+        shutil.copytree(src, dst)
+
+
 def run_uptie(u):
     """작업 폴더 u<N> 에 코드·설정·입력을 복사하고 동기화 u 단계로 계산 전체를 돌린다 (Popen 반환)."""
     w = os.path.join(WORK, f"u{u}")
@@ -51,12 +63,14 @@ def run_uptie(u):
     for d in ("pipeline", "manual", "data", "viewer"):
         shutil.copytree(os.path.join(ROOT, d), os.path.join(w, d), ignore=shutil.ignore_patterns("__pycache__", "flow"))
     for s in ("openlethe", "story-data"):
-        os.symlink(os.path.join(ROOT, "sources", s), os.path.join(w, "sources", s))
+        link_dir(os.path.join(ROOT, "sources", s), os.path.join(w, "sources", s))
     cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
     cfg["assumptions"]["uptie"] = u
     json.dump(cfg, open(os.path.join(w, "config.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     script = " && ".join(f'"{sys.executable}" pipeline/{" ".join(s)}' for s in STEPS)
-    return subprocess.Popen(script, shell=True, cwd=w, stdout=open(os.path.join(w, "log.txt"), "w"), stderr=subprocess.STDOUT)
+    # LIMBUS_SIM_LIGHT=1: 이 실행이 안 쓰는 시뮬 계산(미반영 집계, 거울 던전 스킬 교체)을 건너뜀 (2026-12-22, 124 -> 89초 @32코어, 결과 같음)
+    return subprocess.Popen(script, shell=True, cwd=w, stdout=open(os.path.join(w, "log.txt"), "w"), stderr=subprocess.STDOUT,
+                            env=dict(os.environ, LIMBUS_SIM_LIGHT="1"))
 
 
 def load_run(base):

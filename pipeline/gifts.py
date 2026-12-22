@@ -62,7 +62,8 @@ def main():
     hard_only = set(fixed.get("nonAcquireableInEasyIds", [])) | man_hard
     # 테마 팩 전용 기프트
     theme_of = {}
-    floors = [t for f in glob.glob(os.path.join(st, "mirrordungeon-theme-floor", "*.json")) for t in build.load_json(f).get("list", [])]
+    # 파일 이름 순으로 읽는다: 리눅스는 glob 순서가 이름 순이 아니라서 기프트의 첫 테마가 윈도우와 달라졌음 (2026-12-12 GCP 실행)
+    floors = [t for f in sorted(glob.glob(os.path.join(st, "mirrordungeon-theme-floor", "*.json"))) for t in build.load_json(f).get("list", [])]
     floors += man_theme   # 같은 테마팩이면 이름이 같아 기프트마다 한 번만 붙는다
     for t in floors:
         for i in t.get("specificEgoGiftPool", []):

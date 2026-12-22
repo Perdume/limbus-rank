@@ -208,6 +208,9 @@ def make_run_dir(name, cfg_patch=None, sim_list=None, cfg=None):
             os.symlink(os.path.join(D, f), p)
     for f in ("manual", "sources", "docs", "pipeline", "viewer", "sim"):
         p = os.path.join(rd, f)
+        # 같은 이름의 실행 폴더가 다른 작업 트리(다른 코드)를 가리키고 남아 있으면 다시 잇는다 (2026-12-22: 남은 링크로 엉뚱한 코드를 돌려 실패)
+        if os.path.islink(p) and os.readlink(p) != os.path.join(ROOT, f):
+            os.remove(p)
         if not os.path.lexists(p) and os.path.exists(os.path.join(ROOT, f)):
             os.symlink(os.path.join(ROOT, f), p)
     c = copy.deepcopy(cfg) if cfg is not None else json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))

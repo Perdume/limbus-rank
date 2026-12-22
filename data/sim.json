@@ -3101,7 +3101,7 @@
 "sim_never": [],
 "sim_deck_kw": "Burst",
 "sim_clash_strong": 0.5,
-"rank_holistic": 48,
+"rank_holistic": 49,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": true,
@@ -3568,7 +3568,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.117,
-"rank_holistic": 132,
+"rank_holistic": 133,
 "sim_cover": {
 "속도·행동 순서": {
 "used": false,
@@ -4330,7 +4330,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.353,
-"rank_holistic": 56,
+"rank_holistic": 55,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -4415,7 +4415,7 @@
 "sim_never": [],
 "sim_deck_kw": "Sinking",
 "sim_clash_strong": 0.424,
-"rank_holistic": 55,
+"rank_holistic": 56,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": false,
@@ -5294,7 +5294,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.197,
-"rank_holistic": 98,
+"rank_holistic": 97,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": false,
@@ -5448,7 +5448,7 @@
 "sim_never": [],
 "sim_deck_kw": "Combustion",
 "sim_clash_strong": 0.951,
-"rank_holistic": 18,
+"rank_holistic": 17,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -7617,7 +7617,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.05,
-"rank_holistic": 97,
+"rank_holistic": 98,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": false,
@@ -11636,7 +11636,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.06,
-"rank_holistic": 133,
+"rank_holistic": 132,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -11950,7 +11950,7 @@
 "sim_never": [],
 "sim_deck_kw": "Combustion",
 "sim_clash_strong": 0.301,
-"rank_holistic": 49,
+"rank_holistic": 50,
 "sim_cover": {
 "스킬 변경·형태 전환": {
 "used": true,
@@ -12278,7 +12278,7 @@
 "r|1101803|None|[사용시] 자신에게 [정신 각성[취기]]가 있으면, 크리티컬 피해량 +20%"
 ],
 "sim_clash_strong": 0.697,
-"rank_holistic": 17,
+"rank_holistic": 18,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
@@ -13067,7 +13067,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.321,
-"rank_holistic": 50,
+"rank_holistic": 51,
 "sim_cover": {
 "광역 공격(가중치)": {
 "used": true,
@@ -14186,7 +14186,7 @@
 "sim_reuse_rate": {},
 "sim_never": [],
 "sim_clash_strong": 0.352,
-"rank_holistic": 51,
+"rank_holistic": 52,
 "sim_cover": {
 "자신·아군에게 거는 강화 상태": {
 "used": true,
@@ -14913,7 +14913,7 @@
 },
 "sim_never": [],
 "sim_clash_strong": 0.197,
-"rank_holistic": 52,
+"rank_holistic": 48,
 "sim_cover": {
 "추가 공격 자동 발동": {
 "used": true,
