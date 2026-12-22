@@ -38,7 +38,7 @@ watch_run() {
     local z=${line%%[[:space:]]*} s=${line##*[[:space:]]}
     local prog; prog=$(gcloud storage cat "$GS/run_state/state.json" 2>/dev/null | python3 -c 'import json,sys
 try:
-    s=json.load(sys.stdin); print(f"{s[\"done\"]+1}/{len(s[\"steps\"])} 단계 끝")
+    s = json.load(sys.stdin); d, n = s["done"] + 1, len(s.get("plan") or s["steps"]); print(f"{d}/{n} 단계 끝")
 except Exception: print("시작 전")' 2>/dev/null || echo "?")
     printf "\r[%s] VM %s %s, %s      " "$(date +%H:%M:%S)" "${z:-없음}" "${s:-없음}" "$prog"
     if [ "$s" = "TERMINATED" ] || [ "$s" = "STOPPED" ]; then

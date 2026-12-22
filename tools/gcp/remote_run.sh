@@ -96,9 +96,11 @@ status() {
   line=$(vm_line "$RUN")
   prog=$(gcloud storage cat "$GS/run_state/state.json" 2>/dev/null | python3 -c 'import json,sys
 try:
-    s=json.load(sys.stdin); p=s.get("plan") or s["steps"]
-    print(f"{s[\"done\"]+1}/{len(p)} 단계 끝, {s.get(\"pass\", 1)}번째 차례" + (" (수렴 확인 중)" if s.get("check_pending") else ""))
-except Exception: print("시작 전")' 2>/dev/null || echo "시작 전")
+    s = json.load(sys.stdin)
+    p, d, n = s.get("plan") or s["steps"], s["done"] + 1, s.get("pass", 1)
+    print(f"{d}/{len(p)} 단계 끝, {n}번째 차례" + (" (수렴 확인 중)" if s.get("check_pending") else ""))
+except Exception:
+    print("시작 전")' 2>/dev/null || echo "시작 전")
   echo "[$(date +%H:%M:%S)] VM ${line:-없음}, $prog"
 }
 
