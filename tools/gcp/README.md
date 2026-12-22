@@ -2,6 +2,21 @@
 
 2026-12-11 준비. 계획과 대비표 전체는 프로젝트 문서에 있고, 여기는 명령만 모았다.
 
+## Claude 스레드에서 (2026-12-22)
+
+깃 푸시 없이 지금 작업 트리(커밋 안 한 고침, data/ 시작 상태 포함)로 돌린다. 프로젝트 클라우드 환경 변수 `GCP_SA_KEY`
+(서비스 계정 JSON 키를 base64 한 줄로, 역할: Compute 인스턴스 관리자 v1·서비스 계정 사용자·저장소 객체 관리자)가 있으면 그걸로 로그인한다.
+
+```bash
+bash tools/gcp/remote_run.sh                 # 만들기 -> 기다리기 -> 결과 받기 (data/, viewer/*.json, sources/run_state/ 를 바꿔 끼움)
+bash tools/gcp/remote_run.sh start           # 도구 호출 한 번이 10분을 못 넘는 곳: 만들기만 (RUN=<id>)
+bash tools/gcp/remote_run.sh wait <RUN>      # 9분씩 기다림 (끝 0, 아직 2, 실패 1: 실패한 VM 은 지움)
+bash tools/gcp/remote_run.sh fetch <RUN>     # 결과 받기 + 실행 기록 요약 + 게시 확인
+```
+
+VM 은 `t2d-standard-32` 스팟(us-west1 먼저, 자리가 없으면 다른 영역·기종), 우분투 24.04 기본 파이썬 3.12, 검증용 pytest 꾸러미를 깐다.
+스팟 중단이면 `wait` 가 VM 을 다시 만들어 버킷의 진행 기록으로 이어 간다. 버킷 `runs/<RUN>/` 에 코드 묶음, 진행 기록, 로그, 결과 묶음, 실행 기록.
+
 ## 한 번에 (Cloud Shell)
 
 1. [console.cloud.google.com](https://console.cloud.google.com) 오른쪽 위 `>_` (Cloud Shell 활성화).

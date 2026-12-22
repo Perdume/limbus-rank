@@ -1,8 +1,10 @@
 #!/bin/bash
 # GCP VM 시작 스크립트 (2026-12-11, 32코어 준비). create_vm.sh 가 메타데이터 startup-script 로 넣는다.
 # VM 이 켜질 때마다(스팟 중단 뒤 다시 켤 때도) 돈다:
-#   1) 파이썬 3.12+·git·gcloud 확인  2) 저장소를 고정 커밋으로 받기  3) 버킷에 멈춘 실행 기록이 있으면 받아서 이어 가기
-#   4) run.py 실행 (1분마다 진행 기록을 버킷에 올림)  5) 결과 묶음을 버킷에 올림  6) 성공이면 VM 스스로 지움, 실패면 끔
+#   1) 파이썬 3.12+·git·gcloud·검증용 pytest 확인  2) 저장소를 고정 커밋으로 받기 (메타데이터 limbus-code 가 있으면 버킷의 코드 묶음)
+#   3) 버킷에 멈춘 실행 기록이 있으면 받아서 이어 가기  4) run.py 실행 (1분마다 진행 기록을 버킷에 올림)
+#   5) 결과 묶음을 버킷에 올림  6) 성공이면 VM 스스로 지움, 실패면 끔
+# 2026-12-22: 스레드가 깃 푸시 없이 돌리는 길(tools/gcp/remote_run.sh)이 limbus-code 로 작업 트리 묶음을 넘긴다.
 # 로그: VM 의 /var/log/limbus-run.log, 버킷 runs/<RUN>/ 아래 run.log
 set -u
 LOG=/var/log/limbus-run.log
@@ -18,6 +20,7 @@ PROCS=$(md attributes/limbus-procs || nproc)
 TX=$(md attributes/limbus-trials-x || echo 1)
 EXTRA=$(md attributes/limbus-args || true)
 REPO=$(md attributes/limbus-repo || echo https://github.com/Perdume/limbus-rank)
+CODE=$(md attributes/limbus-code || true)
 ZONE=$(md zone | awk -F/ '{print $NF}')
 NAME=$(md name || hostname)
 PROCS=${PROCS:-$(nproc)}
@@ -35,13 +38,25 @@ if ! $PY -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
   curl -LsSf https://astral.sh/uv/install.sh | sh && /root/.local/bin/uv python install 3.13 && PY=$(/root/.local/bin/uv python find 3.13)
 fi
 $PY --version
+# 실행 끝 빠른 검증(python -m pytest tests)에 필요한 것 (우분투 24.04 꾸러미, 약 1분)
+if ! $PY -c 'import pytest, xdist, hypothesis, numpy' 2>/dev/null; then
+  apt-get update -qq && apt-get install -y -qq python3-pytest python3-pytest-xdist python3-hypothesis python3-numpy >/dev/null || echo "검증 꾸러미 설치 실패 (실행 기록에 pytest 없음으로 남음)"
+fi
 
 # 2) 코드 (고정 커밋)
-if [ ! -d "$W/.git" ]; then
-  git clone -q "$REPO" "$W" && git -C "$W" checkout -q "$REF" || { echo "저장소 받기 실패"; up "$LOG" "$GS/run.log"; shutdown -h now; exit 1; }
+if [ -n "$CODE" ]; then
+  if [ ! -f "$W/run.py" ]; then
+    mkdir -p "$W" && gcloud storage cp -q "$CODE" /tmp/code.tgz && tar xzf /tmp/code.tgz -C "$W" || { echo "코드 묶음 받기 실패"; up "$LOG" "$GS/run.log"; shutdown -h now; exit 1; }
+  fi
+  cd "$W"
+  echo "코드 묶음 $CODE ($(cat sources/code_info.json 2>/dev/null))"
+else
+  if [ ! -d "$W/.git" ]; then
+    git clone -q "$REPO" "$W" && git -C "$W" checkout -q "$REF" || { echo "저장소 받기 실패"; up "$LOG" "$GS/run.log"; shutdown -h now; exit 1; }
+  fi
+  cd "$W"
+  echo "코드 $(git rev-parse --short HEAD)"
 fi
-cd "$W"
-echo "코드 $(git rev-parse --short HEAD)"
 
 # 3) 멈춘 실행 이어 가기: 이 VM 디스크에 있거나(다시 켠 경우), 버킷에 있음(새 VM)
 RESUME=""
@@ -76,7 +91,9 @@ fi
 
 # 5) 결과 묶음 (실패해도 로그·진행 기록은 올림)
 OUT=/tmp/limbus-result-$RUN.tgz
-tar czf "$OUT" data viewer/*.json sources/run_state/state.json sources/run_state/report.json sources/run_state/cpu.csv "$LOG" 2>/dev/null
+tar czf "$OUT" data viewer/*.json sources/run_state/state.json sources/run_state/report.json sources/run_state/cpu.csv \
+  sources/run_state/tests.log sources/run_state/changes.json "$LOG" 2>/dev/null
+[ -f data/run_manifest.json ] && up data/run_manifest.json "$GS/run_manifest.json"
 if [ -n "$BUCKET" ]; then
   gcloud storage rsync -r -q --delete-unmatched-destination-objects sources/run_state "$GS/run_state"
   up "$OUT" "$GS/" && up "$LOG" "$GS/run.log"
