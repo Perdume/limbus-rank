@@ -68,7 +68,9 @@ def run_uptie(u):
     cfg["assumptions"]["uptie"] = u
     json.dump(cfg, open(os.path.join(w, "config.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     script = " && ".join(f'"{sys.executable}" pipeline/{" ".join(s)}' for s in STEPS)
-    return subprocess.Popen(script, shell=True, cwd=w, stdout=open(os.path.join(w, "log.txt"), "w"), stderr=subprocess.STDOUT)
+    # LIMBUS_SIM_LIGHT=1: 이 실행이 안 쓰는 시뮬 계산(미반영 집계, 거울 던전 스킬 교체)을 건너뜀 (2026-12-22, 124 -> 89초 @32코어, 결과 같음)
+    return subprocess.Popen(script, shell=True, cwd=w, stdout=open(os.path.join(w, "log.txt"), "w"), stderr=subprocess.STDOUT,
+                            env=dict(os.environ, LIMBUS_SIM_LIGHT="1"))
 
 
 def load_run(base):

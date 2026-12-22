@@ -80,6 +80,7 @@ TEAM_KW_SUPPLY_BY = {"Laceration": (2, 3)}
 DUAL_SUPPLY = "best"   # 이중 키워드 인격의 팀 공급: best = 더 나은 키워드 덱 하나, half = 키워드마다 반씩, both = 둘 다 4명분 (예전)
 # 2026-12-02 조건 해석 3차 (사용자 결정 "데이터로 다시 잡기"): main() 이 measure_team_supply 로 키워드마다 다시 정한다.
 # 위 두 값은 측정 전(테스트·단독 실행)의 기본값.
+KW_V = frozenset(KW.values())   # 키워드 영문 이름 집합 (2026-12-22: `in KW.values()` 를 매번 훑던 30곳을 이것으로, 시뮬 15~20% 빠름, 결과 같음)
 KW5 = ("Laceration", "Burst", "Vibration", "Combustion", "Sinking")
 # 팀원이 아군에게 주는 자기 버프 (2026-12-02 조건 해석 4차, 사용자 지시 "팀원 공급(덱 맥락) 가정으로"): 인격 id -> {자원: 턴당 양}.
 # measure_ally_supply 가 설명문 "아군에게 [신속]/방어 레벨 증가/[충전 역장]/[충전] 횟수 N 부여" 에서 잰다.
@@ -253,7 +254,7 @@ class Unit:
         if k.startswith("진동 - "):   # 특수 진동은 대상 [진동]의 위력·횟수를 그대로 쓴다 (표식이 있을 때)
             w = self.st.get("Vibration")
             return (w[1] if count else w[0]) if w else 0
-        if k in KW.values() or k in self.dual:
+        if k in KW_V or k in self.dual:
             return v[1] if count else v[0]
         return v[0]   # 고유 자원은 수치 하나
 
@@ -267,7 +268,7 @@ class Unit:
             v[1] = max(0, min(self.caps.get(k + "#횟수", 99), v[1] + cnt))
             if not v[0] and not v[1]:
                 tgt.pop(k, None)
-        elif k in KW.values():   # 위력만 얻으면 횟수 1, 횟수만 얻으면 위력 1 (없던 상태가 생길 때, 충전 제외)
+        elif k in KW_V:   # 위력만 얻으면 횟수 1, 횟수만 얻으면 위력 1 (없던 상태가 생길 때, 충전 제외)
             if pot and not v[1] and not cnt:
                 cnt = 1
             if cnt > 0 and not v[0] and not pot:
@@ -286,20 +287,20 @@ class Unit:
         if not v:
             return 0
         if n is None:   # 전부 소모: 횟수로 쓴 줄이면 횟수를 돌려준다
-            had = v[1] if count and (k in KW.values() or k in self.dual) else v[0]
+            had = v[1] if count and (k in KW_V or k in self.dual) else v[0]
             if count and v[0] > 0 and (k in self.dual or k == "Charge"):   # "[충전] 횟수를 전부 소모": 위력은 남는다
                 v[1] = 0
                 return had
             self.st.pop(k, None)
             return had
-        i = 1 if (count and (k in KW.values() or k in self.dual)) else 0
+        i = 1 if (count and (k in KW_V or k in self.dual)) else 0
         if v[i] < n:
             return 0
         v[i] -= n
         if k in self.dual or k == "Charge":   # 충전류는 횟수만 있어도 남는다
             if v[0] <= 0 and v[1] <= 0:
                 self.st.pop(k, None)
-        elif v[0] <= 0 or (k in KW.values() and v[1] <= 0):
+        elif v[0] <= 0 or (k in KW_V and v[1] <= 0):
             self.st.pop(k, None)
         return n
 
@@ -664,7 +665,7 @@ def bare_st(line, defs):
     이름 바로 뒤에 수치가 오는 것만 ("보호막"·"신속히" 같은 합성어, 괄호 안 이름은 그대로)."""
     rx = _BARE_ST.get(id(defs))
     if rx is None:
-        names = sorted((n for n in defs if len(n) >= 2 and key(n) not in KW.values() and not re.search(r"[\[\]()/{}]", n)), key=len, reverse=True)
+        names = sorted((n for n in defs if len(n) >= 2 and key(n) not in KW_V and not re.search(r"[\[\]()/{}]", n)), key=len, reverse=True)
         rx = _BARE_ST[id(defs)] = re.compile(r"(?<![\[\w])(" + "|".join(re.escape(n) for n in names) + r")(?![\]\w])(?=\s*\d)") if names else False
     if not rx:
         return line
@@ -951,7 +952,7 @@ def json_override(jx, rules, events, defs, buffs=None, passive=False):
     for x in events + rules:
         if x.get("_jraw") is not None and x["_jraw"] not in seen:
             seen.append(x["_jraw"])
-    okname = lambda n_: n_ in defs or key(n_) in KW.values() or n_.startswith("@")
+    okname = lambda n_: n_ in defs or key(n_) in KW_V or n_.startswith("@")
     for tag in seen:
         wkey, raw = tag
         recs = (jx.get(wkey) or {}).get(JF.norm(raw))
@@ -1024,7 +1025,7 @@ def json_override(jx, rules, events, defs, buffs=None, passive=False):
         for it in st:
             res_ = key(it["kw"])
             coin_ = evs[0]["coin"]
-            if buffs is not None and res_ in KW.values():
+            if buffs is not None and res_ in KW_V:
                 w_ = "skill" if coin_ is None else f"coin{coin_ + 1}"
                 if any(b["keyword"] == res_ and (b["count"] if it["cnt"] else b["potency"]) for b in buffs if b["when"] == w_ or coin_ is None):
                     continue   # 엔진과 같게: 기본 키워드 부여는 데이터(buffs) 몫
@@ -1100,7 +1101,7 @@ def def_caps(defs):
             caps[key(name) + "#횟수"] = int(m.group(1))
     for name, d in defs.items():
         k = key(name)
-        if k in caps or k in KW.values() or k + "#횟수" in caps or re.search(r"(?:^|/)\s*-?\s*특수 충전\s*(?:/|$)", d):
+        if k in caps or k in KW_V or k + "#횟수" in caps or re.search(r"(?:^|/)\s*-?\s*특수 충전\s*(?:/|$)", d):
             continue
         mx_ = buff_static(name, defs).get("maxStack")
         if isinstance(mx_, int) and 0 < mx_ < CAP_DEFAULT:
@@ -1136,13 +1137,13 @@ def compile_identity(ident, defs):
     used = {t for t in re.findall(r"\[((?:[^\[\]]|\[[^\[\]]*\])+)\]", alltext) if t in defs}
     # 공용 수치 (혈찬·작열지대·뷔페): 모두가 공유하고 전장에서 쌓이는 값. [정오]·[타오르는 노을] 처럼 공유하지만 쌓이지 않는 상태는 뺀다
     shared = {key(n) for n in used if "공유" in defs[n] and re.match(r"\s*-?\s*최댓값\s*:\s*999", defs[n])}
-    dual = {key(n) for n in used if key(n) not in KW.values() and (re.search(r"(?:^|/)\s*-?\s*특수 충전\s*(?:/|$)", defs[n]) or "횟수 최댓값" in defs[n])}
+    dual = {key(n) for n in used if key(n) not in KW_V and (re.search(r"(?:^|/)\s*-?\s*특수 충전\s*(?:/|$)", defs[n]) or "횟수 최댓값" in defs[n])}
     deffx = def_effects(defs, used)
     # [보존]·[맥동] 처럼 "충전 위력 및 횟수를 증가, 감소시키는 효과를 동일하게 적용받음": 자기 [충전] 증감이 그 자원으로 간다
     calias = next((key(n) for n in sorted(used) if key(n) in dual and re.search(r"충전 위력 및 횟수를\s*증가,?\s*감소시키는 효과를 동일하게", defs[n])), None)
     # 특수 탄환 ([LCA 균열탄], [가속탄] …): "[재장전]" 은 최댓값까지 다시 채운다 (정의: 보유한 탄환을 모두 버리고 최대치만큼 다시 얻음)
     # 정적 maxStack 으로만 상한이 생긴 탄환([탄환 - 로직 아틀리에] '외부 효과로 얻을 수 없음')은 특수 탄환 가정(최댓값으로 시작·재장전)에 넣지 않는다
-    ammo = {key(n): caps[key(n)] for n in used if "탄환" in defs[n] and key(n) in caps and key(n) not in KW.values() and key(n) not in static_caps(defs)}
+    ammo = {key(n): caps[key(n)] for n in used if "탄환" in defs[n] and key(n) in caps and key(n) not in KW_V and key(n) not in static_caps(defs)}
     byname = {}   # 같은 이름이면 공격 스킬을 (반격용 사본 'COUNTER' 보다)
     for s_ in allsk:
         for nm_ in dict.fromkeys([s_["name_kr"], re.sub(r"\s*\[[^\[\]]*\]$", "", s_["name_kr"] or "")]):   # '흑풍마각월참 [黑風馬脚月斬]' 은 '흑풍마각월참' 으로도 (5차)
@@ -1316,7 +1317,7 @@ def compile_identity(ident, defs):
                     if any(a_ < m.end() and m.start() < b_ for a_, b_ in spans_):
                         continue
                     res = m.group(1)
-                    if key(res) in KW.values():
+                    if key(res) in KW_V:
                         if "당" in line[:m.start()]:
                             continue   # "소모한 [충전] 횟수 5 당 [파열] 3 부여": 양이 계산식이라 고정 부여로 읽지 않는다
                         w_ = "skill" if coin is None else f"coin{coin + 1}"
@@ -1342,7 +1343,7 @@ def compile_identity(ident, defs):
                 events.append({"ph": ph, "coin": coin, "op": "halve", "who": "tg" if re.search(r"대상의\s*$", line[:m.start()]) else "me",
                                "res": key(m.group(1)), "n": 0, "cnt": bool(m.group(2)), "req": req, "line": line})
             for m in SET_RE.finditer(line):   # "[충전] 횟수가 10으로 증가", "[탐구한 지식]을 1로 초기화"
-                if m.group(2) in defs or key(m.group(2)) in KW.values():
+                if m.group(2) in defs or key(m.group(2)) in KW_V:
                     events.append({"ph": ph, "coin": coin, "op": "set", "who": "tg" if (m.group(1) or "").startswith("대상") else "me",
                                    "res": key(m.group(2)), "n": int(m.group(4)), "cnt": bool(m.group(3)), "raise": m.group(5) == "증가",
                                    "req": req, "line": line})
@@ -1351,7 +1352,7 @@ def compile_identity(ident, defs):
                     events.append({"ph": ph, "coin": coin, "op": "set", "who": "me", "res": r_, "n": cap_, "cnt": False, "raise": True,
                                    "req": req, "line": line, "_at": line.index("[재장전]")})
             for m in GAIN0_RE.finditer(line):   # 숫자 없는 상태 획득 ("[본국검술] 얻음"): 1 로 올린다
-                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:다음 턴에\s*)?(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
+                if m.group(1) in defs and key(m.group(1)) not in KW_V and not re.search(r"만큼\s*(?:다음 턴에\s*)?(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
                     events.append({"ph": ph, "coin": coin, "op": "set", "who": "me", "res": key(m.group(1)), "n": 1, "cnt": False, "raise": True,
                                    "req": req, "line": line, "_at": m.start()})
             for m in TRIG_RE.finditer(line):
@@ -1389,7 +1390,7 @@ def compile_identity(ident, defs):
                     tbs_[-1]["tbx"] = (ex_, int(tx_.group(2)) if tx_.group(2) else None, P)
             else:
                 for m in DEC_RE.finditer(line):   # "대상의 [화상] 횟수 2 감소"
-                    if key(m.group(2)) in KW.values():
+                    if key(m.group(2)) in KW_V:
                         events.append({"ph": ph, "coin": coin, "op": "use", "who": "me" if m.group(1) else "tg", "res": key(m.group(2)),
                                        "n": int(m.group(4)), "cnt": bool(m.group(3)), "req": req, "line": line, "upto": True})
             sd_ = STGDMG_RE.search(line) if coin is not None and "진동 폭발" not in line else None
@@ -1751,7 +1752,7 @@ def compile_identity(ident, defs):
                     pev.append({"ph": ph, "coin": None, "op": "set", "who": "me", "res": r_, "n": cap_, "cnt": False, "raise": True,
                                 "line": line, "req": req, "once": once, "spec": ps_, "lim": limit_of(line), "half": not ps_ and bool(COND_HEAD.search(line))})
             for m in GAIN0_RE.finditer(line):   # 숫자 없는 상태 획득: 1 로 올린다 (쌓지 않음)
-                if m.group(1) in defs and key(m.group(1)) not in KW.values() and not re.search(r"만큼\s*(?:다음 턴에\s*)?(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
+                if m.group(1) in defs and key(m.group(1)) not in KW_V and not re.search(r"만큼\s*(?:다음 턴에\s*)?(?:자신(?:의|에게)\s*)?$", line[:m.start()]):   # "(식)만큼 [X] 얻음" 은 계산식 이벤트 몫
                     pev.append({"ph": ph, "coin": None, "op": "set", "who": "me", "res": key(m.group(1)), "n": 1, "cnt": False, "raise": True,
                                 "line": line, "req": req, "once": once, "spec": ps_, "lim": limit_of(line),
                                 "half": not ps_ and bool(COND_HEAD.search(line[:m.start()]))})
@@ -1759,7 +1760,7 @@ def compile_identity(ident, defs):
                 gm_ = list(GIVE_RE.finditer(line)) or ([m for m in GIVE1_RE.finditer(line) if not EXPR_RE.search(line)] if not spans_ else [])
                 gm_ = [m for m in gm_ if not any(a_ < m.end() and m.start() < b_ for a_, b_ in spans_)]
                 for m in gm_:   # 패시브의 부여 ("크리티컬 적중 시 [홍매화] 1 부여", 숫자 없으면 1)
-                    if m.group(1) not in defs and key(m.group(1)) not in KW.values():
+                    if m.group(1) not in defs and key(m.group(1)) not in KW_V:
                         continue
                     pre_ = line[:m.start()]
                     if NEG_AFTER.search(line[m.end():]) or (SELF_EXCL.search(pre_) and not self_incl(pre_) and not re.search(r"(?:대상|타겟|적)(?:의|에게)\s*$", pre_)):
@@ -1805,7 +1806,7 @@ def compile_identity(ident, defs):
             if n_ and any(e.get("once") and e["op"] in ("gain", "set") and e["who"] == "me" and e["res"] == r_ and e.get("n") == n_
                           and bool(e.get("cnt")) == c_ and re.search(r"첫\s*등장|등장\s*시|가지고 시작|상시 적용\s*:.*보유", e["line"]) for e in pev):
                 continue
-            if n_ and (not c_ or r_ in dual or r_ in KW.values()):
+            if n_ and (not c_ or r_ in dual or r_ in KW_V):
                 pev.append({"ph": "전투 시작", "coin": None, "op": "gain", "who": "me", "res": r_, "n": n_, "cnt": c_, "req": None,
                             "line": f"(데이터) [{r_}] {'횟수 ' if c_ else ''}{n_} 가지고 시작", "once": True, "spec": None, "lim": None})
     for r_, cap_ in ammo.items():   # 특수 탄환은 가득 찬 채로 시작한다고 본다 (설명문에 "가지고 시작"·"상시 적용 … 보유" 줄이 없을 때, 가정)
@@ -1895,7 +1896,7 @@ def compile_identity(ident, defs):
         if not spec:
             return spec
         def ok(who, res, _cnt):
-            if res in KW.values() or res[:1] == "@":   # 기본 키워드와 상태 값은 늘 장부에 있다
+            if res in KW_V or res[:1] == "@":   # 기본 키워드와 상태 값은 늘 장부에 있다
                 return True
             have = src["me"] | src["tg"]
             if who in ("used", "will") and (res not in consumed or not ({res, res + "#횟수"} & have)):
@@ -1958,7 +1959,7 @@ def def_effects(defs, used):
     """자원 정의문에서 '보유하는 동안' 붙는 자기 강화 효과를 읽는다 (위력·피해량·공격 레벨)."""
     out = []
     for name in used:
-        if key(name) in KW.values():
+        if key(name) in KW_V:
             continue
         segs, sub = [], False
         for part in split_outside(defs[name], r"\s*/\s*|\n"):
@@ -2174,7 +2175,7 @@ def tg_state_fx(defs):
         return _TGFX[k_]
     out = {}
     for name, d in defs.items():
-        if key(name) in KW.values() or name in STD_SELF or "{0}" in d or name.endswith("취약"):
+        if key(name) in KW_V or name in STD_SELF or "{0}" in d or name.endswith("취약"):
             continue
         fx = []
         for seg in split_outside(d, r"\s*/\s*|\n"):
@@ -2354,16 +2355,16 @@ def life_tick(life, u, when, skip=(), other=None, mskip=(), sskip=()):
                 break
             if a[0] == "gone":
                 u.st.pop(k, None)
-            elif a[0] in ("inc", "inc0") and k not in KW.values() and k not in u.dual:
+            elif a[0] in ("inc", "inc0") and k not in KW_V and k not in u.dual:
                 u.add(k, a[1])
-            elif a[0] == "dec" and k not in u.dual and k != "Charge" and k not in KW.values() and not k.startswith("진동 - "):
+            elif a[0] == "dec" and k not in u.dual and k != "Charge" and k not in KW_V and not k.startswith("진동 - "):
                 # 특수 진동 정의의 "턴 종료 후 횟수 1 감소" 는 [진동] 자체의 감소(턴 종료에 따로 뺌)다. 표식은 [진동]이 사라질 때 같이 사라진다
                 # (2026-12-11 Gemini 대조: 전에는 표식 수치 1 을 빼서 첫 턴 종료에 사라졌다)
                 v = u.st[k]
                 v[0] -= a[1]
                 if v[0] <= 0:
                     u.st.pop(k, None)
-            elif a[0] == "ratio" and k not in u.dual and k != "Charge" and k not in KW.values() and not k.startswith("진동 - "):
+            elif a[0] == "ratio" and k not in u.dual and k != "Charge" and k not in KW_V and not k.startswith("진동 - "):
                 v = u.st[k]   # 정적 LoseStackOnRoundEndByRatio: "턴 종료 시 수치가 절반으로 감소 (소수점 버림)"
                 v[0] = int(v[0] * (1 - a[1]))
                 if v[0] <= 0:
@@ -2831,7 +2832,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             return   # [연] 상대 인격이 있어야 하는 부여: 시뮬은 혼자 (COMBO_HDR)
         at = None if b["when"] == "skill" else int(b["when"][4:]) - 1 if b["when"].startswith("coin") else "?"
         nm = KR_KW.get(k) or ID2NAME.get(k, k)
-        if k not in KW.values():
+        if k not in KW_V:
             k = key(nm)
             if k in C.get("covered", ()):
                 return
@@ -2979,7 +2980,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             if (e["op"] == "gain" or e["op"] == "give") and e["res"] in u.dual:
                 u.add(e["res"], 0 if e["cnt"] else e["n"], e["n"] if e["cnt"] else 0, "다음 턴" in e["line"])
             elif e["op"] == "gain" or e["op"] == "give":   # 기본 키워드: "[X] N" 은 위력, "[X] 횟수 N" 은 횟수
-                kc_ = e["res"] in KW.values() and e["cnt"]
+                kc_ = e["res"] in KW_V and e["cnt"]
                 n_ = e["n"] + (amp_n(e["res"], me, tg) if u is tg and AMP else 0)
                 u.add(e["res"], 0 if kc_ else n_, n_ if kc_ else 0, "다음 턴" in e["line"])
             elif e["op"] == "trig":   # "대상의 [출혈] 3회 발동": 그 자리에서 위력만큼 N번 (횟수 감소는 같은 줄의 감소 문장이 맡는다, 2026-12-07)
@@ -3013,7 +3014,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 v = e["P"].expr_value(e["expr"], me, tg, sp_)
                 if v:
                     v = min(v, e["cap"]) if e["cap"] else v
-                    as_cnt = e["cnt"] and (e["res"] in u.dual or e["res"] in KW.values())
+                    as_cnt = e["cnt"] and (e["res"] in u.dual or e["res"] in KW_V)
                     u.add(e["res"], 0 if as_cnt else v, v if as_cnt else 0, "다음 턴" in e["line"])
             elif e["op"] in ("use", "all", "halve"):
                 if e["op"] == "all":
@@ -3033,7 +3034,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     tot_kw += G.on_amp()
                 cur_ = u.get(e["res"], e["cnt"])
                 if e["n"] != cur_ and (not e["raise"] or e["n"] > cur_):
-                    kc_ = e["cnt"] and (e["res"] in KW.values() or e["res"] in u.dual)
+                    kc_ = e["cnt"] and (e["res"] in KW_V or e["res"] in u.dual)
                     u.add(e["res"], 0 if kc_ else e["n"] - cur_, e["n"] - cur_ if kc_ else 0)
             elif e["op"] == "sp":
                 u.sp = max(-45, min(45, u.sp + e["n"]))
@@ -3109,7 +3110,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
 
     curve = [0.0] * turns
     for t_ in range(trials):
-        me, tg = Unit(caps, dual), Unit({k_: v_ for k_, v_ in caps.items() if k_ not in KW.values()}, is_tg=True)
+        me, tg = Unit(caps, dual), Unit({k_: v_ for k_, v_ in caps.items() if k_ not in KW_V}, is_tg=True)
         me.block = tg.block = BLK
         cx = MX.Ctx(me, tg, rnd)
         me.hp, me.thr, me.stg, me.stg_until, me.dead, me.save = HPMAX, list(THR), 0, -1, False, None
@@ -3141,7 +3142,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 mark_ = tot_dmg + tot_kw
             for u in (me, tg):
                 for k, (p, c) in u.next.items():
-                    if k in KW.values() or k in u.dual:
+                    if k in KW_V or k in u.dual:
                         u.add(k, p, c)
                     else:
                         u.add(k, p)
@@ -4331,8 +4332,10 @@ def _main_one(i):
     st = run_identity(i, r, "strong", defs, seed=i["id"] + 1)
     o = {"id": i["id"], "sinner": i["sinner_kr"], "title": i["title_kr"], **b,
          "sim_clash_strong": st["sim_clash"], "rank_holistic": r.get("rank_holistic")}
-    o["sim_cover"] = coverage_one(i, r, defs, _P["texts"][i["id"]], _P["tcount"]) or {}
-    o["sim_need"] = keyword_need(i, r, defs)
+    # LIMBUS_SIM_LIGHT=1: craft_sync 의 동기화 1~3단계 실행. 미반영 집계(sim_cover)는 audit 만 쓰고 그 실행엔 audit 가 없어 뺀다 (2026-12-22)
+    light = os.environ.get("LIMBUS_SIM_LIGHT") == "1"
+    o["sim_cover"] = {} if light else (coverage_one(i, r, defs, _P["texts"][i["id"]], _P["tcount"]) or {})
+    o["sim_need"] = keyword_need(i, r, defs)   # 덱 시너지(score)가 씀: 동기화 실행에서도 필요 (12/22 빼 보니 인격 15명의 도상구축 지원 몫이 달라짐)
     o.update(keyword_value(i, r, defs, b))
     return o, nev
 
@@ -4394,8 +4397,11 @@ def main():
         out.append(o)
     # 거울 던전 스킬 교체 1회 (MD_SWAPS): 본 실행과 같은 씨앗·NEVER 로 교체 셋을 돌려 가장 좋은 것을 data/md_swap.json 에
     _P["md_base"] = {o["id"]: o["sim_total"] for o in out if o.get("sim_total")}
-    mds = dict(x for x in pmap(_swap_one, ids) if x)
-    json.dump({str(k): v for k, v in sorted(mds.items())}, open(os.path.join(D, "md_swap.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    # 동기화 실행(LIMBUS_SIM_LIGHT=1)은 거울 던전 스킬 교체를 안 고른다: craft_sync 가 읽는 종합 판단 기준(PARTS)에 거울 던전 값이 없다.
+    # 그 작업 폴더의 md_swap.json 은 복사해 온 4단계 것이 그대로 남는다 (2026-12-22, 출력 267개 파일 바이트 같음 확인)
+    mds = {} if os.environ.get("LIMBUS_SIM_LIGHT") == "1" else dict(x for x in pmap(_swap_one, ids) if x)
+    if mds:
+        json.dump({str(k): v for k, v in sorted(mds.items())}, open(os.path.join(D, "md_swap.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     gs_ = sorted(v["gain"] for v in mds.values())
     print(f"[sim] 거울 던전 스킬 교체 1회: 인격 {len(mds)}명 중 교체 {sum(1 for v in mds.values() if v['kind'])}명",
           dict(Counter(v["kind"] or "안 함" for v in mds.values())), f"8턴 피해 중앙 +{100 * gs_[len(gs_) // 2]:.1f}%" if gs_ else "")
