@@ -102,6 +102,9 @@ def main():
     if len(args) != 2:
         sys.exit(__doc__)
     A, B = files_of(args[0]), files_of(args[1])
+    for X in (A, B):   # 실행 기록(시각·시간·환경)은 실행마다 달라 결과 대조에서 뺀다 (2026-12-22)
+        X.pop("data/run_manifest.json", None)
+        X.pop("run_manifest.json", None)
     bad = 0
     for k in sorted(set(A) | set(B)):
         if k not in A or k not in B:

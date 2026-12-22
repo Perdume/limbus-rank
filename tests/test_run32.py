@@ -92,14 +92,16 @@ def make_proj(tmp_path, fail="score"):
     (root / "viewer" / "metrics.json").write_text("{}")
     (root / "config.json").write_text("{}")
     shutil.copy(os.path.join(HERE, "run.py"), root / "run.py")
+    shutil.copy(os.path.join(HERE, "pipeline", "runinfo.py"), root / "pipeline" / "runinfo.py")
     for s in ("build", "gifts", "score", "sim", "giftsim", "audit", "craft_sync", "craft", "flow", "guide", "pending", "fetch"):
         (root / "pipeline" / f"{s}.py").write_text(STEP.replace("{fail}", fail))
     return root
 
 
-def run(root, *args, procs=4):
+def run(root, *args, procs=4, passes=1):
+    """passes=1: 수렴 확인 score 는 한 번 돌지만(되돌림) 더 돌리지 않아 단계 기록 줄 수가 예전과 같다."""
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONHASHSEED", "LIMBUS_PROCS")}
-    return subprocess.run([sys.executable, str(root / "run.py"), "--no-fetch", "--procs", str(procs), *args],
+    return subprocess.run([sys.executable, str(root / "run.py"), "--no-fetch", "--procs", str(procs), "--passes", str(passes), *args],
                           cwd=root, env=env, capture_output=True, text=True)
 
 

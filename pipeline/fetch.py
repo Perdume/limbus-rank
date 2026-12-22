@@ -1,7 +1,8 @@
 """원본 데이터 저장소를 내려받거나 최신으로 갱신한다.
 
-사용: python pipeline/fetch.py
-게임 패치 후 다시 실행하면 최신 커밋으로 갱신된다.
+사용: python pipeline/fetch.py        최신 커밋으로 갱신하고 data/sources.json 에 그 커밋을 적는다 (게임 패치 뒤)
+      python pipeline/fetch.py --pin  data/sources.json 에 적힌 커밋으로 맞춘다 (없으면 내려받음). data/sources.json 은 그대로
+2026-12-22: run.py 는 --pin 이 기본이다. 코드 고침과 원본 갱신이 한 결과에 섞이지 않게, 원본 갱신은 run.py --update-sources 로 따로.
 """
 import json
 import os
@@ -19,12 +20,20 @@ def run(cmd, cwd=None):
     return r.stdout.strip()
 
 
-def sync(src):
+def sync(src, pin=None):
+    """원본 저장소 하나를 받는다. pin 이 있으면 그 커밋으로 (얕게 그 커밋만 받아 맞춤), 없으면 최신으로."""
     path = os.path.join(ROOT, src["dir"])
     if not os.path.isdir(os.path.join(path, ".git")):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         run(["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", src["repo"], path])
         run(["git", "sparse-checkout", "set", *src["sparse"]], cwd=path)
+    if pin:
+        if run(["git", "rev-parse", "HEAD"], cwd=path) != pin:
+            run(["git", "fetch", "--depth", "1", "origin", pin], cwd=path)
+            run(["git", "reset", "--hard", "FETCH_HEAD"], cwd=path)
+        got = run(["git", "rev-parse", "HEAD"], cwd=path)
+        if got != pin:
+            raise RuntimeError(f"{src['dir']}: 고정 커밋 {pin[:10]} 으로 못 맞춤 (지금 {got[:10]})")
     else:
         branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=path)
         run(["git", "fetch", "--depth", "1", "origin", branch], cwd=path)
@@ -36,8 +45,24 @@ def sync(src):
     }
 
 
+def pin_main(cfg):
+    """data/sources.json 의 커밋으로 sources/ 를 맞춘다. 파일은 바꾸지 않는다 (기록 = 실제 원본)."""
+    p = os.path.join(ROOT, "data", "sources.json")
+    if not os.path.exists(p):
+        sys.exit("[fetch] data/sources.json 이 없어 고정할 커밋을 모릅니다. 처음이면 python run.py --update-sources")
+    want = json.load(open(p, encoding="utf-8"))
+    for name, src in cfg["sources"].items():
+        c = (want.get(name) or {}).get("commit")
+        if not c:
+            sys.exit(f"[fetch] data/sources.json 에 {name} 커밋이 없습니다. python run.py --update-sources 로 새로 적어 주세요.")
+        sync(src, pin=c)
+        print(f"[fetch] {name}: {c[:10]} 고정 ({(want[name].get('commit_date') or '')[:10]})")
+
+
 def main():
     cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
+    if "--pin" in sys.argv:
+        return pin_main(cfg)
     out = {}
     for name, src in cfg["sources"].items():
         print(f"[fetch] {name}: {src['repo']}")

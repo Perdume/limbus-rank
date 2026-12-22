@@ -10,16 +10,34 @@
 
 ## 실행
 
-    python run.py             # 원본 갱신 + 전체 재계산 (패치 후 다시 실행)
-    python run.py --no-fetch  # 내려받은 원본으로 재계산만
-    python run.py --procs 32  # 작업자 수 (기본 CPU 수, 환경 변수 LIMBUS_PROCS 로도)
-    python run.py --resume    # 멈춘 실행을 마지막으로 끝난 단계 다음부터 (sources/run_state/ 중간 저장)
-    python run.py --trials-x 4  # 시뮬 시행 수 4배 (기본 1 = 지금 결과 그대로)
+    python run.py                   # data/sources.json 에 적힌 원본 커밋으로 맞추고 전체 재계산 (원본은 안 옮김)
+    python run.py --update-sources  # 원본을 최신으로 옮기고 재계산 (게임 패치 뒤. 그 커밋에는 원본 갱신만 넣기)
+    python run.py --no-fetch        # sources/ 그대로 (data/sources.json 커밋과 다르면 멈춤)
+    python run.py --procs 32        # 작업자 수 (기본 CPU 수, 환경 변수 LIMBUS_PROCS 로도)
+    python run.py --resume          # 멈춘 실행을 마지막으로 끝난 단계 다음부터 (sources/run_state/ 중간 저장)
+    python run.py --trials-x 4      # 시뮬 시행 수 4배 (기본 1 = 지금 결과 그대로)
+    python run.py --passes 1        # 덱 편성 수렴 확인만 하고 더 돌리지 않음 (기본 최대 3번)
+    python run.py --help
 
-Python 3.12 이상과 git만 있으면 된다 (sim.py 가 3.12 의 f-문자열 문법을 씀, 데비안 12 기본 3.11 은 안 됨). 추가 패키지는 필요 없다.
+Python 3.12 이상과 git만 있으면 된다 (sim.py 가 3.12 의 f-문자열 문법을 씀, 데비안 12 기본 3.11 은 안 됨). 끝의 빠른 검증에는
+`pip install pytest pytest-xdist hypothesis numpy` 가 필요하다 (없으면 실행 기록에 '검증 안 함'으로 남고 게시가 막힘).
 단계가 실패하면 그 단계 직전 상태로 되돌려 작업자 수를 반으로 줄여 한 번 더 돌린다(`--retries`). 끝나면 단계별 시간·바쁜 코어 수·메모리를
-보여 주고 `sources/run_state/report.json`, `cpu.csv` 에 남긴다. 해시 씨앗을 0 으로 고정해(`PYTHONHASHSEED`) 같은 코드·같은 시작 데이터면
-작업자 수와 상관없이 결과가 같다. GCP 32코어 스팟 VM 으로 돌리기: `tools/gcp/README.md`. 두 결과 폴더 대조: `python tools/compare_data.py A B`.
+보여 주고 `sources/run_state/report.json`, `cpu.csv` 에 남긴다. 해시 씨앗을 0 으로 고정해(`PYTHONHASHSEED`) 같은 코드·같은 원본이면
+작업자 수·기계와 상관없이 결과가 같다. 두 결과 폴더 대조: `python tools/compare_data.py A B`.
+
+한 번 돌리면 믿을 수 있게 (2026-12-22):
+- **원본 고정이 기본.** 코드 고침과 게임 패치 변화가 한 결과에 섞이지 않게, 원본 갱신은 `--update-sources` 로 따로 한다.
+- **덱 편성 수렴.** 첫 score 는 앞 실행의 `sim.json`·`md_swap.json`·`gift_sim.json` 을, 두 번째 score 는 앞 실행의 `gift_sim.json` 을 읽어
+  결과가 앞 실행에도 기댄다. `score --feedback` 뒤에 score 를 한 번 더 돌려 이번 실행의 두 score 출력과 같은지 보고(같으면 다음 실행도 같은 결과),
+  다르면 sim → score → giftsim → score --feedback 을 다시 돈다 (최대 `--passes` 번).
+- **빠른 검증.** 끝에 `python -m pytest tests` (느린 것 빼고). 출력 `sources/run_state/tests.log`.
+- **실행 기록 `data/run_manifest.json`.** 코드 커밋과 내용 지문(code_hash: pipeline/·manual/·config.json·data/gift_review.jsonl), 원본 커밋,
+  파이썬 판·해시 씨앗·작업자 수·시행 배수, 단계별 시간, 수렴·검증 결과, 시작 상태 대비 순위 변화, data/·viewer/*.json 출력 해시.
+- **게시 확인.** `python pipeline/site.py` 는 실행 기록의 검사가 통과했고, 그 뒤 data 가 그대로이며, 지금 코드·원본이 그 실행과 같을 때만
+  `_site/` 를 만든다 (`--force` 로 건너뜀). 게시본에 `run_manifest.json` 을 같이 올려 웹에 올라간 것이 어느 실행인지 남긴다.
+
+무거운 계산은 GCP 32코어 스팟 VM 으로: Claude 스레드나 gcloud 로그인된 셸에서 `bash tools/gcp/remote_run.sh` (작업 트리를 묶어 VM 에서 돌리고
+결과를 받아 옴, 약 10~15분·₩100~200). Cloud Shell 에서 커밋으로 돌리기는 `tools/gcp/README.md`.
 
 ## 구성
 
