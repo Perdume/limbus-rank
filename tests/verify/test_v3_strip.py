@@ -84,7 +84,7 @@ def test_coverage_one_passive_share_not_negative():
 
 @pytest.mark.slow
 def test_strip_positive_full_roster(outdir):
-    """전체 후보 줄(약 650개): 씨앗 1개로 직접 피해·합 승률이 2% 넘게 늘어난 줄만 씨앗 6개 짝 비교로 다시. 확인된 것만 실패로."""
+    """전체 후보 줄(약 650개): 씨앗 1개로 직접 피해·합 승률이 2% 넘게 늘어난 줄만 씨앗을 늘려 짝 비교로 다시 (M.confirm). 확인된 것만 실패로."""
     sus, bad = [], []
     for iid, lines in sorted(L.positive_lines().items()):
         if not M.atk_skills(M.ident(iid)):
@@ -97,8 +97,9 @@ def test_strip_positive_full_roster(outdir):
                     sus.append((iid, line, key))
     for iid, line, key in sus:
         mk, kw = _alt(iid, line)
-        st = M.paired(iid, make=mk, key=key, k=6, trials=200, alt_kw=kw)
-        if M.violates(st, "higher", kz=3.0, rel=0.02, absf=0.02 if key == "sim_clash" else 0.1):
+        st = M.confirm(iid, lambda ss, i=iid, m=mk, k=key, a=kw: M.paired(i, make=m, key=k, seeds=ss, trials=200, alt_kw=a), "higher",
+                       rel=0.02, absf=0.02 if key == "sim_clash" else 0.1)
+        if st:
             bad.append((line, key, M.fmt(iid, st)))
     with open(os.path.join(outdir, "v3_strip_full.json"), "w", encoding="utf-8") as f:
         json.dump({"suspects": sus, "confirmed": bad}, f, ensure_ascii=False, indent=0)

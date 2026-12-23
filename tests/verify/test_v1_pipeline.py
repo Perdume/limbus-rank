@@ -237,10 +237,9 @@ def test_score_pass_hashseed_bytes(score_pass_runs):
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="발견: 커밋된 상태에서 run.py 를 다시 돌리면 deck_picks.json 의 거울 던전 칸이 바뀜 "
-                                       "(앞 실행 gift_sim.json 의존, 35/38 덱 mirror_rank)")
 def test_score_pass_reproduces_deck_picks(score_pass_runs):
-    """커밋된 입력으로 두 번째 score 를 다시 돌린 deck_picks.json 이 커밋된 것과 같다 (고정점)."""
+    """커밋된 입력으로 두 번째 score 를 다시 돌린 deck_picks.json 이 커밋된 것과 같다 (고정점).
+    12/18 발견(앞 실행 gift_sim.json 에 기대 35/38 덱의 거울 던전 칸이 바뀜)은 run.py 의 수렴 확인(12/22, PR #79)으로 풀렸다."""
     assert _load(os.path.join(score_pass_runs[1], "data", "deck_picks.json")) == _load(os.path.join(ROOT, "data", "deck_picks.json"))
 
 

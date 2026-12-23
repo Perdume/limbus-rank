@@ -72,6 +72,7 @@ def setup(cx):
     m["r"] = random.Random(hash(cx.rnd.getstate()[1]))   # 공용 난수를 흔들지 않게 따로 굴린다
     m["used"] = [0, 0]
     bullets(cx, 10, 10)
+    cx.tg.caps[BF] = 2 * KIND_MAX   # 장부의 위력 칸에 두 종류의 합을 적는다 (정의의 최댓값 15 는 종류마다: butterfly)
     butterfly(cx, 0, 0)
     spend0 = me.spend
 
