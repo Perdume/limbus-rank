@@ -89,25 +89,33 @@ def variants(rows):
     V = {}
     V["base"] = ("지금 종합 판단(재구성)", score(rows))
     V["no_surv"] = ("생존 보정(0.2·surv_mix) 뺌", score(rows, surv=False))
-    # 직접 읽은 보정(kit_review) 빼기: 기준마다 (1 - sim_w) 배로 들어가 있고, 생존은 surv_mix 안에 (1 - sim_w) 배. 지원은 0 에서 자른 뒤라 0 아래로 못 내린다
+    def split(c, k, r):
+        """기준 점수를 (계산식 + 보정, 시뮬 z, 시뮬 비중)으로 되돌린다. 지원은 두 몫 모두 0 에서 잘려 있다 (score.support_points)."""
+        w, sz = r.get("sim_w", 0.0) or 0.0, r.get("sim_z_" + k)
+        if sz is None or w >= 1:
+            return r[c], None, 0.0
+        z = max(0.0, sz) if c == "c_support" else sz
+        return (r[c] - w * z) / (1 - w), z, w
+
+    # 직접 읽은 보정(kit_review) 빼기: 기준마다 (1 - sim_w) 배로 들어가 있고, 생존은 surv_mix 안에 (1 - sim_w) 배. 지원의 계산식 몫은 0 아래로 못 내린다
     comp = {}
     for c, k in KEYS.items():
         comp[c] = {}
         for i, r in rows.items():
-            v = r[c] - (1 - r.get("sim_w", 0.0)) * (r.get("adj_" + k, 0.0) or 0.0)
-            comp[c][i] = (max(0.0, v) if r[c] > 0 else r[c]) if c == "c_support" else v
+            f, z, w = split(c, k, r)
+            g = f - (r.get("adj_" + k, 0.0) or 0.0)
+            if c == "c_support":
+                g = max(0.0, g) if f > 1e-3 else 0.0   # 0 에서 잘린 계산식 몫은 원래 값을 모른다
+            comp[c][i] = (1 - w) * g + w * (z or 0.0)
     sv = {i: r.get("surv_mix", 0.0) - (1 - r.get("sim_w", 0.0)) * (r.get("adj_surv", 0.0) or 0.0) for i, r in rows.items()}
     V["no_adj"] = ("직접 읽은 보정(kit_review) 모두 뺌", score(rows, comp, surv=sv))
     # 시뮬 빼기 / 시뮬만
     comp_f, comp_s = {}, {}
     for c, k in KEYS.items():
         comp_f[c], comp_s[c] = {}, {}
-        lo = 0.0 if c == "c_support" else -9e9   # 지원은 가산 기준 (0 아래 없음)
         for i, r in rows.items():
-            w = r.get("sim_w", 0.0) or 0.0
-            sz = r.get("sim_z_" + k)
-            comp_f[c][i] = max(lo, (r[c] - w * (sz or 0.0)) / (1 - w)) if w < 1 and sz is not None and r[c] > lo else r[c]
-            comp_s[c][i] = max(lo, sz) if (sz is not None and w > 0) else r[c]
+            f, z, w = split(c, k, r)
+            comp_f[c][i], comp_s[c][i] = f, z if w > 0 else r[c]
     V["formula_only"] = ("시뮬 섞기 뺌(계산식 + 보정만)", score(rows, comp_f, surv={i: r.get("adj_surv", 0.0) or 0.0 for i, r in rows.items()}))
     V["sim_only"] = ("피해·합·키워드·지원을 시뮬 z 로만", score(rows, comp_s, surv={i: r.get("sim_z_surv", 0.0) or 0.0 for i, r in rows.items()}))
     V["no_kw"] = ("키워드 기준 뺌", score(rows, weights={k: v for k, v in W.items() if k != "c_keyword"}))

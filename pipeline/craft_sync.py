@@ -25,6 +25,8 @@ import statistics
 import subprocess
 import sys
 
+from score import support_points
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
 WORK = os.path.join(ROOT, "sources", "craft_sync")
@@ -173,7 +175,7 @@ class Scale:
                 for i, x in sv.items():
                     z = max(-2.5, min(2.5, (x - mu) / sd))
                     w = self.simw(sim[i])
-                    out[i][c] = (1 - w) * out[i][c] + w * z
+                    out[i][c] = support_points(out[i][c], z, w) if k == "sup" else (1 - w) * out[i][c] + w * z
         # 생존 보정 자리 = (1 - 시뮬 비중) x 직접 읽은 생존 보정 + 시뮬 비중 x 시뮬 생존 z (score.py surv_mix, 2026-12-07)
         sv = {i: self.simv(R[i], sim[i], "surv") for i in ids if i in sim and sim[i].get("sim_surv") is not None}
         if fit and sv:

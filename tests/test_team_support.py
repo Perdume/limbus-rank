@@ -183,10 +183,16 @@ def sync_scale(sup, adj=(0, 0, 0), unparsed=(0, 0, 0)):
 
 
 def test_support_mixes_the_measured_team_contribution():
-    """팀 기여 0·0·30: 평균 10, 표준편차 14.142 -> z 는 -0.7071·-0.7071·1.4142. 비중 0.4 로 섞고 0 아래는 0."""
-    assert sync_scale((0, 0, 30)) == [0, 0, 0.5657]
-    assert sync_scale((0, 0, 30), adj=(1, 0, 0)) == [0.3172, 0, 0.5657]           # 0.6 x 1 - 0.4 x 0.7071
+    """팀 기여 0·0·30: 평균 10, 표준편차 14.142 -> z 는 -0.7071·-0.7071·1.4142. 비중 0.4 로 섞는다."""
+    assert sync_scale((0, 0, 30)) == [0, 0, 0.5657]                               # 0.4 x 1.4142
+    assert sync_scale((0, 0, 30), adj=(0, 0, 1)) == [0, 0, 1.1657]                # 0.6 x 1 + 0.4 x 1.4142
     assert sync_scale((0, 0, 30), unparsed=(0, 0, 0.5)) == [0, 0, 0.2828]         # 못 읽은 조건 절반이면 비중 0.2
+
+
+def test_support_never_loses_points_for_a_below_average_half():
+    """지원은 가산 기준이라 어느 쪽이든 평균보다 낮은 몫은 0 으로 본다 (2026-12-23)."""
+    assert sync_scale((0, 0, 30), adj=(0, 0, -1)) == [0, 0, 0.5657]               # 설명문에 아군 줄이 없다고 잰 팀 기여를 깎지 않는다
+    assert sync_scale((0, 0, 30), adj=(1, 0, 0)) == [0.6, 0, 0.5657]              # 시뮬이 못 재는 도움(회복·아군 강화)이 많은 인격을 깎지 않는다
 
 
 def test_support_keeps_the_formula_when_nothing_was_measured():

@@ -84,12 +84,12 @@ def test_sim_z_recompute(k):
 
 
 def test_support_recompute():
-    """지원 = (1 − w) x (줄 수 계산식(상한 2.5) + 직접 읽은 보정) + w x 팀 기여 z, 0 아래는 0 (2026-12-23 "지원을 실제 팀 기여로")."""
+    """지원 = (1 − w) x (줄 수 계산식(상한 2.5) + 직접 읽은 보정) + w x 팀 기여 z, 두 몫 모두 0 아래는 0 (2026-12-23 "지원을 실제 팀 기여로")."""
     parts = {"sup_passive_ally": 0.3, "sup_support_ally": 0.15, "sup_skill_ally": 0.2, "sup_debuffs": 0.15, "sup_polar": 0.2}
     zs = {k: V.zscores(V.rows(), k) for k in parts}
     raw = [{"id": r["id"], "raw": sum(w * zs[k][r["id"]] for k, w in parts.items())} for r in V.rows()]
     z = V.zscores(raw, "raw")
-    err = max(abs(max(0.0, (1 - r["sim_w"]) * (min(z[r["id"]], 2.5) + r["adj_sup"]) + r["sim_w"] * r["sim_z_sup"]) - r["c_support"]) for r in V.rows())
+    err = max(abs((1 - r["sim_w"]) * max(0.0, min(z[r["id"]], 2.5) + r["adj_sup"]) + r["sim_w"] * max(0.0, r["sim_z_sup"]) - r["c_support"]) for r in V.rows())
     V.record("c_support", err)
     assert err <= 3e-3   # sim_w·sim_z_sup·계산식 몫을 3자리로 저장한 몫
 
@@ -114,7 +114,7 @@ def test_additive_criteria_floor_and_percentiles():
         assert min(r[c] for r in V.rows()) >= 0.0
     for r in V.rows():   # 줄 수 계산식 몫의 상한 2.5 (서포트 패시브를 뺀 값에는 시뮬을 섞지 않는다)
         assert r["c_support_nos"] - r["adj_sup"] <= 2.5 + 0.001 or r["c_support_nos"] == 0
-    for c in ("damage", "clash", "keyword", "versatile", "ease"):
+    for c in ("damage", "clash", "keyword", "support", "versatile", "ease"):
         o = sorted(V.rows(), key=lambda r: r["p_" + c])
         assert 0 == o[0]["p_" + c] and o[-1]["p_" + c] == 100
         # 백분위는 정수로 반올림되어 같은 p 안의 순서는 정해지지 않는다: p 가 작으면 c 도 작거나 같다

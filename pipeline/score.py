@@ -269,6 +269,12 @@ def debuff_kinds(lines):
     return out
 
 
+def support_points(formula, z, w):
+    """지원 기준 = (1 - w) x 계산식 + w x 팀 기여 z (w = 시뮬 비중). 평균보다 낮아도 감점하지 않는 가산 기준이라 두 몫 모두 0 아래는 0:
+    설명문에 아군 줄이 없다고 시뮬이 잰 팀 기여를 깎지 않고, 시뮬이 못 재는 도움(회복·아군 강화)이 많은 인격도 깎지 않는다 (2026-12-23)."""
+    return (1 - w) * max(0.0, formula) + w * max(0.0, z)
+
+
 def mirror_points(r, lg, c0, k, share):
     """거울 던전 인격 점수의 몫 (2026-12-23 사용자 카드 "둘 다 시험 계산"): 종합 점수 + 상점 스킬 교체 몫 + 기프트 몫.
     k = ln(시뮬 피해) 1 이 종합 점수로 얼마인가 (덱 시너지의 K). lg = ln(기프트 있음 / 없음 8턴 피해), c0 = 범용 기프트만 든 ln 배율의 인격 평균.
@@ -1865,6 +1871,8 @@ def main():
                 w = SIM_W * (1 - (o.get("sim_unparsed") or 0)) * (0.5 if o.get("sim_shared") else 1)
                 r["sim_z_" + k] = round(z, 3)
                 r["sim_w"] = round(w, 3)
+                if k == "sup":
+                    r["_sup"] = round(support_points(r[c], z, w), 3)
                 r[c] = round((1 - w) * r[c] + w * z, 3)
     for r in id_rows:
         r["ver_floor"] = min(r["c_damage"], r["c_clash"], r["score_survival"])   # 가장 약한 축이 높을수록 어디서나 쓸 만함
@@ -1886,14 +1894,16 @@ def main():
                          - 0.15 * g("coh_refs") - 0.15 * g("ease_skill_conds") - 0.12 * g("ease_risk") - 0.08 * g("ease_swap") - 0.05 * g("ease_minus"))
     combine("c_ease", {"ease_raw": 1.0})
     CRIT = ["c_damage", "c_clash", "c_keyword", "c_cohesion", "c_support", "c_versatile", "c_ease"]
+    # 덱 결속과 패시브·지원은 가산 기준: 평균보다 낮아도 감점하지 않는다 (혼자 강한 딜러가 깎이지 않게). 백분위는 0점끼리도 원래 값으로 줄을 세운다.
+    plus = {c: {r["id"]: max(r[c], 0.0) for r in id_rows} for c in ("c_cohesion", "c_support", "c_support_nos")}
+    plus["c_support"].update({r["id"]: r.pop("_sup") for r in id_rows if "_sup" in r})
     for c in CRIT:
-        order = sorted(id_rows, key=lambda r: r[c])
+        order = sorted(id_rows, key=lambda r: (plus[c][r["id"]] if c in plus else r[c], r[c]))
         for n, r in enumerate(order):
             r["p_" + c[2:]] = round(100 * n / (len(order) - 1))
-    # 덱 결속과 패시브·지원은 가산 기준: 평균보다 낮아도 감점하지 않는다 (혼자 강한 딜러가 깎이지 않게). 백분위는 원래 값으로 계산해 둠.
     for r in id_rows:
-        for c in ("c_cohesion", "c_support", "c_support_nos"):
-            r[c] = max(r[c], 0.0)
+        for c, v in plus.items():
+            r[c] = v[r["id"]]
     # 종합 판단(holistic)은 피해·합·키워드·패시브·지원 4개 기준 (2026-12-11 사용자 "덱 결속 빼": 인격 점수는 혼자 체급이라
     # 들어가는 덱 순위·팀원 지목으로 매기는 덱 결속을 뺐다. config presets.holistic._note). c_cohesion 은 계속 계산해 CSV 에 남긴다.
     if "holistic" in cfg["presets"]:
