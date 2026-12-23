@@ -89,14 +89,15 @@ def test_value_ranges():
 
 
 def test_saved_presets_and_assumptions_match_config():
-    """metrics.json 의 presets·ego_presets = config.json (종합 판단에 탐색기용 add = {surv_mix: surv_adj_weight, team_adj: 1} 만 더함),
+    """metrics.json 의 presets·ego_presets = config.json (탐색기용 add 만 더함: 종합 판단 {surv_mix: surv_adj_weight, team_adj: 1}, 거울 던전 계산식 {team_adj: 1}),
     assumptions = config.json assumptions + 파생 단위 (ego_support_unit, gift_unit, gift_sim_unit)."""
     cfg, M = V.config(), V.metrics()
+    ADD = {"holistic": {"surv_mix": cfg["assumptions"].get("surv_adj_weight", 0.2), "team_adj": 1.0}, "mirror": {"team_adj": 1.0}}
     for name, p in cfg["presets"].items():
         q = dict(M["presets"][name])
         add = q.pop("add", None)
         assert q == p, name
-        assert add is None or (name == "holistic" and add == {"surv_mix": cfg["assumptions"].get("surv_adj_weight", 0.2), "team_adj": 1.0})
+        assert add == ADD.get(name), name
     assert set(M["presets"]) == set(cfg["presets"])
     assert M["ego_presets"] == cfg["ego_presets"]
     A, CA = M["assumptions"], cfg["assumptions"]
