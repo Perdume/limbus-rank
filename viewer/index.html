@@ -744,7 +744,7 @@ function whyHtml(r) {
   // 자세히: 기준별 몫 막대 + 근거 수치, 앞뒤 인격과의 차이, 등급 경계
   const mx = Math.max(0.3, ...parts.flatMap(p => [p, ...(p.kids || [])]).map(p => Math.abs(p.con)));
   const bar = c => `<span class="wb"><i class="${c < 0 ? "neg" : ""}" style="${c < 0 ? "right" : "left"}:50%;width:${(Math.abs(c) / mx * 50).toFixed(1)}%"></i></span>`;
-  const wl = p => p.k === "cost_pen" ? "그대로 뺌" : p.add != null ? `보정 ×${p.add}` : p.w == null ? "" : `${+(p.w * 100).toFixed(1)}%`;
+  const wl = p => p.k === "cost_pen" || p.k === "team_adj" ? "그대로 뺌" : p.add != null ? `보정 ×${p.add}` : p.w == null ? "" : `${+(p.w * 100).toFixed(1)}%`;
   const row = (p, kid) => `<div class="wr${kid ? " kid" : ""}"><span class="wl">${esc(whyLabel(p.k))} <small>${wl(p)}</small></span>${bar(p.con)}<span class="wv">${sg2(p.con)}</span><span class="wf">${whyFacts(r, p.k).map(f => esc(f.t === whyLabel(p.k) ? f.txt.slice(f.t.length + 1) : f.txt)).join(" · ")}</span></div>`;
   const rowsH = parts.map(p => row(p) + (p.kids || []).map(c => row(c, 1)).join("")).join("");
   const cmp = (o, dir) => {
@@ -755,7 +755,7 @@ function whyHtml(r) {
     return `<li>${dir} ${o.grank}위 ${esc(nameOf(o))} <small>(${esc(o.sinner)})</small>${gap ? `보다 점수 ${gap} ${dir === "바로 위" ? "낮음" : "높음"}` : josa(plain(nameOf(o)), "과", "와") + " 점수가 거의 같음"}${d.length ? `: 이 ${S.tab === "ego" ? "E.G.O가" : "인격이"} ${d.map(([k, v]) => `${esc(whyLabel(k))} ${sg2(v)}`).join(", ")}` : ""}</li>`;
   };
   const bounds = TIERS.filter(t => lastOf[t] != null && t !== "D").map(t => `${t} ${S.ranked[lastOf[t]].score.toFixed(2)} (${lastOf[t] + 1}위)`).join(" · ");
-  const detail = `<p class="note">점수 ${r.score.toFixed(2)} = 아래 몫의 합 (0이 전체 평균). 몫 = 그 기준이 평균보다 얼마나 높은지(표준 점수) × 비중${S.tab === "ego" && S.add?.cost_pen ? ", 필요 자원 감점은 그대로 뺌 (한 번 평균 비용이 4를 넘는 만큼의 제곱 × " + (S.data.assumptions?.ego_cost_penalty?.k ?? 0.005) + ")" : S.add && Object.keys(S.add).length ? ", 생존은 생존 보정 × " + Object.values(S.add)[0] : ""}. 괄호 안 순위는 전체 ${S.tab === "ego" ? "E.G.O" : "인격"} ${N}개 중 순위입니다.</p>
+  const detail = `<p class="note">점수 ${r.score.toFixed(2)} = 아래 몫의 합 (0이 전체 평균). 몫 = 그 기준이 평균보다 얼마나 높은지(표준 점수) × 비중${S.tab === "ego" && S.add?.cost_pen ? ", 필요 자원 감점은 그대로 뺌 (한 번 평균 비용이 4를 넘는 만큼의 제곱 × " + (S.data.assumptions?.ego_cost_penalty?.k ?? 0.005) + ")" : (S.add?.surv_mix ? ", 생존은 생존 보정 × " + S.add.surv_mix : "") + (S.add?.team_adj ? ", 소속 아군 부족은 그대로 뺌" : "")}. 괄호 안 순위는 전체 ${S.tab === "ego" ? "E.G.O" : "인격"} ${N}개 중 순위입니다.</p>
     <div class="wy">${rowsH}</div>
     <ul class="fx wcmp">${cmp(S.ranked[rank - 2], "바로 위")}${cmp(S.ranked[rank], "바로 아래")}</ul>
     <p class="note">등급 끝자리 점수: ${bounds}</p>`;

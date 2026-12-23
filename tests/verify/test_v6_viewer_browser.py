@@ -223,6 +223,17 @@ def test_browser_rank_reasons_add_up_to_the_score(desk):
         assert not bad, (p, len(bad), bad[:4])
 
 
+def test_browser_reason_note_names_only_what_is_added(desk, M):
+    """'순위 이유' 설명 줄은 그 기준이 실제로 더하는 몫만 말한다: 생존 보정은 surv_mix, 소속 아군 할인은 team_adj 를 더하는 기준에서만."""
+    bad = []
+    for p, s in desk["id"]["by"].items():
+        add, t = (M["presets"].get(p) or {}).get("add") or {}, s["why_note"]
+        assert t, p
+        if ("생존 보정" in t) != ("surv_mix" in add) or ("소속 아군" in t) != ("team_adj" in add):
+            bad.append((p, sorted(add), t[60:]))
+    assert not bad, bad
+
+
 @pytest.mark.xfail(strict=True, reason="발견: 고급 설정 '생존' 기준에서 탐색기 순위가 rank_survival 과 164명 다르다 (티어 18명). "
                                       "score.py:1621 이 score_survival 에 직접 읽은 생존 보정 adj_surv x 0.5 를 더하는데 presets.survival 에 add 가 없어 탐색기는 빼고 매긴다 "
                                       "(종합 판단의 같은 문제는 PR #58 에서 presets.holistic.add 로 고침). 예: 10309 탐색기 7위·CSV 4위, 11210 점수 1.489 vs 1.689")

@@ -62,6 +62,9 @@ const { chromium } = require("playwright");
     for (const p of adv) {
       await page.selectOption("#preset-adv", p);
       res[tab].by[p] = await snap();
+      // '순위 이유' 자세히의 설명 줄 (무엇을 어떻게 더했는지)
+      res[tab].by[p].why_note = await page.evaluate(() => { const d = document.createElement("div"); d.innerHTML = whyHtml(S.ranked[0]);
+        return [...d.querySelectorAll("p.note")].map(x => x.textContent).find(t => t.includes("몫의 합")) || ""; });
     }
     await page.click("#adv > summary");   // 접어 두기
     await page.selectOption("#preset", main[0]);
