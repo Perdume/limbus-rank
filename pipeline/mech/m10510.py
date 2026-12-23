@@ -3,6 +3,8 @@ import json
 import os
 import random
 
+import team as TM
+
 NOTE = ("2026-12-07 뫼르소 점검에서 추가. 공통 규칙은 [버림]을 몰라 [탐구한 지식]이 시작값 1 에 머물고 (스킬 3 의 [지식 단련] 더하기만 돌았다), "
         "[지식 단련]은 스킬 1 합 승리로만 얻었다. "
         "[탐구한 지식] 정의: 마지막으로 버린 스킬의 등급 (기본값 1). [버림]: 명령 페이즈의 선택 가능한 스킬 중에서 제거 -> 홍루 스크립트(m10608)와 같은 손패 규칙: "
@@ -40,8 +42,12 @@ def TEXT(ident):
     return ident
 
 
+_LOADED = []   # 2026-12-12: 아군이 0명이어도 한 번만 읽게 (빈 _ALLY 로 매 턴 identities.json 을 다시 읽어 시뮬이 12초 걸렸다)
+
+
 def _allies():
-    if not _ALLY:
+    if not _LOADED:
+        _LOADED.append(1)
         try:
             with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "identities.json"), encoding="utf-8") as f:
                 ids = json.load(f)
@@ -50,6 +56,8 @@ def _allies():
         me = next((i for i in ids if i["id"] == 10510), None)
         for i in ids:
             if not me or i["sinner_id"] == me["sinner_id"] or "DIECI" not in (i.get("associations") or ()):
+                continue
+            if not TM.keep(i["id"]):   # 2026-12-12: 소속 아군 가정 모드 (pipeline/team.py: 쓸만한 아군 = 종합 A 이상, 혼자 = 없음)
                 continue
             sk = [s for s in i["skills"] if (s.get("deck_count") or 0) > 0]
             disc = {s["tier"] for s in sk if any(x.startswith("Discard") for x in s.get("skill_scripts") or ())}

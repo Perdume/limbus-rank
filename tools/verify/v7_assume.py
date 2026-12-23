@@ -211,7 +211,7 @@ def lhs(n, delta, procs, seed=11):
 
 # ── sim 갈래 ──
 def sim_prep(sim, E, turns=8, mates_changed=False):
-    """sim.main 순서: 팀 키워드 공급 -> (인원 바뀌면) 부정 효과·아군 버프 -> 보스 팀 평균 사전 실행."""
+    """sim.main 순서: 팀 키워드 공급 -> (인원 바뀌면) 부정 효과·아군 버프 -> 소속 아군 보정 -> 보스 팀 평균 사전 실행."""
     ids, rows, defs = E.ids(), E.rows(), E.defs()
     sim.NEVER.clear()
     sim._P.update(defs=defs, rows=rows)
@@ -229,6 +229,8 @@ def sim_prep(sim, E, turns=8, mates_changed=False):
     else:
         sim.TEAM_NEG_BY.update(neg0)
         sim.ALLY_SUP.update(ally0)
+    sim.ASSOC.clear()
+    sim.ASSOC.update(sim.measure_assoc(ids, mates))   # 위에서 잰 인격별 공급(PER_SUP)으로
     sim._P.update(defs=defs, rows=rows)
     pre = []
     for i in ids:

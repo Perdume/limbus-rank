@@ -64,9 +64,10 @@ def test_committed_dual_keyword_kwv_not_zero(outdir):
 
 
 def test_dual_keyword_block_fixed_lowers():
-    """block 을 재귀에도 넘기면(M.kv_fixed, 고친 뒤 기대 동작) 이중 키워드 인격의 키워드 몫이 크게 준다: 발견 V3-1 의 크기 증거."""
+    """block 을 재귀에도 넘기면(M.kv_fixed, 고친 뒤 기대 동작) 이중 키워드 인격의 키워드 몫이 크게 준다: 발견 V3-1 의 크기 증거.
+    둘 다 그 키워드 덱의 팀원 공급이 있는 실행끼리 견준다 (2026-12-12 부터 순위 시뮬의 기본 공급은 소속 아군뿐이라 몫이 작다)."""
     x = M.ident(10412)
-    full = M.run(x, trials=60)
+    full = max((M.run(x, trials=60, supply=[k]) for k in M.status_kws(x)), key=lambda o: o["sim_total"])
     off = M.kv_fixed(x, simenv.rows()[10412], simenv.defs(), trials=60)
     assert sim.kw_part(off) < 0.8 * sim.kw_part(full), (sim.kw_part(full), sim.kw_part(off))
 
@@ -80,7 +81,13 @@ def test_single_keyword_block_not_higher(iid):
     assert not M.violates(st, worse="higher", rel=0.02), M.fmt(iid, st)
 
 
-@pytest.mark.parametrize("iid", SINGLE_IDS[:2] + (10412,))
+def _supplied(n=3):
+    """소속 아군이 대상에게 쌓아 주는 피해 키워드(화상·출혈·파열·침잠)가 가장 많은 인격 n 명. 누가 받는지는 그때의 티어를 따르므로 data/sim_assoc.json 에서 고른다."""
+    sup = simenv.assoc()["sup"]
+    return sorted(sup, key=lambda i: (-sum(p + c for k, (p, c) in sup[i].items() if k in ("Combustion", "Laceration", "Burst", "Sinking")), i))[:n]
+
+
+@pytest.mark.parametrize("iid", _supplied())
 def test_team_supply_monotone(iid):
     """팀 키워드 공급: 없애면(supply=[]) 키워드 피해가 늘지 않고, 2배로 하면 줄지 않는다."""
     st0 = M.paired(iid, key="sim_kw", k=3, trials=100, alt_kw={"supply": []})

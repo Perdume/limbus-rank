@@ -40,7 +40,7 @@ REL = {
     "psv": lambda x: (x, None, {"row": {**simenv.rows().get(x["id"], {}), "psv_dmg": (simenv.rows().get(x["id"], {}).get("psv_dmg") or 0) + 20}}),
     "turn9": lambda x: (x, None, {"turns": 9}),
     "spd3": lambda x: (M.faster(3)(copy.deepcopy(x)), None, {}),
-    "noally": lambda x: (x, lambda: _patch_dict(simenv.sim.ALLY_SUP, {}), {}),
+    "noally": lambda x: (x, lambda: _patch_dict(simenv.sim.ASSOC["ally"], {}), {}),
     "noneg": lambda x: (x, lambda: _no_neg(), {}),
     "blkother": lambda x: (x, None, {"block": [k for k in simenv.sim.KW if k not in (x.get("keywords_kr") or [])]}),
 }
@@ -60,8 +60,8 @@ def _patch_dict(d, new):
 
 @contextlib.contextmanager
 def _no_neg():
-    """팀원이 대상에게 거는 다른 부정 효과 0 (TEAM_NEG_BY 비움 + sim_state neg_team 0)."""
-    with _patch_dict(simenv.sim.TEAM_NEG_BY, {}), M.sim_state(neg_team=0):
+    """팀원(소속 아군)이 대상에게 거는 다른 부정 효과 0 (ASSOC["neg"] 를 비우면 0개 확정)."""
+    with _patch_dict(simenv.sim.ASSOC["neg"], {}):
         yield
 
 

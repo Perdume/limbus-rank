@@ -18,7 +18,7 @@ import runinfo as RI  # noqa: E402
 COMMON = '''import os, sys, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
-name = os.path.basename(__file__)[:-3] + ("-fb" if "--feedback" in sys.argv else "")
+name = os.path.basename(__file__)[:-3] + ("-fb" if "--feedback" in sys.argv else "") + ("-solo" if "solo" in sys.argv else "")
 open(os.path.join(ROOT, "steps.log"), "a").write(name + "\\n")   # data/ 밖: 수렴 비교에 안 섞임
 def rd(f, d=None):
     p = os.path.join(D, f)
@@ -74,11 +74,13 @@ def test_converges_on_second_pass(tmp_path):
     conv = man["checks"]["converged"]
     assert conv["ok"] and conv["passes"] == 2, conv
     assert conv["detail"][0]["decks_same"] is False and conv["detail"][0]["lineups_changed"] == 1
+    assert conv["detail"][0]["rank_moved_vs_second_score"] == {"moved": 0, "mean_abs": 0.0, "top": []}   # 순위가 얼마나 움직였는지도 적는다 (못 읽으면 None)
     assert conv["detail"][1]["decks_same"] and conv["detail"][1]["sim_input_same"]
     # 첫 차례 score sim score giftsim score-fb, 확인 score(R) 뒤 둘째 차례 sim score giftsim score-fb, 확인 score
     got = steps(root)
     i = got.index("score-fb")
-    assert got[i:i + 6] == ["score-fb", "score", "sim", "score", "giftsim", "score-fb"] and got[i + 6] == "score" and got[i + 7] == "audit"
+    assert got[i:i + 6] == ["score-fb", "score", "sim", "score", "giftsim", "score-fb"] and got[i + 6] == "score"
+    assert got[i + 7:i + 10] == ["sim-solo", "score-fb-solo", "audit"]   # 혼자 기준 두 단계는 수렴이 끝난 뒤 한 번만 (2026-12-12 두 기준)
     # 마지막 확인 score 가 쓴 것은 되돌려져 data 는 score --feedback 직후 상태 (그 뒤 단계가 이어짐)
     assert json.loads((root / "data" / "deck_picks.json").read_text())[0]["team"] == [1, 3]
     assert man["ok"] and man["checks"]["tests"]["ok"] is None   # 가짜 저장소엔 tests/ 가 없음
@@ -93,6 +95,17 @@ def test_passes_one_only_checks(tmp_path):
     assert "수렴하지 않음" in r.stdout
     # 확인 score 가 쓴 deck_picks 는 되돌려짐 (두 번째 score 가 고른 [1, 2])
     assert json.loads((root / "data" / "deck_picks.json").read_text())[0]["team"] == [1, 2]
+
+
+def test_default_passes_wait_for_tiers_to_settle(tmp_path):
+    """소속 아군(종합 A 이상)이 시뮬에 들어가 순위 -> 아군 -> 시뮬 -> 순위로 되먹는다 (2026-12-12 두 기준, 2026-12-23 합치며 3번째 차례에야 멈춤).
+    세 번 움직인 뒤 멈추는 실행도 기본값으로 고정점까지 가야 한다."""
+    root = make_proj(tmp_path)
+    (root / "pipeline" / "sim.py").write_text(COMMON + 'wr("sim.json", {"v": min(3, rd("sim.json", {"v": 0})["v"] + ("solo" not in sys.argv))})\n')
+    r = run(root)
+    assert r.returncode == 0, r.stdout + r.stderr
+    conv = json.loads((root / "data" / "run_manifest.json").read_text(encoding="utf-8"))["checks"]["converged"]
+    assert conv["ok"] and conv["passes"] == 4, conv
 
 
 def test_second_run_converges_at_once(tmp_path):

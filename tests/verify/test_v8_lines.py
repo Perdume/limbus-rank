@@ -17,9 +17,12 @@ JF = V.JF
 sim = V.sim
 
 # ── 오늘(2026-12-18, d71efd6) 값 ──
-SAME_MIN = 1054          # jsonfx: JSON 로 바꿈 (엔진과 같음)
-ENGINE_LINES = 3195      # 엔진이 효과를 만든 원문 줄 (README '효과 JSON 층')
-MATCHED_MIN = 2874       # 그중 Gemini 원본에서 같은 줄을 찾은 수
+# 2026-12-12 판 수정을 합친 값 (전에는 1054, 3195, 2874): 붉은 신 싱클레어(11016) 허기·맥동 줄 10개를 스크립트가 맡고, 스크립트가 넣은 품격 피해량 줄 11개가 는다.
+SAME_MIN = 1053          # jsonfx: JSON 로 바꿈 (엔진과 같음)
+# 소속 인원 조건은 다 켜고 센다 (fixture full_team). '쓸만한 아군' 기준에서는 인원이 모자란 줄이 빠져 티어에 따라 조금 적다
+# (흑운회 부조장 이스마엘 10811 패시브 [흑운도], N사 광신도 싱클레어 11005 피해량 +10%).
+ENGINE_LINES = 3196      # 엔진이 효과를 만든 원문 줄 (README '효과 JSON 층')
+MATCHED_MIN = 2865       # 그중 Gemini 원본에서 같은 줄을 찾은 수
 # jsonfx.LOG 가 적은 '내용·조건이 다른' 줄 (README 의 5 줄)
 LOGGED = {(10509, ("p", 1050911, None)), (10709, ("p", 1070911, None)), (10807, ("p", 1080701, None)),
           (10916, ("s", 1091607, None)), (11014, ("p", 1101401, None))}
@@ -49,6 +52,14 @@ KNOWN_JSON_ONLY = {(10101, ("s", 1010103, 2)), (10404, ("s", 1040402, 2))}
 KNOWN_CHANGED = {10202, 10209, 10309, 10316, 10412, 10509, 10515, 10709, 10715, 10807, 10810, 10916, 11010, 11014, 11017, 11208, 11210, 11114}
 
 _C = {}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def full_team():
+    """소속 인원 조건이 다 켜지는 편성(--team full)으로 컴파일한다: 쓸만한 아군(종합 A 이상)은 순위를 따라 바뀌어, 재계산만 해도 켜지는 줄 수가 달라진다."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("LIMBUS_TEAM", "full")
+        yield
 
 
 @pytest.fixture(scope="module")
@@ -111,7 +122,7 @@ def test_tag_only_is_text_mode(json_pass):
 
 
 def test_jsonfx_agreement_not_lower(json_pass):
-    """jsonfx 가 JSON 으로 바꾼 줄 중 엔진과 같은 줄이 오늘 값(1,054) 밑으로 내려가지 않고, 내용·조건이 다른 줄은 README 의 5 줄뿐."""
+    """jsonfx 가 JSON 으로 바꾼 줄 중 엔진과 같은 줄이 오늘 값(SAME_MIN) 밑으로 내려가지 않고, 내용·조건이 다른 줄은 README 의 5 줄뿐."""
     st = json_pass["stats"]
     assert st.get("JSON 로 바꿈 (엔진과 같음)", 0) >= SAME_MIN
     assert st.get("JSON 로 바꿈 (내용 다름)", 0) + st.get("JSON 로 바꿈 (조건만 다름)", 0) <= len(LOGGED)

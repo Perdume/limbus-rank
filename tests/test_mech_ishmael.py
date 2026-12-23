@@ -44,7 +44,8 @@ def test_text_drops_lines_the_script_handles():
         assert not ids[i].get("_text")
 
 
-def test_m10811_ally_buff_not_given_to_target_and_head_vulnerable():
+def test_m10811_ally_buff_not_given_to_target_and_head_vulnerable(monkeypatch):
+    monkeypatch.setenv("LIMBUS_TEAM", "full")   # 흑운회 6명을 다 모은 편성: '대신 [취약] 2' 줄이 켜진다
     ids = _ids()
     if 10811 not in ids or not _have_defs():
         return
@@ -55,6 +56,19 @@ def test_m10811_ally_buff_not_given_to_target_and_head_vulnerable():
     assert len(v) == 1 and v[0]["req"] == "head" and v[0]["n"] == 2 and v[0]["lim"] == ("턴", 1) and not v[0].get("half")
     s2 = next(s for s in sim.text_ident(ids[10811])["skills"] if s["id"] == 1081102)
     assert not any(b["keyword"] == "SlashTakeDamageUp" for b in s2["buffs"])
+
+
+def test_m10811_without_six_allies_keeps_the_slash_vulnerable(monkeypatch):
+    """흑운회가 6명이 안 되는 기준(혼자)에서는 1코인이 [참격 취약] 1 그대로고 [취약] 2 는 없다."""
+    monkeypatch.setenv("LIMBUS_TEAM", "solo")
+    ids = _ids()
+    if 10811 not in ids or not _have_defs():
+        return
+    s2 = next(s for s in sim.text_ident(ids[10811])["skills"] if s["id"] == 1081102)
+    lines = s2["coins"][0]["desc_kr"]
+    assert "[앞면 적중시] [참격 취약] 1 부여 (턴 당 1회)" in lines and not any("[취약] 2" in x for x in lines)
+    evs = sim.compile_identity(ids[10811], sim.load_defs())[0][1081102]["events"]
+    assert not any(e["res"] == "취약" for e in evs) and any(b["keyword"] == "SlashTakeDamageUp" for b in s2["buffs"])
 
 
 def test_m10813_panic_bonus_is_zero_for_standard_boss():

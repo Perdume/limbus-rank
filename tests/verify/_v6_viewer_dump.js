@@ -49,6 +49,9 @@ const { chromium } = require("playwright");
     for (const p of main) {
       await page.selectOption("#preset", p);
       res[tab].main_by[p] = await snap();
+      // 인격 '순위 이유': 기준별 몫 [기준, 몫, [다시 나눈 몫]]
+      if (tab === "id") res.id.main_by[p].why = await page.evaluate(() => S.ranked.filter(r => r.title && !r.pending)
+        .map(r => [r.id, whyParts(r).map(x => [x.k, x.con, (x.kids || []).map(c => [c.k, c.con])])]));
       if (kind === "desktop") {   // 티어표 보기도 같은 티어인지
         await page.click("#v-tier");
         res[tab].main_by[p].board = await tierBoard();
@@ -59,6 +62,9 @@ const { chromium } = require("playwright");
     for (const p of adv) {
       await page.selectOption("#preset-adv", p);
       res[tab].by[p] = await snap();
+      // '순위 이유' 자세히의 설명 줄 (무엇을 어떻게 더했는지)
+      res[tab].by[p].why_note = await page.evaluate(() => { const d = document.createElement("div"); d.innerHTML = whyHtml(S.ranked[0]);
+        return [...d.querySelectorAll("p.note")].map(x => x.textContent).find(t => t.includes("몫의 합")) || ""; });
     }
     await page.click("#adv > summary");   // 접어 두기
     await page.selectOption("#preset", main[0]);

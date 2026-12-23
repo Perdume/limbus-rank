@@ -76,10 +76,10 @@ def _solo(i):
 
 @pytest.mark.slow
 def test_gift_solo_entries_all(gs, outdir):
-    """198명 전부 (sim.pmap 으로 SIM_PROCS 만큼 병렬). 1코어 약 35분, 4코어 약 9분."""
-    import simenv
+    """198명 전부 (par.pmap 으로 LIMBUS_PROCS 만큼 병렬). 1코어 약 35분, 4코어 약 9분."""
+    import par
     ids = sorted(int(k) for k in gs["identities"])
-    res = simenv.sim.pmap(_solo, ids)
+    res = par.pmap(_solo, ids)   # sim.pmap 은 인격별 시간을 x["id"] 로 적어 인격 dict 만 받는다
     bad = {i: _entry_diff(e, gs["identities"][str(i)]) for i, e in res if e is None or _entry_diff(e, gs["identities"][str(i)])}
     with open(os.path.join(outdir, "v1_gift_solo_all.json"), "w", encoding="utf-8") as f:
         json.dump({str(k): str(v)[:2000] for k, v in bad.items()}, f, ensure_ascii=False, indent=1)

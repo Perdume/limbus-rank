@@ -3,6 +3,8 @@ import json
 import os
 from collections import Counter
 
+import team as TM
+
 NOTE = ("패시브 '돌아가야 할 곳': 스테이지 첫 등장 시 자신을 제외한 검계 소속 아군 1명당 [살수본위] (최대 3). "
         "공통 규칙의 소속 인원 조건처럼 그 소속으로 모은 편성이라고 본다 (가정: 검계 인격이 있는 수감자 수 - 1, 지금 6 이라 3). "
         "[살수본위] 정의 '수치만큼 공격 레벨 증가', '참격 스킬로 공격 적중시 호흡 1 얻음 (턴당 2회)' 는 여기서 넣는다 (아군 사망 감소는 보스전이라 없음). "
@@ -26,7 +28,8 @@ def _data():
         n = Counter(a for a, _ in {(a, i["sinner_id"]) for i in ids for a in i.get("associations_kr") or []}).get("검계", 1)
         i = next(x for x in ids if x["id"] == 10815)
         s = next(s for s in i["skills"] + i.get("extra_skills", []) if s["id"] == SANG)
-        return min(3, max(0, n - 1)), s["base_power"], [c["power"] for c in s["coins"]], s.get("offense_correction") or 0
+        # 2026-12-12: 검계 아군 수는 소속 아군 가정 모드로 (pipeline/team.py: 쓸만한 아군 = 검계 인격이 종합 A 이상인 다른 수감자, 혼자 = 0)
+        return min(3, TM.allies(10815, "검계", max(0, n - 1))), s["base_power"], [c["power"] for c in s["coins"]], s.get("offense_correction") or 0
     except (OSError, StopIteration, KeyError, ValueError):
         return 3, 5, [3, 3, 3, 3], 4
 

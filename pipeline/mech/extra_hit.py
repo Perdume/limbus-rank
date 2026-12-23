@@ -13,6 +13,8 @@ def hit(cx, base, coins, atk="참격", lvl=0, dmg=0.0, crit_dmg=0.0, on_coin=Non
     코인마다 on_coin 뒤 시뮬 본체처럼 대상 [파열]·[침잠] 피해(위력만큼, 횟수 1 감소)를 키워드 피해로 낸다. on_sink() 는 [침잠] 피해 때.
     돌려주는 값: 직접 피해 합."""
     me, tg, rnd = cx.me, cx.tg, cx.rnd
+    if getattr(cx, "xlog", None) is not None:   # 강화·추가 스킬 사용 기록 (sim.run_identity 의 sim_xuse, 2026-12-12)
+        cx.xlog.append((("hit", base, tuple(coins)), cx.turn))
     p = max(0.05, min(0.95, 0.5 + me.sp / 100))
     power = base + final + me.get("공격 위력 증가") + me.get(f"{atk} 위력 증가")
     tot = 0.0

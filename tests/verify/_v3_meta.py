@@ -71,14 +71,14 @@ def stat(base, alt):
             "rel": m / max(1e-9, abs(sum(base) / len(base)))}
 
 
-def paired(iid, make=None, patch=None, key="sim_total", k=3, trials=200, base_kw=None, alt_kw=None, base_ident=None):
-    """기준과 바꾼 것을 씨앗 k 개로 돌려 짝 비교. make: 인격 사본을 바꾸는 함수, patch: 바꾼 실행 동안 켤 컨텍스트 관리자 공장.
-    key 는 결과 키 하나 또는 결과 -> 값 함수."""
+def paired(iid, make=None, patch=None, key="sim_total", k=3, trials=200, base_kw=None, alt_kw=None, base_ident=None, seeds=None):
+    """기준과 바꾼 것을 씨앗 k 개(seeds 를 주면 그 씨앗들)로 돌려 짝 비교. make: 인격 사본을 바꾸는 함수, patch: 바꾼 실행 동안 켤
+    컨텍스트 관리자 공장. key 는 결과 키 하나 또는 결과 -> 값 함수."""
     x0 = base_ident or ident(iid)
     x1 = make(copy.deepcopy(x0)) if make else x0
     get = key if callable(key) else (lambda o: o[key] if o[key] is not None else 0.0)
     b, a = [], []
-    for s in seeds_of(iid, k):
+    for s in seeds or seeds_of(iid, k):
         if base_ident is None and not base_kw:   # 바꾸지 않은 기준 실행은 (인격, 씨앗, 시행) 마다 한 번만
             ck = (iid, s, trials)
             if ck not in _BASE:
@@ -92,12 +92,25 @@ def paired(iid, make=None, patch=None, key="sim_total", k=3, trials=200, base_kw
 
 
 def violates(st, worse="lower", kz=3.0, rel=0.01, absf=0.05):
-    """단조 관계 위반: 'lower' 면 alt 가 base 보다 낮으면 위반. 평균 차이가 kz x 짝 표준오차, rel x 기준, absf 를 모두 넘어야."""
-    d = -st["diff"] if worse == "lower" else st["diff"]
+    """단조 관계 위반: 'lower' 면 alt 가 base 보다 낮으면, 'differs' 면 어느 쪽으로든 다르면 위반. 평균 차이가 kz x 짝 표준오차, rel x 기준, absf 를 모두 넘어야."""
+    d = {"lower": -st["diff"], "higher": st["diff"], "differs": abs(st["diff"])}[worse]
     if d <= 0:
         return False
     tol = max(rel * abs(st["base"]), absf, kz * (st["se"] or 0.0))
     return d > tol
+
+
+def confirm(iid, measure, worse="lower", **lim):
+    """전체 명단 훑기(씨앗 1개)에서 의심된 것이나 표본 인격 하나를 확인한다. measure(씨앗 목록) 은 짝 비교(stat)를 낸다. 씨앗 6개로 위반이면 새 씨앗 24개로
+    한 번 더 보고, 두 번 다 위반일 때만 두 번째 짝 비교를 돌려준다 (아니면 None).
+    씨앗 6개의 z 3 은 차이가 없어도 1.5% 로 나오고, 첫 씨앗은 의심을 부른 바로 그 씨앗이라 의심이 수십 개면 한둘은 우연히 걸린다:
+    2026-12-23 에 줄을 지우면 합 승률이 오른다고 걸린 10212(+3.2%, z 4.4)·10810(+3.9%, z 7.2)은 씨앗 30개로 -0.2%, +0.6% 였다."""
+    seeds = seeds_of(iid, 30)
+    for part in (seeds[:6], seeds[6:]):
+        st = measure(part)
+        if not violates(st, worse, **lim):
+            return None
+    return st
 
 
 def fmt(iid, st):
@@ -207,14 +220,16 @@ def start_sp(v):
 
 @contextlib.contextmanager
 def supply_scale(f):
-    """팀 키워드 공급(TEAM_KW_SUPPLY_BY) 전체를 f 배."""
-    old = dict(sim.TEAM_KW_SUPPLY_BY)
+    """팀 키워드 공급 전체를 f 배: 순위 시뮬의 소속 아군 표(ASSOC["sup"])와 키워드 덱 표(TEAM_KW_SUPPLY_BY)."""
+    old, sup = dict(sim.TEAM_KW_SUPPLY_BY), sim.ASSOC["sup"]
     sim.TEAM_KW_SUPPLY_BY.update({k: (v[0] * f, v[1] * f) for k, v in old.items()})
+    sim.ASSOC["sup"] = {i: {k: (v[0] * f, v[1] * f) for k, v in d.items()} for i, d in sup.items()}
     try:
         yield
     finally:
         sim.TEAM_KW_SUPPLY_BY.clear()
         sim.TEAM_KW_SUPPLY_BY.update(old)
+        sim.ASSOC["sup"] = sup
 
 
 @contextlib.contextmanager

@@ -69,8 +69,25 @@ def test_sub_coin_sanity_direction():
     assert st["diff"] < 0.02, M.fmt(SUB_ID, st)
 
 
-def _scan(name, ids, outdir, k_confirm=6):
-    """전체 명단 훑기: 씨앗 1개(id)로 단조 관계를 보고, 상대 2% 넘게 거꾸로 간 인격만 씨앗 k_confirm 개로 다시 짝 비교."""
+def test_confirm_asks_fresh_seeds():
+    """훑기 확인: 첫 씨앗 6개에서만 나온 차이는 우연으로 보고, 새 씨앗 24개에서도 나오면 위반으로 돌려준다."""
+    asked = []
+
+    def measure(only_first):
+        def f(seeds):
+            asked.append(len(seeds))
+            drop = 0.1 if not only_first or seeds[0] == 10101 else 0.0
+            return M.stat([1.0 + 0.001 * (s % 3) for s in seeds], [1.0 - drop + 0.001 * (s % 3) + 1e-4 * (s % 2) for s in seeds])
+        return f
+    assert M.confirm(10101, measure(only_first=True), "lower", rel=0.02) is None
+    st = M.confirm(10101, measure(only_first=False), "lower", rel=0.02)
+    assert st["n"] == 24 and round(st["diff"], 2) == -0.1
+    assert asked == [6, 24, 6, 24]
+    assert M.confirm(10101, measure(only_first=False), "higher", rel=0.02) is None and asked[4:] == [6]   # 첫 6개가 멀쩡하면 거기서 끝
+
+
+def _scan(name, ids, outdir):
+    """전체 명단 훑기: 씨앗 1개(id)로 단조 관계를 보고, 상대 2% 넘게 거꾸로 간 인격만 씨앗을 늘려 다시 짝 비교 (M.confirm)."""
     kw, key, worse = REL[name]
     sus, bad = [], []
     for iid in ids:
@@ -78,8 +95,8 @@ def _scan(name, ids, outdir, k_confirm=6):
         if M.violates(st, worse, rel=0.02, absf=0.02 if "합" in name else 0.1):
             sus.append(iid)
     for iid in sus:
-        st = M.paired(iid, key=key, k=k_confirm, trials=200, **kw)
-        if M.violates(st, worse, kz=3.0, rel=0.02, absf=0.02 if "합" in name else 0.1):
+        st = M.confirm(iid, lambda ss, i=iid: M.paired(i, key=key, seeds=ss, trials=200, **kw), worse, rel=0.02, absf=0.02 if "합" in name else 0.1)
+        if st:
             bad.append(M.fmt(iid, st))
     with open(os.path.join(outdir, f"v3_mono_{name}.json"), "w", encoding="utf-8") as f:
         json.dump({"suspects": sus, "confirmed": bad}, f, ensure_ascii=False, indent=0)

@@ -74,12 +74,14 @@ EXPLAINED = {
     (9276, 10211): "백자연적의 [신속] 2: 발견 V3-3 (속도 순서 모형)",
     (9062, 10211): "이력서의 [신속] (충전 7 이상 아군): 발견 V3-3 (속도 순서 모형)",
     (9414, 10211): "핏빛 갈기의 [신속] 2: 발견 V3-3 (속도 순서 모형)",
+    # 2026-12-23: 새 씨앗 24개로 -3.4% (z -6.2). 고치기 전 코드(ea34088)에서도 -3.9% (z -6.9) 이고, 팀원 속도를 (1, 1) 로 고정하면 +5.5%.
+    (9276, 10313): "백자연적의 [신속] 2: 발견 V3-3 (속도 순서 모형)",
 }
 
 
 @pytest.mark.slow
 def test_clean_gifts_full(fake, outdir):
-    """단점 없는 기프트 전부(약 155개, 마지막 단계) x 인격 8명: 씨앗 1개로 3% 넘게 준 쌍만 씨앗 6개로 다시."""
+    """단점 없는 기프트 전부(약 155개, 마지막 단계) x 인격 8명: 씨앗 1개로 3% 넘게 준 쌍만 씨앗을 늘려 다시 (M.confirm)."""
     ids = (10101, 10412, 10705, 10211, 10109, 10106, 10313, 10815)
     sus, bad = [], []
     for iid in ids:
@@ -88,13 +90,11 @@ def test_clean_gifts_full(fake, outdir):
             alt = GX.run_gift(iid, [(GX.INERT, 0), (g, lv)], trials=200)["sim_total"]
             if alt < base * 0.97:
                 sus.append((iid, g, nm, lv))
+    def totals(iid, bundle, seeds):
+        return [GX.run_gift(iid, [(GX.INERT, 0), *bundle], seed=s, trials=200)["sim_total"] for s in seeds]
     for iid, g, nm, lv in sus:
-        b, a = [], []
-        for s in M.seeds_of(iid, 6):
-            b.append(GX.run_gift(iid, [(GX.INERT, 0)], seed=s, trials=200)["sim_total"])
-            a.append(GX.run_gift(iid, [(GX.INERT, 0), (g, lv)], seed=s, trials=200)["sim_total"])
-        st = M.stat(b, a)
-        if M.violates(st, "lower", kz=3.0, rel=0.02):
+        st = M.confirm(iid, lambda ss, i=iid, b=(g, lv): M.stat(totals(i, [], ss), totals(i, [b], ss)), "lower", rel=0.02)
+        if st:
             bad.append((g, nm, iid, M.fmt(iid, st)))
     with open(os.path.join(outdir, "v3_gift_full.json"), "w", encoding="utf-8") as f:
         json.dump({"suspects": sus, "confirmed": bad, "explained": {f"{g}:{i}": v for (g, i), v in EXPLAINED.items()}}, f, ensure_ascii=False, indent=0)

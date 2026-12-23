@@ -5,7 +5,8 @@
 보스가 합·공격을 못 한다. 반대로 빠를수록 직접 피해가 준다. 속도가 빨라서 얻는 이득(먼저 행동, 합 대상 고르기)은 모형에 없다.
 - 관계 '속도 +3 이면 직접 피해가 크게 줄지 않는다'는 지금 어긋난다 (발견 V3-3, xfail).
 - 팀원을 모두 나보다 느리게(또는 빠르게) 고정하면 속도 +3 은 결과를 하나도 바꾸지 않는다: 원인이 순서 모형뿐임을 확인.
-- 팀원이 주는 [신속](ALLY_SUP)도 같은 이유로 피해를 깎는다 (@slow, 씨앗 12개).
+- 팀원이 주는 [신속](ALLY_SUP)도 같은 이유로 피해를 깎는다 (@slow, 씨앗 24개). 2026-12-12 부터 순위 시뮬의 팀원은 소속 아군(ASSOC)이고
+  [신속]을 받는 인격이 없어, 키워드 덱 맥락(supply 를 준 실행 = 기프트 시뮬·키워드 의존도)으로 잰다.
 """
 import pytest
 
@@ -45,9 +46,11 @@ def test_turn_order_swing_size():
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="발견 V3-3: 팀원이 주는 [신속]을 빼면 LCB 수감자 이상(10101) 직접 피해가 +10.5% (씨앗 12개, z +3.7)")
+@pytest.mark.xfail(strict=True, reason="발견 V3-3: 팀원이 주는 [신속]을 빼면 LCB 수감자 이상(10101) 직접 피해가 +10.5% (씨앗 12개, z +3.7). "
+                                        "소속 아군 보정 뒤 (팀 평균 피해가 줄어 보스가 늦게 흐트러짐) +8.4% (씨앗 12개, z +2.9) 라 씨앗을 24개로")
 def test_ally_haste_not_worse():
     iid = 10101
     only = {k: v for k, v in sim.ALLY_SUP[iid].items() if k != "신속"}
-    st = M.paired(iid, key="sim_dmg", k=12, trials=200, patch=lambda: M.patch_dict(sim.ALLY_SUP, {**sim.ALLY_SUP, iid: only}))
+    deck = {"supply": ["Sinking"]}
+    st = M.paired(iid, key="sim_dmg", k=24, trials=200, base_kw=deck, alt_kw=deck, patch=lambda: M.patch_dict(sim.ALLY_SUP, {**sim.ALLY_SUP, iid: only}))
     assert not M.violates(st, "higher", kz=3.0, rel=0.03), M.fmt(iid, st)

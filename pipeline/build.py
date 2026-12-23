@@ -129,6 +129,20 @@ def parse_mods(lines):
     return out
 
 
+# 다른 스킬이 소모한 자원을 세는 줄: "소모한 [X] 1당 피해량 +11% (최대 44%)" 인데 이 스킬은 [X] 를 소모하지 않으면
+# 조건 충족 최대치에 넣지 않는다 (2026-12-12 사용자 "시협회 파우스트 다시 봐바 생각보다 높게 책정된거같은데").
+# 동부 시 협회 3과 파우스트 S2·S3 의 [화살 - 시]는 수비 스킬을 쓴 다음 턴의 섬궁만 쏘아 소모하므로 4발(+44%)은 사실상 닿지 않는다.
+# 실제로 쏜 수는 시뮬 스크립트 m10213 이 센다. 같은 스킬이 소모하는 줄("[충전] 횟수를 전부 소모하고, 소모한 [충전] 7당")은 그대로.
+SPENT_BY_OTHER = re.compile(r"소모한\s*\[([^\[\]]+)\]")
+
+
+def own_spend_only(lines, coin_lines=()):
+    text = lines + list(coin_lines)
+    def spends(x):
+        return any(f"[{x}]" in l and re.search(r"소모(?!한)", l) for l in text)
+    return [l for l in lines if not any(not spends(x) for x in SPENT_BY_OTHER.findall(l))]
+
+
 def min_uptie(require):
     for r in require or []:
         m = re.match(r"CheckAwakenLevel(\d)", r)
@@ -179,7 +193,7 @@ def build_skill(raw, loc_kr, loc_en, upto, kw):
         "offense_correction": d.get("skillLevelCorrection", 0), "atk_weight": d.get("targetNum", 1),
         "sp_cost": d.get("mpUsage", 0), "can_clash": d.get("canDuel", True),
         "skill_scripts": [a.get("scriptName", "") for a in d.get("abilityScriptList") or []],
-        "cond": parse_mods(clean_text(kr.get("desc"), kw).split("\n")),
+        "cond": parse_mods(own_spend_only(clean_text(kr.get("desc"), kw).split("\n"), [x for c in coins for x in c["desc_kr"]])),
         "buffs": buffs, "keywords": sorted(all_kw),
         "keywords_kr": sorted({kw.get(k, k) for k in all_kw}),
         "desc_kr": clean_text(kr.get("desc"), kw), "desc_en": clean_text(en.get("desc"), {}),

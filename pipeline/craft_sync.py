@@ -25,6 +25,8 @@ import statistics
 import subprocess
 import sys
 
+from score import support_points
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
 WORK = os.path.join(ROOT, "sources", "craft_sync")
@@ -38,7 +40,7 @@ PARTS = {
     "c_support": {"sup_passive_ally": 0.3, "sup_support_ally": 0.15, "sup_skill_ally": 0.2, "sup_debuffs": 0.15, "sup_polar": 0.2},
 }
 ADJ = {"c_damage": "adj_dmg", "c_clash": "adj_clash", "c_keyword": "adj_kw", "c_support": "adj_sup"}
-SIMK = {"c_damage": "dmg", "c_keyword": "kw", "c_clash": "clash"}
+SIMK = {"c_damage": "dmg", "c_keyword": "kw", "c_clash": "clash", "c_support": "sup"}
 KWS = ["화상", "출혈", "진동", "파열", "침잠", "호흡", "충전"]
 
 
@@ -118,7 +120,7 @@ class Scale:
         return 0.0 if v is None else (v - mu) / sd
 
     def simv(self, r, o, k):
-        """score.py simv 와 같은 식 (2026-12-11 기준: 직접 피해 + 직접 피해가 당긴 흐트러짐 팀 몫, 키워드 값 sim_kwv, 시뮬 생존)."""
+        """score.py simv 와 같은 식 (직접 피해 + 직접 피해가 당긴 흐트러짐 팀 몫, 키워드 값 sim_kwv, 시뮬 생존, 팀 기여 sim_sup)."""
         if k == "dmg":
             aoe = 1 + self.aoe * min(max((r.get("aoe_ratio") or 1) - 1, 0), 2)
             stg_hit = (o.get("sim_stg_team") or 0.0) - (o.get("sim_stg_kw") or 0.0)
@@ -127,8 +129,8 @@ class Scale:
             if "sim_kwv" in o:
                 return math.log1p(max(0.0, o["sim_kwv"]))
             return math.log1p(max(0.0, o["sim_kw"] - (o.get("sim_tb") or 0.0)))
-        if k == "surv":
-            return o.get("sim_surv")
+        if k in ("surv", "sup"):
+            return o.get("sim_" + k)
         return ((o["sim_clash"] or 0) + (o["sim_clash_strong"] or 0)) / 2
 
     def simw(self, o):
@@ -164,14 +166,16 @@ class Scale:
                 out[i][c] = v
             if c in SIMK:
                 k = SIMK[c]
-                sv = {i: self.simv(R[i], sim[i], k) for i in ids if i in sim}
+                sv = {i: v for i, v in ((i, self.simv(R[i], sim[i], k)) for i in ids if i in sim) if v is not None}
+                if not sv:   # 팀 기여를 재기 전에 만든 sim.json
+                    continue
                 if fit:
                     self.st["sim_" + k] = (statistics.mean(sv.values()), statistics.pstdev(sv.values()) or 1)
                 mu, sd = self.st["sim_" + k]
                 for i, x in sv.items():
                     z = max(-2.5, min(2.5, (x - mu) / sd))
                     w = self.simw(sim[i])
-                    out[i][c] = (1 - w) * out[i][c] + w * z
+                    out[i][c] = support_points(out[i][c], z, w) if k == "sup" else (1 - w) * out[i][c] + w * z
         # 생존 보정 자리 = (1 - 시뮬 비중) x 직접 읽은 생존 보정 + 시뮬 비중 x 시뮬 생존 z (score.py surv_mix, 2026-12-07)
         sv = {i: self.simv(R[i], sim[i], "surv") for i in ids if i in sim and sim[i].get("sim_surv") is not None}
         if fit and sv:
@@ -194,7 +198,7 @@ class Scale:
         for i in ids:
             surv = self.surv_w * out[i]["_surv"]
             h = sum(w * self._z("fin_" + c, out[i][c], False, None) for c, w in self.w.items()) / tot
-            out[i]["holistic"] = h + surv
+            out[i]["holistic"] = h + surv + (R[i].get("team_adj") or 0.0)   # 소속 아군 할인 (score.py, 그 단계 실행의 값). 덱 바탕 solo 는 실제 편성으로 따로 덜므로 뺀 채로
             out[i]["solo"] = sum(w * self._z("fin_" + c, out[i][c], False, None) for c, w in hw.items()) / sum(hw.values()) + surv
         return out
 

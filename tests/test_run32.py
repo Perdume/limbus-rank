@@ -116,7 +116,7 @@ def test_run_ok_writes_state(tmp_path):
     st = json.loads((root / "sources" / "run_state" / "state.json").read_text())
     assert st["finished"] and st["done"] == len(st["steps"]) - 1
     got = lines(root)
-    assert got[0] == "build:4:0" and len(got) == 13   # 작업자 수와 해시 씨앗 0 을 단계에 물려줌
+    assert got[0] == "build:4:0" and len(got) == 15   # 작업자 수와 해시 씨앗 0 을 단계에 물려줌
     assert (root / "sources" / "run_state" / "report.json").exists()
 
 
@@ -142,7 +142,7 @@ def test_resume_after_failure(tmp_path):
     r = run(root, "--resume")
     assert r.returncode == 0, r.stdout + r.stderr
     got = lines(root)
-    assert got[:2] == ["build:4:0", "gifts:4:0"] and got[2].startswith("score") and len(got) == 13   # 끝난 단계는 다시 안 돌림
+    assert got[:2] == ["build:4:0", "gifts:4:0"] and got[2].startswith("score") and len(got) == 15   # 끝난 단계는 다시 안 돌림
     assert not (root / "data" / "half.txt").exists()   # 실패한 단계가 반쯤 쓴 파일은 이어 갈 때 지워짐
 
 

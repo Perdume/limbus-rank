@@ -86,7 +86,7 @@ def test_mirror_gift_csv():
     assert [int(x["rank_mirror_gift"]) for x in rs] == list(range(1, len(V.rows()) + 1))
     for x in rs:
         r = by[(x["sinner"], x["title"])]
-        assert (int(x["rank_mirror_gift"]), x["tier_mirror_gift"], int(x["rank_mirror"])) == (r["rank_mirror_gift"], r["tier_mirror_gift"], r["rank_mirror"])
+        assert (int(x["rank_mirror_gift"]), x["tier_mirror_gift"], int(x["rank_holistic"])) == (r["rank_mirror_gift"], r["tier_mirror_gift"], r["rank_holistic"])
         assert float(x["score_mirror_gift"]) == pytest.approx(round(r["score_mirror_gift"], 3), abs=1e-9)
         assert float(x["gift_x"]) == pytest.approx(r["gift_x"], abs=1e-9)
 

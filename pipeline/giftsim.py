@@ -20,11 +20,10 @@
     (1번 백자연적·피안개, 1·2번 톱니바퀴 태엽, 5·6번 바이올린, 7번 불 꺼진 랜턴 …)와 롤모델(편성 순서가 가장 느린 해결사)이 있으므로,
     맥락·묶음마다 출전 자리 x 편성 번호 1~7 (x 가장 느린 해결사인가) 8턴 피해를 SEARCH_TRIALS 회로 재고, 7자리 순열 전부 중
     합이 가장 큰 순서를 고른다 (best_order). 범용만 묶음도 따로 고른다. 그 순서로 TRIALS 회 다시 돌린 값이 결과.
-인격: 그 인격이 출전하는 덱 중 거울 던전 점수가 가장 높은 덱. 출전하는 덱이 없으면 키워드나 소속이 맞는 덱(없으면 거울 1위 덱)에서
-    같은 수감자(없으면 거울 점수가 가장 낮은 인원)와 바꿔 넣고 그 편성으로 묶음을 다시 고른다.
+인격: 덱과 상관없는 단독 맥락 (solo_ctx, 2026-12-07): 자기 키워드 기프트 + 범용·공격 유형, 키워드 속성과 자기 소속은 5명 몫, 같은 키워드 팀원 4명 공급.
 범용 기프트만 (현재 범용 기프트 중 시뮬에 효과가 있는 것 전부 ++) 든 경우도 같은 맥락으로 돌려 기준값 c0 를 잡는다.
 출력 data/gift_sim.json. 점수 반영은 score.py (K = 덱 시너지에서 쓰는 log 시뮬 피해 -> 인격 점수 기울기):
-  인격 기프트 포함 점수 = 거울 던전 점수 + K x (ln 기프트 배율 − c0)
+  인격 거울 던전 점수 = 종합 점수 + 스킬 교체 몫 + mirror_gift_share x K x (ln 기프트 배율 − c0) (score.mirror_points, 2026-12-23)
   덱 기프트 지원 = gift_weight x K x (출전 평균 ln 기프트 배율 − c0)
 기프트 배율 = (기프트 있음 8턴 피해 x (1 + 보스 체력 비율 고정 피해 / 0.9)) / 기프트 없음 8턴 피해.
   보스는 8턴에 체력 90% 를 잃는다고 보므로(sim_state.boss_hp_end) 최대 체력 x% 고정 피해 = 팀 8턴 피해의 x/0.9.
@@ -207,7 +206,10 @@ def solo_ctx(i):
     (인격 기본 점수가 소속 의존 줄을 충족으로 세고 덱에서만 할인하는 것과 같은 뜻, score.py dep_score), 그 밖의 덱 속성은 자기 하나.
     팀 키워드 공급은 같은 키워드 팀원 4명 (supply_for 의 4/4 = 1배)."""
     T = collections.Counter(W["GV"].deck_attr(parts(i)))
-    for a in KW_ATTRS | {"파열호흡"}:   # 파열호흡: 물 속의 달 인원 셈 (파열 또는 호흡 인격, giftval.ident_attr)
+    # 곁다리 키워드(스킬 덱 절반이 안 되는 스킬에만 붙은 계열, giftval.side_fams)는 자기 키워드 덱이 아니라 5명 몫으로 늘리지 않는다 (2026-12-12 LCCB 료슈)
+    side = set().union(*[GVAL.side_fams(W["idx"][p], FAM) for p in parts(i)])
+    keep = {a for f, at in FAM.items() if f not in side for a in at}
+    for a in (KW_ATTRS & keep) | {"파열호흡"}:   # 파열호흡: 물 속의 달 인원 셈 (파열 또는 호흡 인격, giftval.ident_attr)
         if T.get(a):
             T[a] = 5
     # 공명 조건 (2026-12-11 Gemini 검토 22번, GiftRun.resp): 팀원 손패 죄악은 덱마다 달라 단독 맥락은 평균 인격 팀원 (TEAM_N - 자기 자리) 명으로 본다.
@@ -216,7 +218,8 @@ def solo_ctx(i):
         T[f"{GVAL.HAND}{sn}:{q:.3f}"] += GF.TEAM_N - len(parts(i))
     IA = W["GV"].IA
     own = {S.KW[k] for k in (W["idx"][i].get("keywords_kr") or []) if S.KW.get(k) in S5}
-    sup = {k: 1.0 for k in S5 if any(IA.get(i, {}).get(a) for a in ATTR[k])
+    side_en = {S.KW[f] for f in side if S.KW.get(f) in S5}
+    sup = {k: 1.0 for k in S5 if any(IA.get(i, {}).get(a) for a in ATTR[k]) and k not in side_en
            and (k in own or k in ("Burst", "Sinking") or (k == "Vibration" and IA.get(i, {}).get("진동폭발")))}
     return dict(T), {a: 5 for a in team_assoc(parts(i))}, sup
 

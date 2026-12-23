@@ -122,15 +122,15 @@ def mean_sd(vals):
 
 
 def sim_value(r, o, k, A):
-    """score.py simv 와 같은 식 (README '전투 시뮬레이션 3단계': 피해 log(1 + 턴당 직접 피해 x 광역), 키워드 log(1 + 키워드 값), 합 보통·강한 적 평균)."""
+    """score.py simv 와 같은 식 (README '전투 시뮬레이션 3단계': 피해 log(1 + 턴당 직접 피해 x 광역), 키워드 log(1 + 키워드 값), 합 보통·강한 적 평균, 지원 턴당 팀 기여)."""
     if k == "dmg":
         aoe = 1 + A.get("aoe_value", 0.3) * min(max((r.get("aoe_ratio") or 1) - 1, 0), 2)
         stg = (o.get("sim_stg_team") or 0.0) - (o.get("sim_stg_kw") or 0.0)
         return math.log1p(max(0.0, o["sim_dmg"] * aoe + stg))
     if k == "kw":
         return math.log1p(max(0.0, o["sim_kwv"]))
-    if k == "surv":
-        return o.get("sim_surv")
+    if k in ("surv", "sup"):   # 생존, 팀 기여 (턴당 피해로 환산)
+        return o.get("sim_" + k)
     return ((o["sim_clash"] or 0) + (o["sim_clash_strong"] or 0)) / 2
 
 

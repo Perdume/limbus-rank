@@ -11,7 +11,8 @@
       --retries K    단계가 실패하면 그 단계 직전 상태로 되돌려 작업자 수를 반으로 줄여 다시 (기본 1번)
       --trials-x X   시뮬 시행 수 배수 (기본 1 = 지금과 같은 결과). 2 이상은 결과가 조금 달라지는 무거운 계산
 2026-12-22 (재계산 더 확실하게) 더한 것:
-      --passes N     덱 편성 수렴까지 score -> sim -> score -> giftsim -> score --feedback 을 최대 N 번 (기본 3, 1 이면 확인만)
+      --passes N     덱 편성 수렴까지 score -> sim -> score -> giftsim -> score --feedback 을 최대 N 번 (기본 5, 1 이면 확인만. 2026-12-23 까지 3:
+                     소속 아군이 티어를 따라 바뀌어 순위 -> 아군 -> 시뮬 -> 순위로 되먹으므로 더 넉넉히)
       --no-tests     끝의 빠른 검증(python -m pytest tests)을 건너뜀 (실행 기록에 '안 돌림'으로 남고 게시가 막힘)
   수렴 확인: 첫 score 는 앞 실행의 sim.json·md_swap.json·gift_sim.json 을, 두 번째 score 는 앞 실행의 gift_sim.json 을 읽어
   결과가 코드·원본만이 아니라 앞 실행에도 기댄다. score --feedback 뒤에 score 를 한 번 더 돌려(R) 이번 실행의 두 score 출력과 견준다.
@@ -41,7 +42,11 @@ import runinfo as RI   # noqa: E402  실행 기록 (data/run_manifest.json)
 # pending.py 는 원본에 아직 없는 새 E.G.O·기프트를 탐색기에 '?' 행으로 더한다 (점수 밖, 2026-12-10).
 # giftsim.py 는 두 번째 score.py 가 고른 편성과 기프트 묶음으로 기프트 있음/없음을 시뮬하고, --feedback 이 그 값을 거울 던전 점수에 넣는다.
 # fetch.py --pin: data/sources.json 의 원본 커밋으로 맞춤 (2026-12-22 부터 기본. --update-sources 면 fetch.py 로 최신)
+# --team solo 두 단계 (2026-12-12 사용자 "혼자 기준이랑 쓸만한 아군 기준 따로 잡아서 점수 보는게 맞겠지 탭 나눠봐"): 위 단계는 '쓸만한 아군' 기준
+# (같은 소속 A 티어 이상만 아군, pipeline/team.py). 소속 아군 없이 시뮬을 한 번 더 돌려 data/sim_solo.json 을 만들고, 그 값으로 인격 점수만 다시 매겨
+# viewer/metrics_solo.json (탐색기 인격 탭의 '혼자 기준') 에 쓴다. 다른 출력은 건드리지 않는다. 기프트 시뮬 몫은 쓸만한 아군 기준 값을 그대로 쓴다.
 STEPS = [["fetch.py", "--pin"], ["build.py"], ["gifts.py"], ["score.py"], ["sim.py"], ["score.py"], ["giftsim.py"], ["score.py", "--feedback"],
+         ["sim.py", "--team", "solo"], ["score.py", "--feedback", "--team", "solo"],
          ["audit.py"], ["craft_sync.py"], ["craft.py"], ["flow.py"], ["guide.py"], ["pending.py"]]
 # craft_sync.py: 동기화 1~3단계로 build -> score -> sim -> score 를 따로 돌려 도상구축 단계별 점수를 만든다 (craft.py 가 씀).
 SCORE, SIM, GIFTSIM, FEEDBACK = ["score.py"], ["sim.py"], ["giftsim.py"], ["score.py", "--feedback"]
@@ -305,7 +310,7 @@ def main():
     procs = arg("--procs", None, int) or int(os.environ.get("LIMBUS_PROCS") or os.environ.get("SIM_PROCS") or os.cpu_count() or 1)
     retries = arg("--retries", 1, int)
     trials_x = arg("--trials-x", float(os.environ.get("LIMBUS_TRIALS_X") or 1), float)
-    passes = max(1, arg("--passes", 3, int))
+    passes = max(1, arg("--passes", 5, int))
     os.makedirs(STATE, exist_ok=True)
     fp = fingerprint(steps, trials_x)
     start = 0
@@ -379,10 +384,10 @@ def main():
         a6, a4 = os.path.join(STATE, "o6"), os.path.join(STATE, "o4")
         if diff6:   # 사람이 읽을 크기: 두 번째 score 대비 덱 편성·순위가 얼마나 다른가
             c["lineups_changed"] = len(lineups(_load(os.path.join(a6, "deck_picks.json"))) ^ lineups(_load(os.path.join(ROOT, "data", "deck_picks.json")))) // 2
-            rm = rank_moves(_load(os.path.join(a6, "metrics.json")), _load(os.path.join(ROOT, "data", m)), top=5)
+            rm = rank_moves(_load(os.path.join(a6, "metrics.json")), _load(os.path.join(ROOT, m)), top=5)
             c["rank_moved_vs_second_score"] = rm and {k: rm[k] for k in ("moved", "mean_abs", "top")}
         if not sim_same:
-            rm = rank_moves(_load(os.path.join(a4, "metrics.json")), _load(os.path.join(ROOT, "data", m)), top=5)
+            rm = rank_moves(_load(os.path.join(a4, "metrics.json")), _load(os.path.join(ROOT, m)), top=5)
             c["rank_moved_vs_first_score"] = rm and {k: rm[k] for k in ("moved", "mean_abs", "top")}
         st["conv"].append(c)
         ok = not diff6 and sim_same

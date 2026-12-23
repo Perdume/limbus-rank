@@ -46,14 +46,14 @@ def skill_use(cx, skill):
         n = cx.tg.get(VIB) // 4
         if n:
             cx.tg.add("방어 레벨 감소", n)
-            cx.mem["dl"] = n
+            cx.mem["dl"] = cx.own_def = n
 
 
 def attack_end(cx, skill):
     _grew(cx)   # [사용시] [전장 파악] 1
     if cx.mem["dl"]:
         cx.tg.spend("방어 레벨 감소", cx.mem["dl"])
-        cx.mem["dl"] = 0
+        cx.mem["dl"] = cx.own_def = 0
 
 
 def turn_end(cx):

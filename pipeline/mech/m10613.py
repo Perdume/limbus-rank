@@ -1,6 +1,8 @@
 """홍원 군주 홍루: [흑수환염[黑獣丸染]] (S3 '흑수들이여 답하라'의 [존명] 연계), [모든 흑수의 주인]."""
 import random
 
+import team as TM
+
 NOTE = ("S3 [공격 종료시] 행동 가능한 [몰아침]이 가장 낮은 아군 흑수에게 [몰아침] 1 을 주고 [존명] 명령 (턴당 1회). "
         "[몰아침] 정의: 홍원 군주 홍루와 연계한 횟수, 최댓값 2. [흑수환염] 정의: 연계를 진행한 흑수에 따라 강화, 강화 효과는 중첩, 최댓값 11. "
         "-> S3 공격이 끝날 때마다 [몰아침]이 2 미만인 아군 흑수가 있으면 연계 1번, [흑수환염] 1 (최대 11). "
@@ -18,7 +20,9 @@ H, LINK, LORD = "흑수환염[黑獣丸染]", "몰아침", "모든 흑수의 주
 SOURCES = {"me": {H, LORD}}
 OWNS = {H, LORD}
 S3 = 1061303
-MATES, LINK_MAX, H_MAX = 5, 2, 11
+LINK_MAX, H_MAX = 2, 11
+# 2026-12-12: 함께 출전한 흑수 팀원 수는 소속 아군 가정 모드로 (pipeline/team.py: 쓸만한 아군 = 흑수 인격이 종합 A 이상인 수감자, 최대 5. 혼자 = 0)
+MATES = TM.allies(10613, "흑수", 5)
 
 
 SPD = (4, 8)   # 홍원 군주 속도 범위 (인격 데이터)
@@ -27,7 +31,8 @@ SPD = (4, 8)   # 홍원 군주 속도 범위 (인격 데이터)
 def setup(cx):
     cx.mem["links"] = [0] * MATES   # 아군 흑수마다 [몰아침]
     cx.mem["r"] = random.Random(hash(cx.rnd.getstate()[1]))   # 공용 난수를 흔들지 않게 따로 굴린다
-    cx.me.st[LORD] = [MATES, 1]   # 스테이지 시작: 편성된 흑수 인격 1명 당 1
+    if MATES:
+        cx.me.st[LORD] = [MATES, 1]   # 스테이지 시작: 편성된 흑수 인격 1명 당 1
 
 
 def turn_start(cx):
@@ -50,6 +55,8 @@ def attack_end(cx, skill):
         return
     cx.mem["done"] = True   # 턴당 1회
     ls = cx.mem["links"]
+    if not ls:   # 흑수 팀원이 없으면 [존명] 연계 없음
+        return
     k = min(range(len(ls)), key=lambda j: ls[j])
     if ls[k] >= LINK_MAX:
         return

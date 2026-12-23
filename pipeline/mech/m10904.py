@@ -2,6 +2,8 @@
 import json
 import os
 
+import team as TM
+
 NOTE = ("'N사 광신도'는 N사 소속 인격 (N사 큰 망치·중간 망치·작은 망치, N사 E.G.O 인격). "
         "가정: 팀원이 주는 자기 버프와 같은 덱 맥락 (주 키워드 덱과 소속 덱 중 가장 큰 쪽)으로 N사 소속 덱을 보고, "
         "자신과 다른 수감자의 N사 인격이 모두 출전해 살아 있다고 본다 (데이터의 N사 인격 수감자 수, 지금 6명 = 자신 포함). "
@@ -24,7 +26,8 @@ def _count():
     return len({i["sinner_id"] for i in ids if i.get("title_kr", "").startswith("N사")}) or 1
 
 
-N = _count()
+# 2026-12-12: 함께 출전한 N사 광신도 수는 소속 아군 가정 모드로 (pipeline/team.py: 쓸만한 아군 = 'N사 광신도' 인격이 종합 A 이상인 다른 수감자, 혼자 = 자신 1명)
+N = 1 + TM.allies(10904, "N사 광신도", _count() - 1)
 
 
 def TEXT(ident):
