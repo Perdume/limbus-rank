@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "started": "2026-12-22T10:58:23",
- "finished": "2026-12-22T11:06:06",
- "total_sec": 463.2,
+ "started": "2026-12-23T01:09:11",
+ "finished": "2026-12-23T01:17:27",
+ "total_sec": 496.1,
  "code": {
-  "commit": "c531b50e688a30aab17a8fc5244b15da00bf929a",
-  "branch": "claude/project-thread-964uch",
+  "commit": "5f06cd9c1afb06f0c62498b3df885fa2b754a4bb",
+  "branch": "claude/project-thread-aushuf",
   "uncommitted": [],
-  "code_hash": "cd54a50c14f83597",
-  "packed_code_hash": "cd54a50c14f83597"
+  "code_hash": "6f73aaac5e0b11f2",
+  "packed_code_hash": "6f73aaac5e0b11f2"
  },
  "sources": {
   "static": {
@@ -26,19 +26,19 @@
  "env": {
   "python": "3.12.3",
   "implementation": "CPython",
-  "platform": "Linux-7.0.0-1021-gcp-x86_64-with-glibc2.39",
+  "platform": "Linux-7.0.0-1022-gcp-x86_64-with-glibc2.39",
   "cpus": 32,
   "procs": 32,
   "hashseed": "0",
   "trials_x": 1.0
  },
- "start_state": "07a6c7282f694d55",
+ "start_state": "32d815cb92ddbfb1",
  "passes": 1,
  "steps": [
   {
    "step": "1/14 fetch.py --pin",
    "pass": 1,
-   "sec": 9.3,
+   "sec": 8.0,
    "procs": 32
   },
   {
@@ -50,43 +50,43 @@
   {
    "step": "3/14 gifts.py",
    "pass": 1,
-   "sec": 1.2,
+   "sec": 1.1,
    "procs": 32
   },
   {
    "step": "4/14 score.py",
    "pass": 1,
-   "sec": 18.3,
+   "sec": 17.7,
    "procs": 32
   },
   {
    "step": "5/14 sim.py",
    "pass": 1,
-   "sec": 34.3,
+   "sec": 35.2,
    "procs": 32
   },
   {
    "step": "6/14 score.py",
    "pass": 1,
-   "sec": 18.4,
+   "sec": 17.6,
    "procs": 32
   },
   {
    "step": "7/14 giftsim.py",
    "pass": 1,
-   "sec": 133.0,
+   "sec": 127.9,
    "procs": 32
   },
   {
    "step": "8/14 score.py --feedback",
    "pass": 1,
-   "sec": 14.4,
+   "sec": 13.5,
    "procs": 32
   },
   {
    "step": "score.py (수렴 확인, 1번째 차례)",
    "pass": 1,
-   "sec": 18.3,
+   "sec": 17.6,
    "procs": 32
   },
   {
@@ -98,13 +98,13 @@
   {
    "step": "10/14 craft_sync.py",
    "pass": 1,
-   "sec": 88.5,
+   "sec": 89.4,
    "procs": 32
   },
   {
    "step": "11/14 craft.py",
    "pass": 1,
-   "sec": 10.1,
+   "sec": 9.7,
    "procs": 32
   },
   {
@@ -142,23 +142,84 @@
   "tests": {
    "ok": true,
    "rc": 0,
-   "sec": 114.3,
+   "sec": 155.2,
    "cmd": "python -m pytest -q -n 32 -p no:cacheprovider tests",
-   "summary": "1034 passed, 139 skipped, 52 xfailed, 1034 warnings in 114.04s (0:01:54)",
-   "passed": 1034,
-   "skipped": 139,
-   "xfailed": 52
+   "summary": "1108 passed, 140 skipped, 50 xfailed, 1034 warnings in 154.96s (0:02:34)",
+   "passed": 1108,
+   "skipped": 140,
+   "xfailed": 50
   }
  },
  "changes": {
   "identities": {
    "count": 198,
-   "moved": 0,
-   "mean_abs": 0.0,
-   "top": [],
+   "moved": 160,
+   "mean_abs": 2.29,
+   "top": [
+    {
+     "id": 10209,
+     "name": "워더링하이츠 버틀러",
+     "from": 125,
+     "to": 115
+    },
+    {
+     "id": 11009,
+     "name": "새벽 사무소 해결사",
+     "from": 95,
+     "to": 85
+    },
+    {
+     "id": 10205,
+     "name": "남부 츠바이 협회 4과",
+     "from": 187,
+     "to": 179
+    },
+    {
+     "id": 10307,
+     "name": "로보토미 E.G.O:: 초롱",
+     "from": 112,
+     "to": 104
+    },
+    {
+     "id": 10410,
+     "name": "로보토미 E.G.O:: 적안・참회",
+     "from": 36,
+     "to": 28
+    },
+    {
+     "id": 10411,
+     "name": "흑수 - 묘",
+     "from": 80,
+     "to": 72
+    },
+    {
+     "id": 10507,
+     "name": "중지 작은 아우",
+     "from": 145,
+     "to": 137
+    },
+    {
+     "id": 11108,
+     "name": "워더링하이츠 치프 버틀러",
+     "from": 70,
+     "to": 62
+    },
+    {
+     "id": 10110,
+     "name": "로보토미 E.G.O:: 엄숙한 애도",
+     "from": 60,
+     "to": 53
+    },
+    {
+     "id": 10306,
+     "name": "중지 작은 아우",
+     "from": 100,
+     "to": 93
+    }
+   ],
    "added": [],
    "removed": [],
-   "tier_changed": 0
+   "tier_changed": 6
   },
   "egos": {
    "count": 118,
@@ -169,7 +230,7 @@
    "removed": []
   },
   "decks": {
-   "count": 39,
+   "count": 37,
    "new_lineups": 0,
    "dropped_lineups": 0
   }
@@ -177,31 +238,31 @@
  "ok": true,
  "outputs": {
   "data/build_warnings.json": "9c708acef8e0599d",
-  "data/craft.json": "a4cf5ed87cb138ae",
-  "data/craft_decks.csv": "3268378c5b3e652e",
-  "data/craft_identities.csv": "e5fd19c009d57ed6",
-  "data/craft_packs.csv": "1de15c63f823292d",
-  "data/craft_sync.json": "950160a1342b9228",
-  "data/craft_synergy.csv": "fb2f02e7929aef43",
-  "data/deck_picks.json": "fe4be07087b3fc55",
-  "data/egos.csv": "8fc60f46dda71cbd",
+  "data/craft.json": "4ffe563e3ad80b1f",
+  "data/craft_decks.csv": "df56b114a1ad6536",
+  "data/craft_identities.csv": "e25b18f5f9b2ea04",
+  "data/craft_packs.csv": "322dc1282f90996b",
+  "data/craft_sync.json": "2112f714b5947008",
+  "data/craft_synergy.csv": "d26da814970c3870",
+  "data/deck_picks.json": "d0b26fd46332de49",
+  "data/egos.csv": "e78cd08590a8e939",
   "data/egos.json": "388a1951c2ac5a77",
   "data/gift_review.jsonl": "4e8597a7e9366386",
-  "data/gift_sim.json": "9eb48d5251a961f1",
+  "data/gift_sim.json": "a593209e14cf5c36",
   "data/gifts.csv": "ea90d42ccf1437f6",
   "data/gifts.json": "1f00893dd389c64f",
-  "data/guides.json": "487f27f0ff1290a8",
-  "data/identities.csv": "efeec66c88b7f6f8",
-  "data/identities.json": "1969d047d6d41d41",
+  "data/guides.json": "88ed639ed4b2ff29",
+  "data/identities.csv": "ec97b4557204cbd4",
+  "data/identities.json": "b7648e2331f6de54",
   "data/keywords.json": "a9b9951db22475ca",
-  "data/md_swap.json": "e1a10e38873eab11",
-  "data/metrics.json": "121d1212711af9e6",
+  "data/md_swap.json": "1299cbbfeb098915",
+  "data/metrics.json": "a2d307fb06db9748",
   "data/passives.csv": "67022d19e42d1186",
-  "data/sim.json": "6ae27873d22d84df",
+  "data/sim.json": "ea2258598ab76e0a",
   "data/sim_ally_supply.json": "2c271092206e559e",
   "data/sim_team_neg.json": "34d04a0b89bd6ae1",
-  "data/sim_team_supply.json": "aa4038972de5247f",
-  "data/skills.csv": "f4d055f3db19a1e1",
+  "data/sim_team_supply.json": "d119e74db57515a5",
+  "data/skills.csv": "542da00ff7aa0204",
   "data/sources.json": "60bc1c7572dd6f90",
   "data/flow/10101.md": "126acd6ac9a55776",
   "data/flow/10102.md": "80c1799f155a8114",
@@ -402,46 +463,46 @@
   "data/flow/11215.md": "e15c2c88872d3b5f",
   "data/flow/11216.md": "efb9cab96c0b56cf",
   "data/flow/11217.md": "4f9ad9018ef8edf2",
-  "data/flow/flow_sheets.md": "25c21c599307e8bb",
-  "data/rankings/deck_tiers.csv": "edffdc4212de48c5",
+  "data/flow/flow_sheets.md": "5e4bfee788f43073",
+  "data/rankings/deck_tiers.csv": "c0a46f3d88b7040a",
   "data/rankings/ego_base.csv": "9cff64ab1448ce86",
   "data/rankings/ego_clash.csv": "4283cd72adea1f02",
   "data/rankings/ego_damage.csv": "9223afc6b0812cb6",
   "data/rankings/ego_efficiency.csv": "20e77041449e2a3b",
-  "data/rankings/ego_mirror.csv": "e526fdc6a8632ae2",
-  "data/rankings/ego_overall.csv": "a152716e4fd3daba",
-  "data/rankings/ego_support.csv": "9f076b74b0510ade",
-  "data/rankings/identity_base.csv": "dba1ef6bb115a148",
-  "data/rankings/identity_by_sinner.csv": "31d8eeccf10eff1d",
+  "data/rankings/ego_mirror.csv": "1ba915f37e2b4584",
+  "data/rankings/ego_overall.csv": "da7f292bdad55aed",
+  "data/rankings/ego_support.csv": "ba3dbe73b6e09fb8",
+  "data/rankings/identity_base.csv": "54a65ab95ee70ddb",
+  "data/rankings/identity_by_sinner.csv": "94fa9b6ba1d41668",
   "data/rankings/identity_clash.csv": "fa1d22e373f50aad",
-  "data/rankings/identity_damage.csv": "b1943c043d55627d",
-  "data/rankings/identity_holistic.csv": "93ffd82bc3d989b1",
-  "data/rankings/identity_keyword_진동.csv": "ec50b12fb069fe81",
-  "data/rankings/identity_keyword_출혈.csv": "ce08b5ac13e9d8fa",
-  "data/rankings/identity_keyword_충전.csv": "39968e0a6f8d98ba",
-  "data/rankings/identity_keyword_침잠.csv": "60ff9982ae584b5c",
-  "data/rankings/identity_keyword_파열.csv": "bf627a71eb143843",
-  "data/rankings/identity_keyword_호흡.csv": "cdf6329f79384437",
-  "data/rankings/identity_keyword_화상.csv": "e228f282cdde6bd5",
-  "data/rankings/identity_low_sanity.csv": "c73c9060e44c2bb2",
-  "data/rankings/identity_mirror.csv": "a522cb511b083303",
-  "data/rankings/identity_mirror_gift.csv": "99577e077e90484a",
-  "data/rankings/identity_overall.csv": "2f6c508eec42d619",
-  "data/rankings/identity_sin_나태.csv": "813a1f94d6e299d3",
-  "data/rankings/identity_sin_분노.csv": "a5580c7fe993eaaf",
-  "data/rankings/identity_sin_색욕.csv": "43affbb56b247691",
-  "data/rankings/identity_sin_오만.csv": "f551938efd6d5763",
-  "data/rankings/identity_sin_우울.csv": "fc0722953921dadd",
-  "data/rankings/identity_sin_질투.csv": "a778c9245acd2cb2",
-  "data/rankings/identity_sin_탐식.csv": "7c72c656d53b13d1",
-  "data/rankings/identity_status.csv": "92af4df2aa234f58",
+  "data/rankings/identity_damage.csv": "8d8db4665cee25fd",
+  "data/rankings/identity_holistic.csv": "222362c9f33d1054",
+  "data/rankings/identity_keyword_진동.csv": "f28dfb97ec6c9ecd",
+  "data/rankings/identity_keyword_출혈.csv": "e7cfe9be7b76576d",
+  "data/rankings/identity_keyword_충전.csv": "b72c1cb8262f6fa2",
+  "data/rankings/identity_keyword_침잠.csv": "1262ea653bb0b5ac",
+  "data/rankings/identity_keyword_파열.csv": "5e9bee0fe3f12e58",
+  "data/rankings/identity_keyword_호흡.csv": "143efe16ed4e15da",
+  "data/rankings/identity_keyword_화상.csv": "25571ba367f8ed19",
+  "data/rankings/identity_low_sanity.csv": "630592015b4c77e5",
+  "data/rankings/identity_mirror.csv": "1cf434cec9bb7d46",
+  "data/rankings/identity_mirror_gift.csv": "1913af79261af486",
+  "data/rankings/identity_overall.csv": "b1ee664b449da0a8",
+  "data/rankings/identity_sin_나태.csv": "5f46a4ccb90eca42",
+  "data/rankings/identity_sin_분노.csv": "60c816c39ad180ec",
+  "data/rankings/identity_sin_색욕.csv": "3f4c871b411562f8",
+  "data/rankings/identity_sin_오만.csv": "8e4cc94084e6472c",
+  "data/rankings/identity_sin_우울.csv": "167f087136295974",
+  "data/rankings/identity_sin_질투.csv": "ae5006bb052681a7",
+  "data/rankings/identity_sin_탐식.csv": "b6fdb3707780073e",
+  "data/rankings/identity_status.csv": "4f57b8523438d976",
   "data/rankings/identity_survival.csv": "38e26dcd213ed890",
-  "data/rankings/unmodeled_audit.csv": "016857fc5eb79c33",
-  "data/rankings/unmodeled_by_tier.csv": "fb601594ec4fcfc0",
-  "viewer/craft.json": "a4cf5ed87cb138ae",
-  "viewer/details.json": "944da417b025e81c",
+  "data/rankings/unmodeled_audit.csv": "704c72d0e52834c3",
+  "data/rankings/unmodeled_by_tier.csv": "dfa4fdda0c6adbd2",
+  "viewer/craft.json": "4ffe563e3ad80b1f",
+  "viewer/details.json": "2d4f0e336bbe41ac",
   "viewer/gifts.json": "1f00893dd389c64f",
-  "viewer/guides.json": "6fd49822263e070a",
-  "viewer/metrics.json": "65a7b9fc81156646"
+  "viewer/guides.json": "4711df7f1c5a058a",
+  "viewer/metrics.json": "222fd49c8b9737ea"
  }
 }
