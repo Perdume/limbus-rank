@@ -10,10 +10,12 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+import runinfo  # noqa: E402
 import sim  # noqa: E402
 
 D = os.path.join(ROOT, "data")
 CACHE = os.environ.get("LIMBUS_VERIFY_CACHE", "/tmp/limbus_verify_cache")
+DMG_INPUTS = ("sources.json", "identities.json", "metrics.json", "sim_team_supply.json", "sim_team_neg.json", "sim_ally_supply.json")   # 사전 실행이 읽는 data/ 파일
 _S = {}
 
 
@@ -59,12 +61,15 @@ def setup(team_dmg=True):
     return sim
 
 
+def cache_key(root=ROOT):
+    """사전 실행에 들어가는 코드(pipeline·manual·config)와 데이터의 내용 지문. 어느 하나라도 바뀌면 다시 잰다."""
+    return f"{runinfo.code_hash(root)}_{runinfo.combined({f: runinfo.file_hash(os.path.join(root, 'data', f)) for f in DMG_INPUTS})}"
+
+
 def team_dmg_value():
     """main 의 사전 실행(_pre_one, trials 40) 평균. 한 번 재고 캐시."""
     os.makedirs(CACHE, exist_ok=True)
-    src = json.load(open(os.path.join(D, "sources.json"), encoding="utf-8"))
-    tag = f"{src['static']['commit'][:8]}_{src['localize_kr']['commit'][:8]}_{os.path.getmtime(os.path.join(ROOT, 'pipeline', 'sim.py')):.0f}"
-    p = os.path.join(CACHE, f"team_dmg_{tag}.json")
+    p = os.path.join(CACHE, f"team_dmg_{cache_key()}.json")
     if os.path.exists(p):
         return json.load(open(p))
     sim.TEAM_DMG[:] = []

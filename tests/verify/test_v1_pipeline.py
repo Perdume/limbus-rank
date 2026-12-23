@@ -154,14 +154,32 @@ def test_load_defs_and_mech_order_independent(env, monkeypatch):
 
 # ---------- score.py: 앞 실행 data/ 의존 ----------
 
+FEEDBACK_TOL = 0.02   # 편성 파일은 마지막 score --feedback(결속·소속 가중 다시 계산) 바로 앞에서 쓰여 덱 점수가 조금 다르다 (12/22·12/23 데이터에서 최대 0.010)
+
+
+def _stale_decks(dp, vm):
+    """편성 파일의 거울 던전 점수·기프트 시뮬 칸이 최종 덱 표와 다른 덱 {덱: (편성 파일 점수, 최종 점수)}."""
+    return {k: (d.get("mirror_score"), vm[k].get("mirror_score")) for k, d in dp.items()
+            if k in vm and (abs(d["mirror_score"] - vm[k]["mirror_score"]) > FEEDBACK_TOL or (d.get("gift_sim") is None) != (vm[k].get("gift_sim") is None))}
+
+
+def test_stale_deck_check_tells_old_gift_results_from_feedback_wobble():
+    """앞 실행의 기프트 결과로 만든 편성 파일(12/18 발견: 시지프 2.2 vs 4.8, gift_sim 없음)은 걸리고, 0.002 차이로 붙은 두 덱의 자리 바뀜은 안 걸린다."""
+    final = {"시지프": {"mirror_score": 4.846, "gift_sim": {}}, "화상 + 출혈": {"mirror_score": 3.266, "gift_sim": {}}, "출혈 + 호흡": {"mirror_score": 3.278, "gift_sim": {}}}
+    near = {"시지프": {"mirror_score": 4.845, "gift_sim": {}}, "화상 + 출혈": {"mirror_score": 3.27, "gift_sim": {}}, "출혈 + 호흡": {"mirror_score": 3.268, "gift_sim": {}}}
+    assert _stale_decks(near, final) == {}
+    assert _stale_decks({**near, "시지프": {"mirror_score": 2.2, "gift_sim": {}}}, final) == {"시지프": (2.2, 4.846)}
+    assert _stale_decks({**near, "시지프": {"mirror_score": 4.845, "gift_sim": None}}, final) == {"시지프": (4.845, 4.846)}
+
+
 def test_deck_picks_consistent_with_final_decks():
-    """커밋된 덱 편성 파일(deck_picks.json)의 거울 던전 순위·기프트 시뮬 칸이 최종 덱 표(viewer/metrics.json decks)와 같다.
+    """커밋된 덱 편성 파일(deck_picks.json)의 거울 던전 점수·기프트 시뮬 칸이 최종 덱 표(viewer/metrics.json decks)와 같다 (마지막 피드백이 흔드는 만큼은 빼고).
     12/18 발견(앞 실행의 gift_sim.json 으로 계산돼 38개 덱 모두 gift_sim=None, 시지프 15위 vs 2위)은 12/22 run.py 덱 편성 수렴
-    확인으로 풀림: 두 번째 score 가 읽은 gift_sim 이 이번 giftsim 결과와 같은 고정점에서만 실행이 끝난다."""
+    확인으로 풀림: 두 번째 score 가 읽은 gift_sim 이 이번 giftsim 결과와 같은 고정점에서만 실행이 끝난다.
+    12/23 까지는 순위가 똑같은지 봤는데, 점수가 0.002 붙은 두 덱은 피드백만으로 자리가 바뀌어 점수로 바꿨다."""
     dp = {d["key"]: d for d in _load(os.path.join(ROOT, "data", "deck_picks.json"))}
     vm = {d["key"]: d for d in _load(os.path.join(ROOT, "viewer", "metrics.json"))["decks"]}
-    bad = {k: (d.get("mirror_rank"), vm[k].get("mirror_rank")) for k, d in dp.items()
-           if k in vm and (d.get("mirror_rank") != vm[k].get("mirror_rank") or (d.get("gift_sim") is None) != (vm[k].get("gift_sim") is None))}
+    bad = _stale_decks(dp, vm)
     assert not bad, f"{len(bad)}/{len(dp)} 덱: {list(bad.items())[:5]}"
 
 
