@@ -49,6 +49,9 @@ const { chromium } = require("playwright");
     for (const p of main) {
       await page.selectOption("#preset", p);
       res[tab].main_by[p] = await snap();
+      // 인격 '순위 이유': 기준별 몫 [기준, 몫, [다시 나눈 몫]]
+      if (tab === "id") res.id.main_by[p].why = await page.evaluate(() => S.ranked.filter(r => r.title && !r.pending)
+        .map(r => [r.id, whyParts(r).map(x => [x.k, x.con, (x.kids || []).map(c => [c.k, c.con])])]));
       if (kind === "desktop") {   // 티어표 보기도 같은 티어인지
         await page.click("#v-tier");
         res[tab].main_by[p].board = await tierBoard();

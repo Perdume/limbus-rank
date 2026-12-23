@@ -17,7 +17,6 @@ import json
 import math
 import os
 import random
-import re
 import statistics as st
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -85,66 +84,32 @@ def boot_diff(ids, base, var, ext, n=2000, seed=0):
     return out[int(0.025 * n)], out[int(0.975 * n)]
 
 
-DEBUFFS = ("속박", "마비", "취약", "공격 레벨 감소", "방어 레벨 감소", "공격 위력 감소", "수비 위력 감소", "위력 감소", "피해량 감소", "받는 피해량 증가",
-           "참격 취약", "관통 취약", "타격 취약", "무장 해제", "침묵")   # pipeline/score.py 와 같은 목록
-SUP_PARTS = {"sup_passive_ally": 0.3, "sup_support_ally": 0.15, "sup_skill_ally": 0.2, "sup_debuffs": 0.15, "sup_polar": 0.2}
-
-
-def id_texts():
-    """pipeline/score.py text_of 와 같은 글: 패시브·서포트 패시브·스킬·추가 스킬 설명 + 코인 설명."""
-    out = {}
-    for i in json.load(open(os.path.join(ROOT, "data", "identities.json"), encoding="utf-8")):
-        out[i["id"]] = " ".join([p["desc_kr"] for p in i["passives"] + i.get("support_passives", [])]
-                                + [s_["desc_kr"] for s_ in i["skills"] + i.get("extra_skills", [])]
-                                + [d for s_ in i["skills"] + i.get("extra_skills", []) for c in s_["coins"] for d in c["desc_kr"]])
-    return out
-
-
-def debuff_count(txt, plain=True):
-    """지금 식은 '[취약' 처럼 대괄호로 시작하는 꼴만 센다. plain=True 면 '취약 5 부여' 같은 대괄호 없는 부여 문장도 센다."""
-    n = 0
-    for w in DEBUFFS:
-        if "[" + w in txt or (plain and re.search(r"(?<!\[)" + re.escape(w) + r"\s*\d*\s*(을 |를 )?부여", txt)):
-            n += 1
-    return n
-
-
-def support_from_parts(rows, deb):
-    """score.py combine('c_support') 다시 하기: 부분 z 가중합 → z → 상한 2.5 → + 직접 읽은 보정 → 0 아래 자름."""
-    zs = {k: z_of({i: (deb[i] if k == "sup_debuffs" else r.get(k, 0) or 0) for i, r in rows.items()}) for k in SUP_PARTS}
-    raw = {i: sum(w * zs[k][i] for k, w in SUP_PARTS.items()) for i in rows}
-    z2 = z_of(raw)
-    return {i: max(0.0, min(z2[i], 2.5) + (rows[i].get("adj_sup", 0.0) or 0.0)) for i in rows}
-
-
 def variants(rows):
     """이름 -> (설명, 점수). 모두 metrics.json 열만으로 만든다."""
     V = {}
     V["base"] = ("지금 종합 판단(재구성)", score(rows))
     V["no_surv"] = ("생존 보정(0.2·surv_mix) 뺌", score(rows, surv=False))
-    # 직접 읽은 보정(kit_review) 빼기: 피해·합·키워드는 (1 - sim_w) 배로 들어가 있고, 지원은 그대로, 생존은 surv_mix 안에 (1 - sim_w) 배
+    # 직접 읽은 보정(kit_review) 빼기: 기준마다 (1 - sim_w) 배로 들어가 있고, 생존은 surv_mix 안에 (1 - sim_w) 배. 지원은 0 에서 자른 뒤라 0 아래로 못 내린다
     comp = {}
     for c, k in KEYS.items():
         comp[c] = {}
         for i, r in rows.items():
-            a = r.get("adj_" + k, 0.0) or 0.0
-            if c == "c_support":
-                comp[c][i] = max(0.0, r[c] - a) if r[c] > 0 else r[c]
-            else:
-                comp[c][i] = r[c] - (1 - r.get("sim_w", 0.0)) * a
+            v = r[c] - (1 - r.get("sim_w", 0.0)) * (r.get("adj_" + k, 0.0) or 0.0)
+            comp[c][i] = (max(0.0, v) if r[c] > 0 else r[c]) if c == "c_support" else v
     sv = {i: r.get("surv_mix", 0.0) - (1 - r.get("sim_w", 0.0)) * (r.get("adj_surv", 0.0) or 0.0) for i, r in rows.items()}
     V["no_adj"] = ("직접 읽은 보정(kit_review) 모두 뺌", score(rows, comp, surv=sv))
     # 시뮬 빼기 / 시뮬만
     comp_f, comp_s = {}, {}
-    for c, k in (("c_damage", "dmg"), ("c_clash", "clash"), ("c_keyword", "kw")):
+    for c, k in KEYS.items():
         comp_f[c], comp_s[c] = {}, {}
+        lo = 0.0 if c == "c_support" else -9e9   # 지원은 가산 기준 (0 아래 없음)
         for i, r in rows.items():
             w = r.get("sim_w", 0.0) or 0.0
             sz = r.get("sim_z_" + k)
-            comp_f[c][i] = (r[c] - w * (sz or 0.0)) / (1 - w) if w < 1 and sz is not None else r[c]
-            comp_s[c][i] = sz if (sz is not None and w > 0) else r[c]
+            comp_f[c][i] = max(lo, (r[c] - w * (sz or 0.0)) / (1 - w)) if w < 1 and sz is not None and r[c] > lo else r[c]
+            comp_s[c][i] = max(lo, sz) if (sz is not None and w > 0) else r[c]
     V["formula_only"] = ("시뮬 섞기 뺌(계산식 + 보정만)", score(rows, comp_f, surv={i: r.get("adj_surv", 0.0) or 0.0 for i, r in rows.items()}))
-    V["sim_only"] = ("피해·합·키워드를 시뮬 z 로만", score(rows, comp_s, surv={i: r.get("sim_z_surv", 0.0) or 0.0 for i, r in rows.items()}))
+    V["sim_only"] = ("피해·합·키워드·지원을 시뮬 z 로만", score(rows, comp_s, surv={i: r.get("sim_z_surv", 0.0) or 0.0 for i, r in rows.items()}))
     V["no_kw"] = ("키워드 기준 뺌", score(rows, weights={k: v for k, v in W.items() if k != "c_keyword"}))
     V["no_sup"] = ("지원 기준 뺌", score(rows, weights={k: v for k, v in W.items() if k != "c_support"}))
     V["dmg_clash"] = ("피해·합만", score(rows, weights={"c_damage": W["c_damage"], "c_clash": W["c_clash"]}))
@@ -156,14 +121,6 @@ def variants(rows):
     V["clash_best_sanity_minus"] = ("위와 같되 마이너스 코인 인격(ease_minus > 0, 4명)만", score(rows, {"c_clash": {
         i: (max(zc[i], zl[i]) if (rows[i].get("ease_minus") or 0) > 0 else zc[i]) for i in rows}}))
     V["plus_speed"] = ("속도 평균 z x 0.1 더함 (속도 가설)", score(rows, extra=[(0.1, z_of({i: r.get("speed_avg", 0.0) for i, r in rows.items()}))]))
-    txt = id_texts()
-    deb_now = {i: debuff_count(txt.get(i, ""), plain=False) for i in rows}
-    deb_new = {i: debuff_count(txt.get(i, ""), plain=True) for i in rows}
-    same = sum(1 for i in rows if deb_now[i] == rows[i].get("sup_debuffs"))
-    sup_now = support_from_parts(rows, deb_now)
-    err = max(abs(sup_now[i] - rows[i]["c_support"]) for i in rows)
-    V["_debuff_check"] = (same, err, sum(1 for i in rows if deb_new[i] > deb_now[i]), deb_now, deb_new)
-    V["sup_debuff_recount"] = ("약화 부여를 대괄호 없는 '취약 5 부여' 꼴도 셈", score(rows, {"c_support": support_from_parts(rows, deb_new)}))
     return V
 
 
@@ -191,7 +148,6 @@ def main():
     print("| 변형 | 설명 | ρ 합의 | Δρ [95% 구간] | 부분ρ | " + " | ".join(ext) + " |")
     print("|---|---|---|---|---|" + "---|" * len(ext))
     rows_out = []
-    same, err_s, n_more, deb_now, deb_new = V.pop("_debuff_check")
     for name, (desc, sc) in V.items():
         r0 = rho_on(ids, sc, ce)
         lo, hi = (0.0, 0.0) if name == "base" else boot_diff(ids, base, sc, ce)
@@ -201,12 +157,6 @@ def main():
         print("| %s | %s | %s | %s [%s, %s] | %s | %s |" % (name, desc, f(r0), f(d, 3), f(lo, 3), f(hi, 3), f(pr), " | ".join(f(x) for x in per)))
         rows_out.append(dict(variant=name, desc=desc, rho=round(r0, 4), d_rho=round(d, 4), ci_lo=round(lo, 4), ci_hi=round(hi, 4),
                              partial_date=round(pr, 4), **{k: round(x, 4) for k, x in zip(ext, per)}))
-
-    print("\n- 약화 세기 재현: 지금 식(대괄호 꼴만)으로 센 sup_debuffs 가 metrics 값과 같은 인격 %d/%d, c_support 재현 최대 오차 %.3f" % (same, len(rows), err_s))
-    print("- 대괄호 없는 부여 문장까지 세면 약화 수가 늘어나는 인격 %d명: " % n_more + ", ".join(
-        "%s %s %d→%d" % (rows[i]["sinner"], rows[i]["title"], deb_now[i], deb_new[i]) for i in sorted(rows, key=lambda i: deb_now[i] - deb_new[i])[:n_more]))
-    deb_rows = [dict(id=i, sinner=rows[i]["sinner"], title=rows[i]["title"], sup_debuffs_now=deb_now[i], sup_debuffs_plain=deb_new[i],
-                     rank_now=rk[i], rank_recount=ranks(V["sup_debuff_recount"][1])[i]) for i in rows if deb_new[i] != deb_now[i]]
 
     # 3. 인격별 성분 몫
     cons_rank = {i: n for n, i in enumerate(sorted(ids, key=lambda i: -ce[i]), 1)}
@@ -222,8 +172,8 @@ def main():
     zs = {k: z_of({i: r[k] for i, r in rows.items()}) for k in W}
     tot = sum(W.values())
     print("\n## 3. 인격별 성분 몫: 하나만 바꿨을 때 우리 순위 (합의 순위 쪽으로 가장 많이 옮기는 것에 *)")
-    print("| 인격 | 우리 | 합의 | 외부(%s) | 피해 z | 합 z | 키워드 z | 지원 z | 생존 몫 | 피해=0 | 합=0 | 키워드=0 | 지원=0 | 생존 뺌 | 보정 뺌 | 시뮬 뺌 | 시뮬만 | 정신력 최선 | 약화 다시 셈 |" % "·".join(ext))
-    print("|---" * 20 + "|")
+    print("| 인격 | 우리 | 합의 | 외부(%s) | 피해 z | 합 z | 키워드 z | 지원 z | 생존 몫 | 피해=0 | 합=0 | 키워드=0 | 지원=0 | 생존 뺌 | 보정 뺌 | 시뮬 뺌 | 시뮬만 | 정신력 최선 |" % "·".join(ext))
+    print("|---" * 19 + "|")
 
     def rank_of(v, i):
         # 다른 인격 점수는 그대로 두고 i 의 점수만 v 로 바꿨을 때의 순위
@@ -237,8 +187,7 @@ def main():
         for c_, k in KEYS.items():
             alt["%s=0" % k] = s0 - W[c_] * zs[c_][i] / tot
         alt["surv"] = s0 - SURV_W * r.get("surv_mix", 0.0)
-        for vn, key in (("no_adj", "adj"), ("formula_only", "nosim"), ("sim_only", "simonly"), ("clash_best_sanity", "sanity"),
-                        ("sup_debuff_recount", "debuff")):
+        for vn, key in (("no_adj", "adj"), ("formula_only", "nosim"), ("sim_only", "simonly"), ("clash_best_sanity", "sanity")):
             alt[key] = V[vn][1][i]
         rr = {k: rank_of(v, i) for k, v in alt.items()}
         our, cr = rk[i], cons_rank[i]
@@ -248,7 +197,7 @@ def main():
             ti = T.ext_tier_index(s).get(i)
             tiers.append("/".join(s["tier_order"][x] for x in ti) if ti else "-")
         cells = []
-        for k in ("dmg=0", "clash=0", "kw=0", "sup=0", "surv", "adj", "nosim", "simonly", "sanity", "debuff"):
+        for k in ("dmg=0", "clash=0", "kw=0", "sup=0", "surv", "adj", "nosim", "simonly", "sanity"):
             cells.append(("*%d" if k == best and abs(rr[k] - cr) < abs(our - cr) else "%d") % rr[k])
         print("| %s %s | %d | %d | %s | %s | %s | %s | %s | %s | %s |" % (
             r["sinner"], r["title"], our, cr, "·".join(tiers), f(zs["c_damage"][i]), f(zs["c_clash"][i]), f(zs["c_keyword"][i]),
@@ -293,8 +242,7 @@ def main():
         print("  - 예 (우리에게만): " + ", ".join("%s %s(%s)" % (rows[i]["sinner"], rows[i]["title"], k) for i, k in miss_pry[:25]))
 
     os.makedirs(OUT, exist_ok=True)
-    for name, data in (("v9_diag_variants.csv", rows_out), ("v9_diag_identities.csv", diag), ("v9_diag_keywords.csv", kw_rows),
-                       ("v9_diag_debuffs.csv", deb_rows)):
+    for name, data in (("v9_diag_variants.csv", rows_out), ("v9_diag_identities.csv", diag), ("v9_diag_keywords.csv", kw_rows)):
         if data:
             cols = []
             for d_ in data:

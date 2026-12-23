@@ -207,6 +207,22 @@ def test_browser_ranks_match_published(desk, M, outdir):
     assert not bad, f"{len(bad)}건: {bad[:6]}"
 
 
+def test_browser_rank_reasons_add_up_to_the_score(desk):
+    """인격 '순위 이유'의 몫을 더하면 화면 점수다 (두 순위 기준, 모든 인격). 거울 던전은 종합 점수를 그 기준들로 다시 나눈 몫 + 스킬 교체 + 기프트."""
+    want = {"holistic": [("c_damage", 0), ("c_clash", 0), ("c_keyword", 0), ("c_support", 0), ("surv_mix", 0)],
+            "mirror_gift": [("score_holistic", 5), ("md_swap_pts", 0), ("gift_pts_id", 0)]}
+    for p, parts in want.items():
+        s = desk["id"]["main_by"][p]
+        score = {i: sc for i, _, _, sc in s["ranked"]}
+        assert len(s["why"]) == len(score)
+        bad = []
+        for i, w in s["why"]:
+            assert [(k, len(kids)) for k, _, kids in w] == parts, (p, i)
+            if abs(sum(c for _, c, _ in w) - score[i]) > SCORE_TOL or any(kids and abs(sum(c for _, c in kids) - con) > SCORE_TOL for _, con, kids in w):
+                bad.append((i, round(sum(c for _, c, _ in w), 4), round(score[i], 4)))
+        assert not bad, (p, len(bad), bad[:4])
+
+
 @pytest.mark.xfail(strict=True, reason="발견: 고급 설정 '생존' 기준에서 탐색기 순위가 rank_survival 과 164명 다르다 (티어 18명). "
                                       "score.py:1621 이 score_survival 에 직접 읽은 생존 보정 adj_surv x 0.5 를 더하는데 presets.survival 에 add 가 없어 탐색기는 빼고 매긴다 "
                                       "(종합 판단의 같은 문제는 PR #58 에서 presets.holistic.add 로 고침). 예: 10309 탐색기 7위·CSV 4위, 11210 점수 1.489 vs 1.689")
