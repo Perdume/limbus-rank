@@ -1,6 +1,6 @@
 """검증 테스트 공용: sim.main() 과 같은 전역 상태를 만들고 data/sim.json 값을 다시 낸다.
 
-- data/sim_team_supply.json · sim_team_neg.json · sim_ally_supply.json 을 그대로 읽는다 (main 이 쓴 값).
+- data/sim_team_supply.json · sim_team_neg.json · sim_ally_supply.json 과 소속 아군 보정 sim_assoc.json 을 그대로 읽는다 (main 이 쓴 값).
 - TEAM_DMG(보스 흐트러짐 모형 팀 평균)는 main 의 사전 실행과 같게 잰 뒤 캐시한다 (LIMBUS_VERIFY_CACHE, 기본 /tmp/limbus_verify_cache).
 - run_boss(id) 는 sim._main_one 의 보스 부분(NEVER 다시 돌리기 포함)과 같다.
 """
@@ -15,7 +15,7 @@ import sim  # noqa: E402
 
 D = os.path.join(ROOT, "data")
 CACHE = os.environ.get("LIMBUS_VERIFY_CACHE", "/tmp/limbus_verify_cache")
-DMG_INPUTS = ("sources.json", "identities.json", "metrics.json", "sim_team_supply.json", "sim_team_neg.json", "sim_ally_supply.json")   # 사전 실행이 읽는 data/ 파일
+DMG_INPUTS = ("sources.json", "identities.json", "metrics.json", "sim_team_supply.json", "sim_team_neg.json", "sim_ally_supply.json", "sim_assoc.json")   # 사전 실행이 읽는 data/ 파일
 _S = {}
 
 
@@ -47,6 +47,11 @@ def defs():
     return _S["defs"]
 
 
+def assoc():
+    """main 이 쓴 소속 아군 보정 (sim.measure_assoc). json 이 글자로 바꾼 인격 id 를 되돌린다."""
+    return {k: ({int(a): b for a, b in v.items()} if isinstance(v, dict) else v) for k, v in load("sim_assoc.json").items()}
+
+
 def setup(team_dmg=True):
     """sim 전역을 main() 이 만든 상태로. team_dmg=False 면 TEAM_DMG 를 비워 config 기본값(45, 30)을 쓴다."""
     defs()
@@ -56,6 +61,8 @@ def setup(team_dmg=True):
     sim.TEAM_NEG_BY.update(load("sim_team_neg.json"))
     sim.ALLY_SUP.clear()
     sim.ALLY_SUP.update({int(k): v for k, v in load("sim_ally_supply.json").items()})
+    sim.ASSOC.clear()
+    sim.ASSOC.update(assoc())
     sim._P.update(defs=defs(), rows=rows())
     sim.TEAM_DMG[:] = team_dmg_value() if team_dmg else []
     return sim

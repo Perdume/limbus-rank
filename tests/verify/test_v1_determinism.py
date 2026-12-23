@@ -160,7 +160,7 @@ def test_shuffled_order_all(env, outdir):
 def test_inputs_not_mutated(env):
     """run_identity 가 인격·지표 행·정의문·팀 공급 전역을 바꾸지 않는다 (바꾸면 다음 인격·다음 실행이 달라짐)."""
     sim = env.sim
-    watch = {"TEAM_KW_SUPPLY_BY": sim.TEAM_KW_SUPPLY_BY, "TEAM_NEG_BY": sim.TEAM_NEG_BY, "ALLY_SUP": sim.ALLY_SUP,
+    watch = {"TEAM_KW_SUPPLY_BY": sim.TEAM_KW_SUPPLY_BY, "TEAM_NEG_BY": sim.TEAM_NEG_BY, "ALLY_SUP": sim.ALLY_SUP, "ASSOC": sim.ASSOC,
              "TEAM_DMG": sim.TEAM_DMG, "TEAM_SPD": sim.TEAM_SPD, "TEAM_ATK": sim.TEAM_ATK, "ASSUME": sim._assume(),
              "ENEMIES": sim.ENEMIES, "ID_TITLE": sim.ID_TITLE, "ASSOC_N": sim.ASSOC_N, "REFRESH": sim.REFRESH,
              "VOLATILE": sim.VOLATILE, "SELF_TICK": sim.SELF_TICK}
@@ -267,7 +267,8 @@ def test_aux_team_values_reproduce(env):
 
 @pytest.mark.slow
 def test_aux_team_supply_and_team_dmg(env):
-    """팀 키워드 공급(sim_team_supply.json, 60회 x 198명)과 보스 흐트러짐 모형의 팀 평균(TEAM_DMG, 40회 x 198명)을 캐시 없이 다시 잰다."""
+    """팀 키워드 공급(sim_team_supply.json, 60회 x 198명), 거기서 나온 소속 아군 보정(sim_assoc.json), 보스 흐트러짐 모형의
+    팀 평균(TEAM_DMG, 40회 x 198명)을 캐시 없이 다시 잰다."""
     sim, ids = env.sim, env.ids()
     saved = dict(sim.TEAM_KW_SUPPLY_BY), list(sim.TEAM_DMG), dict(sim.TEAM_NEG_BY), dict(sim.ALLY_SUP), dict(sim.NEVER)
     try:
@@ -280,6 +281,7 @@ def test_aux_team_supply_and_team_dmg(env):
         sim.NEVER.clear()
         sup = sim.measure_team_supply(ids, env.rows(), env.defs(), sim._assume().get("team_kw_mates", 4))
         assert {k: list(v) for k, v in sup.items()} == env.load("sim_team_supply.json")
+        assert json.loads(json.dumps(sim.measure_assoc(ids, sim._assume().get("team_kw_mates", 4)))) == env.load("sim_assoc.json")
         sim.TEAM_KW_SUPPLY_BY.update({k: tuple(v) for k, v in env.load("sim_team_supply.json").items()})
         sim.TEAM_NEG_BY.update(saved[2])
         sim.ALLY_SUP.update(saved[3])

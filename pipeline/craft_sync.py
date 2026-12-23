@@ -198,7 +198,7 @@ class Scale:
         for i in ids:
             surv = self.surv_w * out[i]["_surv"]
             h = sum(w * self._z("fin_" + c, out[i][c], False, None) for c, w in self.w.items()) / tot
-            out[i]["holistic"] = h + surv
+            out[i]["holistic"] = h + surv + (R[i].get("team_adj") or 0.0)   # 소속 아군 할인 (score.py, 그 단계 실행의 값). 덱 바탕 solo 는 실제 편성으로 따로 덜므로 뺀 채로
             out[i]["solo"] = sum(w * self._z("fin_" + c, out[i][c], False, None) for c, w in hw.items()) / sum(hw.values()) + surv
         return out
 

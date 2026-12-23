@@ -2,7 +2,7 @@
 
 실행: python tools/verify/v9_diagnose.py  → 표준 출력(마크다운 조각) + LIMBUS_VERIFY_OUT/v9_diag_*.csv
 
-1. 재구성: score_holistic = Σ w·z(c_k) / Σw + surv_adj_weight·surv_mix 를 metrics.json 열로 다시 만들어 값이 같은지 본다.
+1. 재구성: score_holistic = Σ w·z(c_k) / Σw + surv_adj_weight·surv_mix + team_adj 를 metrics.json 열로 다시 만들어 값이 같은지 본다.
    같아야 아래 '바꿔 보기'가 실제 파이프라인과 같은 식 위에서 움직인다.
 2. 바꿔 보기(ablation): 한 가지씩 빼거나 바꾼 점수가 외부 합의(최근 목록)와 얼마나 맞는지 Spearman ρ·날짜 통제 부분ρ,
    기준 대비 차이의 부트스트랩 95% 구간(인격을 다시 뽑기 2000회). 기준을 바꾸자는 제안이 아니라, 어긋남이 어느 성분에서 오는지 보는 진단이다.
@@ -51,7 +51,7 @@ def score(rows, comp=None, weights=None, surv=None, extra=None):
     tot = sum(weights.values())
     out = {}
     for i, r in rows.items():
-        s = sum(w * zs[k][i] for k, w in weights.items()) / tot
+        s = sum(w * zs[k][i] for k, w in weights.items()) / tot + (r.get("team_adj") or 0.0)   # 소속 아군 할인 (2026-12-12)
         if surv is not False:
             s += SURV_W * (surv[i] if surv else r.get("surv_mix", 0.0))
         for w, zz in extra or []:

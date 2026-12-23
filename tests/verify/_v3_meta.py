@@ -220,14 +220,16 @@ def start_sp(v):
 
 @contextlib.contextmanager
 def supply_scale(f):
-    """팀 키워드 공급(TEAM_KW_SUPPLY_BY) 전체를 f 배."""
-    old = dict(sim.TEAM_KW_SUPPLY_BY)
+    """팀 키워드 공급 전체를 f 배: 순위 시뮬의 소속 아군 표(ASSOC["sup"])와 키워드 덱 표(TEAM_KW_SUPPLY_BY)."""
+    old, sup = dict(sim.TEAM_KW_SUPPLY_BY), sim.ASSOC["sup"]
     sim.TEAM_KW_SUPPLY_BY.update({k: (v[0] * f, v[1] * f) for k, v in old.items()})
+    sim.ASSOC["sup"] = {i: {k: (v[0] * f, v[1] * f) for k, v in d.items()} for i, d in sup.items()}
     try:
         yield
     finally:
         sim.TEAM_KW_SUPPLY_BY.clear()
         sim.TEAM_KW_SUPPLY_BY.update(old)
+        sim.ASSOC["sup"] = sup
 
 
 @contextlib.contextmanager

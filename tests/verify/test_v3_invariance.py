@@ -74,15 +74,13 @@ def test_trials_halves_stationary():
 
 @pytest.mark.parametrize("iid", (10305, 10710, 10101))
 def test_team_neg_count_irrelevant_without_text(iid):
-    """설명문에 '부정 효과'가 없는 인격은 팀원이 거는 다른 부정 효과 수(TEAM_NEG_BY)와 상관없다. 난수 소비를 맞추려고
+    """설명문에 '부정 효과'가 없는 인격은 팀원(소속 아군)이 거는 다른 부정 효과 수(ASSOC["neg"])와 상관없다. 난수 소비를 맞추려고
     분포 길이는 그대로 두고 0개 확정 대 최대 개수 확정을 비교한다 (2026-12-21: 분포를 비우는 비교는 난수 한 번을 덜 써서
     씨앗 6개 짝 비교에서도 +7% 처럼 보였다 -> 노이즈였음)."""
     x = M.ident(iid)
     assert "부정" not in json.dumps(x, ensure_ascii=False)
-    lo = {k: [1.0] + [0.0] * (len(v) - 1) for k, v in sim.TEAM_NEG_BY.items()}
-    hi = {k: [0.0] * (len(v) - 1) + [1.0] for k, v in sim.TEAM_NEG_BY.items()}
-    with M.patch_dict(sim.TEAM_NEG_BY, lo):
+    with M.patch_dict(sim.ASSOC["neg"], {iid: [1.0, 0.0, 0.0, 0.0]}):
         a = M.run(x, trials=60)
-    with M.patch_dict(sim.TEAM_NEG_BY, hi):
+    with M.patch_dict(sim.ASSOC["neg"], {iid: [0.0, 0.0, 0.0, 1.0]}):
         b = M.run(x, trials=60)
     assert _sig(a) == _sig(b), (iid, a["sim_total"], b["sim_total"])

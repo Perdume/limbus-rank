@@ -18,7 +18,7 @@ import runinfo as RI  # noqa: E402
 COMMON = '''import os, sys, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
-name = os.path.basename(__file__)[:-3] + ("-fb" if "--feedback" in sys.argv else "")
+name = os.path.basename(__file__)[:-3] + ("-fb" if "--feedback" in sys.argv else "") + ("-solo" if "solo" in sys.argv else "")
 open(os.path.join(ROOT, "steps.log"), "a").write(name + "\\n")   # data/ 밖: 수렴 비교에 안 섞임
 def rd(f, d=None):
     p = os.path.join(D, f)
@@ -78,7 +78,8 @@ def test_converges_on_second_pass(tmp_path):
     # 첫 차례 score sim score giftsim score-fb, 확인 score(R) 뒤 둘째 차례 sim score giftsim score-fb, 확인 score
     got = steps(root)
     i = got.index("score-fb")
-    assert got[i:i + 6] == ["score-fb", "score", "sim", "score", "giftsim", "score-fb"] and got[i + 6] == "score" and got[i + 7] == "audit"
+    assert got[i:i + 6] == ["score-fb", "score", "sim", "score", "giftsim", "score-fb"] and got[i + 6] == "score"
+    assert got[i + 7:i + 10] == ["sim-solo", "score-fb-solo", "audit"]   # 혼자 기준 두 단계는 수렴이 끝난 뒤 한 번만 (2026-12-12 두 기준)
     # 마지막 확인 score 가 쓴 것은 되돌려져 data 는 score --feedback 직후 상태 (그 뒤 단계가 이어짐)
     assert json.loads((root / "data" / "deck_picks.json").read_text())[0]["team"] == [1, 3]
     assert man["ok"] and man["checks"]["tests"]["ok"] is None   # 가짜 저장소엔 tests/ 가 없음

@@ -13,7 +13,8 @@ import _v6_data as V
 
 @pytest.mark.parametrize("kind,name", [("id", p) for p in sorted(V.config()["presets"])] + [("ego", p) for p in sorted(V.config()["ego_presets"])])
 def test_preset_scores_recompute(kind, name):
-    """score_<기준> = Σ 가중치 x z(지표) / Σ 가중치 (config presets). 생존은 + 0.5 x 직접 읽은 생존 보정, 종합 판단은 + 0.2 x surv_mix."""
+    """score_<기준> = Σ 가중치 x z(지표) / Σ 가중치 (config presets). 생존은 + 0.5 x 직접 읽은 생존 보정, 종합 판단은 + 0.2 x surv_mix.
+    종합 판단·거울 던전은 소속 아군 할인 team_adj, E.G.O 는 필요 자원 감점 cost_pen (config 의 add) 을 그대로 더한다 (2026-12-12)."""
     cfg = V.config()
     rs = V.rows() if kind == "id" else V.metrics()["egos"]
     p = (cfg["presets"] if kind == "id" else cfg["ego_presets"])[name]
@@ -29,20 +30,25 @@ def test_preset_scores_recompute(kind, name):
             s += 0.5 * r.get("adj_surv", 0.0)
         if kind == "id" and name == "holistic":
             s += sw * r["surv_mix"]
+        if kind == "id" and name in ("holistic", "mirror"):
+            s += r["team_adj"]
+        s += sum(a * (r.get(k) or 0.0) for k, a in (p.get("add") or {}).items())
         err = max(err, abs(s - r[f"score_{name}"]))
     V.record(f"score_{kind}_{name}", err)
     assert err <= 2e-4   # c_* 를 3자리로 저장한 몫 (가중 평균이라 최대 약 1e-4)
 
 
 def test_holistic_shares_and_solo():
-    """README: 종합 판단 비중 피해 0.28, 합 0.22, 키워드 0.15, 지원 0.175 를 합 0.825 로 나눈 실제 몫 33.9/26.7/18.2/21.2%, 덱 결속 없음, score_solo = score_holistic."""
+    """README: 종합 판단 비중 피해 0.28, 합 0.22, 키워드 0.15, 지원 0.175 를 합 0.825 로 나눈 실제 몫 33.9/26.7/18.2/21.2%, 덱 결속 없음,
+    score_holistic = score_solo + 소속 아군 할인 team_adj (2026-12-12 두 기준, 덱 바탕인 score_solo 는 실제 편성으로 따로 던다)."""
     p = V.config()["presets"]["holistic"]
     W = p["weights"]
     assert W == {"c_damage": 0.28, "c_clash": 0.22, "c_keyword": 0.15, "c_support": 0.175}
     tot = sum(W.values())
     assert [round(100 * W[k] / tot, 1) for k in ("c_damage", "c_clash", "c_keyword", "c_support")] == [33.9, 26.7, 18.2, 21.2]
-    assert V.metrics()["presets"]["holistic"].get("add") == {"surv_mix": V.config()["assumptions"].get("surv_adj_weight", 0.2)}
-    err = max(abs(r["score_solo"] - r["score_holistic"]) for r in V.rows())
+    assert V.metrics()["presets"]["holistic"].get("add") == {"surv_mix": V.config()["assumptions"].get("surv_adj_weight", 0.2), "team_adj": 1.0}
+    assert all(r["team_adj"] <= 0 for r in V.rows()) and any(r["team_adj"] < 0 for r in V.rows())
+    err = max(abs(r["score_solo"] + r["team_adj"] - r["score_holistic"]) for r in V.rows())
     V.record("score_solo_vs_holistic", err)
     assert err <= 1.5e-4
 

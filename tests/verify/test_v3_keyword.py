@@ -80,9 +80,10 @@ def test_single_keyword_block_not_higher(iid):
     assert not M.violates(st, worse="higher", rel=0.02), M.fmt(iid, st)
 
 
-@pytest.mark.parametrize("iid", SINGLE_IDS[:2] + (10412,))
+@pytest.mark.parametrize("iid", (10211, 10412, 10212))
 def test_team_supply_monotone(iid):
     """팀 키워드 공급: 없애면(supply=[]) 키워드 피해가 늘지 않고, 2배로 하면 줄지 않는다."""
+    assert sim.ASSOC["sup"].get(iid), "소속 아군의 공급이 없는 인격이라 헛도는 검사"
     st0 = M.paired(iid, key="sim_kw", k=3, trials=100, alt_kw={"supply": []})
     assert not M.violates(st0, worse="higher", rel=0.02), "공급 0: " + M.fmt(iid, st0)
     st2 = M.paired(iid, key="sim_kw", k=3, trials=100, patch=lambda: M.supply_scale(2.0))

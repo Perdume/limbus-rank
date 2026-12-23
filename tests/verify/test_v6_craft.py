@@ -35,15 +35,17 @@ def test_craft_scores_match_holistic():
 
 
 def test_craft_sync_columns():
-    """craft.json sync = craft_sync s1~s4 + 상성 보정 d_match, sync_solo ≈ sync (덱 결속이 빠져 solo = holistic), 설명문 비율 text 는 0~1 이고 단계마다 줄지 않음,
+    """craft.json sync = craft_sync s1~s4 + 상성 보정 d_match, sync_solo ≈ sync (덱 결속이 빠져 4단계 solo = holistic − 소속 아군 할인), 설명문 비율 text 는 0~1 이고 단계마다 줄지 않음,
     craft_score 는 sync 사이 보간값, craft_rank 는 craft_score 순서, craft_identities.csv 의 sync1~4 = sync."""
     cs = V.load("data/craft_sync.json")["identities"]
-    csv_ = {int(x["id"]): x for x in V.csv_rows("data/craft_identities.csv")}
+    csv_, by = {int(x["id"]): x for x in V.csv_rows("data/craft_identities.csv")}, V.by_id()
     err = 0.0
     for e in _craft()["identities"]:
         o = cs[str(e["id"])]
         err = max(err, max(abs(e["sync"][u - 1] - (o[f"s{u}"] + e["d_match"])) for u in (1, 2, 3, 4)))
-        assert max(abs(a - b) for a, b in zip(e["sync"], e["sync_solo"])) <= 0.0025, e["id"]
+        if not by[e["id"]].get("dep_score"):   # 소속 의존 인격은 단계마다 할인(team_adj)이 달라 아래에서 4단계만
+            assert max(abs(a - b) for a, b in zip(e["sync"], e["sync_solo"])) <= 0.0025, e["id"]
+        assert abs(e["sync"][3] - e["sync_solo"][3] - by[e["id"]]["team_adj"]) <= 0.0025, e["id"]
         t = [o[f"text{u}"] for u in (1, 2, 3)]
         assert all(0 <= x <= 1 for x in t) and t == sorted(t), (e["id"], t)
         assert e["text"] == t
