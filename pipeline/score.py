@@ -2431,8 +2431,9 @@ def main():
         rs_ = sorted((r for r in id_rows if r.get(f"score_{name_}") is not None), key=lambda r: -r[f"score_{name_}"])
         for n_, r in enumerate(rs_):
             r[f"rank_{name_}"], r[f"tier_{name_}"] = n_ + 1, tier_of(n_, len(rs_))
-    if "holistic" in cfg["presets"]:
-        cfg["presets"]["holistic"].setdefault("add", {})["team_adj"] = 1.0   # 탐색기 목록 점수도 같은 할인을 더한다 (순위를 rank_holistic 과 맞춤)
+    for name_ in ("holistic", "mirror"):   # 탐색기 목록 점수도 같은 할인을 더한다 (순위를 rank_holistic·rank_mirror 와 맞춤. mirror 는 2026-12-23 까지 빠져 있었음)
+        if name_ in cfg["presets"]:
+            cfg["presets"][name_].setdefault("add", {})["team_adj"] = 1.0
     n_pen = sum(1 for r in id_rows if r["team_adj"])
     print(f"[score] 소속 아군 할인 ({TM.mode()}): 인격 {n_pen}명, 가장 큰 할인 {min([r['team_adj'] for r in id_rows] or [0]):.3f}, "
           f"추가 스킬을 뺀 인격 {sum(1 for r in id_rows if r.get('team_gated'))}명")

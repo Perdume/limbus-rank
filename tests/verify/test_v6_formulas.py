@@ -39,6 +39,24 @@ def test_preset_scores_recompute(kind, name):
     assert err <= 2e-4   # c_* 를 3자리로 저장한 몫 (가중 평균이라 최대 약 1e-4)
 
 
+@pytest.mark.parametrize("rel", ["data/metrics.json", "data/metrics_solo.json"])
+def test_presets_declare_every_term_they_add(rel):
+    """탐색기는 metrics.json 의 presets(비중 + add)만 보고 순위를 다시 매긴다. score.py 가 점수에 더한 몫이 add 에 빠지면 화면 순위가 표와 어긋난다
+    (2026-12-23: 소속 아군 할인 team_adj 가 거울 던전 계산식 기준의 add 에 없어 고급 설정에서만 순위가 달랐다)."""
+    M = V.load(rel)
+    rs, bad = M["identities"], {}
+    for name, p in M["presets"].items():
+        if name == "survival":   # 알려진 발견 (test_browser_survival_criterion_matches)
+            continue
+        W, tot = p["weights"], sum(p["weights"].values())
+        Z = {k: V.zscores(rs, k) for k in W}
+        d = max((abs(sum(w * Z[k][r["id"]] for k, w in W.items()) / tot + sum(a * (r.get(k) or 0.0) for k, a in (p.get("add") or {}).items())
+                     - r[f"score_{name}"]), r["id"]) for r in rs)
+        if d[0] > 1e-3:   # 지표를 3자리로 저장한 몫 (화면 검사 SCORE_TOL 과 같게)
+            bad[name] = d
+    assert not bad, bad
+
+
 def test_holistic_shares_and_solo():
     """README: 종합 판단 비중 피해 0.28, 합 0.22, 키워드 0.15, 지원 0.175 를 합 0.825 로 나눈 실제 몫 33.9/26.7/18.2/21.2%, 덱 결속 없음,
     score_holistic = score_solo + 소속 아군 할인 team_adj (2026-12-12 두 기준, 덱 바탕인 score_solo 는 실제 편성으로 따로 던다)."""
