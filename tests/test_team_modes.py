@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 import build  # noqa: E402
 import craft_sync  # noqa: E402
 import giftval  # noqa: E402
+import score  # noqa: E402
+import sim  # noqa: E402
 import team  # noqa: E402
 
 
@@ -41,6 +43,27 @@ def test_solo_has_no_allies_and_its_own_files(roster):
 def test_full_is_the_old_assumption(roster):
     t = roster("full")
     assert (t.have(1, "흑수"), t.allies(1, "흑수", 5)) == (3, 5) and t.keep(4)
+
+
+def test_group_limited_damage_counts_the_allies_of_the_basis(roster, monkeypatch):
+    """"흑수 소속에게 받는 피해량 +10%" 를 걸어 두면 팀에 보태는 몫도 그 기준의 흑수 아군 수 / 팀원 5명 만큼만 (혼자 기준이면 0)."""
+    monkeypatch.setitem(sim.ASSOC_N, "흑수", 4)
+    fx = {"표식": [dict.fromkeys(("who", "mul", "step", "cap", "sin", "atk"), None) | {"kind": "dmg", "v": 0.1, "assoc": "흑수"}]}
+    tg = sim.Unit({}, is_tg=True)
+    tg.st["표식"] = [1, 1]
+    got = {}
+    for mode in ("usable", "solo", "full"):
+        roster(mode)
+        got[mode] = round(sim.team_taken(tg, fx, {}, me=1), 4)
+    assert got == {"usable": 0.04, "solo": 0.0, "full": 0.06}
+
+
+def test_missing_group_costs_the_formula_share_of_support():
+    """소속 의존 줄이 지원 기준에 보탠 몫: 덱 바탕은 지원이 계산식뿐이라 전부, 인격 점수는 시뮬이 w 만큼 섞이므로 계산식 비중만."""
+    assert score.support_loss(2.0, 0.5) == 0.5
+    assert round(score.support_loss(2.0, 0.5, 0.4), 6) == 0.3 == round(score.support_points(2.0, 1.1, 0.4) - score.support_points(1.5, 1.1, 0.4), 6)
+    assert score.support_loss(0.3, 0.5) == 0.3    # 받은 것보다 많이 빼지 않는다
+    assert score.support_loss(-0.2, 0.5) == 0     # 원래 0점이면 뺄 것도 없다
 
 
 def test_sync_stage_scores_carry_the_ally_discount():

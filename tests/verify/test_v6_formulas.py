@@ -4,6 +4,7 @@
 - 허용 오차는 저장 반올림(3~4자리) 몫만. 최대 절대 오차는 V.record 로 남긴다 (/tmp/limbus_verify_out/v6_recompute.json).
 """
 import math
+import os
 import statistics
 
 import pytest
@@ -51,6 +52,43 @@ def test_holistic_shares_and_solo():
     err = max(abs(r["score_solo"] + r["team_adj"] - r["score_holistic"]) for r in V.rows())
     V.record("score_solo_vs_holistic", err)
     assert err <= 1.5e-4
+
+
+@pytest.mark.parametrize("rel", ["data/metrics.json", "data/metrics_solo.json"])
+def test_ally_discount_recompute(rel):
+    """소속 아군 할인 team_adj (README '소속 아군 가정 두 기준'): 아군이 없으면 dep_own 전부, 모자라면 그만큼, 혼자 기준은 짝 인격 말고는 아군 0.
+    dep_own = 덱 할인 몫 dep_score 에서 지원 몫만 인격 점수 기준으로 바꾼 값. 인격 점수의 지원에는 시뮬이 w 만큼 섞이므로 계산식 비중 (1 − w) 만 뺀다."""
+    rs = V.load(rel)["identities"]
+    W = V.config()["presets"]["holistic"]["weights"]
+    ws = W["c_support"] / sum(W.values())
+    nos = {"sup_passive_ally": 0.3, "sup_skill_ally": 0.2, "sup_debuffs": 0.15, "sup_polar": 0.2}
+    sd = {k: statistics.pstdev(r[k] for r in rs) for k in ("sup_passive_ally", "sup_skill_ally", "c_support", "c_support_nos")}
+    comb = {}
+    for c, parts in (("c_support_nos", nos), ("c_support", {**nos, "sup_support_ally": 0.15})):
+        zs = {k: V.zscores(rs, k) for k in parts}
+        comb[c] = statistics.pstdev(sum(w * zs[k][r["id"]] for k, w in parts.items()) for r in rs)
+
+    def drop(f, x):
+        return max(0.0, f) - max(0.0, f - x)
+    err, n = 0.0, 0
+    for r in rs:
+        if not r["dep_fam"]:
+            assert r["team_adj"] == 0 == r["dep_own"], r["id"]
+            continue
+        have = r.get("team_have", 0)
+        assert have or r["team_adj"] == -r["dep_own"], r["id"]
+        assert -r["dep_own"] <= r["team_adj"] <= 0, r["id"]
+        assert "solo" not in rel or have == (1 if r.get("pair_ids") else 0), r["id"]
+        if not r["dep_score"]:
+            continue
+        lines = 0.3 * r["dep_sup_pa"] / sd["sup_passive_ally"] + 0.2 * r["dep_sup_sk"] / sd["sup_skill_ally"]
+        adj, w = r["adj_sup"] if r["dep_fam"] in r["adj_note"] else 0.0, r["sim_w"]
+        before = (r["c_support"] - w * max(0.0, r["sim_z_sup"])) / (1 - w)   # 시뮬을 섞기 전 지원
+        want = r["dep_score"] - ws * drop(r["c_support_nos"], lines / comb["c_support_nos"] + adj) / sd["c_support_nos"] \
+            + ws * (1 - w) * drop(before, lines / comb["c_support"] + adj) / sd["c_support"]
+        err, n = max(err, abs(max(0.0, want) - r["dep_own"])), n + 1
+    V.record(f"dep_own_{os.path.basename(rel)}", err)
+    assert n >= 15 and err <= 0.003   # dep_score·c_* 를 3자리로 저장한 몫
 
 
 def test_score_deck_formula():

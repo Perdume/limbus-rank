@@ -278,6 +278,12 @@ def support_points(formula, z, w):
     return (1 - w) * max(0.0, formula) + w * max(0.0, z)
 
 
+def support_loss(formula, lines, w=0.0):
+    """소속 팀원이 없을 때 지원 기준에서 빠지는 몫: 계산식(보정 포함) 가운데 소속 의존 줄이 만든 lines. 시뮬이 섞인 비중 w 는 그 기준(쓸만한 아군·혼자)의
+    시뮬이 이미 그만큼의 아군으로 쟀으므로 계산식 비중만 뺀다 (support_points 의 차이, 2026-12-23)."""
+    return support_points(formula, 0.0, w) - support_points(formula - lines, 0.0, w)
+
+
 def mirror_points(r, lg, c0, k, share):
     """거울 던전 인격 점수의 몫 (2026-12-23 사용자 카드 "둘 다 시험 계산"): 종합 점수 + 상점 스킬 교체 몫 + 기프트 몫.
     k = ln(시뮬 피해) 1 이 종합 점수로 얼마인가 (덱 시너지의 K). lg = ln(기프트 있음 / 없음 8턴 피해), c0 = 범용 기프트만 든 ln 배율의 인격 평균.
@@ -1863,6 +1869,7 @@ def main():
             r["rank_survival"] = rank
             if "tier_survival" in r:
                 r["tier_survival"] = tier_of(rank - 1, len(id_rows))
+    fsup_ = {r["id"]: r["c_support"] for r in id_rows}   # 시뮬을 섞기 전 지원 (계산식 + 보정): 소속 아군이 없을 때 빠지는 몫 (support_loss)
     # ── 전투 시뮬레이션 섞기 (3단계, 2026-12-02 사용자 지적 "점수에 반영되지 않은 효과 ... 이건 아직도 반영이 안된거야?") ──
     # 시뮬레이터(pipeline/sim.py)는 고유 자원, 상태 즉시 발동, 한 턴 버프·디버프, 스킬 전환, 패닉처럼 계산식이 줄 수만 세던 효과를 실제로 돌린다.
     # 피해·키워드·합·지원 기준을 (계산식 + 직접 읽은 보정)과 시뮬레이션 z 값의 가중 평균으로 바꾼다. 두 추정을 섞는 것이라 같은 효과를 두 번 세지 않는다.
@@ -2083,28 +2090,32 @@ def main():
     # ── 소속 의존 할인 (2026-12-02 사용자 지적 "홍원 군주 << 얘 왜자꾸 나오는거야") ──
     # 인격 점수는 설명문 조건을 다 채운다고 본다. 흑수 아군이 있어야 쌓이는 [흑수환염]처럼 특정 소속 팀원이 있어야 켜지는 자기 강화는
     # 그 소속 팀원이 없는 덱에서는 켜지지 않으므로, 덱 점수에서 의존 몫(dep_score)을 (1 − min(1, 팀원 수 / need)) 만큼 뺀다.
-    # 의존 몫 = 의존 줄이 만든 패시브 피해량·위력의 로그 비율 x K + (직접 읽은 보정의 근거가 그 소속이면) 보정 몫.
+    # 의존 몫 = 의존 줄이 만든 패시브 피해량·위력의 로그 비율 x K + (직접 읽은 보정의 근거가 그 소속이면) 보정 몫 + 그 소속 아군 지원 몫.
+    # 지원 몫은 기준마다 다르다 (2026-12-23 지원에도 시뮬을 섞으면서): 덱의 출전 점수(dep_score)는 지원이 계산식뿐이라 전부,
+    # 인격 점수(dep_own, 아래 team_adj)는 시뮬 비중을 그 기준의 시뮬이 이미 쟀으므로 계산식 비중만 (support_loss).
     import statistics
     DEP_NEED = DC.get("dependency", {}).get("need", 3)
     sig_ = {c: statistics.pstdev([r[c] for r in id_rows]) or 1 for c in hw}
     sd_pa = statistics.pstdev([r["sup_passive_ally"] for r in id_rows]) or 1
     sd_sk = statistics.pstdev([r["sup_skill_ally"] for r in id_rows]) or 1
     sd_nos = statistics.pstdev([r["c_support_nos"] for r in id_rows]) or 1
+    wsup_ = hw.get("c_support", 0) / sum(hw.values())
     for r in id_rows:
-        f, ds = r.get("dep_fam"), 0.0
+        f, ds, own_ = r.get("dep_fam"), 0.0, 0.0
         if f:
             a_ = (1 + r["psv_dmg"] / 100) * (1 + 0.05 * r["psv_power"])
             b_ = (1 + (r["psv_dmg"] - r["dep_dmg"]) / 100) * (1 + 0.05 * (r["psv_power"] - r["dep_power"]))
             ds = K_SLOPE * (math.log(a_ / b_) - math.log(1 - min(0.9, r.get("dep_skill", 0.0))))
+            adj_ = 0.0
             if f in (r.get("adj_note") or ""):
-                ds += sum(hw[c] * r.get("adj_" + k, 0.0) * ((1 - r.get("sim_w", 0.0)) if c != "c_support" else 1) / sig_[c]
-                          for k, c in ADJ.items() if c in hw) / sum(hw.values())
-        if f and (r.get("dep_sup_pa") or r.get("dep_sup_sk")):
-            raw_ = (0.3 * r["dep_sup_pa"] / sd_pa + 0.2 * r["dep_sup_sk"] / sd_sk) / COMB_SD["c_support_nos"]
-            sup_ = hw["c_support"] / sum(hw.values()) * min(r["c_support_nos"], raw_) / sd_nos
-            r["dep_sup"] = round(sup_, 3)
-            ds += sup_
-        r["dep_score"] = round(max(0.0, ds), 3)
+                ds += sum(hw[c] * r.get("adj_" + k, 0.0) * (1 - r.get("sim_w", 0.0)) / sig_[c] for k, c in ADJ.items() if c in hw and c != "c_support") / sum(hw.values())
+                adj_ = r.get("adj_sup", 0.0)
+            raw_ = 0.3 * (r.get("dep_sup_pa") or 0) / sd_pa + 0.2 * (r.get("dep_sup_sk") or 0) / sd_sk
+            if raw_:
+                r["dep_sup"] = round(wsup_ * support_loss(r["c_support_nos"], raw_ / COMB_SD["c_support_nos"]) / sd_nos, 3)
+            own_ = ds + wsup_ * support_loss(fsup_[r["id"]], raw_ / COMB_SD["c_support"] + adj_, r.get("sim_w", 0.0)) / sig_["c_support"]
+            ds += wsup_ * support_loss(r["c_support_nos"], raw_ / COMB_SD["c_support_nos"] + adj_) / sd_nos
+        r["dep_score"], r["dep_own"] = round(max(0.0, ds), 3), round(max(0.0, own_), 3)
 
     fam_sin = {}   # 소속 계열 -> 그 계열 인격이 있는 수감자
     for j in byid:
@@ -2333,12 +2344,13 @@ def main():
         ranked = [mixed[j] for j in sorted(range(len(mixed)), key=lambda j: -obj_m[j])]
         top = ranked[:SYN.get("mixed_improve", 24)] + [m for m in ranked[SYN.get("mixed_improve", 24):] if set(m[3]) in forced]
         mx_, bench_of = [], {}
-        picked = PAR.pmap(lambda m: pick_best(m[4], [gids[g] for g in m[7]], frozenset(x for g in m[3] for x in gids[g])), top)
+        core_of = lambda combo: frozenset(x for g in combo for x in gids[g])
+        picked = PAR.pmap(lambda m: pick_best(m[4], [gids[g] for g in m[7]], core_of(m[3])), top)
         for (sc, base, coh, combo, ids, link, cnt, gpos), (t2, b2) in zip(top, picked):
             if not mixed_ok(t2, combo):      # 바꿔 보기가 한 소속을 5자리로 만들면 탐욕 편성 그대로 (그것도 규칙 밖이면 뺌)
                 if not mixed_ok(ids, combo):
                     continue
-                t2, b2 = list(ids), []
+                t2, b2 = list(ids), fill_bench(ids, (), core_of(combo))   # 2026-12-23 전에는 빈 대기라 finish 가 덱 조건 후보 규칙(bench_ok) 없이 채웠다
             bench_of[frozenset(t2)] = b2
             mx_.append((lineup(t2, b2), base, coh, combo, t2, link, cnt, gpos))
         mx_.sort(key=lambda m: -m[0])
@@ -2400,17 +2412,17 @@ def main():
                 del d["aliases"]
     # ── 소속 아군 가정에 따른 인격 순위 할인 (2026-12-12 사용자 "혼자 기준이랑 쓸만한 아군 기준 따로 잡아서 점수 보는게 맞겠지 탭 나눠봐") ──
     # 인격 점수는 설명문 조건을 다 채운다고 본다. 특정 소속 팀원이 있어야 켜지는 자기 강화 몫(dep_score: 흑수 아군이 있어야 쌓이는 [흑수환염] 등)은
-    # 지금까지 덱 점수에서만 덜었다 (dep_pen). 인격 순위도 같은 식 dep_score x (1 − min(1, 팀원 수 / dep_need)) 로 덜되,
+    # 지금까지 덱 점수에서만 덜었다 (dep_pen). 인격 순위도 같은 식 dep_own x (1 − min(1, 팀원 수 / dep_need)) 로 덜되,
     # 팀원 수는 소속 아군 가정 모드(pipeline/team.py)로 센다: 쓸만한 아군 = 그 계열 인격이 종합 A 이상인 다른 수감자 수,
     # 혼자 = 0 (짝 인격은 서로가 팀원), full = 그 계열 인격이 있는 다른 수감자 모두 (할인 없음 = 2026-12-12 전과 같음).
     # 시뮬 몫(sim_w)은 그 모드의 시뮬이 맡고, 덱 점수(score_deck)는 실제 편성으로 따로 덜므로 여기서는 건드리지 않는다 (덱 계산이 다 끝난 뒤라 덱에 안 섞임).
     fam_hit = lambda f_: (lambda o: f_ in {a.split(" - ")[0] for a in o.get("associations_kr") or ()})
     for r in id_rows:
         i_, f_, pen_ = r["id"], r.get("dep_fam"), 0.0
-        if f_ and r.get("dep_score"):
+        if f_ and (r["dep_score"] or r["dep_own"]):
             have_ = (slots_of[i_] - 1 if f_ in fam_of[i_] else 0) + TM.have(i_, fam_hit(f_))
             r["team_have"] = have_
-            pen_ = r["dep_score"] * (1 - min(1.0, have_ / dep_need(i_)))
+            pen_ = r["dep_own"] * (1 - min(1.0, have_ / dep_need(i_)))
         r["team_adj"] = round(-pen_, 4)
         for k_ in ("score_holistic", "score_mirror", "score_mirror_gift"):
             if pen_ and r.get(k_) is not None:

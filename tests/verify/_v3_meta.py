@@ -92,8 +92,8 @@ def paired(iid, make=None, patch=None, key="sim_total", k=3, trials=200, base_kw
 
 
 def violates(st, worse="lower", kz=3.0, rel=0.01, absf=0.05):
-    """단조 관계 위반: 'lower' 면 alt 가 base 보다 낮으면 위반. 평균 차이가 kz x 짝 표준오차, rel x 기준, absf 를 모두 넘어야."""
-    d = -st["diff"] if worse == "lower" else st["diff"]
+    """단조 관계 위반: 'lower' 면 alt 가 base 보다 낮으면, 'differs' 면 어느 쪽으로든 다르면 위반. 평균 차이가 kz x 짝 표준오차, rel x 기준, absf 를 모두 넘어야."""
+    d = {"lower": -st["diff"], "higher": st["diff"], "differs": abs(st["diff"])}[worse]
     if d <= 0:
         return False
     tol = max(rel * abs(st["base"]), absf, kz * (st["se"] or 0.0))
@@ -101,7 +101,7 @@ def violates(st, worse="lower", kz=3.0, rel=0.01, absf=0.05):
 
 
 def confirm(iid, measure, worse="lower", **lim):
-    """전체 명단 훑기(씨앗 1개)에서 의심된 것 하나를 확인한다. measure(씨앗 목록) 은 짝 비교(stat)를 낸다. 씨앗 6개로 위반이면 새 씨앗 24개로
+    """전체 명단 훑기(씨앗 1개)에서 의심된 것이나 표본 인격 하나를 확인한다. measure(씨앗 목록) 은 짝 비교(stat)를 낸다. 씨앗 6개로 위반이면 새 씨앗 24개로
     한 번 더 보고, 두 번 다 위반일 때만 두 번째 짝 비교를 돌려준다 (아니면 None).
     씨앗 6개의 z 3 은 차이가 없어도 1.5% 로 나오고, 첫 씨앗은 의심을 부른 바로 그 씨앗이라 의심이 수십 개면 한둘은 우연히 걸린다:
     2026-12-23 에 줄을 지우면 합 승률이 오른다고 걸린 10212(+3.2%, z 4.4)·10810(+3.9%, z 7.2)은 씨앗 30개로 -0.2%, +0.6% 였다."""

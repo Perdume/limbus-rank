@@ -93,7 +93,9 @@ def test_unique_statuses_from_definitions():
 
 
 def test_association_statuses_count_the_mates_who_can_be_there(monkeypatch):
-    """[지령 대상] 검지 소속에게 +10%: 검지 인격이 있는 수감자가 3명이면 팀원 5명 중 2명까지. [복수 대상] 은 중지 소속에게 수치 1당 +2%."""
+    """[지령 대상] 검지 소속에게 +10%: 검지 인격이 있는 수감자가 3명이면 팀원 5명 중 2명까지. [복수 대상] 은 중지 소속에게 수치 1당 +2%.
+    소속 인격을 다 모은 편성(full)에서. 쓸만한 아군·혼자 기준은 tests/test_team_modes.py."""
+    monkeypatch.setenv("LIMBUS_TEAM", "full")
     monkeypatch.setitem(sim.ASSOC_N, "검지", 3)
     monkeypatch.setitem(sim.ASSOC_N, "중지", 6)
     assert taken(지령_대상=1) == 0.04
@@ -128,7 +130,11 @@ def test_counts_given_per_turn(fight):
     assert fight(turn_end=end)["sim_sup_cnt"] == 3.5          # 8턴 중 7턴에 도착
 
 
-def test_team_supply_is_not_my_contribution(fight, monkeypatch):
+@pytest.mark.parametrize("assoc", [False, True], ids=["키워드 덱 공급", "소속 아군 공급"])
+def test_team_supply_is_not_my_contribution(fight, monkeypatch, assoc):
+    """팀원이 대상에게 쌓는 키워드는 내 몫이 아니다. 공급 표는 둘: 키워드 덱(기프트 시뮬·키워드 의존도), 소속 아군(인격 순위, 2026-12-12)."""
+    iid = O.ident([O.skill(4, [4], tier=1, deck=3)])["id"]
+    monkeypatch.setattr(sim, "ASSOC", {"on": assoc, "sup": {iid: {"Burst": [4.0, 3.0]}}, "neg": {}, "ally": {}})
     monkeypatch.setitem(sim.TEAM_KW_SUPPLY_BY, "Burst", (4, 3))
     seen = []
     o = fight(kws=["파열"], turn_start=lambda cx: seen.append(cx.tg.get("Burst", True)))

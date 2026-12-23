@@ -2283,10 +2283,10 @@ def tg_bonus(fxs, ident, s, tg, mres=()):
     return dmg, clash
 
 
-def team_taken(tg, fxs, mix, skip=(), own=0):
+def team_taken(tg, fxs, mix, skip=(), own=0, me=None):
     """지금 대상 상태가 팀원 한 명의 직접 피해를 늘리는 비율 (2026-12-23 팀 기여). 표준 취약·내성 약화·방어 레벨 감소와 고유 상태 정의의 '받는 피해량'.
-    속성·공격 유형 조건은 같은 키워드 덱의 편성 스킬 비중 mix (TEAM_MIX) 만큼, "X 소속에게" 는 그 소속으로 더 모을 수 있는 팀원 비율(ASSOC_N) 만큼,
-    키워드 인격 조건은 모두, 한 인격만 가리키는 상태는 0. skip: 방어 레벨 감소를 스크립트가 표준 상태로 옮겨 적는 자원, own: 스크립트가 자기 스킬 동안만 얹은 [방어 레벨 감소]."""
+    속성·공격 유형 조건은 같은 키워드 덱의 편성 스킬 비중 mix (TEAM_MIX) 만큼, "X 소속에게" 는 인격 me 가 데려올 그 소속 아군 비율만큼
+    (소속 아군 가정 모드, pipeline/team.py: 쓸만한 아군 = 종합 A 이상, 혼자 = 0), 키워드 인격 조건은 모두, 한 인격만 가리키는 상태는 0. skip: 방어 레벨 감소를 스크립트가 표준 상태로 옮겨 적는 자원, own: 스크립트가 자기 스킬 동안만 얹은 [방어 레벨 감소]."""
     dmg, lvl = 0.0, -float(own)
     for k in tg.st:
         v = tg.get(k)
@@ -2307,7 +2307,7 @@ def team_taken(tg, fxs, mix, skip=(), own=0):
                 if f[c]:
                     x *= sum(mix.get(n, 0) for n in f[c])
             if f["assoc"]:
-                x *= min(TEAM_N, max(0, ASSOC_N.get(f["assoc"], 1) - 1)) / TEAM_N
+                x *= min(TEAM_N, TM.allies(me, f["assoc"], max(0, ASSOC_N.get(f["assoc"], 1) - 1))) / TEAM_N
             dmg += x
     return (1 + dmg) * (1 + lvl / (lvl + 25)) - 1
 
@@ -3159,7 +3159,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         """팀원 n_ 명이 지금 대상 상태로 쳐서 더 넣는 직접 피해 (2026-12-23 팀 기여)."""
         nonlocal sup_dmg
         if n_ and G is None:
-            sup_dmg += n_ * TD_DIR * team_taken(tg, TGFX, MIX, STD_DEF, cx.own_def)
+            sup_dmg += n_ * TD_DIR * team_taken(tg, TGFX, MIX, STD_DEF, cx.own_def, ident["id"])
 
     cum_rules = [e for e in pev if e["op"] == "cumul"]
     cum = {}

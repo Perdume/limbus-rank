@@ -134,6 +134,7 @@ def test_ego_score_is_weight_times_raw_minus_ref(decks):
 def test_deck_score_parts(decks):
     """team_score = base_score + synergy_bonus + standby_score + ego_score.
     base_score = Σ (score_deck − 소속 의존 할인) x 자리 / 7, mirror_base 는 score_mirror 로 같은 식 (dep_items 의 할인).
+    저장된 score_mirror 는 덱 계산이 끝난 뒤 인격 표의 할인 team_adj 를 더한 값이라 되돌려서 쓴다 (2026-12-12).
     synergy_bonus = synergy_items 합 (상한·하한 없음), standby_score = standby_items 합을 ±cap 으로 자른 값."""
     cap = V.config()["deck"]["standby"]["cap"]
     by = V.by_id()
@@ -144,7 +145,7 @@ def test_deck_score_parts(decks):
         dep = {x[0]: -x[4] for x in d["dep_items"]}
         assert set(dep) <= set(d["team"]), d["key"]
         e["base"] = max(e["base"], abs(sum((by[i]["score_deck"] - dep.get(i, 0)) * V.slots(i) for i in d["team"]) / 7 - d["base_score"]))
-        e["mbase"] = max(e["mbase"], abs(sum((by[i]["score_mirror"] - dep.get(i, 0)) * V.slots(i) for i in d["team"]) / 7 - d["mirror_base"]))
+        e["mbase"] = max(e["mbase"], abs(sum((by[i]["score_mirror"] - by[i]["team_adj"] - dep.get(i, 0)) * V.slots(i) for i in d["team"]) / 7 - d["mirror_base"]))
         e["syn"] = max(e["syn"], abs(sum(x[1] for x in d["synergy_items"]) - d["synergy_bonus"]))
         raw = sum(x[1] for x in d["standby_items"])
         e["sb_raw"] = max(e["sb_raw"], abs(raw - d["standby_raw"]))

@@ -245,11 +245,19 @@ KEEP = ("rank_holistic", "score_holistic", "tier_holistic", "c_damage", "c_clash
 
 
 def fast_rank(run_dir, timeout=600):
-    """run_dir 의 config.json·data 로 score.py 를 종합 판단 순위까지 돌려 {id: {rank_holistic, score_holistic, ...}}."""
+    """run_dir 의 config.json·data 로 score.py 를 종합 판단 순위까지 돌려 {id: {rank_holistic, score_holistic, ...}}.
+    소속 아군 할인(team_adj, 2026-12-12)은 score.py 가 덱 계산 뒤에 빼므로, run_dir/data/metrics.json 의 할인을 그대로 더해 종합 순위·등급을 다시 매긴다
+    (씨앗·가정값을 바꿔도 할인은 그대로라고 본다. 나머지 순위는 할인 전)."""
     p = subprocess.run([sys.executable, os.path.abspath(__file__), "fastscore", run_dir], capture_output=True, text=True, timeout=timeout)
     if p.returncode != 0:
         raise RuntimeError(p.stderr[-3000:])
-    return {int(k): v for k, v in json.loads(p.stdout.strip().splitlines()[-1]).items()}
+    out = {int(k): v for k, v in json.loads(p.stdout.strip().splitlines()[-1]).items()}
+    adj = {r["id"]: r.get("team_adj") or 0.0 for r in json.load(open(os.path.join(run_dir, "data", "metrics.json"), encoding="utf-8"))["identities"]}
+    for i, v in out.items():
+        v["score_holistic"] = round(v["score_holistic"] + adj.get(i, 0.0), 4)
+    for n, i in enumerate(sorted(out, key=lambda i: -out[i]["score_holistic"])):
+        out[i]["rank_holistic"], out[i]["tier_holistic"] = n + 1, tier_of(n, len(out))
+    return out
 
 
 def _fastscore_main(run_dir):

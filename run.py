@@ -11,7 +11,8 @@
       --retries K    단계가 실패하면 그 단계 직전 상태로 되돌려 작업자 수를 반으로 줄여 다시 (기본 1번)
       --trials-x X   시뮬 시행 수 배수 (기본 1 = 지금과 같은 결과). 2 이상은 결과가 조금 달라지는 무거운 계산
 2026-12-22 (재계산 더 확실하게) 더한 것:
-      --passes N     덱 편성 수렴까지 score -> sim -> score -> giftsim -> score --feedback 을 최대 N 번 (기본 3, 1 이면 확인만)
+      --passes N     덱 편성 수렴까지 score -> sim -> score -> giftsim -> score --feedback 을 최대 N 번 (기본 5, 1 이면 확인만. 2026-12-23 까지 3:
+                     소속 아군이 티어를 따라 바뀌어 순위 -> 아군 -> 시뮬 -> 순위로 되먹으므로 더 넉넉히)
       --no-tests     끝의 빠른 검증(python -m pytest tests)을 건너뜀 (실행 기록에 '안 돌림'으로 남고 게시가 막힘)
   수렴 확인: 첫 score 는 앞 실행의 sim.json·md_swap.json·gift_sim.json 을, 두 번째 score 는 앞 실행의 gift_sim.json 을 읽어
   결과가 코드·원본만이 아니라 앞 실행에도 기댄다. score --feedback 뒤에 score 를 한 번 더 돌려(R) 이번 실행의 두 score 출력과 견준다.
@@ -309,7 +310,7 @@ def main():
     procs = arg("--procs", None, int) or int(os.environ.get("LIMBUS_PROCS") or os.environ.get("SIM_PROCS") or os.cpu_count() or 1)
     retries = arg("--retries", 1, int)
     trials_x = arg("--trials-x", float(os.environ.get("LIMBUS_TRIALS_X") or 1), float)
-    passes = max(1, arg("--passes", 3, int))
+    passes = max(1, arg("--passes", 5, int))
     os.makedirs(STATE, exist_ok=True)
     fp = fingerprint(steps, trials_x)
     start = 0
@@ -383,10 +384,10 @@ def main():
         a6, a4 = os.path.join(STATE, "o6"), os.path.join(STATE, "o4")
         if diff6:   # 사람이 읽을 크기: 두 번째 score 대비 덱 편성·순위가 얼마나 다른가
             c["lineups_changed"] = len(lineups(_load(os.path.join(a6, "deck_picks.json"))) ^ lineups(_load(os.path.join(ROOT, "data", "deck_picks.json")))) // 2
-            rm = rank_moves(_load(os.path.join(a6, "metrics.json")), _load(os.path.join(ROOT, "data", m)), top=5)
+            rm = rank_moves(_load(os.path.join(a6, "metrics.json")), _load(os.path.join(ROOT, m)), top=5)
             c["rank_moved_vs_second_score"] = rm and {k: rm[k] for k in ("moved", "mean_abs", "top")}
         if not sim_same:
-            rm = rank_moves(_load(os.path.join(a4, "metrics.json")), _load(os.path.join(ROOT, "data", m)), top=5)
+            rm = rank_moves(_load(os.path.join(a4, "metrics.json")), _load(os.path.join(ROOT, m)), top=5)
             c["rank_moved_vs_first_score"] = rm and {k: rm[k] for k in ("moved", "mean_abs", "top")}
         st["conv"].append(c)
         ok = not diff6 and sim_same
