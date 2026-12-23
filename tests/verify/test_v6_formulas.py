@@ -67,7 +67,7 @@ def test_sim_weight():
     assert all(0 <= r["sim_w"] <= A["sim_weight"] for r in V.rows())
 
 
-@pytest.mark.parametrize("k", ["dmg", "kw", "clash", "surv"])
+@pytest.mark.parametrize("k", ["dmg", "kw", "clash", "surv", "sup"])
 def test_sim_z_recompute(k):
     """sim_z_* = (시뮬 값 − 평균) / 표준편차 를 ±2.5 로 자른 값 (sim.json 에서 다시 계산). 자르기 전 z 는 평균 0, 표준편차 1."""
     A = V.config()["assumptions"]
@@ -80,7 +80,18 @@ def test_sim_z_recompute(k):
     assert err <= 1e-9
     assert all(-2.5 <= r[f"sim_z_{k}"] <= 2.5 for r in V.rows())
     m, s = V.mean_sd(r[f"sim_z_{k}"] for r in V.rows())
-    assert abs(m) < 0.05 and abs(s - 1) < 0.05
+    assert abs(m) < 0.05 and abs(s - 1) < (0.1 if k == "sup" else 0.05)   # 팀 기여는 위로 긴 분포라 ±2.5 에서 더 잘린다
+
+
+def test_support_recompute():
+    """지원 = (1 − w) x (줄 수 계산식(상한 2.5) + 직접 읽은 보정) + w x 팀 기여 z, 0 아래는 0 (2026-12-23 "지원을 실제 팀 기여로")."""
+    parts = {"sup_passive_ally": 0.3, "sup_support_ally": 0.15, "sup_skill_ally": 0.2, "sup_debuffs": 0.15, "sup_polar": 0.2}
+    zs = {k: V.zscores(V.rows(), k) for k in parts}
+    raw = [{"id": r["id"], "raw": sum(w * zs[k][r["id"]] for k, w in parts.items())} for r in V.rows()]
+    z = V.zscores(raw, "raw")
+    err = max(abs(max(0.0, (1 - r["sim_w"]) * (min(z[r["id"]], 2.5) + r["adj_sup"]) + r["sim_w"] * r["sim_z_sup"]) - r["c_support"]) for r in V.rows())
+    V.record("c_support", err)
+    assert err <= 3e-3   # sim_w·sim_z_sup·계산식 몫을 3자리로 저장한 몫
 
 
 def test_surv_mix():
@@ -101,8 +112,8 @@ def test_additive_criteria_floor_and_percentiles():
     """덱 결속·패시브·지원은 가산 기준이라 0 미만이 없다. 백분위 p_* 는 0~100, 자르지 않는 기준은 c_* 순서와 같다."""
     for c in ("c_cohesion", "c_support", "c_support_nos"):
         assert min(r[c] for r in V.rows()) >= 0.0
-    for r in V.rows():
-        assert r["c_support"] - r["adj_sup"] <= 2.5 + 0.001 or r["c_support"] == 0
+    for r in V.rows():   # 줄 수 계산식 몫의 상한 2.5 (서포트 패시브를 뺀 값에는 시뮬을 섞지 않는다)
+        assert r["c_support_nos"] - r["adj_sup"] <= 2.5 + 0.001 or r["c_support_nos"] == 0
     for c in ("damage", "clash", "keyword", "versatile", "ease"):
         o = sorted(V.rows(), key=lambda r: r["p_" + c])
         assert 0 == o[0]["p_" + c] and o[-1]["p_" + c] == 100
@@ -126,23 +137,27 @@ def test_k_slope_recompute():
 
 
 def test_identity_gift_fields():
-    """인격 기프트 열 = gift_sim.json identities 값, gift_pts_id = K x (lg − c0), score_mirror_gift = score_mirror + gift_pts_id, c0 = 범용만 ln 배율 평균."""
+    """인격 기프트 열 = gift_sim.json identities 값, c0 = 범용만 ln 배율 평균. 거울 던전 점수 score_mirror_gift = 종합 점수 + md_swap_pts + gift_pts_id,
+    md_swap_pts = K x ln(1 + 스킬 교체 이득), gift_pts_id = 기프트 비중(0.25) x K x (lg − c0) (2026-12-23 부터)."""
     g = V.load("data/gift_sim.json")
     K = V.metrics()["assumptions"]["gift_sim_unit"]["k"]
+    share = V.config()["assumptions"]["mirror_gift_share"]
     c0 = statistics.mean(v["floor_lg"] for v in g["identities"].values())
     assert abs(c0 - g["c0"]) <= 1e-4 and g["c0"] == V.metrics()["assumptions"]["gift_sim_unit"]["c0"]
-    e1 = e2 = 0.0
+    e1 = e2 = e3 = 0.0
     for r in V.rows():
         v = g["identities"][str(r["id"])]
         assert (r["gift_base_8"], r["gift_8"], r["gift_base_avg"], r["gift_avg"], r["gift_last"]) == (v["base_8"], v["gift_8"], v["base_avg"], v["gift_avg"], v["gift_last"])
         assert r["gift_x"] == round(1 + v["gain"], 2)
         assert r["gift_floor_x"] == round(1 + v["floor_gain"], 2)
         # K 는 소수 셋째 자리로 반올림돼 있어 0.0005 x |lg − c0| 만큼은 반올림 몫 (12/21 공식 원본 재계산에서 10617 lg − c0 = 3.71 -> 0.0013)
-        e1 = max(e1, abs(K * (v["lg"] - g["c0"]) - r["gift_pts_id"]) - 5e-4 * abs(v["lg"] - g["c0"]))
-        e2 = max(e2, abs(r["score_mirror"] + r["gift_pts_id"] - r["score_mirror_gift"]))
+        e1 = max(e1, abs(share * K * (v["lg"] - g["c0"]) - r["gift_pts_id"]) - 5e-4 * share * abs(v["lg"] - g["c0"]))
+        e2 = max(e2, abs(r["score_holistic"] + r["md_swap_pts"] + r["gift_pts_id"] - r["score_mirror_gift"]))
+        e3 = max(e3, abs(K * math.log1p(r["md_swap_gain"]) - r["md_swap_pts"]))
     V.record("gift_pts_id", e1)
     V.record("score_mirror_gift", e2)
-    assert e1 <= 1e-3 and e2 <= 1e-3
+    V.record("md_swap_pts", e3)
+    assert e1 <= 1e-3 and e2 <= 1e-3 and e3 <= 1e-3
 
 
 def test_gift_sim_identity_internal():

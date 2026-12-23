@@ -240,6 +240,7 @@ class Unit:
         self.state = {}         # 상태 조건 값 (속도, 체력%, 공명 …): 조건 해석기의 '@이름' 항이 읽는다
         # 체력 상한·받는 피해·받는 회복 배율 (기프트 결의: 시 협회 "최대 체력 상한 49% 고정 대신 받는 피해량과 회복량 75% 감소", giftreg g9140)
         self.hp_cap, self.taken_mult, self.heal_mult = 1.0, 1.0, 1.0
+        self.given = None       # 대상 장부에서: 이 인격이 준 상태 횟수 {키워드: 합} (팀 기여, 2026-12-23). None 이면 세지 않는다
 
     def get(self, k, count=False):
         if k[:1] == "@":
@@ -261,6 +262,8 @@ class Unit:
     def add(self, k, pot=0, cnt=0, nxt=False):
         if self.block and (k in self.block or (k.startswith("진동 - ") and "Vibration" in self.block)):
             return
+        if self.given is not None and cnt > 0 and not nxt and k in self.given:   # 다음 턴 부여는 그 턴이 와서 합쳐질 때
+            self.given[k] += cnt
         tgt = self.next if nxt else self.st
         v = tgt.setdefault(k, [0, 0])
         if k in self.dual or k == "Charge":   # [충전]도 위력과 횟수를 따로 센다 (횟수만 얻어도 위력이 생기지 않는다)
@@ -1694,7 +1697,7 @@ def compile_identity(ident, defs):
                             "half": cnd_ and not (ts_ and ts_["gates"]), "instead": bool(palt_) or "대신" in pre_,
                             "cost": (key(cm_.group(1)), int(cm_.group(3)), bool(cm_.group(2))) if cm_ else None, "line": line})
             if "제거" in line and "얻" in line:
-                continue   # "전부 제거하고 다음 턴에 그만큼 얻음" 같은 이월은 그대로 둔다
+                continue   # "전부 제거하고 다음 턴에 그만큼 얻음" 같은 이월은 그대로 둔다 (한 턴짜리 버프에서도 뺀다: CARRY_RE)
             hm_ = HOLD_RE.search(line)
             if hm_:
                 for it in HOLD_ITEM.finditer(hm_.group(1)):
@@ -2017,6 +2020,9 @@ def one_turn(defs):
     return _ONE_TURN[k]
 
 
+# 패시브 "턴 종료 시 자신의 [찢어진 추억]을 전부 제거하고 다음 턴에 제거한 수치만큼 [찢어진 추억]을 얻음": 그대로 이어지는 자원이라 한 턴짜리에서 뺀다
+# (2026-12-23. 12/21 에 VolatileBuff 를 정적 데이터대로 지우면서 이 이월까지 사라져 10113 흉탄 이상이 추억을 하나도 못 모았다)
+CARRY_RE = re.compile(r"\[([^\[\]]+)\]\s*(?:을|를)?\s*전부 제거하고,?\s*다음 턴에 제거한 수치만큼 \[\1\]")
 _LIFE = {}
 LIFE_GAIN = re.compile(r"^턴 (종료|시작)\s*시\s*,?\s*((?:다음 턴에\s*)?(?:수치\s*(\d+)\s*당\s*,?\s*)?(?:다음 턴에\s*)?)\[?([가-힣][가-힣 ]*?)\]?\s*(?:을|를)?\s*(\d+)(?:\s*,\s*[가-힣 ]+?\s*\d+)*\s*(?:을|를)?\s*(?:얻|획득)"
                        r"(?:[^(]*\(최대\s*(\d+)\))?")
@@ -2209,7 +2215,7 @@ def tg_state_fx(defs):
             atk_ = [x for x in ("참격", "관통", "타격") if x in pre_]
             if atk_:
                 f["atk"] = set(atk_)
-            as_ = re.search(r"([^\s,]+(?:\s[^\s,]+)?) 소속(?: 인격)?에게", pre_)
+            as_ = re.search(r"([^\s,]+(?:\s[^\s,]+)?) 소속(?: 인격| 적)?에게", pre_)   # "중지 소속 적에게" ([복수 대상], 2026-12-23)
             kid_ = re.findall(r"(출혈|파열|진동|화상|침잠|호흡|충전) 인격", pre_)
             if kid_ and re.search(r"인격(?:\s*또는\s*\S+ 인격)*에게", pre_):
                 f["kwid"] = set(kid_)   # "파열 인격 또는 호흡 인격에게 받는 피해량 +10%": 키워드 인격이면 (2026-12-11, 전에는 이름 조건으로 읽혀 안 켜졌다)
@@ -2219,6 +2225,8 @@ def tg_state_fx(defs):
                 f["who"] = re.sub(r"^.*?\d+\s*당\s*", "", re.sub(r"\s*(?:에게|의 공격에).*$", "", re.split(r"[.,]\s+", pre_)[-1])).strip()   # "거미집 엄지 아비 로쟈에게", "돈키호테의 공격에" (앞 문장·"시선 1당"은 뺀다)
             elif re.search(r"[가-힣]+에게\s*기본", pre_):
                 f["who"] = re.sub(r"에게.*$", "", pre_).strip()
+            elif re.search(r"[가-힣]+의 기본 공격 스킬로\s*$", pre_):   # "거미집의 검 료슈의 기본 공격 스킬로 받는 피해 +5%" ([잔영], 2026-12-23)
+                f["who"] = re.sub(r"의 기본 공격 스킬로\s*$", "", pre_).strip()
             fx.append(f)
         if fx:
             out[key(name)] = fx
@@ -2257,6 +2265,35 @@ def tg_bonus(fxs, ident, s, tg, mres=()):
             v = have * f["mul"] if f["mul"] else (have // f["step"]) * f["v"] if f["step"] else f["v"]
             dmg += min(v, f["cap"]) if f["cap"] else v
     return dmg, clash
+
+
+def team_taken(tg, fxs, mix, skip=(), own=0):
+    """지금 대상 상태가 팀원 한 명의 직접 피해를 늘리는 비율 (2026-12-23 팀 기여). 표준 취약·내성 약화·방어 레벨 감소와 고유 상태 정의의 '받는 피해량'.
+    속성·공격 유형 조건은 같은 키워드 덱의 편성 스킬 비중 mix (TEAM_MIX) 만큼, "X 소속에게" 는 그 소속으로 더 모을 수 있는 팀원 비율(ASSOC_N) 만큼,
+    키워드 인격 조건은 모두, 한 인격만 가리키는 상태는 0. skip: 방어 레벨 감소를 스크립트가 표준 상태로 옮겨 적는 자원, own: 스크립트가 자기 스킬 동안만 얹은 [방어 레벨 감소]."""
+    dmg, lvl = 0.0, -float(own)
+    for k in tg.st:
+        v = tg.get(k)
+        if k in DEF_DOWN and k not in skip:
+            lvl += int(v * DEF_DOWN[k])
+        if k == "취약":
+            dmg += min(v, 10) * 0.1
+        elif k.endswith(" 취약"):
+            dmg += min(v, 10) * 0.1 * mix.get(k[:-3], 0)
+        elif k.endswith(" 내성 약화"):
+            dmg += v * 0.1 * mix.get(k[:-6], 0)
+        for f in fxs.get(k, ()):
+            if f["kind"] != "dmg" or f["who"]:
+                continue
+            x = v * f["mul"] if f["mul"] else (v // f["step"]) * f["v"] if f["step"] else f["v"]
+            x = min(x, f["cap"]) if f["cap"] else x
+            for c in ("sin", "atk"):
+                if f[c]:
+                    x *= sum(mix.get(n, 0) for n in f[c])
+            if f["assoc"]:
+                x *= min(TEAM_N, max(0, ASSOC_N.get(f["assoc"], 1) - 1)) / TEAM_N
+            dmg += x
+    return (1 + dmg) * (1 + lvl / (lvl + 25)) - 1
 
 
 PLAIN_GIVE = re.compile(r"GiveBuffOn(?:Use|SucceedAttack(?:Head)?|EndSkill|WinDuel|BeforeAttack|StartDuel)")   # 계산식 꼬리 없는 고정 부여 스크립트
@@ -2654,7 +2691,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 C["unparsed"] = min(1.0, C["unparsed"] + 0.5)
     unp = sum(comp[s["id"]]["unparsed"] * s["deck_count"] for s in base_sk) / max(1, sum(s["deck_count"] for s in base_sk))
     heads_p = lambda sp: max(0.05, min(0.95, 0.5 + sp / 100))
-    ot = one_turn(defs)
+    ot = one_turn(defs) - {key(n_) for p in ident["passives"] for n_ in CARRY_RE.findall(p["desc_kr"])}
     m_sp = re.search(r"합 승리[^\n]*회복하는 정신력 (\d+)% 감소", "\n".join(p["desc_kr"] for p in ident["passives"]))
     win_cut = 1 - int(m_sp.group(1)) / 100 if m_sp else 1.0   # 패시브 "합 승리로 회복하는 정신력 N% 감소"
     MR = mental_rules(ident)   # 정신력 증감 조건 (인격 데이터 mentalConditionInfo, 2026-12-07)
@@ -2672,6 +2709,11 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
     death_save = any(DEATH_SAVE.search(l.strip()) for l in psv_all)
     # 보스 흐트러짐: 팀 평균(TEAM_DMG)이면 8턴째에 체력 boss_hp_end 가 되도록 보스 체력 H_B 를 정하고, 체력 GAP% 마다 문턱 (가정)
     TD_HIT, TD_DIR = TEAM_DMG or SS.get("team_dmg", (45, 30))
+    # 팀 기여 (2026-12-23): 메커니즘 스크립트가 보는 팀원 평균, 대상 상태를 볼 때 쓰는 그 키워드 덱의 속성·유형 비중
+    TEAM = {"n": TEAM_N, "hit": TD_HIT, "dir": TD_DIR, "coins": SS.get("team_coins", 1.7)}
+    dk_ = team_kw[0] if team_kw else next((KW[k] for k in (ident.get("keywords_kr") or []) if k in KW), None)
+    MIX = TEAM_MIX.get(dk_) or TEAM_MIX.get(None) or {}
+    STD_DEF = getattr(M0_, "STD_DEF", ())
     H_B = (TEAM_N + 1) * max(1, turns - 1) * TD_HIT / (1 - SS["boss_hp_end"])
     P_B = 100 * (1 - SS["boss_hp_end"]) / max(1, turns - 1)
     GAP = SS.get("boss_stagger_gap", 40)
@@ -2687,6 +2729,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             if n_:
                 ZT.append((w_, r_, n_, any(a_[0] == "inc" for a_ in (life.get(r_) or {}).get(w_, ()))))
     taken = healed = surv = sp_sum = ally_sp = ally_hp = stg_team = stg_kw = tb_sum = bleed_sum = thr_sum = 0.0
+    sup_cnt = sup_dmg = sup_fx = 0.0   # 팀 기여: 대상에게 준 상태 횟수, 받는 피해 증가로 팀원이 더 넣는 피해, 팀원이 발동시킨 고유 효과
     deaths = my_stg = boss_stg = 0
     B = {}
 
@@ -3085,13 +3128,20 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         return n_
 
     def hook(name, *a):
-        """메커니즘 스크립트 훅 (pipeline/mech): 돌려준 피해는 직접 피해, cx.kw 는 키워드 피해로 더한다."""
-        nonlocal tot_dmg, tot_kw
+        """메커니즘 스크립트 훅 (pipeline/mech): 돌려준 피해는 직접 피해, cx.kw 는 키워드 피해, cx.sup 은 팀 기여로 더한다."""
+        nonlocal tot_dmg, tot_kw, sup_fx
         f_ = getattr(M, name, None) if M else None
         if f_:
             tot_dmg += f_(cx, *a) or 0.0
             tot_kw += cx.kw
-            cx.kw = 0.0
+            sup_fx += cx.sup
+            cx.kw = cx.sup = 0.0
+
+    def mates_(n_):
+        """팀원 n_ 명이 지금 대상 상태로 쳐서 더 넣는 직접 피해 (2026-12-23 팀 기여)."""
+        nonlocal sup_dmg
+        if n_ and G is None:
+            sup_dmg += n_ * TD_DIR * team_taken(tg, TGFX, MIX, STD_DEF, cx.own_def)
 
     cum_rules = [e for e in pev if e["op"] == "cumul"]
     cum = {}
@@ -3116,6 +3166,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
         me.hp, me.thr, me.stg, me.stg_until, me.dead, me.save = HPMAX, list(THR), 0, -1, False, None
         me.hpmax = HPMAX
         cx.hpmax, cx.hurt = HPMAX, False
+        cx.team, cx.total = TEAM, lambda: tot_dmg + tot_kw
+        tg.given = dict.fromkeys(KW5, 0)
         B.clear()
         B.update({"lost": 0.0, "raise": 0.0, "k": 1, "stg": 0, "until": -1, "tb": 0.0, "sd": 0.0, "pend": 0})
         cx.spent = spent   # 이번 스킬 소모 장부: skill_use 훅이 "소모한 [X]" 값을 넣는다
@@ -3157,6 +3209,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 me.add(k, inc_[min(turn, len(inc_) - 1)] + (G.pool_income(inc_[min(turn, len(inc_) - 1)]) if G else 0))
                 if G and turn == 0 and G.L(9253) is not None and k == "혈찬":
                     me.add(k, 300)   # 회전 목마 모형: 첫 턴 [혈찬] 300
+            mine_, tg.given = tg.given, None   # 팀원이 주는 횟수는 이 인격의 몫이 아니다
             for k in team_kw:   # 팀원 공급: 소수 몫은 확률로 (2.87 -> 87% 로 3, 아니면 2), 팀 몫은 TEAM_KW_CAP 까지만
                 sp_, sc_ = TEAM_KW_SUPPLY_BY.get(k, TEAM_KW_SUPPLY)
                 if isinstance(supply, dict):
@@ -3169,6 +3222,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     tg.add(k, sp_, sc_)
                     if G:
                         G.src, G.apps = None, 1
+            tg.given = mine_
             for r_, v_ in ALLY_SUP.get(ident["id"], {}).items():   # 팀원이 주는 자기 버프 (덱 맥락 가정, measure_ally_supply). 팀원마다 스킬 하나씩 덩어리로
                 n_ = ally_turn(v_, rnd)
                 if n_:
@@ -3222,7 +3276,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             hurt = False
             for lk in [lk for lk in lim_used if lk[1] == "턴"]:
                 del lim_used[lk]
-            cx.turn, cx.won, cx.hurt = turn, False, False
+            cx.turn, cx.won, cx.hurt, cx.own_def = turn, False, False, 0
             me.state["_tl"] = 0.0
             hook("turn_start")
             if G:
@@ -3241,6 +3295,8 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 fire(pev, "피격·수비", me, tg)
             if idle and G is not None:   # 행동하지 못한 턴: 기프트가 더한 스킬은 그 턴과 함께 사라짐
                 G.take_card(base_sk)
+            if idle:
+                mates_(fast_)
             if not idle:
                 while len(hand) < 2:
                     if not deck:
@@ -3309,6 +3365,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                 for k_ in [k_ for k_ in spent if isinstance(k_, tuple)]:
                     spent[k_] = min(spent[k_], me.get(k_[1], any(e["cnt"] for e in evs if e["res"] == k_[1])))
                 fire(evs, "전투 시작", me, tg)
+                mates_(fast_)   # 나보다 먼저 치는 팀원은 전투 시작까지의 대상 상태로, 나머지는 내 공격이 끝난 상태로 친다
                 me0 = Unit(caps, dual)   # 사용시 소모 전 상태 (소모 조건 판정용)
                 me0.st, me0.sp = {k_: v_[:] for k_, v_ in me.st.items()}, me.sp
                 life_tick(life, me, "use", shared, tg, mskip=mres_)
@@ -3645,6 +3702,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     if G:
                         tot_kw += G.attack_end(s)
                     life_tick(life, me, "after", shared, mskip=mres_)
+            mates_(TEAM_N - fast_)
             if not B["stg"] and rnd.random() < FREE:   # 다른 적 슬롯이 일방으로 자신을 침 (확률 enemy_free, 가정)
                 enemy_hits(me, E["n"])
                 hurt = cx.hurt = True
@@ -3722,6 +3780,7 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
                     del u.st[k]
         curve[turns - 1] += tot_dmg + tot_kw - mark_
         surv += max(-1.0, me.hp / HPMAX)
+        sup_cnt += sum(v_ * (0.5 if k_ == "Vibration" else 1) for k_, v_ in tg.given.items())   # 진동은 폭발 환산(위력의 절반)과 같은 셈
     n = trials * turns
     return {"sim_dmg": round(tot_dmg / n, 2), "sim_kw": round(tot_kw / n, 2), "sim_total": round((tot_dmg + tot_kw) / n, 2),
             "sim_clash": round(wins / clashes, 3) if clashes else None, "sim_unparsed": round(unp, 3),
@@ -3735,6 +3794,10 @@ def run_identity(ident, row, enemy, defs, turns=8, seed=0, trials=200, supply=No
             "sim_stg_kw": round(stg_kw / n, 2),
             "sim_boss_stg": round(boss_stg / trials, 3), "sim_thr": round(thr_sum / n, 2), "sim_tb": round(tb_sum / n, 2),
             "sim_bleed": round(bleed_sum / n, 2),
+            # 팀 기여 (2026-12-23): 턴마다 대상에게 준 상태 횟수 (횟수 1 = 그 키워드가 한 번 더 발동 = 팀 공급 위력 상한만큼의 피해),
+            # 받는 피해 증가로 팀원이 더 넣는 직접 피해, 팀원이 발동시키는 고유 효과 피해. 지원 기준(score.py)이 쓴다
+            "sim_sup": round((TEAM_KW_CAP[0] * sup_cnt + sup_dmg + sup_fx) / n, 2),
+            "sim_sup_cnt": round(sup_cnt / n, 3), "sim_sup_dmg": round(sup_dmg / n, 2), "sim_sup_fx": round(sup_fx / n, 2),
             "sim_reuse_rate": {k: round(v[1] / v[0], 3) for k, v in rrate.items() if v[0] >= 20},
             # 메커니즘 스크립트의 REAL: 모형이 그 자원을 다 넣어도 8턴 안에 못 채우는 조건 (절반으로 돌리지 않고 실제 값 0 그대로)
             "sim_never": sorted(k for k in [k for k, v in seen.items() if v[0] >= NEVER_MIN and v[1] == 0]
@@ -3851,6 +3914,8 @@ ID2NAME = {}   # 원본 버프 id(영문) -> 한국어 이름 (데이터의 buff
 REFRESH = set()
 ASSOC_N = {}   # 소속 이름 -> 그 소속 인격을 가진 수감자 수
 TEAM_SPD = [(3, 6)]   # 인격들의 속도 범위 목록: 팀원 속도를 여기서 뽑는다 ("대상이 이번 턴에 피해를 받은 상태면")
+TEAM_MIX = {}   # 키워드 덱(영문 이름, None 은 전체)의 편성 스킬 속성·공격 유형 비중 {"탐식": 0.26, ..., "참격": 0.49, ...}: 대상 상태가 팀원 피해를 늘리는 몫 (team_taken)
+DEF_DOWN = {"방어 레벨 감소": 1.0}   # 대상의 방어 레벨을 수치 1당 낮추는 상태 (정적 데이터 DefAdderByStack: [흑염] 1, [진동 - 붕괴] 진동 위력당 0.25 …). load_defs 가 채운다
 TEAM_ATK = (["참격", "관통", "타격"], [1, 1, 1])   # 인격들의 편성 스킬 공격 유형 분포 ("조작 패널에서 다음 스킬이 타격 스킬이면")
 TEAM_N = 5   # 같이 싸우는 팀원 수
 TEAM_DMG = []   # 팀원 한 명이 턴마다 보스에게 주는 (흐트러짐 문턱 피해, 직접 피해): main 의 사전 실행이 잰다. 비면 config sim_state.team_dmg (2026-12-07)
@@ -4019,6 +4084,13 @@ def load_defs():
                     atk_[s_["atk_type_kr"]] += s_["deck_count"]
         if atk_:
             globals()["TEAM_ATK"] = (list(atk_), list(atk_.values()))
+        TEAM_MIX.clear()
+        for kw_ in (None, *KW):
+            mix_ = Counter()
+            for s_ in (s_ for i in ids_ if kw_ is None or kw_ in (i.get("keywords_kr") or ()) for s_ in i["skills"]):
+                if s_.get("deck_count", 0) > 0 and s_.get("def_type") == "ATTACK":
+                    mix_.update({s_.get("sin_kr"): s_["deck_count"], s_.get("atk_type_kr"): s_["deck_count"], "": s_["deck_count"]})
+            TEAM_MIX[kw_ and KW[kw_]] = {k_: v_ / mix_[""] for k_, v_ in mix_.items() if k_}
         if os.path.isdir(kr):
             ks_, kp_ = _kr_items(kr, "KR_Skills"), _kr_items(kr, "KR_Passive")
             refs = {i["id"]: ident_buff_refs(i, ks_, kp_) for i in ids_}
@@ -4086,6 +4158,12 @@ def load_defs():
     _CLS_ALL.update(cls)
     VOLATILE.clear()
     VOLATILE.update(key(n) for n in set(defs) | set(cls) if is_volatile(n, defs))
+    DEF_DOWN.clear()
+    DEF_DOWN["방어 레벨 감소"] = 1.0
+    for nm, bid in ids_of.items():
+        for a_ in (BUFF_ST.get(bid) or {}).get("list") or ():
+            if a_.get("ability") in ("DefAdderByStack", "DefAdderByStackCeilToInt") and (a_.get("value") or 0) < 0:
+                DEF_DOWN[key(nm)] = -a_["value"]
     return defs
 
 

@@ -25,7 +25,7 @@ NOTE = ("패시브 '흑수화[묘] / 묘 필두': 아군이 주살 효과를 발
         "맞으면(0.88) [주살【파】]·[주살【신속】] 부여와 [공격 종료시] 10 소모 (시뮬의 공격 종료 관례대로 합 승리 때만). "
         "패시브 발동 조건(탐식 보유 5)은 시뮬의 다른 패시브 규칙처럼 충족으로 본다. "
         "(2026-12-07 파우스트 점검) 표식 부수 효과: [주살【신속】] 대상 파열 횟수 +1, [주살【파】] 다음 턴 [속박] 1, [주살【독】] 공격·방어 레벨 감소 1 (반반, 턴당 3회), "
-        "0 이 될 때 (파열 위력)만큼 탐식 피해 (자신의 적중이 터뜨린 것만 이 인격 피해로). S3 3코인 '[재사용 적중시] [주살【신속】]'은 재사용 적중만 (데이터 IfRerolled 절반 대신). "
+        "0 이 될 때 (파열 위력)만큼 탐식 피해 (자신의 적중이 터뜨린 것만 이 인격 피해로, 자신이 건 표식을 팀원이 터뜨린 것은 팀 기여 cx.sup 으로 2026-12-23). S3 3코인 '[재사용 적중시] [주살【신속】]'은 재사용 적중만 (데이터 IfRerolled 절반 대신). "
         "(2026-12-21 63위 점검, 사용자 결정 카드 '턴당 0.25로 넣기') 원호 운해현현은 한 번 더 하는 행동이라 피해도 낸다 (Prydwen 'use two skills at once'): "
         "extra_hit.hit 로 기본 5 + 코인 4x3, 코인 위력 +(속도 차이 2당 1, 최대 2) +(대상 [파열] 10당 1, 최대 2), 피해량 +(속도 차이 x 대상 [파열] 위력)% (최대 50%) "
         "+ 패시브 속도 차이 1당 2% (최대 10%), 3코인 속도 10 이상이면 +30% 와 1회 재사용, [사용시] 속도 10 이상이면 [호흡] 20·횟수 4 까지, [각력【묘】] 3, "
@@ -76,9 +76,10 @@ def _set(cx, k, v):
     cx.mem["seen"][k] = max(0, v)
 
 
-def _give(cx, k):
+def _give(cx, k, mine=False):
     if not cx.tg.get(k):   # 갱신되지 않음: 있으면 그대로
         _set(cx, k, BASE[k])
+        cx.mem["mine"][k] = mine   # 이 인격이 건 표식인가
 
 
 def _count(cx, me_):
@@ -101,15 +102,23 @@ def _burst(cx, spd, crit, me_):
             left = have[k] - (2 if two else 1)
             _set(cx, k, left)
             _count(cx, me_)
+            own = me_ or cx.mem["mine"][k]   # 팀원이 건 표식을 팀원이 터뜨린 몫은 팀 기여로 세지 않는다
             if k == SPD:
+                given, cx.tg.given = cx.tg.given, cx.tg.given if own else None
                 cx.tg.add("Burst", 0, 1)
+                cx.tg.given = given
             elif k == PA and not two:
                 cx.tg.add(BIND, 1, nxt=True)
             elif k == DOK and cx.mem.get("dok", 0) < 3:
                 cx.mem["dok"] = cx.mem.get("dok", 0) + 1
-                cx.tg.add("방어 레벨 감소" if cx.mem["r"].random() < 0.5 else "공격 레벨 감소", 1)
+                down = "방어 레벨 감소" if cx.mem["r"].random() < 0.5 else "공격 레벨 감소"
+                cx.tg.add(down, 1)
+                if down == "방어 레벨 감소" and not own:
+                    cx.own_def += 1
             if left <= 0 and me_:
                 cx.mem["pop"] = cx.mem.get("pop", 0.0) + cx.tg.get("Burst")
+            elif left <= 0 and own:
+                cx.sup += cx.tg.get("Burst")
 
 
 def _hit(cx, m, i, re_):
@@ -154,7 +163,7 @@ def _act(cx, m):
 def setup(cx):
     # 팀 판정은 따로 굴린다 (공용 난수를 쓰면 다른 판정이 흔들린다). 씨앗은 공용 난수 상태에서 (소비 없이)
     r = cx.mem["r"] = random.Random(hash(cx.rnd.getstate()[1]))
-    cx.mem["seen"] = {}
+    cx.mem["seen"], cx.mem["mine"] = {}, {}
     cx.mem["team"] = [{"k": TEAM[i][0], "lo": TEAM[i][1], "hi": TEAM[i][2], "coins": TEAM[i][3],
                        "deck": [], "hand": [], "nx": 0, "gak": 0} for i in r.sample(sorted(TEAM), MATES)]
 
@@ -202,7 +211,7 @@ def coin_hit(cx, skill, i, head, crit):
     for k in new:
         if k == SPD and skill.get("id") == S3ID and i == 2 and not re_:
             continue   # S3 3코인 '[재사용 적중시] [주살【신속】] 부여': 데이터(IfRerolled)가 첫 적중에도 절반으로 주던 것을 재사용 적중만으로
-        _give(cx, k)
+        _give(cx, k, True)
     out, cx.mem["pop"] = cx.mem.get("pop", 0.0), 0.0
     return out
 
@@ -247,15 +256,15 @@ def _unhae(cx):
         _burst(cx, spd, crit, True)   # 적중의 파열 발동이 그 적중의 부여보다 먼저 (coin_hit 과 같은 가정)
         if i == 0:
             tg.add("Burst", 0, 1)
-            _give(cx, PA)
-            _give(cx, SPD)
+            _give(cx, PA, True)
+            _give(cx, SPD, True)
         elif i == 1:
             tg.add("Burst", 1)
         elif i == 2:
             tg.add("Burst", 3)
         else:   # [재사용 적중시] [주살【파】]·[주살【신속】]
-            _give(cx, PA)
-            _give(cx, SPD)
+            _give(cx, PA, True)
+            _give(cx, SPD, True)
     rnd0, cx.rnd = cx.rnd, cx.mem["r"]   # 코인·크리티컬은 스크립트 난수로 (공용 난수를 쓰면 다른 판정이 흔들린다)
     try:
         d = hit(cx, 5, [4 + cp] * n, dmg=dmg, on_coin=on_coin, coin_dmg=cmul[:n])

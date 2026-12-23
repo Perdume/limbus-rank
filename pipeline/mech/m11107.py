@@ -4,7 +4,7 @@
 NOTE = ("[흑염] 정적 데이터 DarkFlame: VolatileBuff, 최댓값 7, DefAdderByStack -1 (수치만큼 대상 방어 레벨 감소), "
         "턴 종료 시 (흑염 x 대상의 화상 위력)만큼 오만 속성 피해 후 소멸. 시뮬은 대상 쪽 고유 상태 정의를 읽지 않아 둘 다 빠져 있었다: "
         "방어 레벨 감소는 자신의 스킬을 쓰는 동안 대상 [방어 레벨 감소]에 흑염 수치를 얹어(공통 std_bonus 가 공격 레벨처럼 읽음) 넣고, "
-        "턴 종료 피해는 키워드 피해로 더한다 (팀원의 피해가 늘어나는 몫은 시뮬 밖). "
+        "턴 종료 피해는 키워드 피해로 더한다 (팀원의 피해가 늘어나는 몫은 팀 기여 sim.team_taken 이 센다, 2026-12-23). "
         "[마탄]: S3 [공격 시작 전] 1 증가 + ([마탄]-1)x5 정신력 감소, [공격 종료시] 7 이면 0. S2 C1 [마탄] 4 미만이면 1 증가하고 "
         "다음 턴에 [마탄]만큼 [흑염] (공통 규칙은 [마탄] 증가를 못 읽어 S2 로는 늘지 않았다). "
         "[마탄] 정의의 'S3 기본 위력 +{0}, 코인 위력 +{1}' 값은 정적 데이터에 없고(BuffClassFreischutzShotCount 코드 안) 위키에도 수치가 없어 넣지 않음 "
@@ -45,7 +45,7 @@ def skill_use(cx, skill):
         _bullet(cx, cx.mem["mb"] + 1)
         me.sp = max(-45, me.sp - (cx.mem["mb"] - 1) * 5)
     n = min(7, tg.get(DF))
-    cx.mem["df"] = n
+    cx.mem["df"] = cx.own_def = n
     if n:
         tg.add("방어 레벨 감소", n)
     if cx.mem["bt"] != cx.turn:
@@ -67,7 +67,7 @@ def coin_hit(cx, skill, i, head, crit):
 def attack_end(cx, skill):
     if cx.mem["df"]:
         cx.tg.add("방어 레벨 감소", -cx.mem["df"])
-        cx.mem["df"] = 0
+        cx.mem["df"] = cx.own_def = 0
     if skill["id"] == S3 and cx.mem["mb"] >= 7:
         _bullet(cx, 0)
     return None

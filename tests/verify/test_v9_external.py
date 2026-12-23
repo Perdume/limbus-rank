@@ -371,22 +371,16 @@ def test_unanimous_bottom2_not_in_our_top_tier(snap, rows):
     assert not v, [(i, rows[i]["sinner"], rows[i]["title"], rows[i]["rank_holistic"]) for i in v]
 
 
-# ---------------------------------------------------------------- 발견 (xfail strict)
+# ---------------------------------------------------------------- 거울 던전 점수
 
-def _mirror_rho(snap, rows):
-    c = consensus(snap, rows)
-    return agreement(rows, {i: v for i, (v, _) in c.items()}, "score_mirror_gift")["rho"]
+def test_mirror_gift_score_stays_aligned_with_overall_score(snap, rows):
+    """거울 던전 점수(종합 점수 + 스킬 교체 + 기프트 몫 1/4)가 바탕인 종합 점수보다 커뮤니티 합의와 0.05 넘게 멀어지면 안 된다.
 
-
-@pytest.mark.xfail(strict=True, reason=(
-    "발견 2026-12-18: 거울 던전(기프트 포함) 점수 score_mirror_gift 는 커뮤니티 합의(최근 2개)와 ρ 0.44, 출시일 통제 부분ρ 0.02 로, "
-    "기프트 전 거울 던전 점수 score_mirror(0.69, 부분ρ 0.35)와 기본 종합 판단(0.72, 0.42)보다 훨씬 낮다. 커뮤니티 평가가 거울 던전 활용을 크게 "
-    "반영하는데도 기프트 시뮬 몫(K x ln 배율)이 날짜 이상의 정보를 지운다. 고치거나 근거를 문서화하면 이 xfail 을 지울 것."))
-def test_mirror_gift_score_at_least_as_aligned_as_base_mirror(snap, rows):
-    """거울 던전 기프트 몫을 더한 점수가 더하기 전(score_mirror)보다 커뮤니티 합의와 덜 맞으면 안 된다 (0.05 여유)."""
+    2026-12-18 발견: 옛 점수(거울 던전 계산식 + 기프트 몫 온전히)는 합의와 ρ 0.44 로 종합(0.72)보다 훨씬 멀었다. 2026-12-23 사용자 카드로 바탕과 비중을 바꿈.
+    """
     c = consensus(snap, rows)
     ext = {i: v for i, (v, _) in c.items()}
-    base = agreement(rows, ext, "score_mirror")["rho"]
+    base = agreement(rows, ext, "score_holistic")["rho"]
     gift = agreement(rows, ext, "score_mirror_gift")["rho"]
     assert gift >= base - 0.05, (round(gift, 3), round(base, 3))
 
@@ -420,11 +414,8 @@ DEBUFFS = ("속박", "마비", "취약", "공격 레벨 감소", "방어 레벨 
            "참격 취약", "관통 취약", "타격 취약", "무장 해제", "침묵")
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "발견(2026-12-18): pipeline/score.py sup_debuffs 는 '[취약' 처럼 대괄호로 시작하는 꼴만 센다. 2023~24 인격 41명은 원문이 "
-    "'[적중시] 취약 5 부여' 처럼 대괄호 없이 적혀 약화 부여가 0 으로 잡힌다(LCCB 대리 이스마엘 0→4 등). 지원 기준 15% 몫이라 "
-    "종합 순위 영향은 작다(합의 ρ +0.001, LCCB 대리 이스마엘 163→155위). 세는 식을 고치면 이 xfail 을 지울 것."))
 def test_sup_debuffs_counts_plain_debuff_application(rows):
+    """적 약화 종류(sup_debuffs)는 '[적중시] 취약 5 부여'처럼 대괄호 없이 적힌 2023~24 인격의 부여도 센다 (2026-12-18 발견, 2026-12-23 고침)."""
     import re
     ids = json.load(open(os.path.join(ROOT, "data", "identities.json"), encoding="utf-8"))
     missed = []
@@ -434,7 +425,7 @@ def test_sup_debuffs_counts_plain_debuff_application(rows):
         txt = " ".join([p["desc_kr"] for p in i["passives"] + i.get("support_passives", [])]
                        + [s["desc_kr"] for s in i["skills"] + i.get("extra_skills", [])]
                        + [d for s in i["skills"] + i.get("extra_skills", []) for c in s["coins"] for d in c["desc_kr"]])
-        n = sum(1 for w in DEBUFFS if "[" + w in txt or re.search(r"(?<!\[)" + re.escape(w) + r"\s*\d*\s*(을 |를 )?부여", txt))
+        n = sum(1 for w in DEBUFFS if re.search((r"(?<![가-힣] )" if w in ("취약", "위력 감소") else "") + re.escape(w) + r"\s*\]?\s*\d*\s*(을 |를 )?부여(?!된|되)", txt))
         if n > (rows[i["id"]].get("sup_debuffs") or 0):
             missed.append((i["id"], i["title_kr"], rows[i["id"]].get("sup_debuffs"), n))
     assert not missed, (len(missed), missed[:5])

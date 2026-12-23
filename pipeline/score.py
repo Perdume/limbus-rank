@@ -175,6 +175,109 @@ _POW_KEY = {"합 위력": "clash", "코인 위력": "coin", "최종 위력": "fi
 _MAXSTK = None
 
 
+@lru_cache(maxsize=None)
+def raw_buffs():
+    """정적 데이터 버프 항목 (static-data/buff, 파일 이름 순). 원본이 없으면 빈 튜플."""
+    try:
+        with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
+            src = json.load(f)["sources"]["static"]
+        d = os.path.join(ROOT, src["dir"], src["static_path"], "buff")
+        out = []
+        for fn in sorted(os.listdir(d)):
+            if fn.endswith(".json"):
+                with open(os.path.join(d, fn), encoding="utf-8-sig") as f:
+                    out += json.load(f).get("list", [])
+        return tuple(out)
+    except (OSError, KeyError, ValueError):
+        return ()
+
+
+@lru_cache(maxsize=None)
+def special_status():
+    """특수 키워드 버프 id → 기본 키워드 (정적 데이터 categoryKeywordList: [흑염] DarkFlame → Combustion, [못] → Laceration, [깊은 눈물] → Charge …)."""
+    base = {k.upper(): k for k in MAIN_STATUS}
+    return {b["id"]: base[c] for b in raw_buffs() for c in b.get("categoryKeywordList") or () if c in base and b["id"] not in MAIN_STATUS}
+
+
+# 데이터에 양이 없는 부여의 평균 양: 자리표시 -1 (계산식으로 정해지는 양)과 설명문에만 있는 [나비]·S2 [흑염]. 스킬 id -> (시점, 키워드, 위력, 횟수).
+# 시뮬 보스전 200시행에서 그 코인이 맞을 때(skill 은 스킬을 쓸 때)마다 실제로 준 평균, 조건이 안 맞은 때는 0 으로 (2026-12-23).
+# [나비]는 소모한 탄환 수 그대로 (S3 3코인 '전부 소모'만 평균). 10605 S3 'K사 앰플'은 스스로 얻는 길이 수비·재생뿐이라 0.
+STATUS_AMOUNT = {
+    1010802: (("coin2", "Sinking", 1.3, 0), ("coin3", "Sinking", 1.3, 0)),   # [탐구한 지식]만큼
+    1011001: (("coin1", "Sinking", 1, 0), ("coin2", "Sinking", 1, 0)),
+    1011002: (("coin1", "Sinking", 5, 0), ("coin2", "Sinking", 1, 0)),
+    1011003: (("coin1", "Sinking", 1, 0), ("coin2", "Sinking", 6, 0), ("coin3", "Sinking", 9.3, 0)),
+    1011303: (("skill", "Breath", 3.1, 0),),   # [찢어진 추억]당 1 (최대 7)
+    1021003: (("coin1", "Charge", 0, 5.8), ("coin2", "Charge", 0, 5.7)),   # 충전 + 5 (최대 8)
+    1041002: (("coin3", "Charge", 3, 0),),   # 대상 출혈 / 2 만큼 [적안] (최대 3)
+    1041302: (("coin2", "Breath", 3.9, 0),),   # 대상 파열 / 5 + 2 (최대 6)
+    1051002: (("coin2", "Sinking", 2.1, 0),),   # [탐구한 지식] x 2
+    1060503: (("coin2", "Burst", 0, 0),),
+    1060702: (("coin3", "Laceration", 0, 1.4),),   # 속도 차이만큼 (최대 4)
+    1061201: (("coin1", "Charge", 0, 2.3),),   # 충전 + 1 (최대 4)
+    1061203: (("coin1", "Charge", 0, 3.8),),   # 충전 + 3 (최대 8)
+    1070903: (("coin3", "Charge", 0, 2.5),),   # 충전 x 3 (최대 9)
+    1081202: (("coin3", "Breath", 5, 2.4),),   # 대상 파열만큼 (최대 5), 앞면이면 횟수도 (최대 3)
+    1091303: (("coin3", "Sinking", 1.9, 0),),   # [지키는 검]만큼 (최대 5)
+    1110603: (("skill", "Breath", 2.3, 0),),   # 합 승리 시 합 횟수만큼
+    1110701: (("coin2", "Combustion", 1.5, 0),),   # 대상의 [흑염]만큼
+    1110702: (("coin1", "Combustion", 2.6, 0), ("coin2", "Combustion", 1.1, 0)),   # [마탄]만큼 [흑염], [흑염]만큼 화상
+    1110703: (("coin1", "Combustion", 2.1, 0),),   # [마탄]만큼 [흑염]
+    1121502: (("coin2", "Charge", 0, 3.5),),   # 충전 + 2 (최대 5)
+}
+
+
+def keyword_buffs(s):
+    """인격 스킬의 부여를 키워드 기준이 세는 꼴로 (2026-12-23 사용자 카드 "둘 다 시험 계산": 빠진 고유 효과): 특수 키워드는 기본 키워드로,
+    데이터에 양이 없는 부여는 STATUS_AMOUNT 의 평균 양으로 (그 동기화 단계에 코인의 글이 아직 없으면 뺀다).
+    같은 특수 충전인 [맥동]·[보존]·[표류 관성]은 데이터가 이미 Charge 로 적는다."""
+    sp = special_status()
+    out = [{**b, "keyword": sp[b["keyword"]]} if b["keyword"] in sp else b for b in s["buffs"]]
+    return out + [{"when": w, "keyword": k, "potency": p, "count": c, "side": "self" if k in ("Breath", "Charge") else "enemy", "script": ""}
+                  for w, k, p, c in STATUS_AMOUNT.get(s["id"], ()) if w == "skill" or any(x["desc_kr"] for x in s["coins"][int(w[4:]) - 1:int(w[4:])])]
+
+
+def unknown_amounts(s):
+    """키워드 부여인데 양이 자리표시 -1 이고 STATUS_AMOUNT 에도 없는 것 (0 으로 센다)."""
+    sp, known = special_status(), {x[:2] for x in STATUS_AMOUNT.get(s["id"], ())}
+    out = []
+    for b in s["buffs"]:
+        k = sp.get(b["keyword"], b["keyword"])
+        if min(b["potency"], b["count"]) < 0 and k in MAIN_STATUS and (b["side"] == "enemy" or k in ("Breath", "Charge")) and (b["when"], k) not in known:
+            out.append(b)
+    return out
+
+
+_APPLY = r"\s*\d*(?:\s*,\s*[가-힣 ]+?\s*\d+)*[^.\n]{0,12}부여(?!된|되|하는|할|값|받)"   # "3 부여", "3, 공격 위력 감소 2 부여", "1을 다음 턴에 부여"
+_SIN_TYPE = tuple(SIN_KR.values()) + ("참격", "관통", "타격")
+DEBUFF_RE = {k: re.compile("".join(f"(?<!{w} )" for w in not_) + (rx or re.escape(k)) + _APPLY) for k, not_, rx in (
+    ("속박", (), None), ("마비", (), None), ("취약", _SIN_TYPE, None), ("참격 취약", (), None), ("관통 취약", (), None), ("타격 취약", (), None),
+    ("죄악 취약", (), "(?:" + "|".join(SIN_KR.values()) + r")\s*취약"), ("내성 약화", (), None),
+    ("공격 레벨 감소", (), None), ("방어 레벨 감소", (), None), ("공격 위력 감소", (), None), ("수비 위력 감소", (), None), ("합 위력 감소", (), None),
+    ("위력 감소", ("공격", "수비", "합", "코인", "최종", "기본"), None), ("피해량 감소", (), None), ("받는 피해량 증가", (), None),
+    ("무장 해제", (), None), ("침묵", (), None))}
+
+
+def debuff_kinds(lines):
+    """설명문이 적에게 거는 약화의 종류. 부여하는 문장만 세고 (조건 "[속박]이 있으면", 자신이 얻는 것은 뺀다) 대괄호는 있어도 없어도 된다
+    (2026-12-23. 전에는 '[취약' 꼴이 글에 나오기만 하면 세서 대괄호 없이 적힌 인격 등 51명은 덜 세고, 조건이나 자기 몫만 적힌 4명은 더 셌다)."""
+    out = set()
+    for l in lines:
+        l = re.sub(r"\s+", " ", l.replace("[", "").replace("]", " "))
+        l = re.sub(r"적이 (.+?) ?(?:을|를) 얻음", r"\1 부여", l)
+        out |= {k for k, rx in DEBUFF_RE.items() if rx.search(l)}
+    return out
+
+
+def mirror_points(r, lg, c0, k, share):
+    """거울 던전 인격 점수의 몫 (2026-12-23 사용자 카드 "둘 다 시험 계산"): 종합 점수 + 상점 스킬 교체 몫 + 기프트 몫.
+    k = ln(시뮬 피해) 1 이 종합 점수로 얼마인가 (덱 시너지의 K). lg = ln(기프트 있음 / 없음 8턴 피해), c0 = 범용 기프트만 든 ln 배율의 인격 평균.
+    기프트 몫은 share(config mirror_gift_share)만큼만: 온전히 더하면 기프트 배율의 차이가 인격 차이를 덮는다."""
+    swap = round(k * math.log1p(r.get("md_swap_gain") or 0.0), 3)
+    gift = round(share * k * (lg - c0), 3)
+    return {"md_swap_pts": swap, "gift_pts_id": gift, "score_mirror_gift": round(r["score_holistic"] + swap + gift, 3)}
+
+
 def buff_max_stack():
     """상태 한국어 이름 → 데이터 최대 수치 (static-data buff maxStack: [나생] 999, [잿빛 탄환] 5, [눈물로 벼려낸 검] 3).
     원본이 없으면 빈 dict (그때 'N당' 줄은 한 번 값 그대로)."""
@@ -182,16 +285,7 @@ def buff_max_stack():
     if _MAXSTK is None:
         _MAXSTK = {}
         try:
-            with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
-                src = json.load(f)["sources"]["static"]
-            d = os.path.join(ROOT, src["dir"], src["static_path"], "buff")
-            ms = {}
-            for fn in sorted(os.listdir(d)):
-                if fn.endswith(".json"):
-                    with open(os.path.join(d, fn), encoding="utf-8-sig") as f:
-                        for b in json.load(f).get("list", []):
-                            if b.get("maxStack"):
-                                ms[b["id"]] = b["maxStack"]
+            ms = {b["id"]: b["maxStack"] for b in raw_buffs() if b.get("maxStack")}
             with open(os.path.join(ROOT, "data", "keywords.json"), encoding="utf-8") as f:
                 for k, v in json.load(f).items():
                     if k in ms and v.get("kr"):
@@ -823,7 +917,7 @@ def main():
         mets = []
         crit_i = A.get("crit_rate_poise", 0.4) if "호흡" in i["keywords_kr"] else A.get("crit_rate_other", 0.15)   # 크리티컬 적중 시 재사용용
         for s in i["skills"] + i["extra_skills"] + i["defense_skills"]:
-            m = skill_metrics(s, A, panel, crit_i)
+            m = skill_metrics({**s, "buffs": keyword_buffs(s)}, A, panel, crit_i)
             s["metrics"] = m
             mets.append((s, m))
             skill_rows.append(skill_row(owner, s, m))
@@ -1379,7 +1473,7 @@ def main():
         decks = sorted(json.load(open(picks_path, encoding="utf-8")), key=lambda d: -d["team_score"])
     rank_decks(decks)
     byid = {r["id"]: r for r in id_rows}
-    # 거울 던전 기준 덱 점수: 팀의 거울 던전 점수 평균 + 결속도 + 기프트 지원.
+    # 거울 던전 기준 덱 점수: 팀의 거울 던전 계산식 점수(score_mirror) 평균 + 결속도 + 기프트 지원. 인격 표의 거울 던전 점수(score_mirror_gift)와는 바탕이 다르다.
     # 기프트 지원 = 덱마다 한 판에 모을 기프트 묶음(giftval.py, 사람이 읽고 매긴 data/gift_review.jsonl)의 값을 0~1 로:
     #   0 = 어느 덱이나 쓰는 기프트만으로 찬 묶음, 1 = 가장 높은 덱. (2026-12-03 사용자 "거울던전 덱 티어 넣어봐")
     # gift_review.jsonl 이 없으면 예전 식: 0.6 x 주력 키워드 기프트 풀의 두께 + 0.4 x 전용 기프트 수(4개면 만점).
@@ -1485,8 +1579,6 @@ def main():
     Z = lambda key: zscores(id_rows, key)
     BUFF_W = ("위력", "피해량", "레벨", "보호", "회복", "신속", "증가", "얻음", "부여", "감소")
     COND_W = ("이면", "이상", "이하", "미만", "마다", "경우", "않으면", "있으면", "없으면", "대신")
-    DEBUFFS = ("속박", "마비", "취약", "공격 레벨 감소", "방어 레벨 감소", "공격 위력 감소", "수비 위력 감소", "위력 감소", "피해량 감소", "받는 피해량 증가",
-               "참격 취약", "관통 취약", "타격 취약", "무장 해제", "침묵")
     in_team = Counter(i for d in decks for i in d["team"])
     best_deck = {}
     for d in decks:
@@ -1612,7 +1704,7 @@ def main():
         r["sup_passive_ally"] = min(ally(pl), 8)
         r["sup_support_ally"] = min(sum(line_q(l) for l in sl if any(w in l for w in BUFF_W)), 4)
         r["sup_skill_ally"] = min(ally(kl) + sum(1 for s_ in i["skills"] for b in s_["buffs"] if b["side"] != "enemy" and b["target"] not in ("Self", "Target", "")), 6)
-        r["sup_debuffs"] = sum(1 for w in DEBUFFS if f"[{w}" in txt)
+        r["sup_debuffs"] = len(debuff_kinds(pl + sl + kl))
         # 소속 의존 줄이 주는 아군 지원(흑수 아군에게 [호위], 아군 흑수 정신력 회복 등)은 그 소속 팀원이 없으면 받을 사람이 없다
         nb_ = sum(1 for s_ in i["skills"] for b in s_["buffs"] if b["side"] != "enemy" and b["target"] not in ("Self", "Target", ""))
         r["dep_sup_pa"] = r["sup_passive_ally"] - min(ally([l for l in pl if l not in dl]), 8)
@@ -1712,7 +1804,7 @@ def main():
                 r["tier_survival"] = tier_of(rank - 1, len(id_rows))
     # ── 전투 시뮬레이션 섞기 (3단계, 2026-12-02 사용자 지적 "점수에 반영되지 않은 효과 ... 이건 아직도 반영이 안된거야?") ──
     # 시뮬레이터(pipeline/sim.py)는 고유 자원, 상태 즉시 발동, 한 턴 버프·디버프, 스킬 전환, 패닉처럼 계산식이 줄 수만 세던 효과를 실제로 돌린다.
-    # 피해·키워드·합 기준을 (계산식 + 직접 읽은 보정)과 시뮬레이션 z 값의 가중 평균으로 바꾼다. 두 추정을 섞는 것이라 같은 효과를 두 번 세지 않는다.
+    # 피해·키워드·합·지원 기준을 (계산식 + 직접 읽은 보정)과 시뮬레이션 z 값의 가중 평균으로 바꾼다. 두 추정을 섞는 것이라 같은 효과를 두 번 세지 않는다.
     # 비중 = sim_weight x (해석한 조건 비율) x (팀 공용 자원 인격은 0.5: 팀 공급량이 가정값이라).
     # sim.json 은 score.py 다음에 sim.py 가 만든다. run.py 가 score.py 를 sim.py 뒤에 한 번 더 돌려 최신 값을 쓴다.
     sim_path = os.path.join(D, "sim.json")
@@ -1730,6 +1822,8 @@ def main():
         # 키워드 값 = 인격의 키워드를 모두 끄고 다시 돌려 줄어드는 턴당 몫 (sim.keyword_value). 진동·호흡·충전·[보존]처럼 피해를 직접 내지 않는
         # 키워드도 같은 단위로 잡힌다 (전에는 상태이상 피해만 세서 이런 인격이 키워드 기준 바닥이었다, 2026-12-07).
         # 정신력은 시뮬의 합 승률(데이터 정신력 규칙)로 합 기준에, 생존(sim_surv)은 종합 판단의 생존 보정 자리에.
+        # 팀 기여(sim_sup, 2026-12-23 사용자 카드 "둘 다 시험 계산": 지원을 실제 팀 기여로 재기)는 지원 기준에: 대상에게 쌓아 준 상태 횟수,
+        # 대상이 받는 피해를 늘린 몫, 팀원이 발동시키는 고유 효과를 턴당 피해로 환산한 값. 아군 줄 수 계산식은 시뮬이 못 재는 아군 버프·회복 몫으로 남는다.
         stg_hit = lambda o: (o.get("sim_stg_team") or 0.0) - (o.get("sim_stg_kw") or 0.0)
 
         def simv(r, k):
@@ -1746,8 +1840,8 @@ def main():
                 if "sim_kwv" in o:
                     return math.log1p(max(0.0, o["sim_kwv"]))
                 return math.log1p(max(0.0, o["sim_kw"] - (o.get("sim_tb") or 0.0)))   # 키워드 값이 없는 예전 sim.json
-            if k == "surv":
-                return o.get("sim_surv")
+            if k in ("surv", "sup"):
+                return o.get("sim_" + k)
             return ((o["sim_clash"] or 0) + (o["sim_clash_strong"] or 0)) / 2
         vs_ = {r["id"]: simv(r, "surv") for r in id_rows if simd.get(r["id"]) and simd[r["id"]].get("sim_surv") is not None}
         if vs_:
@@ -1758,8 +1852,10 @@ def main():
                     w = SIM_W * (1 - (o.get("sim_unparsed") or 0)) * (0.5 if o.get("sim_shared") else 1)
                     r["sim_z_surv"] = round(max(-2.5, min(2.5, (vs_[r["id"]] - mu_) / sd_)), 3)
                     r["surv_mix"] = round((1 - w) * r.get("adj_surv", 0.0) + w * r["sim_z_surv"], 4)
-        for k, c in (("dmg", "c_damage"), ("kw", "c_keyword"), ("clash", "c_clash")):
-            vals = {r["id"]: simv(r, k) for r in id_rows if simd.get(r["id"])}
+        for k, c in (("dmg", "c_damage"), ("kw", "c_keyword"), ("clash", "c_clash"), ("sup", "c_support")):
+            vals = {i: v for i, v in ((r["id"], simv(r, k)) for r in id_rows if simd.get(r["id"])) if v is not None}
+            if not vals:   # 팀 기여를 재기 전에 만든 sim.json
+                continue
             mu, sd = statistics.mean(vals.values()), statistics.pstdev(vals.values()) or 1
             for r in id_rows:
                 if r["id"] not in vals:
@@ -1887,14 +1983,15 @@ def main():
         # 인격별 기프트 효과 (2026-12-07 사용자 "인격표는 혼자서 체급을 측정하는 지표로써 보면 될거같애"): 덱과 상관없는 단독 맥락
         # (자기 키워드 기프트 + 범용·공격 유형, 같은 키워드 팀원 4명 공급, 소속 인원은 자기뿐, giftsim.solo_ctx)으로 잰 평균딜·최종딜.
         # (2026-12-07 전에는 그 인격이 출전하는 거울 던전 최고 덱(없으면 맞는 덱에 바꿔 넣은 편성)의 묶음으로 재서 덱에 따라 갈렸다.)
-        # 기프트 포함 점수 = 거울 던전 점수 + K x (ln(묶음 8턴 피해 / 기프트 없음 8턴 피해) − c0) (2026-12-04 제한 없는 묶음).
+        # 기프트 포함 점수 = 종합 점수 + K x ln(스킬 교체 이득) + 기프트 비중 x K x (ln(묶음 8턴 피해 / 기프트 없음 8턴 피해) − c0) (mirror_points).
+        # 2026-12-23 전에는 바탕이 거울 던전 계산식(score_mirror: 시뮬·직접 읽은 보정·지원 없음)이고 기프트 몫을 온전히 더해,
+        # 기프트 배율(2026-12-04 제한 없는 묶음, 중앙 약 190배)이 인격 차이를 덮었다.
         # c0 = 모든 인격의 범용만 ln 배율 평균: 순위는 바꾸지 않고 기프트 몫을 예전과 같은 크기로 두는 상수.
         # 2026-12-11 사용자 "그냥 범용으로 나누는거 빼봐": 12-07~12-11 에는 인격마다 자기 범용만 배율로 나눠(키워드 기프트가 범용 위에 더하는 몫만)
         # 범용 기프트를 잘 받는 인격(취수야객 싱클레어: 범용만 x24, 흑수 - 사 필두 뫼르소 x18)이 그만큼 손해를 봤다.
         # 키워드 기프트 배율(gift_kit_x, 묶음 / 범용만)은 표에 참고로만 남긴다.
         c0_ = GSIM["c0"]
         kit_lg = lambda v: v["floor_lg"] if v.get("floor_lg") is not None else c0_
-        base_lg = lambda v: c0_
         for r in id_rows:
             v = GSIM["identities"].get(str(r["id"]))
             if not v:
@@ -1905,7 +2002,7 @@ def main():
                       "gift_ctx": v["ctx"], "gift_ctx_note": v["ctx_note"], "gift_curve": [v["curve_base"], v["curve_gift"]],
                       "gift_kw": [v["kw_share_base"], v["kw_share_gift"]], "gift_hp": v["hp_share"],
                       "gift_kit_x": round(math.exp(v["lg"] - kit_lg(v)), 2),
-                      "gift_pts_id": round(K_SLOPE * (v["lg"] - base_lg(v)), 3), "score_mirror_gift": round(r["score_mirror"] + K_SLOPE * (v["lg"] - base_lg(v)), 3)})
+                      **mirror_points(r, v["lg"], c0_, K_SLOPE, A.get("mirror_gift_share", 0.25))})
         rg_ = sorted((r for r in id_rows if "score_mirror_gift" in r), key=lambda r: -r["score_mirror_gift"])
         for n, r in enumerate(rg_):
             r["rank_mirror_gift"], r["tier_mirror_gift"] = n + 1, tier_of(n, len(rg_))
@@ -2264,7 +2361,7 @@ def main():
     gr_ = sorted((r for r in id_rows if "rank_mirror_gift" in r), key=lambda r: r["rank_mirror_gift"])
     if gr_:   # 거울 던전 기프트 포함 (giftsim.py): 기프트 없음/있음 턴당 피해, 마지막 턴 피해, 8턴 총 피해, 배율
         write_csv(os.path.join(R, "identity_mirror_gift.csv"), gr_,
-                  ["rank_mirror_gift", "tier_mirror_gift", *id_base, "score_mirror_gift", "score_mirror", "rank_mirror", "gift_pts_id", "gift_x", "gift_floor_x", "gift_kit_x",
+                  ["rank_mirror_gift", "tier_mirror_gift", *id_base, "score_mirror_gift", "score_holistic", "rank_holistic", "md_swap", "md_swap_pts", "gift_pts_id", "gift_x", "gift_floor_x", "gift_kit_x",
                    "gift_base_avg", "gift_avg", "gift_base_last", "gift_last", "gift_base_8", "gift_8", "gift_ctx", "gift_ctx_note"])
     write_csv(os.path.join(R, "identity_by_sinner.csv"), sorted(id_rows, key=lambda r: (r["id"] // 100, r["rank_in_sinner"])),
               ["sinner", "rank_in_sinner", "title", "rarity", "score_overall", "rank_overall", "rot_dmg_sp45", "rot_clash_win_sp45", "hp"])
@@ -2318,6 +2415,9 @@ def main():
     json.dump(details, open(os.path.join(V, "details.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump(ident_all, open(os.path.join(D, "identities.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(egos, open(os.path.join(D, "egos.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    unk = [f"{i['title_kr']} {i['sinner_kr']} {s['name_kr']}" for i in raw_by_id.values() for s in i["skills"] if s.get("deck_count", 0) > 0 and unknown_amounts(s)]
+    if unk:
+        print(f"[score] 양을 모르는 키워드 부여를 0 으로 셈 {len(unk)}곳 (STATUS_AMOUNT 에 평균 양을 넣을 것): {', '.join(unk)}")
     print(f"[score] 인격 {len(id_rows)}, E.G.O {len(ego_rows)}, 스킬 {len(skill_rows)}, 패시브 {len(passive_rows)} 행 출력")
 
 
