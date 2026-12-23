@@ -4,8 +4,12 @@ NOTE = ("패시브 '광염' 둘째 줄 '생존한 N사 광신도가 자신을 �
         "N사 광신도 인격이 있는 수감자는 6명이라 5명 편성이 되므로 같은 가정으로 '피해량 +10%'로 고쳐 쓴다 (팀원 몫 +10% 는 지원이라 시뮬 밖)")
 LINE = "생존한 N사 광신도가 자신을 포함하여 5명 이상 있을 때, N사 광신도들의 피해량 +10%"
 
+import team as TM  # noqa: E402
+
 
 def TEXT(ident):
+    # 2026-12-12: 5명 조건은 소속 아군 가정 모드로 (pipeline/team.py). 혼자·쓸만한 아군으로 5명이 안 되면 그 줄을 지운다
+    on = 1 + TM.allies(11005, "N사 광신도", 5) >= 5
     for p in ident["passives"]:
-        p["desc_kr"] = p["desc_kr"].replace(LINE, "피해량 +10%")
+        p["desc_kr"] = p["desc_kr"].replace(LINE, "피해량 +10%" if on else "")
     return ident

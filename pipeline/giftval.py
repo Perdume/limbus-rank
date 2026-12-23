@@ -34,6 +34,38 @@ def sdesc(s):
     return (s.get("desc_kr") or "") + " " + " ".join(sum([c.get("desc_kr", []) for c in s.get("coins", [])], []))
 
 
+# 키워드 계열 -> 덱 속성 (giftsim.FAM 과 같음: 기프트 계열과 키워드 덱 판정)
+FAMS = {"출혈": ("출혈부여",), "화상": ("화상부여",), "진동": ("진동부여",), "파열": ("파열부여", "파열"), "침잠": ("침잠부여", "침잠부여2"),
+        "충전": ("충전획득", "충전소모"), "호흡": ("호흡획득",)}
+_SIDE = {}
+
+
+def fam_share(x, fams=FAMS):
+    """키워드 계열마다 기본 공격 스킬 덱(S1 3·S2 2·S3 1 장) 중 그 계열 속성(ident_attr)을 내는 스킬 장수 비율. {계열: 비율}, 0 은 뺀다."""
+    w_ = {"S1": 3, "S2": 2, "S3": 1}
+    atk = [s for s in x["skills"] if s["skill_type"] == "SKILL" and s["def_type"] == "ATTACK" and w_.get(s.get("slot"))]
+    tot = sum(w_[s["slot"]] for s in atk)
+    out = {}
+    for f, at in fams.items():
+        w = sum(w_[s["slot"]] for s in atk if any(ident_attr({**x, "skills": [s]}).get(a) for a in at))
+        if tot and w:
+            out[f] = round(w / tot, 3)
+    return out
+
+
+def side_fams(x, fams=FAMS):
+    """곁다리 키워드 계열: 스킬 덱의 절반이 안 되는 스킬에만 붙어 있고 그 인격에서 가장 많이 붙은 계열도 아닌 것
+    (2026-12-12 사용자 "LCCB 료슈 다시 계산해봐 / 스킬에 호흡만 붙어있는게 있으니 기존보다 대미지가 내려갈거야": LCCB 대리 료슈는
+    S1·S2 가 [호흡]만, S3 하나(6장 중 1장)가 [진동]·[파열]. 전에는 [진동]·[파열] 덱 팀원 공급과 그 계열 기프트까지 받았다).
+    곁다리 계열은 그 인격의 키워드 덱으로 보지 않는다: 팀원 공급(sim.run_identity), 거울 던전 단독 맥락의 계열 기프트·5명 몫(giftsim.solo_ctx)."""
+    k_ = (x["id"], tuple(fams))
+    if k_ not in _SIDE:
+        sh = fam_share(x, fams)
+        top = max(sh.values(), default=0)
+        _SIDE[k_] = {f for f, v in sh.items() if v < 0.5 and v < top}
+    return _SIDE[k_]
+
+
 def ident_attr(x):
     """인격 하나의 덱 속성 (공격 스킬 기준): 키워드 부여·획득, 공격 유형, 죄악, 소속, 특수 자원."""
     a = collections.Counter()

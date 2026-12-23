@@ -3,6 +3,7 @@ import json
 import os
 import random
 
+import team as TM
 from .extra_hit import hit
 
 NOTE = ("패시브 '흑수화[묘] / 묘 필두': 아군이 주살 효과를 발동시킬 때마다 [천구성도] 1 (턴당 최대 5회), 자신이 발동시켰으면 1 더, "
@@ -164,8 +165,10 @@ def setup(cx):
     # 팀 판정은 따로 굴린다 (공용 난수를 쓰면 다른 판정이 흔들린다). 씨앗은 공용 난수 상태에서 (소비 없이)
     r = cx.mem["r"] = random.Random(hash(cx.rnd.getstate()[1]))
     cx.mem["seen"], cx.mem["mine"] = {}, {}
+    # 2026-12-12: 팀원 후보는 소속 아군 가정 모드로 (pipeline/team.py: 쓸만한 아군 = 종합 A 이상인 흑수 인격만, 혼자 = 없음)
+    pool = sorted(i for i in TEAM if TM.keep(i))
     cx.mem["team"] = [{"k": TEAM[i][0], "lo": TEAM[i][1], "hi": TEAM[i][2], "coins": TEAM[i][3],
-                       "deck": [], "hand": [], "nx": 0, "gak": 0} for i in r.sample(sorted(TEAM), MATES)]
+                       "deck": [], "hand": [], "nx": 0, "gak": 0} for i in r.sample(pool, min(MATES, len(pool)))]
 
 
 def turn_start(cx):
